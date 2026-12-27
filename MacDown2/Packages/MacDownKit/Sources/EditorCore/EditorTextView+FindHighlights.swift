@@ -1,4 +1,5 @@
 import AppKit
+import TextSearch
 
 /// Viewport-bounded Find match highlighting (EPIC-22 §6.14, Slice 5a).
 /// Extracted from `EditorTextView.swift` to stay under its file-length
@@ -16,32 +17,18 @@ extension EditorTextView {
     /// highlight sits behind the glyphs, like every comparable editor's own
     /// find highlighting, rather than obscuring the matched text.
     func drawFindHighlights(in dirtyRect: NSRect, layoutManager: NSTextLayoutManager) {
-        guard !findHighlightRanges.isEmpty else { return }
+        guard !hasMarkedText(), !findMatches.isEmpty else { return }
         let inset = textContainerInset
         let containerOrigin = CGPoint(x: dirtyRect.origin.x - inset.width, y: dirtyRect.origin.y - inset.height)
         guard let startFragment = layoutManager.textLayoutFragment(for: containerOrigin) else { return }
         let containerDirtyMinY = dirtyRect.minY - inset.height
         let containerDirtyMaxY = dirtyRect.maxY - inset.height
 
-        // `findHighlightRanges` comes straight from `TextSearchEngine.matches`,
-        // which always returns matches in ascending document order (both its
-        // literal path, which scans forward via repeated `NSString.range(of:)`,
-        // and its regex path, which is `NSRegularExpression.enumerateMatches`'s
-        // own documented left-to-right order) — and `enumerateTextLayoutFragments`
-        // likewise walks fragments top-to-bottom in ascending document order.
-        // `matchCursor` is a single forward-only pointer shared across every
-        // visible line fragment: since neither sequence ever goes backward,
-        // once a match's own END falls behind the CURRENT line's start it can
-        // never be relevant to this or any LATER line, so it is permanently
-        // skipped rather than re-checked against every subsequent line. A
-        // post-review fix: the original version re-scanned the ENTIRE match
-        // array per visible line (O(visible lines × total match count)),
-        // which the file's own original doc comment already flagged as a
-        // risk it hadn't actually addressed — match count is unbounded
-        // (every occurrence in a document that could be many MB), so a
-        // short, frequent query made every scroll/redraw pass measurably
-        // slower even though layout itself stayed correctly viewport-bounded.
-        var matchCursor = 0
+        // Seek directly to the viewport, then walk the visible lines in order.
+        let firstOffset = layoutManager.offset(
+            from: layoutManager.documentRange.location, to: startFragment.rangeInElement.location
+        )
+        var matchCursor = findMatches.firstVisibleMatch(at: firstOffset)
 
         layoutManager.enumerateTextLayoutFragments(
             from: startFragment.rangeInElement.location,
@@ -61,15 +48,15 @@ extension EditorTextView {
             for lineFragment in fragment.textLineFragments {
                 let localRange = lineFragment.characterRange
                 let lineRange = NSRange(location: fragmentStart + localRange.location, length: localRange.length)
-                while matchCursor < findHighlightRanges.count,
-                      findHighlightRanges[matchCursor].location + findHighlightRanges[matchCursor].length
+                while matchCursor < findMatches.count,
+                      NSMaxRange(findMatches[matchCursor].range)
                       <= lineRange.location {
                     matchCursor += 1
                 }
                 var index = matchCursor
-                while index < findHighlightRanges.count, findHighlightRanges[index].location < lineRange.upperBound {
+                while index < findMatches.count, findMatches[index].range.location < lineRange.upperBound {
                     defer { index += 1 }
-                    let matchRange = findHighlightRanges[index]
+                    let matchRange = findMatches[index].range
                     guard let intersection = lineRange.intersection(matchRange), intersection.length > 0 else {
                         continue
                     }

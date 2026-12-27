@@ -28,6 +28,9 @@ extension EditorView.Coordinator {
         isApplyingModelText = false
         sync.lastSyncedText = model
         system.textView.sizeToFit()
+        // The replacement bypasses the normal history notification and
+        // may change the number of digits before SwiftUI renders again.
+        gutterView?.updateThickness()
         return true
     }
 }

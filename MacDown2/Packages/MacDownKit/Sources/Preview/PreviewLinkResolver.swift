@@ -46,7 +46,7 @@ public struct PreviewLinkResolver: Sendable, Equatable {
         case ignore
     }
 
-    static let openableDocumentExtensions: Set<String> = ["md", "markdown", "mdown", "mkd", "txt", "text"]
+    static let openableDocumentExtensions: Set<String> = ["md", "markdown", "mdown", "mkd", "mkdn", "txt", "text"]
 
     /// `currentDocument` is the document being previewed: a same-document
     /// `#anchor` link resolves to that file plus a fragment, and must not reopen it.

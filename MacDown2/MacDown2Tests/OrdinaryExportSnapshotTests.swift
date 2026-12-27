@@ -120,7 +120,7 @@ struct OrdinaryExportSnapshotTests {
         #expect(request.parseOptions == MarkdownParseOptions(blockDirectives: true))
     }
 
-    private func makeFixture() throws -> Fixture {
+    func makeFixture() throws -> Fixture {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("ordinary-export-snapshot-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -128,15 +128,17 @@ struct OrdinaryExportSnapshotTests {
         let settings = AppSettingsModel(store: store)
         let themeController = ThemeController(preferenceStore: OrdinaryExportThemeStore())
         themeController.setAppearance(.light)
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
             recoveryBuffer: RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("recovery")),
             themeController: themeController,
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: settings
+            appSettings: settings,
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let exporter = ExportCoordinator(
             coordinator: coordinator,
@@ -153,7 +155,7 @@ struct OrdinaryExportSnapshotTests {
         )
     }
 
-    private struct Fixture {
+    struct Fixture {
         let settings: AppSettingsModel
         let themeController: ThemeController
         let coordinator: WindowCoordinator
@@ -174,7 +176,7 @@ extension OrdinaryExportSnapshotTests {
         let original = Data("# Already saved output".utf8)
         try original.write(to: fixture.outputURL)
         let model = fixture.coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: ""))
+        model.tabStore.newTab(document: FileDocument(text: "", recoveryBuffer: fixture.coordinator.recoveryBuffer))
         let controller = fixture.coordinator.makeWindowController(model: model)
         fixture.coordinator.controllers = [controller]
         defer {
@@ -254,20 +256,14 @@ extension OrdinaryExportSnapshotTests {
         defer { fixture.coordinator.removeController(controller); controller.close() }
         let tab = model.tabStore.activeTabID
         let origin = try #require(OrdinaryExportOrigin.capture(controller: controller))
+        try await origin.prepareForPanel()
         let accepted = try origin.documentAfterPanel()
-        try origin.didFreezeInputs()
-        let snapshot = await OrdinaryExportSnapshot(
-            document: accepted,
-            theme: BundledThemes.light,
-            parseOptions: .default
+        let approval = try fixture.exporter.acceptExport(
+            origin: origin, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded)
         )
-        try origin.publicationLease.checkActive()
         let parser = GatedExportParseExecutor()
         let operation = Task { @MainActor in
-            try await fixture.exporter.performExport(
-                snapshot: snapshot, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded),
-                engine: parser, publicationLease: origin.publicationLease
-            )
+            try await fixture.exporter.exportAcceptedDocument(approval, engine: parser)
         }
         await parser.waitForFirstCall()
         await model.saveAs(to: newURL, expecting: accepted)
@@ -295,21 +291,20 @@ extension OrdinaryExportSnapshotTests {
         let fixture = try makeFixture()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let model = fixture.coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(text: "# Frozen source"))
+        model.tabStore.newTab(
+            document: FileDocument(text: "# Frozen source", recoveryBuffer: fixture.coordinator.recoveryBuffer)
+        )
         let controller = fixture.coordinator.makeWindowController(model: model)
         fixture.coordinator.controllers = [controller]
         defer { fixture.coordinator.removeController(controller); controller.close() }
         let origin = try #require(OrdinaryExportOrigin.capture(controller: controller))
-        try origin.didFreezeInputs()
-        let snapshot = try await OrdinaryExportSnapshot(document: origin.documentAfterPanel(),
-                                                        theme: BundledThemes.light, parseOptions: .default)
-        try origin.publicationLease.checkActive()
+        try await origin.prepareForPanel()
+        let approval = try fixture.exporter.acceptExport(
+            origin: origin, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded)
+        )
         let parser = GatedExportParseExecutor()
         let operation = Task { @MainActor in
-            try await fixture.exporter.performExport(
-                snapshot: snapshot, selection: .init(url: fixture.outputURL, format: .standaloneHTML, style: .embedded),
-                engine: parser, publicationLease: origin.publicationLease
-            )
+            try await fixture.exporter.exportAcceptedDocument(approval, engine: parser)
         }
         await parser.waitForFirstCall()
         controller.windowWillClose(Notification(name: NSWindow.willCloseNotification, object: controller.window))
@@ -342,11 +337,16 @@ private final class OrdinaryExportSettingsStore: AppSettingsStoring {
     var formats: FormatSettings = .default
 }
 
-private actor GatedExportParseExecutor: ParseExecuting {
+actor GatedExportParseExecutor: ParseExecuting {
     struct Call: Sendable {
         let text: String
         let options: MarkdownParseOptions
         let revision: Int
+    }
+
+    private let holdFirst: Bool
+    init(holdFirst: Bool = true) {
+        self.holdFirst = holdFirst
     }
 
     private(set) var calls: [Call] = []
@@ -356,7 +356,7 @@ private actor GatedExportParseExecutor: ParseExecuting {
     func parse(_ text: String, options: MarkdownParseOptions, revision: Int) async throws -> MarkdownDocument {
         let isFirstCall = calls.isEmpty
         calls.append(Call(text: text, options: options, revision: revision))
-        if isFirstCall {
+        if isFirstCall, holdFirst {
             let waiters = firstCallWaiters
             firstCallWaiters.removeAll()
             waiters.forEach { $0.resume() }

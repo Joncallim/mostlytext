@@ -6,132 +6,207 @@ extension WorkspaceModel {
     /// Replays only the exact lifetime whose post-publication cleanup failed.
     /// It can never retire a later Save As descendant by pathname alone.
     public func retryRecoveryCleanup() async {
-        var failed = false
-        let errorRevisionAtStart = errorRevision
+        guard !isReplayingRecovery else { return }
+        isReplayingRecovery = true
+        defer { isReplayingRecovery = false }
+        let revision = errorRevision
         let pendingActions = pendingRecoveryCleanupActions
         for pending in pendingActions {
-            guard await preserveEditedCleanupDocument(for: pending) else {
-                failed = true
-                continue
-            }
-            // Replay the CURRENT registration for this identity: a newer failure
-            // may have replaced the payload this snapshot captured.
-            guard let pending = pendingRecoveryCleanupActions.first(where: { $0 == pending }) else { continue }
-            if let continuation = pendingSaveAsRecoveryContinuations[pending] {
-                guard await advanceSaveAsRecoveryRetry(pending, continuation: continuation) else {
-                    failed = true
-                    lastError = .recoveryCleanupRequired(URL(fileURLWithPath: pending.documentID))
-                    continue
+            guard await preserveEditedCleanupDocument(for: pending, since: revision) else { continue }
+            // A newer failure may have replaced the payload of this identity.
+            guard let current = pendingRecoveryCleanupActions.first(where: { $0 == pending }) else { continue }
+            do {
+                if let continuation = pendingSaveAsRecoveryContinuations[current] {
+                    try await advanceSaveAsRecoveryRetry(current, continuation: continuation, revision: revision)
+                } else {
+                    try await replayRecoveryAction(current)
+                    completePendingRecovery(current)
                 }
-                continue
+            } catch {
+                // A retry can finish after a newer failure or dismissal.
+                // Never turn a document ID into a file path for Finder.
+                if errorRevision == revision {
+                    lastError = error
+                }
             }
-            guard await replayRecoveryAction(pending) else {
-                failed = true
-                lastError = .recoveryCleanupRequired(URL(fileURLWithPath: pending.documentID))
-                continue
-            }
-            completePendingRecovery(pending)
         }
-        if !failed, pendingRecoveryCleanupActions.isEmpty {
-            clearLastError(ifUnchangedSince: errorRevisionAtStart)
+        if pendingRecoveryCleanupActions.isEmpty {
+            clearLastError(ifUnchangedSince: revision)
         }
     }
 
-    private func advanceSaveAsRecoveryRetry(
+    func advanceSaveAsRecoveryRetry(
         _ action: PendingRecoveryCleanupAction,
-        continuation: SaveAsRecoveryContinuation
-    ) async -> Bool {
+        continuation: SaveAsRecoveryContinuation,
+        revision: UInt64
+    ) async throws(WorkspaceError) {
         if continuation.phase == .retireSource {
-            guard await replayRecoveryAction(action) else { return false }
+            try await replayRecoveryAction(action)
             completePendingRecovery(action)
-            return await retireFormerSaveAsSource(continuation.source, replacing: continuation.replacement)
+            _ = await retireFormerSaveAsSource(
+                continuation.source, replacing: continuation.replacement, retryRevision: revision
+            )
+            return
         }
-        if action.kind != .publishSession {
-            guard await replayRecoveryAction(action) else { return false }
+        // A pending draft is persisted below from the latest live source.
+        // An earlier interrupted retry may already have secured that draft.
+        // Replaying its stale generation first would block all later retries.
+        if action.kind != .publishSession, action.kind != .persist {
+            try await replayRecoveryAction(action)
         }
-        guard let replacement = await prepareSaveAsRecoveryContinuation(continuation) else { return false }
+        guard let replacement = await prepareSaveAsRecoveryContinuation(continuation, action: action) else {
+            throw .recoveryCleanupRequired(nil)
+        }
+        guard stillOwnsRetry(action, continuation) else { throw .recoveryCleanupRequired(nil) }
         let publicationAction = PendingRecoveryCleanupAction.publishSession(for: replacement)
         let publishedContinuation = continuation
             .withReplacement(replacement)
             .withPhase(.sessionPublished)
         completePendingRecovery(action)
         registerPendingRecovery(publicationAction, continuation: publishedContinuation)
-        guard await replayRecoveryAction(publicationAction) else { return false }
-        guard await completePublishedSaveAsRecoveryContinuation(publishedContinuation) else { return false }
+        try await replayRecoveryAction(publicationAction)
+        guard stillOwnsRetry(publicationAction, publishedContinuation),
+              documentLifetimeIsOpen(with: replacement) else { throw .recoveryCleanupRequired(nil) }
+        try await acknowledgePublishedSaveAsRecovery(publishedContinuation)
+        // Retirement records its own retry. Once the redirect has been
+        // acknowledged, never replay publication against the removed link.
         completePendingRecovery(publicationAction)
-        return true
+        _ = await retireFormerSaveAsSource(continuation.source, replacing: replacement, retryRevision: revision)
     }
 
-    private func replayRecoveryAction(_ pending: PendingRecoveryCleanupAction) async -> Bool {
+    private func replayRecoveryAction(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {
         switch pending.kind {
-        case .remove:
-            return await tabStore.recoveryBuffer
-                .removeWithOutcome(for: pending.documentID, epoch: pending.epoch).isAbsent
-        case .retire:
-            return await tabStore.recoveryBuffer
-                .retireWithOutcome(for: pending.documentID, epoch: pending.epoch).isAbsent
-        case .persist:
-            guard let recoveryBuffer = pending.recoveryBuffer else { return false }
-            do {
-                return try await recoveryBuffer.saveCurrentLifetime(
-                    content: pending.text,
-                    for: pending.documentID,
-                    version: pending.mutationGeneration,
-                    epoch: pending.epoch
-                )
-            } catch {
-                return false
+        case .remove, .retire:
+            let outcome = if pending.kind == .remove {
+                await tabStore.recoveryBuffer.removeWithOutcome(for: pending.documentID, epoch: pending.epoch)
+            } else {
+                await tabStore.recoveryBuffer.retireWithOutcome(for: pending.documentID, epoch: pending.epoch)
             }
-        case .migrate:
-            guard let sourceDocumentID = pending.sourceDocumentID,
-                  let sourceEpoch = pending.sourceEpoch,
-                  let recoveryBuffer = pending.recoveryBuffer else { return false }
-            return await recoveryBuffer.migrateWithOutcome(
+            if !outcome.isAbsent {
+                throw recoveryCleanupError(outcome)
+            }
+        case .persist:
+            try await replayPersistence(pending)
+        case .migrate, .acknowledgeMigration:
+            try await replayMigration(pending)
+        case .publishSession:
+            guard await publishSaveAsSession() else { throw .recoveryCleanupRequired(nil) }
+        }
+    }
+
+    private func replayPersistence(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {
+        guard let recoveryBuffer = pending.recoveryBuffer else { throw .recoveryCleanupRequired(nil) }
+        let saved: Bool
+        do {
+            saved = try await recoveryBuffer.saveCurrentLifetime(
+                content: pending.text,
+                for: pending.documentID,
+                version: pending.mutationGeneration,
+                epoch: pending.epoch
+            )
+        } catch let failure as RecoveryBufferError {
+            throw .recoveryCleanupRequired(recoveryURL(from: failure))
+        } catch {
+            throw .recoveryCleanupRequired(nil)
+        }
+        if !saved {
+            throw .recoveryCleanupRequired(nil)
+        }
+    }
+
+    private func replayMigration(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {
+        guard let sourceDocumentID = pending.sourceDocumentID,
+              let sourceEpoch = pending.sourceEpoch,
+              let recoveryBuffer = pending.recoveryBuffer else { throw .recoveryCleanupRequired(nil) }
+        if pending.kind == .migrate {
+            let outcome = await recoveryBuffer.migrateWithOutcome(
                 from: sourceDocumentID,
                 to: pending.documentID,
                 content: pending.text,
                 version: pending.mutationGeneration,
                 sourceEpoch: sourceEpoch,
                 destinationEpoch: pending.epoch
-            ).isComplete
-        case .acknowledgeMigration:
-            guard let sourceDocumentID = pending.sourceDocumentID,
-                  let sourceEpoch = pending.sourceEpoch,
-                  let recoveryBuffer = pending.recoveryBuffer else { return false }
-            return await recoveryBuffer.acknowledgeMigration(
+            )
+            if !outcome.isComplete {
+                throw recoveryMigrationError(outcome)
+            }
+        } else {
+            let outcome = await recoveryBuffer.acknowledgeMigration(
                 from: sourceDocumentID,
                 sourceEpoch: sourceEpoch,
                 to: pending.documentID,
                 destinationEpoch: pending.epoch
-            ).isAbsent
-        case .publishSession:
-            return await publishSaveAsSession()
+            )
+            if !outcome.isAbsent {
+                throw recoveryCleanupError(outcome)
+            }
         }
     }
 
-    private func prepareSaveAsRecoveryContinuation(_ continuation: SaveAsRecoveryContinuation) async -> FileDocument? {
+    private func prepareSaveAsRecoveryContinuation(
+        _ continuation: SaveAsRecoveryContinuation, action: PendingRecoveryCleanupAction
+    ) async -> FileDocument? {
         // The owning tab, active or not: a retry must not stay stuck until the user happens to activate that tab.
         guard let tab = tabStore.tabs.first(where: {
             isSameDocumentLifetime($0.document, continuation.source)
                 || isSameDocumentLifetime($0.document, continuation.replacement)
         }) else { return nil }
         let current = tab.document
-        let replacement = isSameDocumentLifetime(current, continuation.source)
-            ? (isCurrent(continuation.source, inTab: tab.id)
-                ? continuation.replacement
-                : current.rebindingSavedDestination(from: continuation.replacement))
-            : current
-        guard await recoverySnapshotIsDurable(for: replacement) else { return nil }
+        let replacement: FileDocument = if !isSameDocumentLifetime(current, continuation.source) {
+            current
+        } else if isCurrent(continuation.source, inTab: tab.id) {
+            continuation.replacement
+        } else if continuation.source.id == continuation.replacement.id {
+            current.rebindingSavedDestination(
+                from: continuation.replacement, publishedText: continuation.source.text
+            )
+        } else {
+            current.rebindingSavedDestination(from: continuation.replacement)
+        }
+        guard await recoverySnapshotIsDurable(
+            for: replacement, from: continuation.source, staged: continuation.replacement
+        ) else {
+            // The file write and the ownership handoff can fail separately.
+            // Keep a verified newer staged snapshot across multiple attempts.
+            if isSameDocumentLifetime(current, continuation.source),
+               await (try? replacement.recoveryBuffer.hasStagedSuccessor(
+                   replacement, replacing: continuation.source
+               )) == true {
+                retainRetrySnapshot(replacement, for: current, action: action, continuation: continuation)
+            }
+            return nil
+        }
         await afterRecoveryRetryPersistence?()
         // Durability was awaited: if the live document changed meanwhile, publishing `replacement` would overwrite it.
-        guard isCurrent(current, inTab: tab.id) else { return nil }
+        guard isCurrent(current, inTab: tab.id) else {
+            // The destination generation just persisted can be ahead of the
+            // still-open source. Rebase another retry on that durable version
+            // so a fresh edit never reuses its sequence number.
+            retainRetrySnapshot(replacement, for: current, action: action, continuation: continuation)
+            return nil
+        }
+        guard stillOwnsRetry(action, continuation) else { return nil }
         tabStore.updateDocument(inTab: tab.id) { _ in replacement }
         return replacement
     }
 
-    private func completePublishedSaveAsRecoveryContinuation(
+    private func retainRetrySnapshot(
+        _ replacement: FileDocument, for current: FileDocument,
+        action: PendingRecoveryCleanupAction, continuation: SaveAsRecoveryContinuation
+    ) {
+        guard isSameDocumentLifetime(current, continuation.source),
+              documentLifetimeIsOpen(with: current),
+              pendingRecoveryCleanupActions.contains(where: { $0 == action && $0.hasSamePayload(as: action) })
+        else { return }
+        completePendingRecovery(action)
+        registerPendingRecovery(
+            .persist(for: replacement), continuation: continuation.withReplacement(replacement)
+        )
+    }
+
+    private func acknowledgePublishedSaveAsRecovery(
         _ continuation: SaveAsRecoveryContinuation
-    ) async -> Bool {
+    ) async throws(WorkspaceError) {
         let replacement = continuation.replacement
         let needsAcknowledgement = continuation.phase != .retireSource
             && (continuation.source.id != replacement.id
@@ -143,12 +218,10 @@ extension WorkspaceModel {
                 to: replacement.id,
                 destinationEpoch: replacement.recoveryEpoch
             )
-            guard acknowledgement.isAbsent else {
-                lastError = recoveryCleanupError(acknowledgement, document: continuation.source)
-                return false
+            if !acknowledgement.isAbsent {
+                throw recoveryCleanupError(acknowledgement)
             }
         }
-        return await retireFormerSaveAsSource(continuation.source, replacing: replacement)
     }
 
     func enqueueSaveAsRetry(

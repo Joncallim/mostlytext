@@ -71,7 +71,8 @@ struct WorkspaceRecoveryActionIdentityTests {
 /// persistence and published the rotated payload blindly afterwards, overwriting an edit typed during the await.
 @MainActor
 struct WorkspaceRecoveryRetryRaceTests {
-    @Test func anEditDuringTheRotatedPersistenceIsNotOverwrittenByTheOlderPayload() async {
+    @Test(arguments: [true, false])
+    func anEditDuringTheRotatedPersistenceIsNotOverwrittenByTheOlderPayload(newerNotice: Bool) async {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }
         let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
@@ -85,10 +86,18 @@ struct WorkspaceRecoveryRetryRaceTests {
         }
         let pending = PendingRecoveryCleanupAction.persist(for: older)
 
-        let preserved = await model.preserveEditedCleanupDocument(for: pending)
+        let revision = model.errorRevision
+        // The previous action in this retry batch may have suspended.
+        if newerNotice {
+            model.lastError = .unresolvedExternalConflict
+        }
+        let preserved = await model.preserveEditedCleanupDocument(for: pending, since: revision)
 
         #expect(!preserved)
         #expect(model.activeDocument?.text == "typed during the await")
-        #expect(model.lastError != nil)
+        switch (newerNotice, model.lastError) {
+        case (true, .unresolvedExternalConflict), (false, .recoveryCleanupRequired(nil)): break
+        default: Issue.record("Lost the notice belonging to the current action")
+        }
     }
 }

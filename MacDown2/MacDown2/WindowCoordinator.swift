@@ -57,11 +57,14 @@ final class WindowCoordinator {
     let recentFileDocuments: RecentFileDocuments
     let appSettings: AppSettingsModel
     let workspaceStateStore: any WorkspaceStateStoring
+    @ObservationIgnored lazy var previewReadingPositions = workspaceStateStore.previewReadingPositions
+    @ObservationIgnored var restoredEditorPositions: [UUID: EditorReadingPosition] = [:]
     /// Shared by every `WorkspaceModel` this coordinator creates, so a
     /// sidebar-layout edit in one window is immediately reflected in every
     /// other open window rather than only on the next launch (#34).
     let sidebarLayoutBroadcaster = SidebarLayoutBroadcaster()
     private var hasRestoredSession = false
+    let documentHandoffs = DocumentHandoffs()
     let documentOpens = KeyedSerialRunner<String>()
     @ObservationIgnored var commandReceiver: CommandApplicationReceiver?
     @ObservationIgnored var commandStdinStages: [WindowController] = [] {
@@ -69,8 +72,16 @@ final class WindowCoordinator {
     }
 
     let commandStdinAdmissions = KeyedSerialRunner<String>()
+    var deferredWelcomeFiles: DeferredWelcomeFiles? {
+        didSet { sessionPublicationOrder.invalidateCapturedSnapshots() }
+    }
+
+    @ObservationIgnored var admittingLaunchFiles: [URL] = []
+    var launchRecovery: SessionRecovery?
+    var launchPublicationBlocked = false
     var launchSession: WorkspaceSession? // as at launch; handed out once by `consumeLaunchSession()`
     var saveTask: Task<Void, Never>?
+    @ObservationIgnored var editRefresh = SessionEditRefresh()
     @ObservationIgnored var terminationSaveInProgress = false
     var sessionPublicationOrder = SessionPublicationOrder()
     var afterSessionRecoveryPersisted: (@MainActor () async -> Void)? // test seam: before publishing
@@ -90,6 +101,7 @@ final class WindowCoordinator {
     // private for the same reason as the properties above:
     // `WindowCoordinator+NewDocument.swift` is a same-module extension in a
     // separate file and needs them.
+    @ObservationIgnored var newDocumentGeneration: UInt = 0
     @ObservationIgnored var pendingNewDocumentTasks: [ObjectIdentifier: Task<Void, Never>] = [:]
     /// Documents with an export currently in flight. Not `@ObservationIgnored`
     /// — `ExportCoordinator.canExportActiveDocument` reads this on every menu
@@ -139,6 +151,7 @@ final class WindowCoordinator {
         sessionStore: WorkspaceSessionStoring = WorkspaceSessionStore(),
         panelProvider: NSFilePanelProvider = NSFilePanelProvider(),
         recoveryBuffer: RecoveryBuffer = .shared,
+        launchRecovery: SessionRecovery? = nil,
         themeController: ThemeController,
         grammarRegistry: GrammarRegistry,
         fileTreePreferences: FileTreePreferences,
@@ -163,7 +176,8 @@ final class WindowCoordinator {
         self.snippetStore = snippetStore
         self.commandsDirectory = commandsDirectory
         self.exportRecoveryLocation = exportRecoveryLocation
-        launchSession = sessionStore.loadSession()
+        self.launchRecovery = launchRecovery
+        launchSession = launchRecovery?.session ?? sessionStore.loadSession()
     }
 
     // MARK: - Window lifecycle
@@ -231,21 +245,6 @@ final class WindowCoordinator {
 
     // MARK: - Session
 
-    /// Schedules a session save, debounced so rapid changes coalesce into one
-    /// write. Call this after any structural or document change.
-    func scheduleSaveSession() {
-        sessionPublicationOrder.invalidateCapturedSnapshots()
-        saveTask?.cancel()
-        guard !terminationSaveInProgress else {
-            return
-        }
-        saveTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(300))
-            guard let self, !Task.isCancelled else { return }
-            _ = await saveSessionResult(isAutosave: true)
-        }
-    }
-
     /// Begins the launch-time session restore. A short grace period lets a
     /// pending `application(_:open:)` arrive before the restore decision;
     /// `isDocumentOpenPending` is evaluated after that delay. The work is
@@ -265,6 +264,7 @@ final class WindowCoordinator {
             guard let self, !Task.isCancelled else { return }
             guard !isDocumentOpenPending() else {
                 await restoreUnsavedSessionTabs()
+                deferredWelcomeFiles = nil
                 return
             }
             await restoreSession(createsUntitledWhenEmpty: createsUntitledWhenEmpty)
@@ -317,17 +317,20 @@ final class WindowCoordinator {
         _ controller: WindowController,
         addingAsTab: Bool,
         keyWindow: NSWindow? = nil,
-        useAmbientWindow: Bool = true
+        useAmbientWindow: Bool = true,
+        preserving front: NSWindow? = nil
     ) {
         controllers.append(controller)
-
-        let hostWindow = keyWindow ?? (useAmbientWindow ? NSApp.keyWindow : nil)
-        if addingAsTab, let key = Self.tabHost(hostWindow), key != controller.window,
-           let tab = controller.window {
-            key.addTabbedWindow(tab, ordered: .above)
+        if let front, let tab = controller.window {
+            front.addTabbedWindow(tab, ordered: .below)
+        } else {
+            let hostWindow = keyWindow ?? (useAmbientWindow ? NSApp.keyWindow : nil)
+            if addingAsTab, let key = Self.tabHost(hostWindow), key != controller.window,
+               let tab = controller.window {
+                key.addTabbedWindow(tab, ordered: .above)
+            }
+            controller.showWindow(nil)
         }
-
-        controller.showWindow(nil)
         scheduleSaveSession()
         updateKeyModel()
     }

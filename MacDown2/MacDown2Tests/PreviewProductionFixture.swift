@@ -32,6 +32,7 @@ final class PreviewProductionFixture {
         self.preferences = preferences
         let coordinator = WindowCoordinator(
             sessionStore: WorkspaceSessionStore(fileURL: folder.appendingPathComponent("session.json")),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
@@ -111,7 +112,9 @@ final class PreviewProductionFixture {
     ) throws -> WindowController {
         try Data(source.utf8).write(to: url)
         let model = coordinator.makeWindowModel()
-        model.tabStore.newTab(document: FileDocument(fileURL: url, text: source))
+        model.tabStore.newTab(
+            document: FileDocument(fileURL: url, text: source, recoveryBuffer: coordinator.recoveryBuffer)
+        )
         let tab = try #require(model.tabStore.activeTabID)
         model.tabStore.setPreviewLayout(previewLayout, for: tab)
         return WindowController(

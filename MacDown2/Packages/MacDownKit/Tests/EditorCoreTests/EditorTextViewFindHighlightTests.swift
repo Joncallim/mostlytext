@@ -22,7 +22,7 @@ struct EditorTextViewFindHighlightTests {
         system.setFindHighlights(ranges: ranges, currentIndex: 1)
 
         let textView = system.textView as? EditorTextView
-        #expect(textView?.findHighlightRanges == ranges)
+        #expect(textView?.findMatches.map(\.range) == ranges)
         #expect(textView?.currentFindMatchIndex == 1)
     }
 
@@ -34,7 +34,7 @@ struct EditorTextViewFindHighlightTests {
         system.setFindHighlights(ranges: [], currentIndex: nil)
 
         let textView = system.textView as? EditorTextView
-        #expect(textView?.findHighlightRanges.isEmpty == true)
+        #expect(textView?.findMatches.isEmpty == true)
         #expect(textView?.currentFindMatchIndex == nil)
     }
 
@@ -47,7 +47,7 @@ struct EditorTextViewFindHighlightTests {
         system.setFindHighlights(ranges: ranges, currentIndex: 0)
 
         let textView = system.textView as? EditorTextView
-        #expect(textView?.findHighlightRanges == ranges)
+        #expect(textView?.findMatches.map(\.range) == ranges)
         #expect(textView?.currentFindMatchIndex == 0)
     }
 }

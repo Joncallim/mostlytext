@@ -35,19 +35,17 @@ final class SnippetPickerPanel: NSPanel, NSWindowDelegate {
         level = .floating
         delegate = self
 
-        // The tab the list was scoped to; the insert refuses a different one.
-        let scopedTabID = originController.model.tabStore.activeTab?.id
+        let origin = originController.model.tabStore.activeTab.map(SnippetOrigin.init)
         let view = SnippetPickerView(
             model: SnippetPickerModel(snippets: snippets, notice: notice),
             onInsert: { [weak self, weak coordinator, weak originController] snippet in
                 guard let coordinator, let originController else { return false }
-                if originController.model.tabStore.activeTab?.id != scopedTabID {
-                    // The list was scoped to another tab; never insert into this one.
+                guard let origin, originController.model.tabStore.activeTab.map(SnippetOrigin.init) == origin else {
                     NSSound.beep()
                     self?.close()
                     return false
                 }
-                guard coordinator.insertSnippet(snippet, into: originController, expectingTab: scopedTabID) else {
+                guard coordinator.insertSnippet(snippet, into: originController, expecting: origin) else {
                     NSSound.beep()
                     return false
                 }

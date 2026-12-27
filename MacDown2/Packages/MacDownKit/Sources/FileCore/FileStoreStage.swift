@@ -12,6 +12,10 @@ final class FileStoreStage {
     private let digest: String
     private var receipt: stat
 
+    var fileObjectID: PhysicalFileIdentity.FileObjectID {
+        .init(volume: String(receipt.st_dev), file: String(receipt.st_ino))
+    }
+
     init(bytes: Data, at url: URL, directoryDescriptor: Int32? = nil) throws {
         self.url = url
         name = url.lastPathComponent

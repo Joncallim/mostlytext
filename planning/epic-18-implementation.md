@@ -20,6 +20,245 @@
 
 ---
 
+## Reopening a split after saving or reloading a file (MostlyText #12)
+
+**Owner summary.** When I quit at the end of a document, opening the same
+window should show the end. If I scroll away without moving the cursor,
+I should return to the place I was reading. This includes a document that
+has just changed on disk. Restoring a busy workspace must preserve my tab
+order and avoid interrupting a new document. This repair keeps native
+tabs and the present file and recovery rules. It adds no new preference.
+
+**Observed problem.** On [the 18-tab launch](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-7999467700)
+the saved cursor was correct but the visible lines moved from 187–203 to
+148–170. Comparing Preview to an already displaced editor misses this.
+The same guest also spent time selecting and resizing intermediate windows.
+These are separate observations. The startup sample does not prove a cause
+for the earlier automation failure.
+
+**Baseline and scope.** Main at `5a8ae5762c7ab73f63a62b515c8175f1cdf80a94`
+has the native session loader. The working dependency is the editor and
+session work through `de6bcdd0e324cbf696b5776b93081de61e75bff5` on #491.
+It already preserves the top source fragment across a live reload and
+stores Preview-only reading hints by recovery lifetime. The original
+replacement contract below covers neither early window geometry nor a
+second publication after a cold start. Use the app's existing session
+snapshot, the editor's own layout and the established Preview navigation
+direction. No additional authority to reopen a file, wait for a watcher,
+access a folder or publish recovery can come from a view hint.
+
+**First experiment.** Reopen the [same 1,773-byte mixed-ending fixture](downstream/evidence/document-save-2026-12-23/reflow.md)
+in the mounted session suite. Compare a settled source row and visible
+tail before and after the round trip, independently of the caret and the
+Preview pane. Include a reader away from the insertion, a short window
+following a tall one, a real native tab group and a second session save.
+Measure the initial requested and actual origins, editor width and
+height, layout completion and later replacement. Separate an early
+clamp from a changed wrap width or a later command. Keep the initial
+failure and decide which state to carry before changing production code.
+
+**Ownership and limits.** `WindowCoordinator` owns launch order,
+`WindowController` owns window lifetime and `EditorTextSystem` owns the
+attached clip view. Prefer a single bounded correction within those
+owners, using the current layout. A new gesture, explicit navigation,
+composition, replacement, newer session or closed window must supersede
+a stale correction. Preserve a deliberate scroll away from the selection.
+No repeating timers, forced caret reveal, global focus changes, fallback
+to untrusted file paths, new session format or dependency. If a position
+cannot be represented safely, keep the existing bounded fallback and
+revisit the design. Keep Preview-only, recovery, external-change and
+launch precedence rules in force. Any startup optimization must preserve
+the native tab strip, file monitoring, edit readiness and session snapshot
+of background documents.
+
+**Qualification.** Start with the named mounted regression in
+`SessionViewStateRoundTripTests`. Then cover split, editor only, Preview
+only, late input, reopen after disk changes, quit during restore, Welcome,
+tab order and a newer New or Open operation. Use the locked build and
+relevant suites from AGENTS.md. Recheck the ordinary optimized app in the
+disposable guest with the same window, ruler, sidebar and saved files.
+Measure restore work and responsiveness separately. Retain the first
+failed run and require independent review before merge. This engineering
+pass cannot substitute for the final signed external-change matrix or
+the repeated release suites under [Release Hardening](RELEASE_HARDENING.md).
+
+### Decision after the two-tab experiment
+
+The [original mounted failure](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-8000609484)
+had nine failed assertions. The editor initially clipped 4,425.03 points
+to 3,720 in Split. The final text container was 269 points wide instead
+of the initial 351. With identical settled viewport sizes, delaying the
+pixel request until after layout or repeating it after layout still
+failed five assertions each. Both returned the middle reader to offset
+665 instead of 702 in the source even though the clip was at 2,234
+points in both windows. TextKit estimates the height of text outside the
+visible region. An absolute pixel coordinate is not stable across mounts.
+
+An isolated diagnostic applied the measured source fragment and its local
+displacement after layout. It restored the three source locations, 1,449,
+702 and 1,449. All six remaining failures compared the old absolute pixel
+value, including its copy after saving again. The correct position at 702
+now needed 2,348.12 points. In editor only, the second pass hit the
+measured end of the shorter document frame. The regression must require
+the same visible source, local displacement within one point or the
+measured end clamp, the correct tail visibility, identical selection and
+bytes, and the *current* clip value in the next session. Retain the
+original nine failures and rerun this stronger source check before repair.
+
+* Store an optional editor hint in its own bounded key in the existing
+  reading preferences suite. Keep the main installation preferences,
+  session record and Preview-only hint unchanged. Reject invalid values.
+  Bind a hint to the tab, recovery lifetime, exact source digest, selection
+  and canonical pixel fallback. Do digest work away from the main thread.
+  Preserve matching deferred Welcome records. Revalidate the reread file.
+* Capture the current primary selection, raw offset and source fragment
+  together after recovery work and before the synchronous publication.
+  Publish hints only for a successful session. Losing all hints is safe.
+  Older sessions, changed content or a bad hint retain normal pixel
+  behavior. Never persist document text or a path in the reading suite.
+* Reuse the editor's bounded viewport correction on the live mount.
+  Cancel stale work on navigation, editing, composition or detachment.
+  Recheck ownership after asking TextKit for geometry. Constrain to the
+  current clip and fragment. Hold intermediate editor scroll reports
+  until the correction has settled and explicitly notify the existing
+  Preview alignment owner. Preserve newer gestures in either pane.
+* Qualify the fallback, key limits, mid-save scroll, changed recovery
+  content, input races and the original mixed source. Review startup
+  efficiency independently after correctness. No change to admission or
+  the signed-candidate gates.
+
+### Restoring the selected window without presenting every tab
+
+The first ordinary 18-tab session showed intermediate documents, then
+a spinning cursor. With the reading repair at `a0ee6d21`, relaunch
+restored both the last line and a separate location away from the
+insertion, but still presented Untitled and Maple before Ruler. In
+the 9-second guest sample, 428 of the main-thread samples in the
+grouping loop were constructing windows and 351 were attaching them.
+Of the latter, 287 included resizing inactive windows. These are stack
+counts, neither elapsed times nor evidence about UI automation startup.
+
+The launch owner should present the saved document once. Check this
+with a native group and a record of which document windows actually
+became key. Preserve the order of controllers and native tabs even
+when the selected item is in the middle. Visit a background tab and
+check its actual editor, selection, scroll, watched file and second
+publication. Retain the current foreground window when a newer New
+request already owns input. Keep recovery admission, Welcome's per-file
+reread, single-document launch and explicit open separate.
+
+Start by grouping without showing siblings. Recheck the ordinary
+18-document fixture. If constructing and resizing the unused SwiftUI
+views still blocks launch, delay only those views. Keep native windows,
+models, editor systems, recovery and monitoring ready synchronously.
+Window lifetime owns presentation, including selection by a native
+tab, showing a non-key window and closing before a view appears.
+No placeholder may accept input in place of the document. Prefer
+delaying presentation only to the end of grouping or until first
+visibility. Check off-screen controls before any broader change.
+A session without a source anchor must retain its clamped fallback.
+Never infer the reader's position from the insertion alone.
+
+### Decision after separating native selection
+
+In the four-tab mounted control all four windows took keyboard focus
+before the saved tab became key again. With the selection repair only
+the saved window became key on all three paths. In the ordinary 18-tab
+Release app the selected document was the first one presented, but
+there was still a long wait before its source position appeared. The
+new 9-second sample contained 675 main-thread samples in restore. Of
+those, 447 were in controller construction and 215 in attaching siblings.
+The construction stacks include 298 samples under the AppKit window
+factory that installs the content controller.
+
+For this multi-document launch path only, delay installing the inactive
+windows' SwiftUI content. Prepare it before the window becomes key or
+main, or when the window becomes visible by another route. Discard
+unpresented content on close. Preserve native frame size and keep the
+actual editor, file, selection, pin, dirty state, watcher and session
+writer attached to the document even if its view never appears. Verify
+a real atomic edit to an unseen sibling, publication before visiting it,
+the first selection and close without presentation. Do not extend the
+delay to New, Open, the selected document or the separate Welcome
+refresh. Recheck that a newer writer keeps keyboard focus.
+
+### What the first presentation owns
+
+A reader can leave an old tab untouched until after a formatter writes
+to it. In a 12,000-row test both unchanged and replaced documents
+restored near 50,000 points instead of 100,000. The clip at mount still
+has a placeholder height. Carry a valid pixel-only request through the
+same attachment, cancellation and selection checks as a paragraph. Use
+the current, possibly clamped, selection after replacement. Clamp to the
+measured range and never infer a paragraph from an old pixel offset.
+A later wheel, selection, marked edit or replacement wins.
+
+In the private 18-tab app the selected middle tab opened at the saved
+720-point width. Resizing it and quitting lost the change. Give the
+selected window first opportunity to use AppKit's shared frame name.
+Keep registration, tab order and the returned first document in file
+order. A newer window must keep its own claim. Preserve the component
+test ban on reading or writing AppKit's frame preferences. Verify a real
+resize and a second launch in the disposable profile.
+
+First display must expose the same sidebar action as the original
+window. SwiftUI supplied its own extra action when attaching the
+controller later. Keep the existing labelled action and suppress the
+automatic one using the system toolbar API. Check selection by the
+native group, typed replacement and undo, a close before display and
+separate presentation without focus. A plain AppKit control shows that
+ordering a newly detached tab can make it key. Do not force a different
+focus policy in the app.
+
+### Finishing a resize and changing panes during first layout
+
+Choosing the selected controller first did not make AppKit persist the
+reader's next resize. In the ordinary Release app, the native group
+reopened at 720 points again after a drag to about 860. Save the shared
+frame once at the end of a live resize of the key document in the group
+that owns that name. Keep the isolation guard, skip full screen and never
+write from a hidden tab, an automatic grouping resize or a closing window.
+Test a repeated real drag, switch tabs and launch again. Avoid a new
+preference or an observer on every layout change.
+
+A temporary switch to Preview can happen before the first frame pass.
+Keep the valid request with its document across that transition and
+check the current view again after reading the clip. Do not carry an old
+view's callbacks across the change. Explicit navigation or a newer
+revision must still win. A clean external reload during attachment should
+take its starting point from the active request in preference to the
+provisional clip. Retain the current clamping and revision checks.
+Test both transitions, a remount during teardown, and a scroll that
+should override the old request.
+
+**Revised after tracing the ordinary group.** The explicit end-of-resize
+attempt also failed. The key window changed from 720 to 859 points.
+At both boundaries zero of 18 windows held the shared autosave name.
+The installed AppKit NSWindowController.h documents that assigning its
+window at initialization applies the controller's own name to that
+window. Register the name *after* the controller receives its window.
+Remove the extra resize delegate and retest normal AppKit saving,
+including the case where a sibling becomes active. Keep the existing
+isolation exclusion. The private tracing code stays outside the branch.
+
+The first clean replacement can itself be superseded before any layout
+finishes. Exercise several successive revisions without yielding and
+check that a newer user action between them can override the pending
+position. Preserve the current request only while its selection and
+revision still match.
+
+**Selected tab and other tabs.** With registration moved, the selected
+window saved a resize to 723 points and reopened at 723. Resizing a
+sibling after switching to it still reopened at 723. AppKit manages
+the named window. For an active sibling, keep just the missing handoff
+at the end of a real resize. Use the same name only if a different
+window in this group still owns it. Leave independent windows, hidden
+siblings and the named window's own autosave alone.
+
+The selected tab and sibling rule above supersedes the two earlier
+experiments. Both resize directions, tab restoration and the interrupted
+handoffs are covered in the [guest results](downstream/evidence/session-reopen-2026-12-23/README.md).
+
 ## Active composition during external changes (MostlyText #12 and #19)
 
 The live baseline `ff83bd2a` and the combined editor branches share the affected controller, monitor and binding.

@@ -25,12 +25,14 @@ public extension ScrollSyncController {
     }
 
     func consumeHeadingJump() -> PreviewHeadingScrollTarget? {
+        let request = headingJumpID
         let pending = pendingHeadingJump
         pendingHeadingJump = nil
         headingJumpID = nil
         guard let pending, pending.validate(), let block = blockTarget(forLine: pending.line) else { return nil }
         jumpSettleDeadline = now() + Self.jumpSettleWindow
         lastVisibleSourceLine = pending.line
+        acceptedHeadingID = request
         lastPreviewLocalOffset = nil
         lastPreviewDrivenBlockIndex = nil
         lastEditorDrivenBlockIndex = block.blockIndex

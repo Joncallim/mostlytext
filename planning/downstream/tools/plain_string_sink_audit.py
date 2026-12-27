@@ -59,8 +59,8 @@ def scan(repo: Path) -> tuple[list[dict], dict[str, str], int]:
             for kind, pattern in SINKS:
                 if kind == "replace_error" and not relative.endswith("TextSearch/WorkspaceReplaceEngine.swift"):
                     continue
-                if kind == "workspace_save_name" and not relative.endswith("Workspace/WorkspaceModel+Saving.swift"):
-                    continue
+                # defaultSaveAsName is a method-level match. Keep tracking it
+                # when its extension moves to another production file.
                 if kind == "theme_export_name" and not relative.endswith("MacDown2/ThemeExportDocument.swift"):
                     continue
                 match = pattern.search(line)

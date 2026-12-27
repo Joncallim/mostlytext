@@ -17,12 +17,12 @@ struct PreviewAuthorityPublicationTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let sourceURL = folder.appendingPathComponent("source.md")
         try Data("source".utf8).write(to: sourceURL)
-        let document = FileDocument(fileURL: sourceURL, text: "source")
         let suiteName = "preview-authority-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
         let coordinator = WindowCoordinator(
             sessionStore: WorkspaceSessionStore(fileURL: folder.appendingPathComponent("session.json")),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
@@ -31,12 +31,9 @@ struct PreviewAuthorityPublicationTests {
             workspaceStateStore: WorkspaceStateStore(defaults: defaults)
         )
         let model = coordinator.makeWindowModel()
+        let document = FileDocument(fileURL: sourceURL, text: "source", recoveryBuffer: coordinator.recoveryBuffer)
         model.tabStore.newTab(document: document)
-        let controller = WindowController(
-            model: model, coordinator: coordinator,
-            themeController: coordinator.themeController,
-            grammarRegistry: coordinator.grammarRegistry, fileTreePreferences: preferences
-        )
+        let controller = coordinator.makeWindowController(model: model)
         coordinator.controllers = [controller]
         defer {
             coordinator.removeController(controller)
@@ -59,7 +56,10 @@ struct PreviewAuthorityPublicationTests {
                 && markdown.acquireUse() == nil && html.acquireUse() == nil
         }
 
-        let replacement = FileDocument(fileURL: folder.appendingPathComponent("saved-as.md"), text: "source")
+        let replacement = FileDocument(
+            fileURL: folder.appendingPathComponent("saved-as.md"), text: "source",
+            recoveryBuffer: coordinator.recoveryBuffer
+        )
         model.tabStore.updateActiveDocument { _ in replacement }
 
         #expect(didCheckBeforePublication)

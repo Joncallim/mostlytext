@@ -10,6 +10,17 @@ public enum DestinationBaseline: Sendable, Equatable {
     case absent
     /// The destination existed with exactly this content/identity.
     case revision(FileRevision)
+    /// An ordinary Save As keeps the panel's parent and name through staging.
+    /// A nil revision requires exclusive creation.
+    case authorized(SaveAsDestination, revision: FileRevision?)
+
+    package var priorRevision: FileRevision? {
+        switch self {
+        case let .revision(revision): revision
+        case let .authorized(_, revision): revision
+        case .absent: nil
+        }
+    }
 }
 
 public extension FileStore {
@@ -88,17 +99,32 @@ extension FileStore {
         }
     }
 
+    struct PublicationBaseline {
+        let revision: FileRevision?
+        let requiresAbsence: Bool
+        let authorization: SaveAsDestination?
+    }
+
     /// Folds the two ways a caller can express a destination expectation into
     /// one revision to match and whether the destination must not exist.
     static func resolveBaseline(
         _ expectedRevision: FileRevision?,
         _ baseline: DestinationBaseline?
-    ) -> (FileRevision?, Bool) {
+    ) -> PublicationBaseline {
         assert(expectedRevision == nil || baseline == nil, "pass one baseline, not both")
         switch baseline {
-        case let .revision(revision): return (revision, false)
-        case .absent: return (nil, true)
-        case nil: return (expectedRevision, false)
+        case let .revision(revision): return PublicationBaseline(
+                revision: revision,
+                requiresAbsence: false,
+                authorization: nil
+            )
+        case .absent: return PublicationBaseline(revision: nil, requiresAbsence: true, authorization: nil)
+        case let .authorized(choice, revision): return PublicationBaseline(
+                revision: revision,
+                requiresAbsence: revision == nil,
+                authorization: choice
+            )
+        case nil: return PublicationBaseline(revision: expectedRevision, requiresAbsence: false, authorization: nil)
         }
     }
 

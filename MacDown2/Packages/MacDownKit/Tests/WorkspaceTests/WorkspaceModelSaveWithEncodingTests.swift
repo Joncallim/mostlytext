@@ -8,11 +8,15 @@ import Testing
 @MainActor
 @Suite("WorkspaceModel save with encoding")
 struct WorkspaceModelSaveWithEncodingTests {
+    private let storage = WorkspaceTestStorage()
+
     private let latin1 = FileEncodingMetadata(encoding: .isoLatin1, bom: .none)
 
     private func model(url: URL, text: String, edited: String) -> WorkspaceModel {
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
-        tabStore.newTab(document: FileDocument(fileURL: url, text: text).updatingText(edited))
+        let tabStore = storage.makeTabStore()
+        tabStore
+            .newTab(document: FileDocument(fileURL: url, text: text, recoveryBuffer: storage.buffer)
+                .updatingText(edited))
         return WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore())
     }
 
@@ -66,7 +70,7 @@ struct WorkspaceModelSaveWithEncodingTests {
     }
 
     @Test func aDocumentWithoutABackingFileReportsARequiredDestination() async {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         model.newDocument()
         model.tabStore.updateActiveDocument { $0.updatingText("hello") }
 
@@ -81,8 +85,8 @@ struct WorkspaceModelSaveWithEncodingTests {
         defer { cleanup(directory) }
         let url = directory.appendingPathComponent("touched.txt")
         try "café".write(to: url, atomically: true, encoding: .utf8)
-        let loaded = try FileDocument(fileURL: url, text: "").load()
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        let loaded = try FileDocument(fileURL: url, text: "", recoveryBuffer: storage.buffer).load()
+        let tabStore = storage.makeTabStore()
         tabStore.newTab(document: loaded)
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore())
         // Same bytes, new file object: a backup/sync tool touching the file.
@@ -98,8 +102,8 @@ struct WorkspaceModelSaveWithEncodingTests {
 
     @Test func aLaterEditAdoptsTheSavedEncodingWithoutLosingTheEdit() {
         let url = URL(fileURLWithPath: "/tmp/epic22/adopt.txt")
-        let base = FileDocument(fileURL: url, text: "a")
-        let saved = FileDocument(fileURL: url, text: "a", encoding: latin1)
+        let base = FileDocument(fileURL: url, text: "a", recoveryBuffer: storage.buffer)
+        let saved = FileDocument(fileURL: url, text: "a", encoding: latin1, recoveryBuffer: storage.buffer)
         let merged = base.updatingText("ab").adoptingSavedBaseline(from: saved)
 
         #expect(merged.encoding == latin1)
@@ -112,7 +116,7 @@ struct WorkspaceModelSaveWithEncodingTests {
         defer { cleanup(directory) }
         let url = directory.appendingPathComponent("keep.txt")
         try "kept".write(to: url, atomically: true, encoding: .utf8)
-        let document = FileDocument(fileURL: url, text: "kept").updatingText("kept 😀")
+        let document = FileDocument(fileURL: url, text: "kept", recoveryBuffer: storage.buffer).updatingText("kept 😀")
 
         #expect(throws: FileStoreError.self) {
             try document.saving(expectedRevision: nil, encodingOverride: latin1)

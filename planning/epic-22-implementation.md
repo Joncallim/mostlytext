@@ -1,5 +1,63 @@
 # EPIC-22 implementation architecture: Editor essentials (power-text workflows before macOS 1.0)
 
+## 24 December · Which selection survives a document action?
+
+A person can add a second selection below the first and make it primary.
+Find, In Selection, Format JSON and a reload should agree about which
+selection that is. A new document should also keep its own editor through
+first save, composition and closing. A JSON Outline action while Preview
+Only is active should select its destination when the editor reappears.
+
+### Contract for the integrated review
+
+Main at `e7040b45` and the pending editor work at `216b5461` use a single
+active document per window. A new window can precede its tab while recovery
+is being prepared. AppKit orders disjoint ranges by location. Only the
+editor selection set knows which range is primary. These two differences
+matter at the existing integration points.
+
+* The external-file controller must look up the editor for the tab owned
+  by its window, including an initially empty window. Explicit bindings
+  in isolated tests remain exact. Keep the lifecycle, URL, composition,
+  closed-window and revision guards. A missing editor never borrows a
+  different window's editor.
+* The viewport snapshot and whole-document formatting retain the live
+  primary range. Continue to collapse multiple selections on replacing
+  document contents and clamp the surviving range. Never revive stale
+  secondary ranges. Preserve pending scroll ownership and undo policy.
+* Use the primary for both the Find opening anchor and a fresh selection
+  scope. A later search still uses the retained scope and exact revision.
+  Keep marked input and a lost selection protected.
+* Resolve a JSON Outline jump against the exact current document and
+  analysis. Keep visible-editor behavior. A hidden editor may retain a
+  validated selection using the existing Markdown route. Never expose
+  hidden UI, change focus, or mutate a stale document or marked input.
+
+Exercise these boundaries first on the unchanged product with two disjoint
+native ranges, growth and shrink, a delayed new tab and window, and exact
+and canonically different JSON. Repeat the failing cases, existing lifecycle
+and input tests and required integration checks after the repair. Keep
+first failures, ordinary production execution and final signed evidence
+separate. No new persistent state or access grants are needed.
+
+### Adjacent ranges and large selections
+
+A match ending exactly where the next selected match starts does not
+contain its neighbor. Select All Occurrences should keep an exact starting
+range when one exists. A caret touching the trailing boundary of a word
+still uses the existing word resolver.
+
+Line commands group overlapping and consecutive lines. In the optimized
+grouping step alone, consecutive single-character matches on 10,000,
+20,000, 40,000 and 100,000 lines took 8.54, 42.33, 119.33 and 609.36 ms
+respectively (median of three, unchanged source at `beef7ec9`). Each
+addition copied the accumulated array. Keep the current stable ordering,
+group boundaries and member identities. Extend each run in place. Compare
+all member indices and line bounds for a contiguous block and disjoint
+blocks and use the same standalone Release measurement after the fix.
+This checks the grouping operation, excluding selection creation, text
+replacement, layout and rendering.
+
 > **22 December 2026** · The [owner amendment](RELEASE_HARDENING.md)
 > moves only the large-file 50 ms edit-to-visible-highlighting target to
 > 1.0.1. Keep measuring this path for 1.0. The 100-caret budget is separate.
@@ -48,6 +106,32 @@
 > Baseline: `master` at commit `95e4f6005f7f0a998b6c03377a17d92b8c1fcef7` (2026-09-21), immediately after EPIC-16's interim localisation baseline (PR #111) and the owner's "Plan final pre-release debt closure and E23" / "Complete carried-forward debt audit" planning commits. Epic issue: [#112](https://github.com/Joncallim/macdown_2/issues/112).
 
 ## 1. Owner summary
+
+### 22 December 2026 · Review ownership and exact edits
+
+At `3134dad2` a delayed Replace confirmation could consume the latest
+folder's plans. A real two-root model regression wrote the second file and
+cleared its new review. The search model now issues a single-use confirmation
+with the reviewed plans and physical root authority. An old action cannot
+run or dismiss a later review. Hide, cancel, changes to the selected files,
+replacement or search, a refresh, root retirement and window close revoke
+the review. The existing engine still checks revisions and unsaved files
+before writing and stops cancelled runs at file boundaries.
+
+The JSON command captures the current window and editor synchronously.
+A queued action previously resolved its target after the event. On return,
+check the document and recovery lifetime, editor object, exact text,
+revisions and marked text before applying the result. JSON sorting and
+HTML Source must distinguish visually equivalent Unicode spellings.
+For LF and CRLF inputs the formatter produced different bytes that the two
+old equality checks skipped.
+
+The focused regressions cover retained actions, refresh and close, delayed
+formatting, selection, exact binding publication through undo and redo, and
+the mounted source pane. The previous timing and release-evidence limits
+remain. Check the actual dialog in an installed build before completing the
+native journey.
+
 
 **What changes for the user?** MacDown 2 currently opens, edits, previews, exports and searches (via the stock macOS Find bar) Markdown and a dozen other text formats, but it is missing the everyday power-text-editor primitives that make CotEditor, BBEdit, Sublime Text and VS Code reach-for tools: multiple cursors, a line-number gutter, a real status bar, Cmd-P fuzzy file navigation, project-wide search/replace, and small but disproportionately useful commands like Duplicate Line, Sort Lines and Toggle Comment. After this epic, choosing MacDown 2 over those apps for ordinary text work should not mean giving up a basic editing habit.
 
@@ -680,6 +764,18 @@ Find/Replace today is 100% stock `NSTextFinder`: `EditorFind.swift` is a thin, c
 
 Exact per-file organization and the precise adversarial/performance test corpus for each (§17's own line: search adversarial corpus; literal-search-in-10MB performance budget) are fixed at the point each of 5a/5b/5c actually begins, matching this epic's own "detailed contract fixed when the slice starts" convention — not pre-committed here. Slice 5a begins next.
 
+#### Find and Replace controls on a narrow pane — 23 December 2026
+
+The ordinary Release [Find check](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-7986335888) exposed empty space where the four options should be. The regular expression control responded to hover and click. Its title appeared only after activation. The fixed-width fields and single row of actions also put the query text and Close button outside a split editor. This is a visibility and layout defect in the inline Find bar. It affects all four options and users of localized Find and Replace.
+
+A second ordinary check at the minimum 400 × 300 window with a visible sidebar and a 15% split left about 20 points of editor width. Wrapping individual controls inside that pane still hid both fields. The title and file type wrapped to a column of letters.
+
+Dock Find immediately above the split inside the active document. Show it only while the editor is visible. Preserve the same tab, field, editor and Preview identities when resizing. Use one line for the document header and bound the total height of Find, with vertical scrolling for overflow. Keep the source and its selection visible. The guest allowed less height than the initial window size constraint. Have the document itself reserve 164 points for the source and Preview area, including room for at least the query row above 100 points of editing space. Scroll the controls if the wrapped rows exceed that budget. The observer and commands stay with their current document and use the same lifetime checks. Use the existing option bindings, system button-style toggles with readable labels in both states, and the existing localized full descriptions for accessibility. Size each row from the available document width and its actual controls. Wrap actions as space shrinks. Keep a single instance of each field so a size or match-count change does not replace the first responder. Keep the status and errors legible without obscuring the buttons. Preserve the requested split, model, timeout, search domain, replacement authorization and undo behavior.
+
+The first docked version restored the height of the editor, but at the narrowest split the ruler occupied its entire width. A multi-step drag also ended away from the pointer. The divider measured translation in its own moving coordinate space. Fit the displayed split to the available document area, reserving 96 points per pane where possible for the ruler, text insets and a short run of text. Respect the original fraction whenever both panes fit. Resizing alone must never write a new fraction. Measure actual divider movement in a stable coordinate space from the displayed position. Keep the sidebar, Preview Only and editor-only behavior and existing split persistence limits. On the first width correction a vertical drag at the left limit changed the preferred fraction on re-expansion. Keep intermediate geometry in the drag gesture. Save only a changed final position, measured from the displayed divider and bounded by both minimum widths. An aborted drag, a return to the start and a push against a fixed edge preserve the existing preference, including an inherited default. Test both extremes, a normal width, exact divider accounting, resizing with a live query and the same multi-step drag.
+
+Test the real controls with the options off, and measure the hosted bar at wide and narrow widths. Mount a 15% split in the remaining document area of a minimum window and require both an editable query and a visible source row. In the ordinary app, verify the actual match text, all four toggle states, disabled replacement on timeout, query supersession, layout changes and localizations. Repeat the mounted search and folder navigation suites. A layout rollback must leave document and search state formats unchanged.
+
 ### 6.15 Workspace index + Quick Open + recents (Slice 6) — design pass, baseline and contract, decided before implementation
 
 **Baseline, verified against live master (`fdbb783e`, immediately after Slice 5 closed) before writing this design pass — and correcting this section's own stale framing before acting on it:** §17's Slice 6 goal line still reads "`WorkspaceFileIndex` real implementation," inherited unedited from before Slice 1 began. That work already shipped, in Slice 1 (PR #123), not as the "empty shape" Slice 1's own goal line originally described: `WorkspaceFileIndex` (`TextSearch` package) is today a fully working `actor` with a real `state` machine (`.empty`/`.building`/`.ready(count:)`/`.failed`), a generation-counter-guarded `rebuild(root:excluding:) async` running a recursive `Task.detached` walk, a pure in-memory `query(_:limit:) -> [IndexedPath]` scored via `FuzzyPathScore`, and its own `DirectoryWalker` with a `visited: Set<PhysicalFileIdentity.FileObjectID>` symlink-loop guard — already covering recursive indexing, default-directory exclusion, hidden-file exclusion, fuzzy ranking, symlink-loop non-hang, and symlinked-directory traversal correctness in `WorkspaceFileIndexTests.swift`'s existing 9 tests. `FuzzyPathScore.score(query:path:basename:)` (also Slice 1) is likewise already fully implemented and tested (exact > prefix > fuzzy-subsequence ordering, contiguous-run and early-match-position rewards, case/diacritic folding) — genuinely a novel-but-solved algorithm already proven, not something this slice invents. As with `TextSearchEngine.matches` before Slice 5, both are currently unused-by-the-app capability: `FuzzyPathScore` has exactly one call site anywhere (`WorkspaceFileIndex.query` itself) and `WorkspaceFileIndex` has zero references anywhere in the app target. **This slice's real remaining work is wiring already-solved engines to real UI and real workspace state, plus the one genuinely missing piece of engine-side evidence (the 100k-path performance budget) — not building a search/scoring engine from scratch the way Slice 5 had to.**
@@ -785,6 +881,26 @@ request and lexical/access roots, checks them before and after the index
 await, and supplies the same guard to the document-open path's later awaits.
 This closes the source-level stale-row opening path without changing index
 refresh policy, filesystem symlink handling or installed-app acceptance.
+
+#### F18/F19 Quick Open while the folder changes — 23 December 2026
+
+On `5a8ae576`, the controller publishes a finished index walk to Folder Search. An existing Quick Open panel reads only on appearance, query edit or rejection. The actor correctly refuses an obsolete row, but a nested rename can leave that file on screen indefinitely. The view also resolves a click by position alone, and a rejected open can leave keyboard input outside the field. The isolated Release run reproduced both stale additions and stale removals.
+
+- Reuse the existing coalesced walk and its root, request and latest-build checks. On a settled ready or failed publication, notify only the originating window’s current panel. A refresh repeats the current query against the index actor. No new watcher, polling, synchronous disk read, bookmark lookup or new lifetime owner is needed. Root replacement and closure still dismiss the panel.
+- Keep the selection on the same indexed path across passive reordering. A different row taking its slot must not inherit Return. Allow a new explicit selection or a changed query. Bind clicks to the rendered path and query/publication token. Pending, rejected and superseded actions must not open another row. Leave the query editable after refusal, preserve composition, and keep the existing index and document admission checks.
+- Prove failure before the fix on the mounted panel with a controlled index, then exercise empty, unavailable, recovered and reordered results, delayed actions, root changes and teardown. Check external edits and keyboard and pointer actions in the ordinary Release app. The packaged signed run remains separate. To roll back, revert this controller-to-panel notification and the corresponding view/model changes together. No data migration or new permission is involved.
+
+#### F19 selection in a collapsed directory — 23 December 2026
+
+The first Release check of this change opened the intended nested file with the right tab, workspace and lexical URL. Its parent directory stayed collapsed. Expanding it by hand lost the selection, for both a regular subdirectory and a link to a sibling folder. The earlier top-level document test does not cover this. In the integrated document code (`b51a4369`), assigning a path to a fresh or reused tree does not load its ancestors. The first rebuild drops any selection absent from its current rows.
+
+For explicit workspace navigation, use the existing file tree’s scoped reveal only after document choice, when a nested node is missing. Keep the tree’s filters, root access and directory watchers. Leave the sidebar visibility and section preferences alone. A hidden or unavailable row need not become visible and must not gain a new action. The document still has to pass the existing admission test. Before publishing a new tab or focusing an existing one, recheck caller, window and destination identity after asynchronous work. Never assign a selection in a replacement workspace. No changes to indexing, path permissions or persisted state.
+
+A bounded Foundation control also showed that URL equality misses a root without its directory marker and then visits the filesystem root repeatedly. Walk at most the number of intermediate path components under the validated root. Recheck reveal authority before entering each directory and when selecting. An expired request must not start another read or watcher.
+
+Review exposed two more cases on `98d4d2e6`. A completed listing can still start a watcher if the user changes their selection during that read. A directory that stopped being watched can retain its old listing and miss a newly added file. Separate a filtered or missing row from a request superseded by another selection. Only the former may let an otherwise valid document continue to open. Apply the same request and reload-token checks to publishing the directory contents and starting its watcher. Do not undo an independent user expansion. When reopening an unwatched directory read its contents again, and refresh a loaded ancestor only when the next entry is missing from the listing. Reuse the existing directory reader, tree diff and watcher owner. Retain the held-read test with a newer explicit expansion as the positive control and also cover rejection with no replacement expansion.
+
+Exercise new and reused tabs under a direct and linked directory, a stale request and normal root changes. Recheck the selected row after a refresh, then repeat the installed interaction in the ordinary Release build. Preserve the earlier failure. Revert the destination reveal with its call sites if necessary.
 
 ### 6.16 Folder search + safe replace (Slice 7) — design pass, baseline and contract, decided before implementation
 
@@ -1216,6 +1332,16 @@ Three Opus reviewers (editor, lifecycle, Markdown/export) re-audited master afte
 
 **Still queued (P3):** carried from pass 7 (see above) plus: `PreviewContributionAdmission` and `FencedCodeBlockScanner` treat U+2028 as a line break where cmark does not (shifts only where Preview math / export placement lands); `HTMLEscaping`-adjacent TOC escaping is per `Character` (formatting only, sanitised downstream).
 
+### Save As must deliver the requested format to the editor
+
+A user saving plain text as `Mixed.json` needs a JSON file in the same tab. On macOS 26, the ordinary Release app instead created `Mixed.json.txt` and stayed in Plain Text. The format-change tests enter after the user chooses a URL, so they could pass even when the panel made the change impossible.
+
+**Scope.** At `5a8ae5762c7ab73f63a62b515c8175f1cdf80a94` the document Save As panel supplies only the source type. Keep that type first for a name without an extension. Also offer the types of the editor's registered formats and their filename extensions, without duplicates. Use [AppKit's type list](https://developer.apple.com/documentation/appkit/nssavepanel/allowedcontenttypes) and leave authorization of the final name and replacement prompts with the system. Do not change the selected URL after the dialog returns. Unrestricted file types, automatic text conversion, the Open panel and the separate HTML/PDF export panels are out of scope.
+
+**Names with two extensions.** The first fix still left a source named `Mixed.json.md` showing as `Mixed.json`. The same dialog added `.md` to the requested JSON name again. Configure [extension visibility](https://developer.apple.com/documentation/appkit/nssavepanel/isextensionhidden) on this panel before providing the suggested name. The user must be able to see the complete suffix even if a previous panel hid it. Leave Finder preferences alone. Exercise a hidden panel in the regression and repeat the original two-suffix journey in the guest.
+
+**Ownership and checks.** Keep the explicit window, document and admission checks, off-main destination baseline and conditional publication. The existing document format lookup owns the parser switch. First expose the production panel configuration without changing it, then test that a plain text save accepts a JSON or Markdown name, keeps the source default and stays restricted. Exercise the mounted parser paths and the real sheet. Check exact names and bytes, stable tab identity, immediate analysis with no further edits, default extension, cancellation and overwrite protection. Preserve the first failed attempt. A panel regression can be reverted without changing the document model or any persistence format.
+
 ## 18. Definition of Done and residual risk
 
 Per `EPIC_STANDARD.md` §4, plus the epic issue's own acceptance criteria (both the original ~19-item list and the "Additional acceptance criteria" from the 2026-09-21 inherited-debt amendment) — not restated verbatim here to avoid drift between two copies; this document's binding completion gate is: **every checkbox in the epic issue is either checked with linked evidence, or explicitly, individually dispositioned (FIXED/PROVED/REJECTED-FOR-1.0) in `RELEASE_EVIDENCE.md`, before E22 is considered release-complete for the #115 gate.**
@@ -1413,3 +1539,758 @@ Per `EPIC_STANDARD.md` §4, plus the epic issue's own acceptance criteria (both 
 - 2026-09-29: **Slice 9e implemented (native snippets).** See the Slice 9 status block.
 - 2026-10-01: **Slice 10b implemented (line-ending fidelity for Return and replacement text).**
 - 2026-10-01: **Slice 9 complete (#179–#184); Slice 10a implemented (#174 metadata preservation).** Discovered while verifying: swiftformat rewrites `allSatisfy { $0.x }` to a key path, which `#expect` cannot compile as non-throwing — use `filter { !$0.x }.isEmpty` in tests. A CI-only 164 s stall in `WindowCoordinatorPaletteOriginTargetingTests` passed on re-run (known main-actor-stall flake).
+## Folder search in the sidebar — completing the search and review path
+
+Baseline 22 December 2026. The sidebar always searched with default options,
+showed one count per file and opened only its first match. This completes
+§6.16 using the existing workspace index, TextSearch engine, FileCore
+authority and document-open path. It depends on the single-use replacement
+review in PR #480. It adds no plug-in, persistence or network access.
+
+* Keep literal, case-insensitive, visible files as the default. Capture the
+  query, case, word and regex switches plus include/exclude globs and hidden
+  opt-in with one search generation. Any change retires its predecessor
+  and its pending replacement confirmation. Replacement text stays literal.
+  Exclusions win. Do not follow a new link under a previously indexed
+  directory to collect excerpts. Read through the selected directory
+  descriptor and check revision and byte budget on the opened file.
+* Bound glob matching without recursive wildcard backtracking. Keep the
+  file size and result limits, add a per-file limit and report truncation
+  explicitly. An incomplete search cannot authorize Replace. Compute rows
+  on the search actor in one forward pass over each matched snapshot.
+  Count CRLF as one terminator and use one-based grapheme columns as in
+  Go to Line. Keep a bounded excerpt per hit and no retained file bodies.
+* The file button still opens its first match. The hit buttons select their
+  exact UTF-16 ranges using the existing origin, root and generation checks.
+  Keep generation-bound file-level replacement preview, include/exclude
+  and conditional writes. Never interpret the context text as markup.
+  Keep long results paged. Localize controls and accessible labels in the
+  existing app catalog with review flags for translations.
+* Verify real temporary directories, changed roots, symlinks, byte and
+  match limits, skipped files, excluded paths, Unicode and mixed newlines,
+  cancellation and late callbacks, regex errors, targeted selection and
+  stale review refusal. A successful model run does not sign off Finder,
+  VoiceOver, language review or the signed application.
+
+### Search verification and boundary review
+
+The total remains 5,000 hits. A single file contributes at most 1,000
+and search continues through later files while capacity remains. Both
+caps report incomplete results. Each page shows at most five matches
+per file. Each excerpt retains at most 96 UTF-16 units. Patterns use
+the existing `*` and `**` grammar with comma separation and canonical
+Unicode equivalence. A field containing only separators selects no
+files. A blank include field keeps all otherwise eligible files.
+
+An independent check reproduced two cases where identical bytes in a
+different file were accepted and a cancelled last read looked complete.
+The replacement decision now requires the reviewed identity, timestamp,
+size and hash. The range-bounds fixture previously supplied the first
+file's revision for its second file. It now gets the second file's actual
+revision, while preserving the invalid-range and continuation assertions.
+New folder access tests also failed for aliased and moved parents during
+iteration. Record the physical directory name and identity at indexing,
+require both before and after descriptor reads and check the retained
+root itself. An intentionally indexed directory link stays searchable.
+A moved target or a new link to a moved directory needs a fresh index.
+Replacement never follows links under the selected root.
+
+A second review checked Unicode positions and wildcard equivalence.
+The controls caught a missed exclusion between composed and decomposed
+filenames and excerpts that could omit a matched combining mark. Keep
+file names and source text untouched when matching equivalent spellings.
+Result validation now checks a generation-local array position instead
+of scanning all earlier rows for each button. Model measurements do not
+establish sidebar interaction latency or final layout acceptance.
+
+### Keeping Find responsive on long documents
+
+Searching in a 10 MB document should leave the editor available while a
+query runs. Repeated queries should never apply an earlier result to a
+different document, selection, search term or visit to the Find bar.
+
+The production Release matcher missed the 200 ms budget on two of four
+case-insensitive searches for a frequent letter in the Unicode fixture.
+The model took 235–247 ms through publication and main-actor samples
+paused for 42–44 ms. A separate test of the equivalent literal search
+using Core Foundation's UTF-16 ranges took 171–175 ms. These measurements
+exclude AppKit layout and paint.
+
+* Keep the existing text search engine, options, whole-word boundaries
+  and regex timeout. Reuse the bridged strings for literal ranges. Match
+  against Foundation's literal string searches, including case folding,
+  combining characters, CRLF and surrogate pairs. Cancel at entry and
+  while enumerating. Never publish a partial answer as complete.
+* Reserve the editor's search generation before scheduling background
+  work. Determine line endings off the main actor. Pick the nearest
+  result by binary search when publishing to the current generation.
+* Keep one immutable copy-on-write snapshot for the current search and
+  use the existing exact string comparison shared with file operations.
+  Avoid repeated full-document hash passes during view updates. Release
+  the snapshot and revoke pending work on dismissal or tab eviction.
+  Preserve query, options and navigation anchor without retaining the hits.
+* Validate live text, composition and selection scope before revealing
+  any match or assigning multiple selections. Keep the existing last
+  check at replacement. Search must never rewrite source for matching.
+* Exercise the ordinary Release engine and model, Unicode and duplicate
+  matches, replacement, cancellation, stale results and controlled
+  close/reopening. Test mounted navigation separately. The search target
+  is independent of the deferred syntax color measurement.
+
+
+Independent review found additional stale selections and status during
+Find refresh. Keep the exact query observable even when Swift considers
+its spellings equivalent. Only an explicit activation or scope toggle can
+sample a selection. Retain the scope across a view remount and fail closed
+after hidden document replacement. A late answer may still highlight valid
+ranges, but moving the editor selection invalidates its right to reveal.
+Keep marked text out of replacement and never use it to refresh a refused
+command. Clear pending presentation, share the immutable match list with
+drawing and start at the first visible hit. Draw only committed content.
+
+### Search measurements on 22 December 2026
+
+The ordinary Release search changes in `d5934db7a737774fc058ce27972cbea1fa39becf`
+met the component budgets on an Apple M3 Pro with macOS 26.5.1 (25F80)
+and Xcode 26.6 (17F113). The comparison used the same host, locked packages,
+arm64, optimization, default search options and fixture code on
+`df0805f3c9c157785a4e9231e1e4b0390004b09d`. Link the Release objects for
+EditorCore, FileCore, JSONSupport and TextSearch into a Swift 6 command
+line driver built with `-O`. Use monotonic elapsed time.
+
+| Measurement | Earlier maximum | New maximum |
+| --- | ---: | ---: |
+| Literal query through all ranges off the main actor, 40 calls | 208.089 ms | 174.756 ms |
+| Find update through publishing the model, 9 calls | 252.305 ms | 197.529 ms |
+| Gap between main actor samples requested 1 ms apart | 46.412 ms | 2.144 ms |
+| Validate hits against an independent equal text copy | 20.663 ms | 0.357 ms |
+
+The initial testable Release run above missed the budget twice. The
+ordinary comparison missed it on **all four** searches for `e` in the
+Unicode file. All 40 new searches came in under 200 ms. Results are
+rounded up to the next microsecond. App layout, drawing and input delay
+need separate measurement. These timings say nothing about syntax color.
+
+To reproduce the corpora, repeat each Swift string below
+`(10_000_000 - 32) / block.utf8.count` times and pad with spaces up to
+9,999,994 bytes. Append `needle`. The first text contains 10,000,000
+UTF-16 units and the second contains 8,984,388.
+
+```swift
+"# Quality\n\nSearch for words in this document. Verify that the editor shows a result without moving the text. Repeat this check on all lines.\r\n"
+"## Résumé\r\n\nA Unicode document with 日本語, 🇸🇬, cafe\u{301} and different punctuation. Search words with correct offsets.\n"
+```
+
+Run four consecutive literal searches per query and corpus for `needle`,
+`unlikely`, `search`, ` a` and `e`. Require the final unique match,
+empty result and repeated match counts. Run three cycles of `needle`,
+`search` and `e` on the Unicode text through `EditorFindModel` with
+preferred UTF-16 location 8,890,000. Require publication and a current
+result. The dense case has 624,995 matches. Separately, the old and new
+literal implementations agreed in 239,184 comparisons covering 452,986
+ranges. One synchronous Foundation search is still indivisible.
+Cancellation stops further enumeration and stale publication.
+
+For the workspace run, write the 100,000 relative paths generated by
+`WorkspaceFileIndexPerformanceTests` into 500 temporary directories,
+each file containing `needle\r\n`. Building the index took 1,210.413 ms
+including polling, with 77 intermediate building observations. After it
+became ready, 20 queries each for `wico`, `a`, `document` and `000`
+returned ranked results in at most 5.002 ms against the 30 ms target.
+A folder search emitted its first row in 10.685 ms and reported the
+5,000-match limit at 937.105 ms with 5,000 files searched and none
+skipped. Each row had line and column 1 and the expected excerpt. This
+measures streaming and bounded results. Live descriptor occupancy,
+filesystem refresh under contention and the visible progress and results
+still need installed-app coverage.
+
+### Keeping a selection, composition and reviewed file private to one action
+
+A replacement should affect only the text or file that the user reviewed.
+Formatting an entire document can remove both ends of a smaller Find scope
+at once. The old edit transform expanded that scope to all of the new text.
+Lose the scope on a covering edit that also replaces outside text. Keep the
+tested transforms for edits inside the range, exact replacement, boundary
+overlap and edits elsewhere. A lost scope blocks replacement until the user
+selects the intended range again or turns off the restriction.
+
+The editor has live information the file model cannot provide. An input
+method may hold marked text in a clean document. Check that state wherever
+Replace in Folder rechecks open documents. Discard pending navigation on a
+composing editor, or after a newer edit, including a completed JSON format.
+Retain delayed attachment for a tab whose editor is still being mounted.
+An unchanged format should leave navigation and undo alone.
+
+Keep the opened root for the two pre-publication checks and the final
+read-back of a folder replacement. Use the bounded descriptor reader,
+limit reads to the reviewed byte count or encoded output size, and verify
+the staged file's identity on success. A precondition failure remains a
+skip even when another writer happens to produce the requested text.
+After publication an inability to verify the installed bytes or identity
+must explicitly ask the user to check the file before retrying. Do not
+reopen an unrestricted URL to infer success from decoded text. Preserve
+ordinary Save, rollback and recovery behavior for competing writes.
+
+### Keeping folder search usable while work is arriving
+
+On 22 December 2026 the installed editor in a disposable macOS 26 guest
+opened 100,000 files in 500 folders. The tree appeared before Quick Open
+was usable. The sidebar gave no indication when the index became ready.
+Searching for a word present in every file showed its first row quickly,
+then continued for over two minutes. In a four-second sample, 680 of
+1,072 main-thread samples included SwiftUI diffing the sidebar's rows.
+The final message was cut off. Quick Open showed a single result at a
+time. Clearing a query with no matches left Commands and Insert Snippet
+with the same cramped list.
+
+Keep the current owners and limits.
+
+* WindowController reports progress through its existing per-window
+  FolderSearchModel. Only the live root request and index build can
+  announce a completed walk. Clear that state on a switch or loss of
+  access. Continue to check the origin and publication when opening a
+  result. A status label grants no authority.
+* Keep the engine's ordered callback and cancellation contract. Publish
+  the first file immediately. Collect later matches in a bounded batch,
+  with one short delay for sparse matches. Flush on completion including
+  timeout or truncation. A replaced query discards its pending batch.
+  Keep each row's slot, generation, revision and inclusion review tied
+  to the same result. No replacement while searching or after truncation.
+* Keep each floating panel's intended size while switching between the
+  empty view and results. Wrap narrow sidebar warnings. Preserve keyboard
+  handling, the original window and composed input.
+
+Hold the index walk, stream a controlled burst and supersede it. Verify
+the result order, the review boundary and all three panel sizes. Repeat
+the installed 100,000-file exercise and inspect the actual messages,
+navigation and process occupancy. Only optimized builds qualify timings.
+
+#### Confirmation lifetime and follow-up searches
+
+The macOS 26.6.2 guest also crashed once in AppKit's sheet animation
+inside the SwiftUI dialog refresh, during the automatic folder refresh
+test. The isolated test passed on retry. A separate installed run
+retired the stale dialog and wrote only the confirmed file, but the next
+automatic search reselected the file the user had excluded as well as a
+new, unreviewed file.
+
+Keep an explicit modal confirmation. Localize the count, warning and
+actions in the sidebar locale. Only the button in the originating window
+can present it. A model request alone must not present an alert on an
+inactive test controller. Start the sheet on the user action and retire
+it outside SwiftUI layout, without ordering out another sheet. Revoking
+the review must block an old action synchronously even if the dismissal
+is queued. The view must not choose a different key window. The next
+automatic search may carry forward only previously included and unchanged
+matches. An explicit query change still starts a new review.
+
+Exercise a suspended walk, a real file added during confirmation, a
+cancelled confirmation, and a confirmed write. Compare the bytes of all
+three files and verify the next search's checkboxes. The guest stack
+is evidence about this presentation path. It cannot identify the
+cause of the older stalled runner without a corresponding sample.
+
+#### Refresh boundaries and verification
+
+A watch change can require a second scan of the same folder. Revoke
+access and the old confirmation immediately. Retain only the review's
+exact path bytes and file revisions. A second refresh must preserve choices
+even if the excluded row has not reached the list yet. Confirmed writes
+also trigger an automatic scan. A new or modified file requires selection
+again. An explicit folder request drops even that review. If two emitted
+names compare equal but refer to distinct directory entries, retire the
+ambiguous search with no usable rows. A tree or watch revocation
+supersedes outstanding builds. Check the selected directory identity
+after each suspension before publishing results.
+
+The original burst produced 520 sidebar updates for 520 matches. The
+controlled burst with the sparse timer held now publishes at rows 1,
+257, 513 and 520. A separate test releases a sparse batch before the
+search finishes. The installed follow-up failure reproduced in three
+model assertions. Further interleavings failed nine assertions covering
+four cases, including refresh during batching, adding and removing an
+external watch, overlapping filename spellings, and an old walk surviving
+revocation. The last case proved the generation stayed current. It did
+not demonstrate a write through a replacement root.
+
+All 28 isolated model tests passed. The Debug guest ran the 94 workspace
+tests three times without a failure. A mounted test used two windows and
+a French alert, added a file, cancelled a new review and confirmed the
+next one. Only the approved file changed. The byte order mark and CRLF
+survived. This control exercises actual buttons but enters the sheet
+through its presenter. Verify the sidebar and keyboard in the installed
+app. The locked Release app and CLI builds accounted for 743 distinct
+keys across 15 catalogs with no missing routes. The diagnostic test build
+alone did not emit a full string inventory.
+
+### Find scope through Convert Line Endings
+
+Hosted Debug and Release lost both selected matches in
+`theDomainSurvivesConvertLineEndingsAndIsLostOnUndo` at `43e52151`.
+The converter edits the span between the first and last changed
+terminators as a single undoable operation. The range can enclose
+both Find boundaries without replacing the intervening words. Using
+the whole replacement as the new scope would also include nearby hits.
+
+Keep the rejection of ordinary replacements that swallow the selected
+range. For conversion only, share the converter's ordered UTF-16
+endpoint map with the retained Find scope. Reuse the same map for
+the live selections. Bind it to the exact native edit, consume it once
+and clear it on return, including refusal. Unknown geometry and undo
+continue to lose the scope. Preserve one storage transaction and one
+change notification even on a large file. Check mixed endings, identical
+text lengths, shrinking and growing ranges, Unicode, and unrelated
+replacements with identical geometry. Keep the original mounted test.
+
+### Find must take input before returning control to the document
+
+On 23 December in a normal Release window, Command-F followed by Select All
+and a query 390 ms later replaced the active document. The bar was empty.
+Undo restored the words and discarding the synthetic tab left the original
+file and inode unchanged. In a mounted regression at `61399a07`, immediately
+after the coordinator opened Find, the first responder was still
+`EditorTextView`. Selecting all and entering the query replaced the text.
+A later SwiftUI update can conceal this failure.
+
+Treat opening the bar as one input transfer owned by that document window.
+Keep the current bar, per-tab model, selection search anchor and command
+routing. Keep input in the existing native text system, including selection,
+paste, undo and marked text. Never replay a keystroke into another document.
+Do not force a composition to commit, start a second search owner or let
+a deferred request take focus back after an intentional change of focus.
+Guard against unavailable editors and missing fields without guessing from
+localised labels or the contents of the query. Test the first input before
+yielding to another task and exercise a fast keyboard sequence in the
+ordinary app, as well as closing Find and returning to the source.
+
+The document host builds the existing inline dock during the command.
+Give its query a native editable field that belongs to this exact model.
+Identify it by type and owner in the originating window. There is no
+second query store. Keep the localized label, accessible identifier, recent
+terms, literal Unicode changes, Return in both directions and Escape.
+Protect marked input in other fields as well as the source. An unavailable
+editor cannot leave an activation or navigation token behind.
+
+Issue #6 also requires a nonempty selection to seed the query. A test
+opening with a decomposed accent, an emoji, CRLF and Japanese text retained
+the old word instead. Read the live primary UTF-16 range once when opening,
+before capturing the selection domain. Preserve the old query at a caret.
+Keep history private to the window and retain the existing size limit
+on remembered queries. A remount must never read a new seed.
+
+### Hand keyboard control back when Find closes
+
+The normal Release build at combined source `554668c6` hid Find on Escape but
+left the selected match inactive. Left Arrow did nothing. In the mounted
+test at `0d1c34ad`, both Escape and a second Command-F left the field editor
+in charge immediately and the window in charge once the dock disappeared.
+The unrelated text field control worked.
+
+Return keyboard input synchronously while this document's bar can still
+be identified. Only return it from that bar to its mounted, editable
+source in the same key window. Leave another field, a sheet, a different
+document and marked text alone. Preserve the match, search anchor, undo
+history and authored bytes. Verify the very next arrow key as well as
+the responder after remount. Do not queue a later focus change.
+
+### Editing lines with different endings · 23 December 2026
+
+The editor must keep separate lines separate. It must also keep a selection
+on the moved text so the next keystroke cannot erase part of a neighbour.
+The mixed-ending review reproduced both problems. This supersedes the earlier
+severity estimate for the Move Line selection case.
+
+Keep the existing command and undo owners. Validate the complete proposed
+operation before changing storage. A command that preserves line count can
+rebuild the inside of a block as well as its edges. Check both for a new CRLF
+formed from unrelated CR and LF. Decline the entire transaction when this
+would change the line count. Shift-Tab must consume an unsafe key event so
+AppKit cannot reinterpret it. Paragraph must decline the group even for
+multiple selections. Preserve the CR carried in the last logical line of a
+selected CRLF pair. Remove ASCII indent and heading prefixes by scalar count
+so a combining mark on the first authored character survives.
+
+Move Line keeps the internal separators. Only the following separator can
+have a different width or disappear at the end of the file. Map a selection
+that included that separator to its new end. Preserve the column and length
+of content-only selections and the primary member of a multi-selection.
+
+Check every LF, CR and CRLF pairing in both directions, multiple blocks, end
+of file, existing CRLF controls, keyboard and menu routes, undo and the next
+edit in a mounted editor. Check actual bytes as well as displayed line count.
+No change to line-ending conversion, general typing or the document format.
+
+### Save As authorization and edits in flight · 23 December 2026
+
+A user choosing a destination authorizes the file present at that decision.
+A later writer cannot grant the editor permission to replace its own new
+file. Edits during Save As must also stay on the destination after the
+write succeeds, including edits during recovery publication.
+
+* The AppKit panel captures the decision in the acceptance callback, before
+  resuming its caller. Test panels and direct URL callers capture on return
+  or entry. Carry a FileCore value through Workspace. Bind the selected and
+  resolved names, parent object, presence and regular-file identity, size
+  and high-resolution modification and change timestamps. A failed capture
+  is an error. Cancellation remains distinct.
+* Keep full reads and hashing off the main actor. Check the witness around
+  that work, preserve stronger on-disk expectations for the current document
+  or its hard link, and retain the original parent through the existing
+  destination baseline. Recheck the opened staging parent and named location
+  before promotion. Keep absent targets exclusive and existing targets
+  conditional. Do not add a force-overwrite route.
+* After successful publication use only the latest authorized source
+  lifetime and its current editor text. While a new edit has arrived,
+  persist the newest destination draft, then re-evaluate the source on
+  return. Only the draft can be repeated. The file write is never repeated.
+  The final comparison and tab handoff share a main-actor turn. A storage
+  failure retains the established explicit recovery retry.
+* Test competing creation and replacement, changed parent and link,
+  equal-length edits, missing and unchanged targets, failure and cancellation,
+  repeated edits, restart, and the disk location of the following Save.
+  Exercise the real sheet in the disposable guest. These checks complement
+  the existing conditional-publication and recovery protocols.
+
+### Selection and recovery retry boundaries · 23 December 2026
+
+A selection may include the line ending just beyond the replaced block.
+Indent and comment commands must carry that selected suffix forward.
+Unwrapping a comment maps both endpoints inside the new block, including
+carets inside a removed delimiter. Refuse Move Line with a partial CRLF
+and inline commands that would combine two separate breaks. Preserve the
+remaining Unicode scalars and the next edit target.
+
+The published revision and the newest recovery draft can differ. Never
+infer a clean document from a match against a dirty draft. Persist the
+current revision on a Save As retry, including a retry interrupted by
+another edit. Saving to the same path still creates a new recovery epoch.
+Only clear a clean destination. Make the dirty destination durable before
+retiring the original. Check restart, destination state and both files
+after the next Save. Keep the original recovery error visible when storage
+still refuses the write.
+
+### Scope of deferred picker actions · 23 December 2026
+
+Opening an existing document and revealing its folder match are one
+navigation. Require successful focus or publication before applying a
+match, even if the editor already exists. Keep origin checks separate from
+the destination decision. A newer destination folder or tree choice owns
+its selection. A valid document can still open when filtering hid the row.
+
+A floating snippet picker belongs to the tab, document, recovery epoch and
+effective syntax that produced its choices. Recheck that identity and the
+snippet scope before reading the clipboard or changing the editor. Changing
+syntax or replacing the document invalidates the choice. A normal edit in
+the same document still targets the current selection.
+
+### Restoring a saved path after a session write failure · 23 December 2026
+
+The previous session can still name the source epoch when Save As keeps
+the path. A separate recovery write alone has been demonstrated to leave
+that session reading the disk text and missing the later edit. The two
+epochs must remain distinct. The existing file move guard against
+migrating an ID to itself stays in place.
+
+Only a new epoch minted by this buffer for the same document may take
+over its recorded predecessor. Write and verify the new draft first.
+Publish its ownership and exact predecessor redirect together in the
+existing ledger. Keep the old session recoverable until the new session
+is verified. A retry of session publication must persist the current
+draft and keep its epoch. A temporary launch store cannot acknowledge
+the new identity. Follow a same-path redirect to the current epoch when
+restoring its draft, with no search for another lifetime by name.
+Verify the original frozen session, an edit after restart and a retry
+after more typing. Preserve the disk baseline and conflict checks.
+
+### Resuming work when a temporary editor state ends · 23 December 2026
+
+**Owner summary.** A cancelled composition should leave a working document.
+A table of contents link and equation disappeared when a parse finished
+during composition. At an insertion point with no selection the next
+Undo also did nothing. Small Preview panes lost most or all of the page,
+and a changed folder permission could leave an empty pane after an edit.
+Preserve the author's undo history, visible text and control over folder
+access. Keep the existing parser, WebKit policy and authority checks.
+
+* A parse stamp does not describe whether the live editor is composing.
+  Observe settlement on that editor, without manufacturing a document
+  mutation or requesting another parse. If an analysis could not finish,
+  reacquire its source and run it with the current stamp. Keep the live
+  tab, session, editor text and frame checks on every action. Do not reuse
+  an obsolete action or a background window's authority.
+* A marked insertion can create an empty undo action even if the user
+  cancels. Keep transient insertion state separate from authored undo.
+  Preserve replacement over a selection, real commits, explicit unmark,
+  prior redo, input with a replacement range and ordinary typing. Test
+  the real text view in a window with a previous, separately grouped edit.
+* A new folder request or association invalidates a waiting reveal both
+  before focus and at layout. Legitimate adoption of a root by an unbound
+  window during focus must still work. Capture the final identity again.
+* Keep HTML mode controls outside the document. Reserve space for the
+  document, including when the folder notice needs a compact disclosure.
+  Retain an explicit, localized action to choose a folder. Never request
+  permission in response to a layout change. If a grant change retires
+  the last saved page while dirty, explain how to use Source. No WebKit
+  load may use unsaved HTML. Recheck saved page replacement, stale
+  callbacks, permission state, and both narrow and ordinary panes.
+
+### Replacing text at an Undo boundary · 23 December 2026
+
+A reload may already be in the document model when a user presses Undo.
+The private composition history exposed two assumptions that failed in
+the mounted editor. Waiting for the inner edit callback allowed AppKit
+to replay a range in shorter text. Clearing the tab's Undo group from
+inside that callback could also interrupt an active group.
+
+Keep one history per text system. Check for a pending model replacement
+before beginning either direction of replay, using the same agreement
+between storage and model as an edit. If a replacement wins, display
+it and discard the old history. For a replacement delivered from inside
+an action, clear history when the enclosing operation returns. Never
+publish an inverse from a displaced marked insertion. Keep the binding
+weakly reachable through the current view delegate. Do not retain a
+window or a detached coordinator. Test the actual tab manager and both
+ordinary input and a marked commit. Verify the binding, index, selection,
+next edit and empty old history after replacement.
+
+A second failed Save As ownership write may stage a different draft.
+Retain its identity for retry only after reading back the exact bytes
+for that unpublished successor. The previous session remains authoritative
+until the ownership ledger commits. A cleanup retry must still compare
+the current pending operation and recheck the file it proposes to remove.
+
+### Keep line numbers legible when a pending replacement wins
+
+A replacement can arrive before SwiftUI has redrawn the editor. If Undo
+or Redo adopts it, there is no replay of the old document and no history
+notification on which to rely. The same applies if an ordinary edit
+finds a new model. After accepting the replacement, size the current
+line-number gutter from the rebuilt index, in the same order used for a
+normal model push. Do not synthesize an Undo, republish text or wait
+for another render. Test both growing and shrinking digit counts with
+a writable document binding, as well as normal Undo and Redo and
+observer removal on teardown.
+
+### Follow-up after the first integrated run
+
+Closing Find remembers its last hit. Reopening from a newly selected
+range should start at that selection even when the previous query is
+unchanged. Retain the remembered hit for an empty caret and the current
+hit on view remount. Keep the generation and explicit-navigation checks.
+Exercise the keyboard command through the mounted Find bar, including
+the range a single Replace would change.
+
+An editor can have a single native selection while its command model
+still retains secondaries. Verify Format JSON in a mounted editor and
+a stand-alone editor, including formatted bytes and one undo. Install
+the clamped primary through the selection model.
+
+Save As from the recovery notice and a deferred recovery retry may first
+publish a destination through the workspace model. Use the window's existing
+one-shot observation of the published document to catch a URL change that
+the explicit save path missed. Compare the live standardized URL to the
+monitor binding before doing work. Preserve same-URL edit, cancellation,
+managed move, monitor generation and closed-window behavior. Test both
+an untitled and a previously bound document with a real atomic disk edit
+at the new destination, without calling the binding helper from the test.
+
+### When macOS always shows scroll bars
+
+First hosted app failures at [216b5461](https://github.com/Joncallim/mostlytext/actions/runs/51470281145/job/159057425877)
+included four tests. In a disposable macOS 26.6.2 Release host, setting
+Show scroll bars to Always reproduced the same five layout failures.
+The visible source in a short split fell to 42 points. Two French conflict
+choices were wider than the 169 points left by a vertical scroll bar.
+
+Keep Find and the notice scrollable. Budget room for the status bar and
+the editor's optional horizontal scroller, keep the original split preference
+and show at least 48 points of text. Lay out file actions using the space
+left after a vertical indicator. Keep the full accessible titles, existing
+actions, keyboard focus, selection and visible document. Check 186, 193
+and the controls' transition widths with wrapping on and off. Also check
+the prior 144-point stress case, overlay indicators, natural title widths
+and the return to a wide window.
+
+Keep two separate test failures visible. The hosted undo case stopped at
+group level one in both line-ending orders. Exercise the real AppKit event
+boundary between the simulated edits as in the composition suite. Never
+force an undo group closed in the test. The atomic launch case exhausted
+a shared two-second wait. Observe queue admission separately from completed
+window publication. Verify the published winner before releasing the held
+command and again after its acceptance. Retain all end-state checks. The
+hosted cause is still unproven.
+
+### Navigate without a scroll animation when Reduce Motion is on
+
+On the same macOS 26 guest, the system reported Reduce Motion on.
+The production Go to Line action still moved the editor through 1,794
+points and Preview through 703 and 5,320 on the way to line 281.
+The final source destination was correct. The sample is a display
+regression, unrelated to edit-to-highlight timing.
+
+Change only presentation. Keep the explicit source destination, stale
+request guards, layout correction and Preview landing checks, including
+the stricter top alignment for paged jumps. Re-read the macOS preference
+at use. With Reduce Motion on, update the editor clip and Preview proxy
+without interpolation. Exercise the same split and large-file destinations
+in both directions and retain the normal animated control.
+
+### Keep the watcher and the recovery retry with the original tab
+
+The broader Release run on tree `664ea469d1226ce4d378106dea9b1c25a3b5c7cd`
+failed `failedInactiveDraftPersistenceOffersRetryAfterConflictCleanup`.
+After cleanup and a tab switch the recovery retry was missing and the
+inactive draft was absent on disk. The new observer can rebind to an
+unrelated tab and invalidate the generation of the outstanding action.
+
+Observe publication through the same window and original tab only.
+A window that starts without a document must learn its first tab when
+admitted. Changing the active tab during cleanup must never turn a
+retained draft into a different file binding. Keep all recovery identity,
+generation, version and text checks. Before testing the retry, confirm
+the window has observed the tab switch. Recheck the actual disk payload.
+
+A second ownership boundary is installation restore. The session reader
+looks up a file by its standardized absolute URL. Compare that key with
+the managed-path relocation code on a saved URL containing a dot component.
+Verify that two different draft payloads are never silently combined if
+a retry encounters both source and destination records. Keep the source,
+backup, session and recovery bytes available. Do not change valid
+ordinary-file paths or broaden what counts as a managed file.
+
+### Restore a hidden Preview reading position only after attachment
+
+On the same disposable guest, relaunch first showed section 80 as
+requested. Opening Split then moved both panes to section 106 or 107
+and persisted the later position. This occurred before and after the
+motion change, with overlay and always-visible scroll bars. Agreeing
+panes alone do not prove that they show what the reader requested.
+
+Exercise the provisional editor without a window, with pixel fallbacks
+of zero and 1,500. Confirm that the saved source and selection survive
+until the mounted editor measures its real width. Require the original
+section after the direct switch, a parser restart, clean append and
+quit/relaunch. Use the existing revision, selection and attachment
+guards. A new user action must still supersede restoration.
+
+For installation, simulate interruption after a draft move and before
+the session is published. Verify that an exact durable redirect can be
+resumed, a redirect to another file is left intact and another tab
+already naming the destination cannot be merged into the incoming tab.
+
+### Interruptions before a window is ready
+
+With the mounted editor back on the requested section, also detach it
+before first layout. A fallback of zero must keep the valid source
+line through that handoff. Retain the independent refusal of zero as
+a pixels-only request. Reserve Save As on the original tab and activate
+another before the panel is allowed. A refused request must not rebind
+the later tab or target the wrong editor.
+
+The first installation repair missed an existing raw URL. For an
+existing file in the macOS temporary directory, Foundation rewrites
+the leading private path component in a standardized file URL. Keep
+the recorded key, the URL with dot components removed and the actual
+FileDocument key as separately verified cases. Refuse multiple owners.
+Check legacy reads against the direct storage location a move will
+actually mutate. A date-based fallback is insufficient to authorize
+a write. Use the immutable retained installation to check interrupted
+unversioned moves. Compare paths under the receiving volume's name
+rules without opening unrelated files.
+
+### Retain an older recovery lifetime on a version-one installation
+
+A session without a saved lifetime can still reference an existing UUID
+draft. Exercise a copy with one such draft and a replay after a newer
+unversioned draft moved. Require an exact match to the independently
+preserved copy before carrying a UUID payload forward. A copy must
+never remove that UUID file. A destination reached after interruption
+may be accepted only when its unversioned bytes agree with the preserved
+selection. Keep the simultaneous conflicting-source tests in the batch.
+
+### Keep the hosted Debug comparison bounded
+
+The full Debug harness reached its 600-second process watchdog with
+1,156 passing test results and no assertion failure. The prior two
+complete logs took 543.435 and 499.378 seconds. The three Markdown
+full-document comparison suites accounted for 258.494 seconds of the
+failed run. Execute those suites separately and their exact complement
+serially from the same locked binary. Check both execution receipts,
+coverage totals and the named witnesses. Preserve each test's timeout,
+the per-process watchdog, 40-minute job, bitmap baseline, mutation
+control and independent Release performance checks.
+
+### Reload while Preview owns the reading position
+
+A normal viewport snapshot records the primary selection. A pending
+reading request has another job. It tracks the native range that owned
+the viewport when the editor disappeared. In a multiple selection,
+AppKit can report the first range in document order even when the last
+range is primary. A pending request can reach external replacement
+before the ordinary snapshot is read.
+
+Exercise this by hiding a mounted editor with two disjoint selections,
+moving Preview, and accepting an atomic write before showing the editor.
+Require the primary selection after the reload and on remount, the
+accepted Preview anchor, exact file and editor bytes, and a clean
+document. Keep the single-selection case. If the primary is lost,
+choose the current primary only when consuming the current request.
+Keep checks on revision, native selection, input composition, source
+anchor and tab ownership. Restore one clamped range, with no new edit,
+undo entry or general change to session persistence.
+
+### Typing after Find reveals one of several ranges
+
+The editor keeps a plural selection when AppKit can display only its
+primary. An explicit jump to a single result can have the same native
+shape as that display fallback. A replacement transaction alone cannot
+show what the next native keystroke will change. Open Find with two
+occurrences selected and the second primary. Require one selected native
+range after the reveal, return focus to the editor, type a character
+through its input client and undo. A deliberate single reveal owns
+one range. A scroll without a selection change and Select All Matches
+must keep their multiple ranges. Preserve cancellation of older reveals.
+
+### Find matches that include a caret and a word
+
+A search can yield both empty matches and real text ranges. AppKit
+may display only the primary range. Drawing just additional carets
+would leave any other words invisible even though the next keystroke
+can replace them. Test a real mixed query in a mounted text view.
+After clearing Find, compare the visible word with the same native
+primary alone. Check deliberate multi-edit and Undo separately from
+the next plain click, including a click on the already visible caret.
+
+If a range is missing, draw only the visible missing selection segments,
+respect native selection drawing, and leave storage, syntax styling,
+input composition and undo untouched. A definite new single placement
+must retire fallback ranges without affecting Option-click, rectangular
+selection or a scroll-only handoff.
+
+The initial assumption that AppKit would always collapse a word and a
+caret was too strong. On macOS 26.6.2 it reported both in document
+order but the word had no selection on the actual screen. With two
+carets and a word it reported only the primary. Make the display path
+explicit for every multiple selection that contains a caret. Preserve
+AppKit's native treatment for an ordinary set of words. The editor
+retains all intended targets while the multiple selection is active.
+
+An unmodified left click at exactly the primary insertion can leave
+AppKit's range unchanged. Release the fallback before handing that
+gesture to AppKit, even when there will be no selection notification.
+Keep modified gestures and marked input under their existing owners.
+Compare the word on screen against an insertion-only baseline and a
+native word selection. Check real clicks at the same interior character,
+the exact next edit and Undo in the disposable guest.
+
+### Restrict missing selection drawing to the damaged rows
+
+A viewport expressed as whole paragraphs is unsuitable for drawing
+selections in a wrapped paragraph. It can include thousands of hits
+outside the damaged row, or be unavailable when the last paragraph is
+longer than the viewport fallback admits. Check a partially clipped
+first line and a long final line with wrapping off. Measure the number
+of ranges sent to TextKit for one row of a paragraph with 8,192 words.
+Use the text container origin to find damaged visual lines, the sorted
+selection ranges to find overlaps and TextKit's own segment geometry
+to paint. Keep the highlighter's separate admission limits intact.

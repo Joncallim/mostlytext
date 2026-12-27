@@ -35,6 +35,24 @@ struct SessionBootstrapAdmissionTests {
         #expect(store.loadSession() == .empty)
     }
 
+    @Test func distinctNamesThatCompareEqualCannotAuthorizeSessionOverwrite() throws {
+        let fixture = try fixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let bytes = Data(#"{"version":1,"tabs":[],"é":1,"e\u0301":2}"#.utf8)
+        try bytes.write(to: fixture.file)
+        #expect(fixture.store.inspectSession() == .unsupported)
+        #expect(!fixture.store.saveSessionVerified(.empty))
+        fixture.store.saveSession(.empty)
+        #expect(try Data(contentsOf: fixture.file) == bytes)
+    }
+
+    @Test func recoveryAdmissionDoesNotCoalesceDifferentDocumentIdentifiers() {
+        let separate = Data(#"{"currentByDocument":{"é":"first","e\u0301":"second"}}"#.utf8)
+        let single = Data(#"{"currentByDocument":{"e\u0301":"second"}}"#.utf8)
+        #expect(!RecoveryBuffer.admitsInstallationLedger(separate))
+        #expect(RecoveryBuffer.admitsInstallationLedger(single))
+    }
+
     @Test func corruptFutureDuplicateAndUnknownPrimarySurviveEverySave() throws {
         let fixture = try fixture()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }

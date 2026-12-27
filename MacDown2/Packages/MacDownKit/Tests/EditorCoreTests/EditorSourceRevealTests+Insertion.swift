@@ -1,0 +1,193 @@
+import AppKit
+@testable import EditorCore
+import Testing
+
+extension EditorSourceRevealTests {
+    @Test("An immediate jump reveals the full insertion even at a fractional clip edge",
+          arguments: [0.0, 0.5])
+    func firstInsertionAtClipEdge(overlap: CGFloat) async throws {
+        try await withWindow(line: "row\n") { system, scroll, _ in
+            let view = system.textView
+            let source = view.string
+            let target = NSRange(location: 40, length: 0)
+            let clip = scroll.contentView
+            let line = try #require(system.insertionRect(target, in: scroll))
+            system.scrollOffset = line.minY + overlap
+            let before = clip.bounds
+            let initial = try #require(system.insertionRect(target, in: scroll))
+            try #require(before.minY == initial.minY + overlap)
+            var completions = 0
+            system.revealSelection(utf16Range: target, flash: false) { completions += 1 }
+            let visible = try #require(system.visibleUTF16Range)
+            let caret = try #require(system.insertionRect(target, in: scroll))
+            let after = clip.bounds
+            #expect(NSLocationInRange(target.location, visible))
+            #expect(caret.minY >= after.minY)
+            #expect(caret.maxY <= after.maxY)
+            #expect(after.minX == before.minX)
+            #expect(before.minY - after.minY <= overlap)
+            if overlap == 0 {
+                #expect(before == after)
+            }
+            #expect(system.selectedRange == target)
+            #expect(completions == 1)
+            #expect(system.sourceReveal == nil)
+            #expect(view.string == source)
+        }
+    }
+
+    @Test("A newer scroll wins while the proposed insertion position is being constrained")
+    func interruptInsertionAtConstraint() async throws {
+        try await withWindow(line: "row\n", controlsBounds: true) { system, scroll, _ in
+            let target = NSRange(location: 40, length: 0)
+            system.selectedRange = target
+            let clip = try #require(scroll.contentView as? ReadingClipView)
+            let caret = try #require(system.insertionRect(target, in: scroll))
+            system.scrollOffset = caret.minY + 0.5
+            let reveal = try #require(system.beginSourceReveal(at: target.location))
+            var interrupted = false
+            clip.onConstraint = {
+                interrupted = true
+                system.scrollOffset = 0
+            }
+            defer { clip.onConstraint = nil }
+            system.settleImmediateInsertion(target, during: reveal)
+            try #require(interrupted)
+            #expect(system.selectedRange == target)
+            #expect(system.sourceReveal == nil)
+            #expect(clip.bounds.minY == 0)
+        }
+    }
+
+    @Test("A rewrap during the last clip check invalidates the earlier caret measurement",
+          arguments: [false, true])
+    func rewrapWhileCheckingInsertion(late: Bool) async throws {
+        let line = String(repeating: "word ", count: 9) + "\n"
+        try await withWindow(line: line, controlsBounds: true) { system, scroll, _ in
+            let container = try #require(system.textView.textContainer)
+            container.widthTracksTextView = false
+            let target = NSRange(location: 4 * line.utf16.count, length: 0)
+            system.selectedRange = target
+            let clip = try #require(scroll.contentView as? ReadingClipView)
+            let lineRect = try #require(system.insertionRect(target, in: scroll))
+            system.scrollOffset = lineRect.minY + 0.5
+            let reveal = try #require(system.beginSourceReveal(at: target.location))
+            defer { system.finishSourceReveal(reveal) }
+            var afterRewrap: NSPoint?
+            let rewrap: @MainActor () -> Void = {
+                container.size.width = 100
+                afterRewrap = clip.bounds.origin
+            }
+            if late {
+                clip.onConstraint = { scroll.onNextRead = rewrap }
+            } else {
+                clip.onRead = rewrap
+            }
+            defer { clip.onRead = nil; clip.onConstraint = nil; scroll.onNextRead = nil }
+            system.settleImmediateInsertion(target, during: reveal)
+            let retained = try #require(afterRewrap)
+            let result = clip.bounds.origin
+            let updated = try #require(system.insertionRect(target, in: scroll))
+            try #require(updated.minY > lineRect.maxY)
+            #expect(result == retained)
+            #expect(system.selectedRange == target)
+        }
+    }
+}
+
+extension EditorSourceRevealTests {
+    enum ColumnChange: CaseIterable {
+        case vertical, horizontal, navigation, lateScroll, duringResize, wheel, selection
+
+        var grows: Bool {
+            self == .duringResize || self == .wheel
+        }
+
+        var offset: CGFloat {
+            self == .wheel ? 1.125 : 0
+        }
+
+        @MainActor func observe(
+            _ view: NSTextView, in scroll: SourceRevealScrollView, clip: ReadingClipView,
+            interrupt: @escaping @MainActor () -> Void
+        ) -> NSObjectProtocol? {
+            if grows {
+                view.postsFrameChangedNotifications = true
+                return NotificationCenter.default.addObserver(
+                    forName: NSView.frameDidChangeNotification, object: view, queue: nil
+                ) { _ in MainActor.assumeIsolated { interrupt() } }
+            }
+            if self == .lateScroll {
+                clip.onConstraint = { scroll.onNextRead = interrupt }
+            } else if self == .selection {
+                clip.onConstraint = { clip.onRead = interrupt }
+            } else {
+                clip.onConstraint = interrupt
+            }
+            return nil
+        }
+
+        @MainActor func interrupt(_ system: EditorTextSystem, in clip: NSClipView) {
+            switch self {
+            case .vertical, .lateScroll, .duringResize:
+                clip.scroll(to: NSPoint(x: 0, y: 0.125))
+            case .horizontal:
+                clip.scroll(to: NSPoint(x: 0.125, y: 0))
+            case .navigation:
+                system.scrollOffset = 0
+            case .wheel:
+                guard let window = clip.window, let scroll = system.scrollView else { return }
+                let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+                clip.scroll(to: NSPoint(x: 0, y: offset - 1 / window.backingScaleFactor))
+                coordinator.userDidScroll(Notification(name: NSScrollView.didLiveScrollNotification, object: scroll))
+            case .selection:
+                system.textView.setSelectedRange(NSRange(location: 0, length: 0))
+            }
+        }
+    }
+
+    @Test("A newer scroll or selection takes priority over a restored column", arguments: ColumnChange.allCases)
+    func scrollDuringColumnRestore(_ change: ColumnChange) async throws {
+        let line = String(repeating: "abcdefghij", count: 15) + "\n"
+        try await withWindow(line: line, controlsBounds: true, repetitions: 24) { system, scroll, _ in
+            var config = EditorConfiguration.default
+            config.wrapsLines = false
+            config.scrollsPastEnd = false
+            system.apply(config)
+            let clip = try #require(scroll.contentView as? ReadingClipView)
+            let target = NSRange(location: 130, length: 0)
+            system.selectedRange = target
+            system.textView.frame.size = NSSize(width: change.grows ? 800 : 1800, height: 800)
+            clip.scroll(to: .zero)
+            let caret = try #require(system.insertionRect(target, in: scroll))
+            try #require(caret.minX > clip.bounds.maxX && clip.bounds.contains(NSPoint(x: 1, y: caret.midY)))
+            system.restoreReadingPosition(EditorViewportSnapshot(selectedRange: target, scrollOffset: change.offset))
+            let request = try #require(system.readingRequest)
+            try #require(!system.applyPendingExternalViewport())
+            system.applyPendingScrollOffset()
+            try #require(clip.bounds.minY == change.offset)
+            var moved: NSPoint?
+            let interrupt: @MainActor () -> Void = {
+                guard moved == nil else { return }
+                change.interrupt(system, in: clip)
+                moved = clip.bounds.origin
+            }
+            let observer = change.observe(system.textView, in: scroll, clip: clip, interrupt: interrupt)
+            defer {
+                if let observer {
+                    NotificationCenter.default.removeObserver(observer)
+                }
+                clip.onConstraint = nil
+                clip.onRead = nil
+                scroll.onNextRead = nil
+            }
+            system.finishReadingPosition(request)
+            let position = try #require(moved)
+            let stayed = change == .navigation || change == .selection
+            try #require(stayed ? position == .zero : position != .zero)
+            #expect(clip.bounds.origin == position)
+            let expected = change == .selection ? NSRange(location: 0, length: 0) : target
+            #expect(system.selectedRange == expected && !system.isRestoringReadingPosition)
+        }
+    }
+}

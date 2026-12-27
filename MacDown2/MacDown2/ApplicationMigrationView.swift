@@ -2,9 +2,14 @@ import AppKit
 import SwiftUI
 
 struct ApplicationMigrationView: View {
+    static let size = NSSize(width: 590, height: 540)
     let startup: ApplicationMigrationStartup
 
     var body: some View {
+        content.frame(width: Self.size.width, height: Self.size.height)
+    }
+
+    @ViewBuilder private var content: some View {
         switch startup.phase {
         case .optionalImport:
             if let optional = startup.optionalImport {
@@ -31,9 +36,21 @@ struct ApplicationMigrationView: View {
                     LocalizedStringKey("Close older installations before retrying. "
                         + "Existing files, preferences and recovery copies are preserved.")
                 )
-                Text("Unsupported or changed state must be reviewed before this version can open it safely.")
-                if startup.reviewDirectory != nil {
-                    Button("Show Preserved Installation") { showPreserved() }
+                if let theme = startup.rejectedTheme {
+                    Text("The theme file is invalid or uses unsupported settings.")
+                    Text(verbatim: theme.url.lastPathComponent)
+                        .lineLimit(2).truncationMode(.middle).textSelection(.enabled)
+                    Text("Move this file out of the Themes folder, then retry.")
+                    Button("Reveal in Finder") {
+                        if let url = theme.currentURL {
+                            NSWorkspace.shared.activateFileViewerSelecting([url])
+                        }
+                    }
+                } else {
+                    Text("Unsupported or changed state must be reviewed before this version can open it safely.")
+                    if startup.reviewDirectory != nil {
+                        Button("Show Preserved Installation") { showPreserved() }
+                    }
                 }
                 HStack {
                     Button("Quit") { NSApp.terminate(nil) }.keyboardShortcut(.cancelAction)

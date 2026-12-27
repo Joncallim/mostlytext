@@ -1,4 +1,5 @@
 import AppKit
+import FileCore
 import Foundation
 
 public extension EditorTextSystem {
@@ -14,14 +15,14 @@ public extension EditorTextSystem {
     /// The previous selection is preserved by clamping its location and
     /// length to the new text; a caret at the end of the source document
     /// stays at the end of the formatted document. When the replacement
-    /// equals the current text, nothing happens: no undo entry and no
+    /// exactly matches the current Unicode scalars, nothing happens: no undo entry and no
     /// publication, so formatting an already-formatted document never dirties
     /// it.
     func applyDocumentReplacement(_ replacement: String, undoActionName: String) {
         let oldLength = (textView.string as NSString).length
-        guard replacement != textView.string else { return }
+        guard !replacement.isExactlyEqual(to: textView.string) else { return }
         let newLength = (replacement as NSString).length
-        let selection = textView.selectedRange()
+        let selection = selectionSet.primaryRange
 
         textView.breakUndoCoalescing()
         textView.insertText(replacement, replacementRange: NSRange(location: 0, length: oldLength))
@@ -33,7 +34,9 @@ public extension EditorTextSystem {
             min(max(0, selection.location), newLength)
         }
         let length = min(max(0, selection.length), newLength - location)
-        textView.setSelectedRange(NSRange(location: location, length: length))
+        // A single native range equal to the cached primary can also
+        // represent multiple selections. Replace the model explicitly.
+        selectionSet = EditorSelectionSet(single: NSRange(location: location, length: length))
         if undoManager.canUndo {
             undoManager.setActionName(undoActionName)
         }

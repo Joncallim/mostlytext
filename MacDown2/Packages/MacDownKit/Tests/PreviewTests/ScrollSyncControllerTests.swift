@@ -4,6 +4,76 @@ import Testing
 @Suite("ScrollSyncController")
 @MainActor
 struct ScrollSyncControllerTests {
+    private func restoreMap() -> ScrollSyncMap {
+        ScrollSyncMap(entries: [
+            .init(lineRange: 1 ... 1, blockIndex: 0),
+            .init(lineRange: 3 ... 3, blockIndex: 1),
+            .init(lineRange: 5 ... 5, blockIndex: 2),
+        ])
+    }
+
+    @Test(arguments: [true, false])
+    func restoreUsesTheFirstAvailableMap(mapMounted: Bool) {
+        let controller = ScrollSyncController()
+        if mapMounted {
+            controller.update(map: restoreMap())
+        }
+        controller.restoreInitialEditorLine(3)
+        if !mapMounted {
+            #expect(controller.targetPreviewBlock == nil)
+            controller.update(map: restoreMap())
+            controller.reanchorPreviewAfterContentChange()
+        }
+        #expect(controller.targetPreviewBlock == PreviewBlockTarget(blockIndex: 1, localProgress: 0))
+        #expect(controller.targetPreviewFraction != nil)
+        #expect(!controller.animatesNextPreviewScroll)
+        #expect(controller.targetSourceLine == nil)
+    }
+
+    @Test func initialPositionNeverOverridesTheReadersScroll() {
+        let controller = ScrollSyncController(map: restoreMap(), blockHeights: [0: 10, 1: 20, 2: 500])
+        controller.previewContentOffsetDidChange(115)
+        #expect(controller.targetSourceLine == 5)
+        controller.restoreInitialEditorLine(3)
+        #expect(controller.targetPreviewBlock == nil)
+        controller.reanchorPreviewAfterContentChange()
+        #expect(controller.targetPreviewBlock == PreviewBlockTarget(blockIndex: 2,
+                                                                    localProgress: 0, offsetWithinBlock: 85))
+
+        let editor = ScrollSyncController(map: restoreMap())
+        editor.editorDidScroll(toLine: 1)
+        editor.restoreInitialEditorLine(3)
+        #expect(editor.restoredPreviewTarget()?.blockIndex == 0)
+    }
+
+    @Test func aSavedFirstLineSurvivesWithoutIssuingAScrollOrOverridingANewerJump() {
+        let controller = ScrollSyncController(map: restoreMap())
+        controller.restoreInitialPreviewLine(1)
+        #expect(controller.lastVisibleSourceLine == 1)
+        #expect(controller.targetPreviewBlock == nil)
+        #expect(controller.targetPreviewFraction == nil)
+        controller.restoreInitialPreviewLine(5)
+        #expect(controller.lastVisibleSourceLine == 1)
+        controller.queueHeadingJump(toLine: 3, animated: false) { true }
+        #expect(controller.consumeHeadingJump()?.block.blockIndex == 1)
+        controller.restoreInitialPreviewLine(1)
+        #expect(controller.lastVisibleSourceLine == 3)
+    }
+
+    @Test func initialPositionCannotConsumeAJumpOrMoveAClampedViewport() {
+        let controller = ScrollSyncController(map: restoreMap())
+        controller.restoreInitialEditorLine(1)
+        #expect(controller.restoredPreviewTarget() == nil)
+        let hold = controller.holdJumpUntilEditorSettles()
+        controller.restoreInitialEditorLine(3)
+        #expect(controller.restoredPreviewTarget() == nil)
+        controller.releaseJumpHold(hold)
+        controller.queueHeadingJump(toLine: 5, animated: true) { true }
+        controller.restoreInitialEditorLine(3)
+        #expect(controller.restoredPreviewTarget() == nil)
+        #expect(controller.consumeHeadingJump()?.block.blockIndex == 2)
+    }
+
     @Test func previewFractionForFirstLineIsZero() {
         let blocks = [
             PreviewBlock(kind: .heading(level: 1), source: "# H", lineRange: 1 ... 1),

@@ -60,3 +60,20 @@ automatic crash repair remain explicit follow-on review/source units. Do not
 enable held #519/#520 or SVG commands, change signing/keys/accounts, merge
 master or perform public promotion. Final native acceptance and independent
 release review remain required.
+
+### Accepting an ordinary export · 23 December 2026
+
+The first suspension can now occur during source directory acquisition.
+The ordinary path had moved its initial destination check beyond that
+suspension. In the guest, new and replaced files were both overwritten
+before any change was detected.
+
+Complete the panel session once. Inside its successful response, validate
+the source lifetime, take the source and settings values, admit the output
+and register live document protection. Return these together. A cancellation
+can release the registration but must never create a second acceptance.
+Recheck the same output and lease after obtaining source access, before
+parsing and at the existing publication checks. A file opened and closed
+during acquisition must still be protected. Check both HTML modes and PDF,
+including a fresh successful selection after refusal. Keep source resource
+opening off the main actor and preserve direct export entry checks.

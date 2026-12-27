@@ -3,14 +3,50 @@ import FileCore
 import Foundation
 @testable import MacDown2
 import Preview
+import SwiftUI
 import Testing
 import WebKit
+import Workspace
 
 /// Uses a temporary in-memory document and no folder grant or permission prompt. WebKit must request the main
 /// document from the immutable handler; direct fake-scheme-task tests cannot establish that routing.
 @Suite("Secured HTML native routing", .serialized)
 @MainActor
 struct SecuredHTMLPreviewNativeTests {
+    @Test func grantChangesOnDirtyHTMLExplainSourceWithoutLoadingAnUnsavedPage() async throws {
+        let fixture = try HTMLResponseEncodingFixture()
+        defer { fixture.dispose() }
+        var document = fixture.document
+        let tabID = fixture.tabID
+        fixture.owner.setCurrentPreviewDocument { (tabID, document) }
+        func update() {
+            fixture.coordinator.update(host: fixture.host, document: document, tabID: tabID, owner: fixture.owner)
+        }
+        update()
+        let saved = try await fixture.page(title: "Fixture")
+        fixture.host.frame = .init(x: 0, y: 0, width: 96, height: 30)
+        document = document.updatingText("<title>Never load unsaved content</title>")
+        update()
+        #expect(saved.superview === fixture.host)
+        let selection = try #require(PreviewResourceFolderSelection.fixture(
+            documentURL: fixture.documentURL, folderURL: fixture.folder
+        ))
+        let origin = try #require(fixture.owner.beginSelection(for: document))
+        try await fixture.owner.install(selection, from: origin) { document }
+        update()
+        #expect(saved.superview == nil)
+        #expect(!fixture.host.subviews.contains { $0 is WKWebView })
+        let label = try Self.requireReadableExplanation(in: fixture.host)
+        update()
+        #expect(label.isDescendant(of: fixture.host))
+        #expect(try Data(contentsOf: fixture.documentURL) == Data(fixture.document.text.utf8))
+        document = fixture.document
+        update()
+        let page = try await fixture.page(title: "Fixture")
+        #expect(page !== saved)
+        #expect(!label.isDescendant(of: fixture.host))
+    }
+
     @Test func staleNavigationCallbacksCannotSettleARecoveredSavedPage() async throws {
         let fixture = try HTMLResponseEncodingFixture()
         defer { fixture.dispose() }
@@ -50,6 +86,55 @@ struct SecuredHTMLPreviewNativeTests {
         #expect(token.isRevoked)
         #expect(!fixture.owner.owns(token, for: .html))
         #expect(fixture.owner.hasGrant(for: fixture.document))
+    }
+
+    @Test func secondProcessLossRetiresThePageAndKeepsTheExplanationUntilANewSave() async throws {
+        let fixture = try HTMLResponseEncodingFixture()
+        defer { fixture.dispose() }
+        let selection = try #require(PreviewResourceFolderSelection.fixture(
+            documentURL: fixture.documentURL, folderURL: fixture.folder
+        ))
+        let origin = try #require(fixture.owner.beginSelection(for: fixture.document))
+        try await fixture.owner.install(selection, from: origin) { fixture.document }
+        let coordinator = fixture.coordinator
+        func update() {
+            coordinator.update(
+                host: fixture.host,
+                document: fixture.document,
+                tabID: fixture.tabID,
+                owner: fixture.owner
+            )
+        }
+        update()
+        let page = try await fixture.page(title: "Fixture")
+        let handler = try #require(page.configuration.urlSchemeHandler(
+            forURLScheme: HTMLPreviewNavigationPolicy.previewURLScheme
+        ) as? BoundedHTMLPreviewHandler)
+        let token = try #require(handler.load.grant)
+        coordinator.webViewWebContentProcessDidTerminate(page)
+        let retry = try #require(coordinator.pendingNavigation(in: page))
+        try await fixture.wait { coordinator.pendingNavigation(in: page) == nil && !page.isLoading }
+        try #require(fixture.owner.owns(token, for: .html))
+        coordinator.webViewWebContentProcessDidTerminate(page)
+        coordinator.webView(page, didFinish: retry)
+        #expect(coordinator.pendingNavigation(in: page) == nil)
+        #expect(!fixture.host.subviews.contains(page))
+        #expect(token.isRevoked)
+        #expect(!fixture.owner.owns(token, for: .html))
+        #expect(fixture.owner.hasGrant(for: fixture.document))
+        let fallback = try Self.requireReadableExplanation(in: fixture.host)
+        update()
+        try await Task.sleep(for: .milliseconds(350))
+        #expect(try Self.requireReadableExplanation(in: fixture.host) === fallback)
+        #expect(fixture.host.subviews.compactMap { $0 as? WKWebView }.isEmpty)
+        let saved = fixture.document.updatingText("<title>Saved again</title>").markClean()
+        let tab = fixture.tabID
+        fixture.owner.setCurrentPreviewDocument { (tab, saved) }
+        coordinator.update(host: fixture.host, document: saved, tabID: tab, owner: fixture.owner)
+        let next = try await fixture.page(title: "Saved again")
+        #expect(next !== page)
+        coordinator.webViewWebContentProcessDidTerminate(page)
+        #expect(fixture.host.subviews.contains(next))
     }
 
     @Test func disposingSavedPageRetiresItsWindowLoadWithoutClosingTheFolderGrant() async throws {
@@ -163,5 +248,72 @@ struct SecuredHTMLPreviewNativeTests {
         }
         Issue.record("Native WebKit did not finish the expected immutable saved render: \(title)")
         throw BoundedHTMLPreviewError.denied
+    }
+}
+
+extension SecuredHTMLPreviewNativeTests {
+    @Test(arguments: ["html", "md"])
+    func narrowUntrustedPreviewLeavesContentAndFolderActionVisible(_ suffix: String) throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("layout." + suffix)
+        let document = FileCore.FileDocument(fileURL: url, text: "First line")
+        let model = WorkspaceModel(tabStore: TabStore(recoveryBuffer: .isolatedForTest()))
+        model.tabStore.newTab(document: document)
+        let tab = try #require(model.tabStore.activeTab)
+        let controls = Group {
+            if suffix == "html" {
+                HTMLPreviewPane(model: model, tab: tab, document: document, text: document.text)
+            } else {
+                VStack(spacing: 0) {
+                    Color.clear.frame(minHeight: 30)
+                    PreviewResourcesNotice(model: model, document: document)
+                }
+            }
+        }.environment(\.locale, Locale(identifier: "fr"))
+        let host = NSHostingController(rootView: controls)
+        host.sizingOptions = []
+        let size = CGSize(width: 96, height: 100)
+        host.view.frame = NSRect(origin: .zero, size: size)
+        host.view.layoutSubtreeIfNeeded()
+        let measured = host.sizeThatFits(in: size)
+        print("Preview space \(suffix), fr, proposed \(size), required \(measured)")
+        #expect(measured.width <= size.width)
+        #expect(measured.height <= size.height)
+    }
+}
+
+extension SecuredHTMLPreviewNativeTests {
+    @Test func returningFromSourceToADirtyPageProvidesAReadableAlternative() throws {
+        let fixture = try HTMLResponseEncodingFixture()
+        defer { fixture.dispose() }
+        let document = fixture.document.updatingText("<p>Unsaved</p>")
+        fixture.owner.setCurrentPreviewDocument { [tab = fixture.tabID] in (tab, document) }
+        fixture.host.frame = NSRect(x: 0, y: 0, width: 96, height: 30)
+        fixture.coordinator.update(host: fixture.host, document: document, tabID: fixture.tabID, owner: fixture.owner)
+        #expect(!fixture.host.subviews.contains { $0 is WKWebView })
+        let narrow = try Self.requireReadableExplanation(in: fixture.host)
+        fixture.host.frame.size = CGSize(width: 480, height: 240)
+        #expect(try Self.requireReadableExplanation(in: fixture.host) === narrow)
+    }
+
+    private static func requireReadableExplanation(in host: NSView) throws -> NSTextField {
+        host.layoutSubtreeIfNeeded()
+        let scroll = host.subviews.compactMap { $0 as? NSScrollView }.first
+        let label = try #require((scroll?.documentView as? NSTextField)
+            ?? host.subviews.compactMap { $0 as? NSTextField }.first)
+        #expect(!label.stringValue.isEmpty)
+        let width = label.bounds.width
+        try #require(width > 0 && width <= host.bounds.width)
+        let cell = try #require(label.cell)
+        let needed = cell.cellSize(forBounds: NSRect(x: 0, y: 0, width: width, height: 10000))
+        #expect(label.bounds.height >= needed.height)
+        #expect(label.visibleRect.height >= 14)
+        if needed.height > host.bounds.height {
+            let pane = try #require(scroll)
+            #expect(pane.hasVerticalScroller)
+            let lastLine = NSRect(x: 0, y: label.bounds.maxY - 10, width: 4, height: 10)
+            label.scrollToVisible(lastLine)
+            #expect(label.visibleRect.contains(lastLine))
+        }
+        return label
     }
 }

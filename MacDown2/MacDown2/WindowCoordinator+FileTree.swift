@@ -121,30 +121,7 @@ extension WindowCoordinator {
                     ? controller.fileTreeModel.createFolder(in: root, context: context)
                     : controller.fileTreeModel.createFile(in: root, context: context))
                 guard result.isCurrent else { return }
-                let created = result.url
-                controller.fileTreeModel.selectedURL = created
-                controller.fileTreeModel.renamingURL = isDirectory ? created : nil
-                if !isDirectory {
-                    controller.fileTreeModel.pendingOpenURL = created
-                    // Explicit target: without this, `openDocument`'s own
-                    // internal `NSApp.keyWindow` read could resolve to
-                    // whatever is key by the time this `await` completes —
-                    // the command palette, if that's who called
-                    // `createInFolder` (post-review finding #4) — rather
-                    // than `controller`, which this whole operation is
-                    // already scoped to.
-                    await openDocument(
-                        at: created,
-                        folderRoot: root,
-                        folderAccessURL: controller.fileTreeModel.rootAccessURL,
-                        folderSelectionURL: created,
-                        folderRenameURL: created,
-                        relativeTo: controller.window
-                    )
-                    if controller.fileTreeModel.isCurrent(context), controller.fileTreeModel.root == root {
-                        controller.fileTreeModel.pendingOpenURL = nil
-                    }
-                }
+                selectCreatedItem(result.url, directory: isDirectory, in: controller.fileTreeModel, context: context)
             } catch {
                 if controller.fileTreeModel.isCurrent(context) {
                     controller.fileTreeModel.recordOperationError(error)
@@ -202,16 +179,6 @@ extension WindowCoordinator {
         openFolder(resolution.lexicalURL, accessURL: resolution.accessURL)
     }
 
-    func documentWasRenamed(from old: URL, to new: URL) async {
-        var published = false
-        for controller in controllers {
-            guard await controller.model.tabStore.documentWasRenamed(from: old, to: new) else { continue }
-            published = true
-        }
-        guard published else { return }
-        remapFolderRootsAfterAcceptedMove(from: old, to: new)
-    }
-
     /// A document identity is already durably migrated by the external-file
     /// controller. Propagate only the shared root/session identities; do not
     /// ask `TabStore` to migrate the same recovery lifetime again.
@@ -227,6 +194,7 @@ extension WindowCoordinator {
 
     func documentFileWasDeleted(at url: URL) {
         for controller in controllers {
+            guard !controller.model.saveRequiresWindow else { continue }
             switch controller.model.tabStore.documentFileWasDeleted(at: url) {
             case .closedCleanTab:
                 removeController(controller)
@@ -281,7 +249,7 @@ extension WindowCoordinator {
         tabID: UUID, presented: CloseSheetContext
     ) -> FileDocument? {
         guard controllers.contains(where: { $0 === controller }),
-              !controller.isClosed, controller.window === window,
+              !controller.isClosed, controller.window === window, !controller.model.saveRequiresWindow,
               let active = controller.model.tabStore.activeTab,
               active.id == tabID,
               active.document.recoveryEpoch == presented.recoveryEpoch,

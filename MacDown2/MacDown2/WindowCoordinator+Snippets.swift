@@ -1,6 +1,23 @@
 import AppKit
 import EditorCore
 import FileCore
+import Workspace
+
+/// The picker follows edits within the tab, but a new document or syntax
+/// makes its offered choices stale even if the tab UUID has not changed.
+struct SnippetOrigin: Equatable {
+    let tabID: UUID
+    let documentID: String
+    let epoch: UUID
+    let syntaxID: String
+
+    init(_ tab: WorkspaceTab) {
+        tabID = tab.id
+        documentID = tab.document.id
+        epoch = tab.document.recoveryEpoch
+        syntaxID = tab.syntaxFormat.id
+    }
+}
 
 // MARK: - Insert / Edit Snippets (EPIC-22 §6.18, Slice 9e)
 
@@ -101,9 +118,12 @@ extension WindowCoordinator {
     /// one undoable edit. The document's own dominant line ending is the
     /// fallback for a snippet inserted into text with no line break to copy.
     @discardableResult
-    func insertSnippet(_ snippet: Snippet, into controller: WindowController, expectingTab: UUID? = nil) -> Bool {
-        guard let activeTab = controller.model.tabStore.activeTab,
-              expectingTab == nil || activeTab.id == expectingTab,
+    func insertSnippet(
+        _ snippet: Snippet, into controller: WindowController, expecting origin: SnippetOrigin? = nil
+    ) -> Bool {
+        guard !controller.isClosed, let activeTab = controller.model.tabStore.activeTab,
+              origin == nil || SnippetOrigin(activeTab) == origin,
+              snippet.applies(toFormatID: activeTab.syntaxFormat.id),
               let system = controller.editorStore.existingSystem(for: activeTab.id.uuidString),
               !system.isDetachedFromEditorView
         else { return false }

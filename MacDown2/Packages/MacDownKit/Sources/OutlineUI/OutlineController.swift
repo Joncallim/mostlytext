@@ -29,8 +29,9 @@ public final class OutlineController {
     /// `ScrollSyncController.targetSourceLine`.
     public var pendingJumpLineRange: ClosedRange<Int>?
 
-    /// Bumped by `requestFocus()` (D11). `SidebarView` observes and focuses.
+    /// Bumped each time a command selects a Markdown focus target.
     public private(set) var focusRequestID: Int
+    public private(set) var markdownRebuildCount = 0
 
     // MARK: JSON channel (EPIC-11 §3.4)
 
@@ -138,13 +139,28 @@ public final class OutlineController {
             isMarkdown: isMarkdown,
             formatName: formatName
         )
+        apply(document, availability: newAvailability, documentIdentity: documentIdentity)
+    }
+
+    /// The app has an active file whose format never produces a Markdown parse.
+    /// Distinguish it from a document that's still loading, and discard the
+    /// previous tab's outline, navigation state and source map together.
+    public func showUnsupportedFormat(_ name: String, documentIdentity: UUID) {
+        apply(nil, availability: .unsupportedFormat(formatName: name), documentIdentity: documentIdentity)
+    }
+
+    private func apply(
+        _ document: MarkdownDocument?, availability newAvailability: OutlineAvailability, documentIdentity: UUID?
+    ) {
         let sameDocument = documentIdentity == lastDocumentIdentity
         guard document?.revision != lastAppliedRevision || newAvailability != availability || !sameDocument else {
             return
         }
+        pendingJumpLineRange = nil
+        markdownRebuildCount += 1
         lastDocumentIdentity = documentIdentity
 
-        let newHeadings = isMarkdown ? (document?.headings ?? []) : []
+        let newHeadings = newAvailability == .ready ? (document?.headings ?? []) : []
         let newItems = OutlineTree.build(from: newHeadings)
         let validIDs = OutlineTree.allIDs(newItems)
 
@@ -200,17 +216,30 @@ public final class OutlineController {
 
     /// Outline row activated (click or Return). Publishes `pendingJumpLineRange`
     /// and moves `selectedItemID` to `id`.
-    public func activate(_ id: Int) {
+    public func activate(_ id: Int, from revision: Int? = nil) {
+        guard revision == nil || revision == markdownRebuildCount else { return }
         guard let item = OutlineTree.item(withID: id, in: items) else { return }
         pendingJumpLineRange = item.lineRange.lowerBound ... item.lineRange.lowerBound
         selectedItemID = id
     }
 
+    /// A click may arrive before the parser catches up with an edit or
+    /// after a different document takes over the window. Consume it once.
+    public func consumeMarkdownJump(
+        in session: MarkdownParseSession, forLiveText text: String?
+    ) -> ClosedRange<Int>? {
+        defer { pendingJumpLineRange = nil }
+        guard let pendingJumpLineRange, lastDocumentIdentity == session.identity,
+              let document = session.document, document.revision == lastAppliedRevision,
+              let text, let published = session.publishedText, published.utf8.elementsEqual(text.utf8)
+        else { return nil }
+        return pendingJumpLineRange
+    }
+
     /// ⌃⌘O (D11).
     ///
     /// Also selects a row when nothing is selected yet, defaulting to the
-    /// current section if one is tracked. `focusRequestID` alone moves
-    /// keyboard focus onto the `List`, but an unselected, focused `List` has
+    /// current section if one is tracked. An unselected, focused `List` has
     /// no on-screen highlight — from the user's side, nothing visibly
     /// happened. Selecting a row is what actually shows the shortcut did
     /// something, and it's also what makes the very next arrow-key press

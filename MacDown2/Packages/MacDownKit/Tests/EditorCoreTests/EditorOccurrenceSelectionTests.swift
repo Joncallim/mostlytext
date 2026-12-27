@@ -285,3 +285,18 @@ struct EditorOccurrenceSelectionTests {
         #expect(!system.selectAllOccurrences())
     }
 }
+
+extension EditorOccurrenceSelectionTests {
+    @Test(arguments: [NSRange(location: 3, length: 3), NSRange(location: 7, length: 0)])
+    func selectAllOccurrencesKeepsTheStartingMatchOrItsTrailingCaret(_ starting: NSRange) throws {
+        let caret = starting.length == 0
+        let system = support.makeSystem(text: caret ? "cat cat" : "catcat")
+        let window = support.mountInWindow(system)
+        defer { window.orderOut(nil) }
+        let expected = NSRange(location: caret ? 4 : 3, length: 3)
+        system.selectedRange = starting
+        try #require(system.selectAllOccurrences())
+        #expect(system.selectionSet.ranges == [NSRange(location: 0, length: 3), expected])
+        #expect(system.selectionSet.primaryRange == expected)
+    }
+}

@@ -206,6 +206,7 @@ public extension EditorTextSystem {
         }
         let ordered = transaction.replacements.sorted { EditorEditTransaction.isAscending($1, $0) }
 
+        let generation = history.replacementGeneration
         textView.breakUndoCoalescing()
         isPerformingEditingAssist = true
         defer { isPerformingEditingAssist = false }
@@ -216,6 +217,9 @@ public extension EditorTextSystem {
             applyPerRange(ordered)
         }
 
+        // A binding replacement can reset the document from inside
+        // insertText. Even a range that still fits belongs to the old text.
+        guard generation == history.replacementGeneration else { return }
         if let resultingSelection = transaction.resultingSelection {
             // Routed through `selectionSet`'s setter, not
             // `textView.selectedRanges` directly, so the cached
@@ -239,7 +243,9 @@ private extension EditorTextSystem {
     func applyPerRange(_ ordered: [TextReplacement]) {
         isApplyingMultiRangeTransaction = ordered.count > 1
         defer { isApplyingMultiRangeTransaction = false }
+        let generation = history.replacementGeneration
         for (index, replacement) in ordered.enumerated() {
+            guard generation == history.replacementGeneration else { return }
             if index == ordered.count - 1 {
                 isApplyingMultiRangeTransaction = false
             }

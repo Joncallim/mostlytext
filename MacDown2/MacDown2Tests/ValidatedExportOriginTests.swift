@@ -12,16 +12,19 @@ import Workspace
 @Suite("Disabled validated export origin")
 struct ValidatedExportOriginTests {
     @Test func freezesAfterPanelAndRevokesBeforeIdentityPublication() throws {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(), grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let model = coordinator.makeWindowModel()
-        let original = FileDocument(text: "initial")
+        let original = FileDocument(text: "initial", recoveryBuffer: coordinator.recoveryBuffer)
         model.tabStore.newTab(document: original)
         let controller = WindowController(
             model: model, coordinator: coordinator,
@@ -48,7 +51,7 @@ struct ValidatedExportOriginTests {
             revokedBeforePublication = model.activeDocument?.id == original.id
                 && (try? origin.lease.checkActive()) == nil
         }
-        let replacement = FileDocument(text: "other")
+        let replacement = FileDocument(text: "other", recoveryBuffer: coordinator.recoveryBuffer)
         model.tabStore.updateActiveDocument { _ in replacement }
         #expect(revokedBeforePublication)
         #expect(throws: CancellationError.self) { try origin.freezeRequest() }

@@ -31,6 +31,22 @@ struct FileNoticeActions<Content: View>: View {
     }
 }
 
+/// Keep choices visible when a filename or error fills several lines.
+/// Preserve the entire message for scrolling and accessibility.
+struct FileNoticeExplanation: View {
+    let message: Text
+
+    var body: some View {
+        let explanation = message.font(.callout).fixedSize(horizontal: false, vertical: true)
+        ViewThatFits(in: .vertical) {
+            explanation
+            ScrollView { explanation }
+                .frame(height: 46)
+        }
+        .frame(maxHeight: 46)
+    }
+}
+
 /// The longest compact title takes 161 points before its standard
 /// bezel. Keep native keyboard and accessibility handling in both styles.
 private struct FileNoticeButtonStyle: PrimitiveButtonStyle {

@@ -5,12 +5,16 @@ import Testing
 
 @MainActor
 struct TabStoreDocumentFilePublicationTests {
+    private let storage = WorkspaceTestStorage()
+
     @Test func inactiveInsertionNotifiesBeforePublicationWhileTextEditsDoNot() {
-        let store = TabStore(sessionStore: FakeSessionStore())
-        store.newTab(document: FileDocument(text: "first"))
+        let store = storage.makeTabStore()
+        store.newTab(document: FileDocument(text: "first", recoveryBuffer: storage.buffer))
         let active = store.activeTabID
-        let incoming = WorkspaceTab(document: FileDocument(fileURL: URL(fileURLWithPath: "/tmp/later.md")))
+        let later = URL(fileURLWithPath: "/tmp/later.md")
+        let incoming = WorkspaceTab(document: FileDocument(fileURL: later, recoveryBuffer: storage.buffer))
         var calls = 0
+        defer { store.setDocumentFilesWillPublish(nil) }
         store.setDocumentFilesWillPublish { newTabs in
             calls += 1
             #expect(store.tabs.count == 1)
@@ -26,17 +30,18 @@ struct TabStoreDocumentFilePublicationTests {
     }
 
     @Test func changedURLNotifiesBeforeTheOldNameDisappears() {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         let old = URL(fileURLWithPath: "/tmp/original.md")
         let new = URL(fileURLWithPath: "/tmp/replaced.md")
-        store.newTab(document: FileDocument(fileURL: old))
+        store.newTab(document: FileDocument(fileURL: old, recoveryBuffer: storage.buffer))
         var calls = 0
+        defer { store.setDocumentFilesWillPublish(nil) }
         store.setDocumentFilesWillPublish { incoming in
             calls += 1
             #expect(store.activeDocument?.fileURL == old)
             #expect(incoming.first?.document.fileURL == new)
         }
-        store.updateActiveDocument { _ in FileDocument(fileURL: new) }
+        store.updateActiveDocument { _ in FileDocument(fileURL: new, recoveryBuffer: storage.buffer) }
         #expect(calls == 1)
     }
 
@@ -46,13 +51,14 @@ struct TabStoreDocumentFilePublicationTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let url = root.appendingPathComponent("source.md")
         try Data("original".utf8).write(to: url)
-        let original = try FileDocument(fileURL: url).load()
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let original = try FileDocument(fileURL: url, recoveryBuffer: storage.buffer).load()
+        let store = storage.makeTabStore()
         store.newTab(document: original)
         try Data("replacement".utf8).write(to: url, options: .atomic)
-        let replacement = try FileDocument(fileURL: url).load()
+        let replacement = try FileDocument(fileURL: url, recoveryBuffer: storage.buffer).load()
         #expect(original.lastKnownRevision?.fileObjectID != replacement.lastKnownRevision?.fileObjectID)
         var calls = 0
+        defer { store.setDocumentFilesWillPublish(nil) }
         store.setDocumentFilesWillPublish { incoming in
             calls += 1
             #expect(store.activeDocument?.lastKnownRevision == original.lastKnownRevision)

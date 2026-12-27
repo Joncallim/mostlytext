@@ -55,3 +55,58 @@ A source change before any destination preference publication can retire only un
 Initial compile, fixture BOM-decoding assertions, canonical managed-file identity, and local formatter-version failures are retained in the external evidence directory. BOM assertions now compare exact Data; managed target URLs use the same standardized identity as ordinary FileDocument restoration. Formatting uses CI-pinned SwiftFormat 0.63.1. The helper harness contains no executable/app entry point or AppDelegate and uses only disposable internal-disk trees and unique test defaults domains. It does not execute app-target tests or confer native acceptance.
 
 The first complete hosted run passed the package and Debug/Release build stages but failed nine app-target assertions. Eight exposed two missing reauthorization entries in the existing command/palette catalog; those commands are now explicitly excluded because their equivalent ordinary Open actions already exist in the palette. The remaining failure timed out before an existing held index walk started. Its readiness waiter occupied a Swift cooperative worker needed by the walk. The test helper now keeps the awaiting caller on MainActor and runs the blocking semaphore wait on Dispatch; the five-second readiness bound and all product assertions are unchanged. A separate Foundation-only single-worker control demonstrates the old missed deadline and corrected readiness, and a source-bound catalog control fails before/passes after. This identifies a discriminating scheduling hazard, not every historical index failure. The original full failure and initial control-harness mistakes remain retained.
+
+## Preserve the recovery order during the installation copy
+
+For a version-one tab with no recorded lifetime, recovery chooses the
+newest eligible record. Copying files in sorted filename order with new
+modification times can reverse that decision. A FileManager copy in a
+test does not exercise the descriptor-based installer. Run the actual
+startup path with a newer UUID and an older unversioned draft for the
+same managed file. Verify the selection by restoring the published
+session, including the leading U+FEFF, combining marks and CRLF.
+
+Set the modification time of recovery payloads from the verified
+source identity on each fresh private descriptor, before sync. Check
+seconds and nanoseconds against the plan. Keep working and preserved
+copies independent. A current UUID may be carried to an unversioned
+destination only when both recovery trees establish the same choice.
+Keep earlier payloads intact. Refuse a conflicting or ambiguous copy.
+Do not reapply migration to a completed installation.
+
+Preserve that date even when the source directory has another case
+spelling on a case-insensitive disk. Keep exact date verification
+before the exclusive rename. For an already published but incomplete
+installation, the original plan records dates even though the first
+installer copied only file contents. Keep its plan and marker format.
+Resume only if every original validation still holds and the copies
+cannot change which competing draft wins. Check each tree separately.
+A single draft has no competitor. Where a date differs, require the
+same strict order within each document family, including any older
+fallback that a retirement could expose. A changed order or a new tie
+requires recovery. Never rewrite a published file to make it pass.
+
+Check only the competing names recognized by the reader. A digest
+and an optional UUID in the recovery directory can identify competing
+versions. Two unrelated paths with dots in their sanitized names, a
+nested backup and a non-UUID suffix do not compete.
+
+The file and preference completion marker can precede the session-path
+marker. Before that handoff only, compare the original recorded draft
+order with the preserved tree and any remaining competitors in the
+working tree. A move already recorded by the recovery store may have
+removed a working name. The existing path and ledger checks still own
+its destination. Do not require an unchanged working tree or replay
+preferences. Once paths are acknowledged, skip this check entirely.
+
+Foundation enumerates the stored spelling of a directory. Even
+standardized file URLs can differ when the caller used a case alias.
+For recovery candidates returned from that directory, require an
+exact UTF-8 filename in the same physical parent. Do not case-fold
+document identifiers, UUIDs or filenames, and do not promote a lossy
+legacy name to a direct binding.
+
+A case-sensitive volume can store two physical folders named
+`Recovery` and `recovery`. Preserve dates under either spelling.
+Compare versions only inside the same enumerated directory, even
+when a different folder happens to contain an identical document key.

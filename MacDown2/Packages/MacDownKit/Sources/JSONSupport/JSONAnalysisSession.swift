@@ -18,6 +18,13 @@ public struct JSONAnalysisResult: Sendable, Equatable {
         self.outlineItems = outlineItems
     }
 
+    /// Ranges and navigation are tied to the author's exact source.
+    /// Swift string equality can hide a different spelling of equal width.
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.text.utf8.elementsEqual(rhs.text.utf8)
+            && lhs.diagnostic == rhs.diagnostic && lhs.outlineItems == rhs.outlineItems
+    }
+
     /// `true` when the snapshot is a valid JSON document.
     public var isValid: Bool {
         diagnostic == nil
@@ -53,7 +60,7 @@ public final class JSONAnalysisSession {
     /// True while an analysis task is pending or running.
     public private(set) var isAnalyzing = false
 
-    /// Completed-analysis counter — exists for the debounce acceptance test.
+    /// Increments once per published snapshot, including equal-width source changes.
     public private(set) var completedAnalysisCount = 0
 
     private let debounce: Duration

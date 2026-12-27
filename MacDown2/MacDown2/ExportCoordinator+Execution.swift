@@ -46,13 +46,30 @@ extension ExportCoordinator {
         let authorization = try admission ?? ExportDestinationAdmission(
             capturing: selection.url, protecting: openURLs + (snapshot.documentURL.map { [$0] } ?? [])
         )
+        let protection = documentProtections.register(authorization, lease: publicationLease)
+        defer { documentProtections.remove(protection) }
+        return try await performRegisteredExport(
+            snapshot: snapshot, selection: selection, authorization: authorization, engine: engine,
+            publicationLease: publicationLease, printWindow: printWindow, onPhase: onPhase
+        )
+    }
+
+    func performRegisteredExport(
+        snapshot: OrdinaryExportSnapshot,
+        selection: ExportSelection,
+        authorization: ExportDestinationAdmission,
+        engine: any ParseExecuting,
+        publicationLease: ExportLifetimeLease,
+        printWindow: NSWindow? = nil,
+        onPhase: (@MainActor (ExportPhase) -> Void)? = nil
+    ) async throws -> ExportOutcome {
+        try publicationLease.checkActive()
+        let openURLs = protectedExportDocumentURLs
         try authorization.checkTarget(selection.url)
         try authorization.checkNoDocumentAliases(openURLs + (snapshot.documentURL.map { [$0] } ?? []))
         try authorization.checkNoFileAliases(
             protectedExportFileIdentities + (snapshot.protectedSourceIdentity.map { [$0] } ?? [])
         )
-        let protection = documentProtections.register(authorization, lease: publicationLease)
-        defer { documentProtections.remove(protection) }
         let preparation = try await exportContributionAdaptation(
             for: snapshot,
             isPrintTarget: selection.format == .pdf,

@@ -6,10 +6,12 @@ import Testing
 @MainActor
 @Suite("TabStoreCore")
 struct TabStoreCoreTests {
+    private let storage = WorkspaceTestStorage()
+
     // MARK: - New tab
 
     @Test func newTabCreatesUntitledActiveTab() {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         store.newTab()
 
         #expect(store.tabs.count == 1)
@@ -36,7 +38,7 @@ struct TabStoreCoreTests {
     }
 
     @Test func twoNewTabsAreDistinctAndLatestActive() {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         store.newTab()
         let firstID = store.activeTabID
         store.newTab()
@@ -55,7 +57,7 @@ struct TabStoreCoreTests {
         let url = directory.appendingPathComponent("doc.md")
         _ = try? FileStore().write("# Hello", to: url)
 
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         let tab = try? await store.openFileInTab(url).get()
 
         #expect(tab != nil)
@@ -70,7 +72,7 @@ struct TabStoreCoreTests {
         let url = directory.appendingPathComponent("doc.md")
         _ = try? FileStore().write("content", to: url)
 
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         let first = try? await store.openFileInTab(url).get()
         store.newTab()
         let second = try? await store.openFileInTab(url).get()
@@ -86,7 +88,7 @@ struct TabStoreCoreTests {
         let url = directory.appendingPathComponent("doc.md")
         _ = try? FileStore().write("content", to: url)
 
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         store.newTab()
         store.updateActiveDocument { $0.updatingText("dirty") }
 
@@ -101,7 +103,7 @@ struct TabStoreCoreTests {
         defer { cleanup(directory) }
         let url = directory.appendingPathComponent("missing.md")
 
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         let outcome = await store.openFileInTab(url)
 
         guard case .failure = outcome else {
@@ -114,7 +116,7 @@ struct TabStoreCoreTests {
     // MARK: - Pins
 
     @Test func togglePinMovesToPinnedBlockEnd() {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         store.newTab() // 0
         store.newTab() // 1
         store.newTab() // 2
@@ -129,7 +131,7 @@ struct TabStoreCoreTests {
     }
 
     @Test func unpinMovesToUnpinnedBlockStart() {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         store.newTab()
         let firstID = store.tabs[0].id
         store.togglePin(firstID)
@@ -145,7 +147,7 @@ struct TabStoreCoreTests {
     }
 
     @Test func moveTabClampsWithinPinGroup() {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         store.newTab() // 0
         let id0 = store.tabs[0].id
         store.togglePin(id0)
@@ -162,7 +164,7 @@ struct TabStoreCoreTests {
     }
 
     @Test func cannotClosePinnedTab() {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         store.newTab()
         let id = store.tabs[0].id
         store.togglePin(id)
@@ -174,7 +176,7 @@ struct TabStoreCoreTests {
     }
 
     @Test func canCloseActiveTabFalseWhenPinned() {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         store.newTab()
         store.togglePin(store.tabs[0].id)
         #expect(store.canCloseActiveTab == false)
@@ -183,7 +185,7 @@ struct TabStoreCoreTests {
     // MARK: - Navigation
 
     @Test func selectNextAndPreviousWrap() {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         store.newTab()
         store.newTab()
         store.newTab()
@@ -200,7 +202,7 @@ struct TabStoreCoreTests {
     }
 
     @Test func selectTabAtEightJumpsToLast() {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         for _ in 0 ..< 5 {
             store.newTab()
         }
@@ -211,7 +213,7 @@ struct TabStoreCoreTests {
     }
 
     @Test func selectTabOutOfRangeIsNoOp() {
-        let store = TabStore(sessionStore: FakeSessionStore())
+        let store = storage.makeTabStore()
         store.newTab()
         let id = store.activeTabID
 

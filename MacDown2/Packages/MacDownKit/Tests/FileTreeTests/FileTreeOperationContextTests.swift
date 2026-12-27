@@ -254,7 +254,10 @@ private final class MoveRefreshReader: DirectoryReading, @unchecked Sendable {
         reads[key, default: 0] += 1
         let count = reads[key, default: 0]
         lock.unlock()
-        if key == oldRoot, count == 2 {
+        // Hold the refresh only after the source has actually moved.
+        // Validation can read this directory before publication.
+        if key == oldRoot, count > 1,
+           !FileManager.default.fileExists(atPath: oldRoot.appendingPathComponent("source.md").path) {
             firstRefresh.continuation.yield(())
             guard resumeRefresh.wait(timeout: .now() + 10) == .success else {
                 throw CocoaError(.fileReadUnknown)

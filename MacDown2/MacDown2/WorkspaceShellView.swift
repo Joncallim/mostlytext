@@ -70,6 +70,8 @@ struct WorkspaceShellView: View {
                 fileTreeModel: fileTreeModel,
                 folderSearchModel: folderSearchModel
             )
+            // The labelled toolbar action below also serves a late-mounted tab.
+            .toolbar(removing: .sidebarToggle)
         } detail: {
             ContentAreaView(
                 model: model,
@@ -82,6 +84,7 @@ struct WorkspaceShellView: View {
                 outlineController: outlineController,
                 externalFileController: externalFileController
             )
+            .frame(minWidth: DocumentSplit.minimumWidth)
         }
         .navigationSplitViewStyle(.balanced)
         .focusedSceneValue(\.previewLayout, activePreviewLayout)

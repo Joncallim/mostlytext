@@ -28,21 +28,20 @@ struct HTMLPreviewPane: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ZStack(alignment: .top) {
+            modePicker
+                .padding(4)
+            Group {
                 switch previewMode {
                 case .source:
-                    HTMLSourceView(source: text)
+                    HTMLSourceView(source: SourceAnalysisText(text))
                         .accessibilityIdentifier("htmlSourcePane")
                 case .rendered, .outline:
                     SecuredHTMLPreviewView(document: document, tabID: tab.id)
                         .accessibilityElement(children: .contain)
                         .accessibilityIdentifier("htmlRenderedPane")
                 }
-                modePicker
-                    .padding(8)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
-                    .padding(10)
             }
+            .frame(minHeight: 30)
             if previewMode != .source {
                 PreviewResourcesNotice(model: model, document: document)
             }
@@ -50,15 +49,32 @@ struct HTMLPreviewPane: View {
     }
 
     private var modePicker: some View {
+        ViewThatFits(in: .horizontal) {
+            picker.pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            Menu {
+                picker.pickerStyle(.inline).labelsHidden()
+            } label: {
+                Label(
+                    "Preview Mode",
+                    systemImage: previewMode == .source ? "chevron.left.forwardslash.chevron.right" : "eye"
+                )
+            }
+            .labelStyle(.iconOnly)
+            .fixedSize()
+            .accessibilityValue(Text(verbatim: Self.modeLabel(previewMode, locale: locale)))
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("htmlPreviewModeToggle")
+    }
+
+    private var picker: some View {
         Picker("Preview Mode", selection: modeBinding) {
             ForEach(document.format.supportedPreviewModes, id: \.self) { mode in
                 Text(verbatim: Self.modeLabel(mode, locale: locale)).tag(mode)
             }
         }
-        .pickerStyle(.segmented)
-        .fixedSize()
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("htmlPreviewModeToggle")
     }
 
     private var modeBinding: Binding<PreviewMode> {
@@ -85,8 +101,8 @@ struct HTMLPreviewPane: View {
 
 /// Read-only source view for the HTML preview's `.source` mode: the raw
 /// document text, monospaced, never editable.
-private struct HTMLSourceView: NSViewRepresentable {
-    let source: String
+struct HTMLSourceView: NSViewRepresentable {
+    let source: SourceAnalysisText
 
     func makeNSView(context _: Context) -> NSScrollView {
         let textView = NSTextView()
@@ -101,7 +117,7 @@ private struct HTMLSourceView: NSViewRepresentable {
         textView.isHorizontallyResizable = false
         textView.autoresizingMask = [.width]
         textView.textContainer?.widthTracksTextView = true
-        textView.string = source
+        textView.string = source.text
 
         let scrollView = NSScrollView()
         scrollView.documentView = textView
@@ -111,9 +127,12 @@ private struct HTMLSourceView: NSViewRepresentable {
     }
 
     func updateNSView(_ scrollView: NSScrollView, context _: Context) {
-        guard let textView = scrollView.documentView as? NSTextView,
-              textView.string != source
-        else { return }
-        textView.string = source
+        guard let textView = scrollView.documentView as? NSTextView else { return }
+        updateSource(in: textView)
+    }
+
+    func updateSource(in textView: NSTextView) {
+        guard !textView.string.isExactlyEqual(to: source.text) else { return }
+        textView.string = source.text
     }
 }

@@ -1,5 +1,7 @@
 # Seeing the insertion point on the first jump
 
+[Later first-jump results](first-jump.md) cover the repeated hosted miss and a separate repair for fractional clipping.
+
 ## Two different observations
 
 The [hosted run](https://github.com/Joncallim/mostlytext/actions/runs/51438840939/job/158950617333)

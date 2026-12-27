@@ -1,3 +1,4 @@
+import AppKit
 import AppSettings
 import FileTree
 import Foundation
@@ -7,27 +8,23 @@ import Testing
 import Themes
 import Workspace
 
-/// Mirrors `CommandPaletteStaleOriginTests`' first two cases for
-/// `QuickOpenPanel` (EPIC-22 §6.15, Slice 6b): the panel must never keep
-/// pointing at a window that has closed, and closing some OTHER window
-/// must not disturb it. `QuickOpenPanel` has no per-row staleness
-/// equivalent to the palette's app-command/text-filter cases (it has no
-/// "rows built once, invoked later" gap of its own kind — `onOpen` already
-/// reads `originController.fileTreeModel.rootAccessURL` live, not a
-/// captured value, matching `CommandPaletteView`'s own "live closure, not a
-/// snapshot" discipline), so only the origin-window-lifecycle cases apply.
+/// The panel belongs to the window and folder request that opened it.
+/// Row and query lifetimes are exercised separately in QuickOpenModelTests.
 @MainActor
 @Suite("Quick Open stale origin")
 struct QuickOpenStaleOriginTests {
     private static func makeCoordinatorAndController() -> (WindowCoordinator, WindowController) {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let controller = WindowController(
             model: coordinator.makeWindowModel(),
@@ -38,6 +35,27 @@ struct QuickOpenStaleOriginTests {
         )
         coordinator.controllers = [controller]
         return (coordinator, controller)
+    }
+
+    @Test func emptySearchLeavesRoomForTheNextSetOfRows() throws {
+        let (coordinator, controller) = Self.makeCoordinatorAndController()
+        let panels = [
+            QuickOpenPanel(
+                coordinator: coordinator, originController: controller, index: controller.workspaceFileIndex
+            ),
+            CommandPalettePanel(
+                coordinator: coordinator, originController: controller, appCommands: [], discoverTextFilters: { [] }
+            ),
+            SnippetPickerPanel(
+                coordinator: coordinator, originController: controller, snippets: [], locale: Locale(identifier: "fr")
+            ),
+        ] as [NSPanel]
+        defer { panels.forEach { $0.close() } }
+        for panel in panels {
+            let view = try #require(panel.contentView)
+            view.layoutSubtreeIfNeeded()
+            #expect(view.fittingSize.height >= 280, "Empty results collapsed \(type(of: panel))")
+        }
     }
 
     @Test func closingTheOriginWindowDismissesTheOpenPanelAndDoesNotBlockItsDeallocation() {

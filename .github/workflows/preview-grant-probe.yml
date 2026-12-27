@@ -37,7 +37,9 @@ jobs:
         configuration: [Debug, Release]
         pair: [revision, viewport, disappear]
     runs-on: macos-26
-    timeout-minutes: 35
+    # Release compiles the app and test bundle three times. Keep each
+    # build and test deadline intact through the restored execution.
+    timeout-minutes: ${{ matrix.configuration == 'Release' && 45 || 35 }}
     env:
       MOSTLYTEXT_PREVIEW_RESOURCE_TRACE: "1"
       TEST_RUNNER_MOSTLYTEXT_PREVIEW_RESOURCE_TRACE: "1"

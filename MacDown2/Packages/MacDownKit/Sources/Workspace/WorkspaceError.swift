@@ -4,14 +4,15 @@ import Foundation
 /// Errors surfaced by the workspace shell when routing commands to `FileCore`.
 public enum WorkspaceError: Error {
     case openFailed(underlying: FileStoreError)
-    case saveFailed(underlying: FileStoreError)
+    case saveFailed(underlying: FileStoreError, retry: SaveFailureRetry)
     /// A competing external writer was preserved separately after a failed
     /// conditional publication. The current document remains dirty.
     case conditionalPublicationRecoveryRequired(URL)
     /// The document was saved, but its prior crash-recovery record could not
     /// be safely migrated or removed. Keep the window open and retry cleanup,
     /// or use Save As after revealing the retained recovery copy.
-    case recoveryCleanupRequired(URL)
+    /// A session publication or lifetime error can have no file to reveal.
+    case recoveryCleanupRequired(URL?)
     case noActiveDocument
     case unresolvedExternalConflict
     case backingFileUnavailable(FileBackingIssue)
@@ -20,6 +21,22 @@ public enum WorkspaceError: Error {
     case textNotRepresentable(encodingName: String)
     /// Save As chose a file that is open in another window. Nothing was written.
     case destinationOpenInAnotherWindow(name: String)
+
+    public static func pendingRecoveryCopy(locale: Locale, bundle: Bundle? = nil) -> String {
+        String(
+            localized: "Recovery needs attention. Keep this window open and retry, or use Save As.",
+            bundle: ViewLocalizationBundle.resolve(locale: locale, in: bundle ?? .module),
+            locale: locale
+        )
+    }
+
+    public static func openDestinationCopy(name: String, locale: Locale, bundle: Bundle? = nil) -> String {
+        String(
+            localized: "\(name) is open in another window. Close it there, or choose a different name.",
+            bundle: ViewLocalizationBundle.resolve(locale: locale, in: bundle ?? .module),
+            locale: locale
+        )
+    }
 
     /// The warning is a plain String in SwiftUI, so the presenting view must
     /// supply its locale before interpolation reaches the rendered label.
@@ -54,7 +71,9 @@ extension WorkspaceError: LocalizedError {
                 """,
                 bundle: .module
             )
-        case let .recoveryCleanupRequired(url):
+        case .recoveryCleanupRequired(nil):
+            Self.pendingRecoveryCopy(locale: .current)
+        case let .recoveryCleanupRequired(url?):
             String(
                 localized: """
                 MostlyText retained recovery for \(url.lastPathComponent). Keep this window open and retry, \
@@ -72,10 +91,7 @@ extension WorkspaceError: LocalizedError {
         case let .textNotRepresentable(encodingName):
             Self.textNotRepresentableCopy(encodingName: encodingName, locale: .current)
         case let .destinationOpenInAnotherWindow(name):
-            String(
-                localized: "\(name) is open in another window. Close it there, or choose a different name.",
-                bundle: .module
-            )
+            Self.openDestinationCopy(name: name, locale: .current)
         case let .backingFileUnavailable(issue):
             switch issue {
             case .missingOrMoved, .parentUnavailable:

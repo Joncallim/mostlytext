@@ -54,9 +54,11 @@ readiness and a valid release public key; development builds do not start it.
   custom-theme type/extension above are implemented and need no further naming
   decision. No generic JSON, TOML or source-code ownership is added here.
 - The owner-selected default appcast URL is https://mostlytext.app/appcast.xml.
-  The app-side controller and signed-feed settings are implemented. The feed is
-  not deployed, no release public/private key is configured, and no signed
-  N→N+1 update is verified. #4 owns those final channel and stateful-update gates.
+  The owner [confirmed backup recovery](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7944650007)
+  of the update key. Private builds received the matching public key at
+  build time. The installed [signed build 6 → 7 update](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-7975223995)
+  used guest-local HTTPS. The public feed remains undeployed. #4 still
+  requires the final signed pair, state checks and public channel verification.
 
 ## Migration-sensitive legacy identifiers
 

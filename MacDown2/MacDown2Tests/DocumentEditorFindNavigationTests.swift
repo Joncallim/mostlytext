@@ -41,31 +41,35 @@ struct DocumentEditorFindNavigationTests {
         }
     }
 
-    private static func makeCoordinator() -> WindowCoordinator {
-        let preferences = FileTreePreferences()
+    static func makeCoordinator() -> WindowCoordinator {
+        let preferences = FileTreePreferences.isolated()
         return WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
+            recoveryBuffer: .isolatedForTest(),
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
     }
 
-    private static func makeSplit(
+    static func makeSplit(
         model: WorkspaceModel,
         tab: WorkspaceTab,
         text: String,
         editorStore: EditorTextSystemStore,
-        findStore: EditorFindModelStore
+        findStore: EditorFindModelStore,
+        binding: Binding<String>? = nil
     ) -> DocumentEditorSplitView {
         DocumentEditorSplitView(
             model: model,
             document: tab.document,
             tab: tab,
             identity: tab.id.uuidString,
-            text: .constant(text),
+            text: binding ?? .constant(text),
             editorStore: editorStore,
             findStore: findStore,
             highlightStore: SyntaxHighlightStore(registry: GrammarRegistry()),
@@ -79,7 +83,7 @@ struct DocumentEditorFindNavigationTests {
 
     /// Hosts `rootView` in a real key window so the editor mounts through
     /// `makeNSView`; the caller closes the window.
-    private static func mountInWindow(_ rootView: AnyView) -> (NSHostingView<AnyView>, NSWindow) {
+    static func mountInWindow(_ rootView: AnyView) -> (NSHostingView<AnyView>, NSWindow) {
         let hosting = NSHostingView(rootView: rootView)
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 700, height: 300),
@@ -110,8 +114,7 @@ struct DocumentEditorFindNavigationTests {
             onRememberQuery: { split.findStore.rememberQuery($0) },
             onClearRecentQueries: { split.findStore.clearRecentQueries() },
             text: text,
-            resolvedText: { text },
-            resolvedSelection: { system.selectedRange },
+            editor: { system },
             initialAnchor: 0,
             onMatchesChanged: { reveal, navigationToken in
                 split.applyFindHighlights(
@@ -132,7 +135,7 @@ struct DocumentEditorFindNavigationTests {
 
     /// The tab's cached Find model, activated with `query` and with its
     /// matches computed against `text`.
-    private static func activeFindModel(
+    static func activeFindModel(
         in findStore: EditorFindModelStore,
         identity: String,
         query: String,
@@ -144,12 +147,14 @@ struct DocumentEditorFindNavigationTests {
         #expect(await findModel.updateMatches(in: text, preferringLocationNear: 0))
         return findModel
     }
+}
 
+extension DocumentEditorFindNavigationTests {
     @Test func staleFindCompletionCannotMoveNewerFolderSearchSelection() async throws {
         let coordinator = Self.makeCoordinator()
         let model = coordinator.makeWindowModel()
         let text = "old result\nnew result"
-        model.tabStore.newTab(document: FileDocument(text: text))
+        model.tabStore.newTab(document: FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer))
         let tab = try #require(model.tabStore.activeTab)
         let identity = tab.id.uuidString
         let editorStore = EditorTextSystemStore()
@@ -194,12 +199,102 @@ struct DocumentEditorFindNavigationTests {
         )
         #expect(system.selectedRange == selectedByCurrent)
     }
+}
+
+extension DocumentEditorFindNavigationTests {
+    @Test func delayedAndMarkedFindResultsCannotConsumeFreshNavigation() async throws {
+        let coordinator = Self.makeCoordinator()
+        let model = coordinator.makeWindowModel()
+        let text = "old old"
+        model.tabStore.newTab(document: FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer))
+        let tab = try #require(model.tabStore.activeTab)
+        let identity = tab.id.uuidString
+        let editors = EditorTextSystemStore()
+        let store = EditorFindModelStore()
+        let split = Self.makeSplit(model: model, tab: tab, text: text, editorStore: editors, findStore: store)
+        let (_, window) = Self.mountInWindow(AnyView(EditorView(
+            text: .constant(text), identity: identity, configuration: .default, store: editors
+        )))
+        defer { window.contentView = nil; window.close() }
+        let system = try #require(editors.existingSystem(for: identity))
+        let find = await Self.activeFindModel(in: store, identity: identity, query: "old", text: text)
+        let (bar, signals) = Self.makeFindBar(
+            findModel: find,
+            text: text,
+            system: system,
+            split: split,
+            coordinator: coordinator
+        )
+        let token = coordinator.folderSearchNavigationDidChange()
+        let request = find.beginSearch(in: text)
+        bar.navigate(find.findNext)
+        #expect(find.currentIndex == 0)
+        #expect(coordinator.folderSearchNavigationIsCurrent(token))
+        #expect(await request.value)
+
+        bar.recomputeMatches(anchor: 0, navigationToken: token)
+        system.selectedRange = NSRange(location: 5, length: 0)
+        #expect(await Self.waitForSignal(signals))
+        #expect(system.selectedRange == NSRange(location: 5, length: 0))
+        #expect(coordinator.folderSearchNavigationIsCurrent(token))
+
+        system.setText("old! old")
+        let afterReplacement = find.beginSearch(in: system.text, preferringLocationNear: 4)
+        bar.refreshAfterTextChange()
+        #expect(await afterReplacement.value)
+        #expect(find.currentMatch?.range.location == 5)
+        #expect(find.currentIndex == 1)
+        _ = find.findPrevious()
+        system.setText("new new!")
+        let caret = NSRange(location: 7, length: 0)
+        system.selectedRange = caret
+        split.applyFindHighlights(find, navigationToken: token, navigationCoordinator: coordinator)
+        #expect(system.selectedRange == caret)
+        bar.navigate(find.findNext)
+        #expect(find.currentIndex == 0)
+        #expect(coordinator.folderSearchNavigationIsCurrent(token))
+
+        try await Self.verifyMarkedFind(find, system: system, bar: bar, split: split, coordinator: coordinator)
+    }
+
+    private static func verifyMarkedFind(
+        _ find: EditorFindModel,
+        system: EditorTextSystem,
+        bar: FindBarView,
+        split: DocumentEditorSplitView,
+        coordinator: WindowCoordinator
+    ) async throws {
+        let token = coordinator.folderSearchNavigationDidChange()
+        let stale = try #require(find.replaceAllTransaction(with: "wrong"))
+        system.textView.setMarkedText("に", selectedRange: NSRange(location: 1, length: 0),
+                                      replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(system.textView.hasMarkedText())
+        let composing = system.selectedRange
+        let generation = find.searchGeneration
+        split.applyFindReplacement(stale, model: find)
+        #expect(find.searchGeneration == generation)
+        #expect(!find.isSearching)
+        find.query = "new"
+        #expect(await find.updateMatches(in: system.text))
+        bar.navigate(find.findNext)
+        split.applyFindHighlights(find, navigationToken: token, navigationCoordinator: coordinator)
+        try split.applySelectAllMatches(#require(find.selectionSetForAllMatches), navigationCoordinator: coordinator)
+        #expect(system.textView.hasMarkedText())
+        #expect(system.selectedRange == composing)
+        #expect(coordinator.folderSearchNavigationIsCurrent(token))
+        coordinator.toggleFind(find, in: system)
+        #expect(!find.isActive)
+        coordinator.toggleFind(find, in: system)
+        #expect(!find.isActive)
+        #expect(find.pendingRevealNavigationToken == nil)
+        #expect(system.textView.hasMarkedText())
+    }
 
     @Test func cachedFindBarRemountRefreshDoesNotRevealOverNewerSelection() async throws {
         let coordinator = Self.makeCoordinator()
         let model = coordinator.makeWindowModel()
         let text = "old result\nnew result"
-        model.tabStore.newTab(document: FileDocument(text: text))
+        model.tabStore.newTab(document: FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer))
         let tab = try #require(model.tabStore.activeTab)
         let identity = tab.id.uuidString
         let editorStore = EditorTextSystemStore()
@@ -252,5 +347,43 @@ struct DocumentEditorFindNavigationTests {
         #expect(!currentSystem.isDetachedFromEditorView)
         #expect(currentSystem.selectedRange == newerFolderSelection)
         #expect(findModel.pendingRevealNavigationToken == nil)
+    }
+}
+
+extension DocumentEditorFindNavigationTests {
+    @Test func findInSelectionUsesThePrimaryInsteadOfTheTopmostMatch() async throws {
+        let coordinator = Self.makeCoordinator()
+        let model = coordinator.makeWindowModel()
+        let text = "cat xxx cat"
+        model.tabStore.newTab(document: FileDocument(text: text, recoveryBuffer: coordinator.recoveryBuffer))
+        let tab = try #require(model.tabStore.activeTab)
+        let identity = tab.id.uuidString
+        let editors = EditorTextSystemStore()
+        let store = EditorFindModelStore()
+        let split = Self.makeSplit(model: model, tab: tab, text: text, editorStore: editors, findStore: store)
+        let (_, window) = Self.mountInWindow(AnyView(EditorView(
+            text: .constant(text), identity: identity, configuration: .default, store: editors
+        )))
+        defer { window.contentView = nil; window.close() }
+        let editor = try #require(editors.existingSystem(for: identity))
+        let first = NSRange(location: 0, length: 3)
+        let second = NSRange(location: 8, length: 3)
+        editor.selectionSet = EditorSelectionSet(ranges: [first, second], primaryIndex: 1)
+        try #require(editor.textView.selectedRanges.count == 2)
+        try #require(editor.selectedRange == first && editor.selectionSet.primaryRange == second)
+        let find = store.model(for: identity)
+        find.query = "cat"
+        find.options.searchesSelectionOnly = true
+        find.isActive = true
+        let (bar, signals) = Self.makeFindBar(
+            findModel: find, text: text, system: editor, split: split, coordinator: coordinator
+        )
+        bar.recomputeMatches(anchor: second.location, sampleSelection: true)
+        try #require(await Self.waitForSignal(signals))
+        #expect(find.searchDomain == second)
+        let transaction = try #require(find.replaceAllTransaction(with: "dog"))
+        #expect(transaction.replacements.map(\.range) == [second])
+        split.applyFindReplacement(transaction, model: find)
+        #expect(editor.text.isExactlyEqual(to: "cat xxx dog"))
     }
 }

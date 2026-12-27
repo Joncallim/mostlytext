@@ -132,11 +132,18 @@ public struct TabRecord: Codable, Sendable, Equatable {
 @MainActor
 public protocol WorkspaceSessionStoring: Sendable {
     func loadSession() -> WorkspaceSession?
+    func inspectSession() -> WorkspaceSessionAdmission
     func saveSession(_ session: WorkspaceSession)
     @discardableResult func saveSessionVerified(_ session: WorkspaceSession) -> Bool
 }
 
 public extension WorkspaceSessionStoring {
+    /// Ordinary restore can salvage partial records. An uncertain write
+    /// requires a store that can confirm an authoritative, complete read.
+    func inspectSession() -> WorkspaceSessionAdmission {
+        .unreadable
+    }
+
     /// A lifecycle boundary, unlike best-effort autosave. The caller can only
     /// retire a recovery redirect after the exact replacement session is
     /// readable from the canonical store.

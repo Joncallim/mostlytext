@@ -15,6 +15,36 @@ import Testing
     #expect(result.map(\.name) == ["folder", "f2.md", "f10.md"])
 }
 
+@MainActor
+@Test func ambiguousListingCannotCreateTwoRowsForOnePath() async throws {
+    let root = URL(fileURLWithPath: "/tmp/ambiguous-sidebar", isDirectory: true).standardizedFileURL
+    let entries = ["é.md", "e\u{301}.md"].map {
+        DirectoryEntry(normalizedLexicalParent: root, name: $0, isDirectory: false,
+                       isHidden: false, isPackage: false, isSymbolicLink: false)
+    }
+    try #require(entries[0].url.path == entries[1].url.path)
+    try #require(!entries[0].name.utf8.elementsEqual(entries[1].name.utf8))
+    let model = FileTreeModel(
+        reader: StaticReader(contents: [root: entries]), watcher: TestWatching(),
+        preferences: FileTreePreferences(store: MemoryPreferenceStore()), supportedExtensions: ["md"]
+    )
+    defer { model.dispose() }
+    await model.setRoot(root)
+    #expect(model.rows.isEmpty)
+    guard case .rootUnreadable = model.availability else {
+        Issue.record("An ambiguous listing should use the retryable read error")
+        return
+    }
+}
+
+@Test func diffInvalidatesAmbiguousInputInsteadOfChoosingOneEntry() {
+    let item = entry("test.md")
+    let diff = FileTreeDiff.diff(old: [item, item], new: [item])
+    #expect(diff.removed == [item, item])
+    #expect(diff.added == [item])
+    #expect(diff.changed.isEmpty)
+}
+
 @Test func diffReportsAttributeChanges() {
     let url = URL(fileURLWithPath: "/tmp/item")
     let old = DirectoryEntry(url: url, isDirectory: false, isHidden: false, isPackage: false, isSymbolicLink: false)
@@ -66,6 +96,58 @@ import Testing
     #expect(resolution.lexicalURL == alias.standardizedFileURL)
     #expect(resolution.accessURL == target.standardizedFileURL)
     #expect(recents.roots == [alias.standardizedFileURL])
+}
+
+@MainActor
+@Test func earlierFolderMoveCannotRefreshAReplacementGrant() throws {
+    let parent = temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: parent) }
+    let first = parent.appendingPathComponent("folder", isDirectory: true)
+    let moved = parent.appendingPathComponent("moved", isDirectory: true)
+    try FileManager.default.createDirectory(at: first, withIntermediateDirectories: false)
+    let settings = FileTreePreferences(store: MemoryPreferenceStore())
+    let recents = RecentFolderRoots(preferences: settings)
+    recents.record(first)
+    let deliver = recents.prepareRemap(from: first)
+    try FileManager.default.moveItem(at: first, to: moved)
+    try FileManager.default.createDirectory(at: first, withIntermediateDirectories: false)
+    recents.record(first)
+    try #require(recents.roots == [first])
+    deliver(moved)
+    let reopened = RecentFolderRoots(preferences: settings)
+    #expect(recents.roots == [first])
+    #expect(reopened.roots == [first])
+    #expect(reopened.resolve(first)?.accessURL == first.resolvingSymlinksInPath().standardizedFileURL)
+}
+
+@MainActor
+@Test func replacedChildDoesNotReceiveTheOriginalRecentFolderGrant() throws {
+    let parent = temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: parent) }
+    let original = parent.appendingPathComponent("old", isDirectory: true)
+    let child = original.appendingPathComponent("sub", isDirectory: true)
+    let moved = parent.appendingPathComponent("new", isDirectory: true)
+    let replacement = moved.appendingPathComponent("sub", isDirectory: true)
+    let displaced = parent.appendingPathComponent("displaced", isDirectory: true)
+    try FileManager.default.createDirectory(at: child, withIntermediateDirectories: true)
+    let settings = FileTreePreferences(store: MemoryPreferenceStore())
+    let recents = RecentFolderRoots(preferences: settings)
+    recents.record(child)
+    let expected = try #require(FileTreeRootIdentity(url: child))
+    let deliver = recents.prepareRemap(from: original)
+    try FileManager.default.moveItem(at: original, to: moved)
+    try FileManager.default.moveItem(at: replacement, to: displaced)
+    try FileManager.default.createDirectory(at: replacement, withIntermediateDirectories: false)
+    try #require(FileTreeRootIdentity(url: replacement) != expected)
+    deliver(moved)
+    let stored = try #require(recents.roots.first)
+    let reopened = try #require(recents.resolve(stored))
+    #expect(FileTreeRootIdentity(url: reopened.accessURL) == expected)
+    #expect(reopened.lexicalURL.standardizedFileURL == displaced.standardizedFileURL)
+    let restored = RecentFolderRoots(preferences: settings)
+    let restoredName = try #require(restored.roots.first)
+    let next = try #require(restored.resolve(restoredName))
+    #expect(FileTreeRootIdentity(url: next.accessURL) == expected)
 }
 
 @Test func tenThousandEntryListingArrangementAndFlatteningBenchmark() throws {

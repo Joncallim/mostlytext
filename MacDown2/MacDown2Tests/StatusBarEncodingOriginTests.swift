@@ -13,7 +13,7 @@ import Workspace
 @MainActor
 struct StatusBarEncodingOriginTests {
     private func makeCoordinator(recovery: RecoveryBuffer) -> WindowCoordinator {
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         return WindowCoordinator(
             sessionStore: NoOpSessionStore(),
             recoveryBuffer: recovery,
@@ -22,7 +22,8 @@ struct StatusBarEncodingOriginTests {
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
     }
 
@@ -38,7 +39,7 @@ struct StatusBarEncodingOriginTests {
             coordinator: coordinator,
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
-            fileTreePreferences: FileTreePreferences()
+            fileTreePreferences: FileTreePreferences.isolated()
         )
         coordinator.controllers.append(controller)
         return controller

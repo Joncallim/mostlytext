@@ -4,7 +4,7 @@ import DiagramsGraphviz
 import ExportService
 import Foundation
 import MarkdownEngine
-import Preview
+@testable import Preview
 import Testing
 import Themes
 
@@ -42,7 +42,7 @@ struct PreviewDiagramSourceParityTests {
             #expect((source as NSString).substring(with: NSRange(
                 location: exportFence.range.lowerBound, length: exportFence.range.count
             )) == fence)
-            #expect(previewBody(language, from: previewFence.source) == exportFence.body)
+            #expect(previewBody(language, from: previewFence) == exportFence.body)
             #expect(exportFence.body == "a -> b")
         }
     }
@@ -89,11 +89,34 @@ struct PreviewDiagramSourceParityTests {
         }
     }
 
-    private func previewBody(_ language: String, from fence: String) -> String {
+    @Test(arguments: ["mermaid", "d2", "dot", "graphviz"])
+    func openingIndentAndFalseClosingFences(language: String) async throws {
+        for newline in ["\n", "\r\n", "\r"] {
+            for (lines, expected) in [
+                (["  ~~~\(language)", "  a -> b", "   c", "  ~~~"], "a -> b\n c"),
+                (["~~~\(language)", "a -> b", "    ~~~"], "a -> b\n    ~~~"),
+            ] {
+                let text = lines.joined(separator: newline)
+                let document = try await ParseEngine().parse(text, revision: 11)
+                let preview = try #require(PreviewBlock.blocks(from: document, text: text).first)
+                let exported = try #require(scannedFences(language, document: document, source: text).first)
+                #expect(preview.source.utf8.elementsEqual(text.utf8))
+                #expect(preview.sourceAnchor?.range == exported.range)
+                #expect(exported.body == expected)
+                #expect(previewBody(language, from: preview) == exported.body)
+                let other = text.replacingOccurrences(of: "a -> b", with: "x -> y")
+                let mismatched = try #require(PreviewBlock.blocks(from: document, text: other).first)
+                #expect(mismatched.sourceAnchor == nil)
+                #expect(previewBody(language, from: mismatched)?.contains("x -> y") == true)
+            }
+        }
+    }
+
+    private func previewBody(_ language: String, from block: PreviewBlock) -> String? {
         switch language {
-        case "mermaid": MermaidFenceContent.stripDelimiters(from: fence)
-        case "d2": D2FenceContent.stripDelimiters(from: fence)
-        default: GraphvizFenceContent.stripDelimiters(from: fence)
+        case "mermaid": block.mermaidFenceSource
+        case "d2": block.d2FenceSource
+        default: block.graphvizFenceSource
         }
     }
 

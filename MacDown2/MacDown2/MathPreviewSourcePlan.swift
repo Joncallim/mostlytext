@@ -61,6 +61,10 @@ enum MathPreviewSourcePlanner {
         let edits = try MarkdownReferenceRepair.edits(source: request.source, facts: facts,
                                                       replacing: entries.map(\.equation.syntax.fullRange))
         let context = Context(original: request.source as NSString, edits: edits, references: references)
+        // Each definition can be replayed in many source blocks. Bound the
+        // retained copies as well as each independent parser invocation.
+        let sourceBytes = min(request.source.utf8.count, 2 * 1_048_576)
+        var replayAllowance = max(1_048_576, 4 * sourceBytes)
         var result = initial(request)
         for block in request.blocks {
             try Task.checkCancellation()
@@ -73,7 +77,7 @@ enum MathPreviewSourcePlanner {
                     result.blocks[block.id] = .literal
                     continue
                 }
-                let input = try input(block: block, context: context, entries: own)
+                let input = try input(block: block, context: context, entries: own, replayAllowance: &replayAllowance)
                 result.blocks[block.id] = .parsed(input)
                 result.drawableEntries.append(contentsOf: own)
             } catch is CancellationError {
@@ -130,7 +134,7 @@ enum MathPreviewSourcePlanner {
     }
 
     private static func input(
-        block: PreviewBlock, context: Context, entries: [MathEvaluation.Entry]
+        block: PreviewBlock, context: Context, entries: [MathEvaluation.Entry], replayAllowance: inout Int
     ) throws -> PreviewMathInput {
         let original = context.original
         let references = context.references
@@ -163,8 +167,16 @@ enum MathPreviewSourcePlanner {
             guard let source = image.source else { return nil }
             return .init(range: local(image.fullRange), destination: source, kind: .image)
         }
-        let prefix = try references.prefix(for: anchor.range, sourceSHA256: anchor.sourceSHA256,
-                                           maximumUTF8Bytes: PreviewParserBudget.maximumUTF8Bytes)
+        let prefix: String
+        do {
+            prefix = try references.prefix(for: anchor.range, sourceSHA256: anchor.sourceSHA256,
+                                           maximumUTF8Bytes: min(PreviewParserBudget.maximumUTF8Bytes, replayAllowance))
+        } catch MarkdownReferenceReplayIndex.Failure.oversizedPrefix {
+            throw PreviewMathInput.Failure.oversizedInput
+        }
+        // Count the copy even if a combined body, marker or target later
+        // fails validation. A rejected block must not get a free retry.
+        replayAllowance -= prefix.utf8.count
         return try PreviewMathInput(source: block.source, prefix: prefix, replacements: replacements,
                                     sourceEdits: repairs, references: targets)
     }

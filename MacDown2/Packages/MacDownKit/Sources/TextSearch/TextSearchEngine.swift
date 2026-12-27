@@ -10,8 +10,8 @@ public enum TextSearchEngine {
     /// Every match of `query` in `text`, honoring `options`. Returns an
     /// empty array for an empty query (never an error — an empty query is
     /// not a malformed one, it simply matches nothing) or when the query
-    /// truly does not occur. A regex can throw for invalid syntax,
-    /// cancellation or an expired execution budget; partial matches are never
+    /// truly does not occur. Both paths honor cancellation. A regex can also
+    /// throw for invalid syntax or a timeout. Partial matches are never
     /// returned as complete results.
     ///
     /// `matchLimit`, when non-`nil`, stops scanning as soon as that many
@@ -47,7 +47,7 @@ public enum TextSearchEngine {
             return try regexMatches(in: text, pattern: query, options: options,
                                     matchLimit: matchLimit, deadline: regexDeadline)
         }
-        return literalMatches(in: text, query: query, options: options, matchLimit: matchLimit)
+        return try literalMatches(in: text, query: query, options: options, matchLimit: matchLimit)
     }
 
     // MARK: - Literal
@@ -57,34 +57,37 @@ public enum TextSearchEngine {
         query: String,
         options: SearchOptions,
         matchLimit: Int?
-    ) -> [SearchMatch] {
-        let nsText = text as NSString
-        guard nsText.length > 0 else { return [] }
-        var compareOptions: NSString.CompareOptions = options.isCaseSensitive ? [] : [.caseInsensitive]
-        // `.literal` disables Unicode canonical-equivalence matching (e.g.
-        // treating a precomposed "é" and "e" + combining acute as equal) —
-        // MacDown 2's other text-fidelity code (FileStore's decode path)
-        // never performs canonical normalization either, so search must not
-        // quietly do so.
-        compareOptions.insert(.literal)
-
-        var results: [SearchMatch] = []
-        var searchStart = 0
-        while searchStart <= nsText.length {
+    ) throws(SearchQueryError) -> [SearchMatch] {
+        guard !Task.isCancelled else { throw .cancelled }
+        let source = text as CFString
+        let needle = query as CFString
+        let count = CFStringGetLength(source)
+        // Reuse the bridged strings for every hit, especially dense single-letter searches.
+        // Core Foundation compares literally unless compareNonliteral is requested.
+        let flags: CFStringCompareFlags = options.isCaseSensitive ? [] : .compareCaseInsensitive
+        let wordSource = options.isWholeWord ? text as NSString : nil
+        var results = [SearchMatch]()
+        var offset = 0
+        var found = CFRange()
+        var attempts = 0
+        while offset < count {
             if let matchLimit, results.count >= matchLimit {
                 break
             }
-            let searchRange = NSRange(location: searchStart, length: nsText.length - searchStart)
-            let found = nsText.range(of: query, options: compareOptions, range: searchRange)
-            guard found.location != NSNotFound else { break }
-            if !options.isWholeWord || isWholeWordMatch(found, in: nsText) {
-                results.append(SearchMatch(range: found))
+            if attempts.isMultiple(of: 256), Task.isCancelled {
+                throw .cancelled
             }
-            // Advance past the start of this match by at least one UTF-16
-            // unit even for a (theoretically impossible, since query is
-            // non-empty) zero-length match, so the loop always terminates.
-            searchStart = found.location + max(found.length, 1)
+            let remaining = CFRange(location: offset, length: count - offset)
+            guard CFStringFindWithOptions(source, needle, remaining, flags, &found) else { break }
+            let range = NSRange(location: found.location, length: found.length)
+            offset = found.location + max(found.length, 1)
+            attempts += 1
+            if let wordSource, !isWholeWordMatch(range, in: wordSource) {
+                continue
+            }
+            results.append(SearchMatch(range: range))
         }
+        guard !Task.isCancelled else { throw .cancelled }
         return results
     }
 

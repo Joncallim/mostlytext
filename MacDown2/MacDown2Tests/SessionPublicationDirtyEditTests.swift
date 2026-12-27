@@ -1,9 +1,82 @@
-import FileCore
+@testable import FileCore
 import Foundation
 @testable import MacDown2
 import Testing
 
 extension SessionViewStateRoundTripTests {
+    @Test func failedCleanupDuringRecoveryKeepsTheTerminationRetryOwner() async throws {
+        try await quitDuringSave(releaseBeforeCommit: true)
+    }
+
+    @Test func heldSaveCannotOutliveATerminationDecision() async throws {
+        try await quitDuringSave(releaseBeforeCommit: false)
+    }
+
+    private func heldRemovalBuffer(
+        _ directory: URL, signal: AsyncStream<Void>.Continuation, release: DispatchSemaphore
+    ) -> RecoveryBuffer {
+        RecoveryBuffer(
+            recoveryDirectory: directory.appendingPathComponent("Recovery"),
+            hooks: RecoveryBufferHooks(beforeRecoveryRemoval: { _ in
+                guard case .enqueued = signal.yield(()) else { return }
+                signal.finish()
+                #expect(release.wait(timeout: .now() + 10) == .success)
+                throw CocoaError(.fileWriteUnknown)
+            })
+        )
+    }
+
+    private func quitDuringSave(releaseBeforeCommit: Bool) async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let (entered, signal) = AsyncStream<Void>.makeStream()
+        let release = DispatchSemaphore(value: 0)
+        defer { release.signal() }
+        let buffer = heldRemovalBuffer(directory, signal: signal, release: release)
+        let sessions = MemorySessionStore()
+        let coordinator = try coordinatorWithOneTab(sessions: sessions, directory: directory, recoveryBuffer: buffer)
+        let controller = try #require(coordinator.controllers.first)
+        try await settleInitialMonitoring(of: coordinator)
+        try #require(await coordinator.saveSession())
+        let frozen = try #require(sessions.session)
+        let before = sessions.publicationCount
+        // Start after the clean tab is published but before the writer
+        // knows that its recovery entry could not be removed.
+        let save = Task { await controller.model.saveWithoutDestinationPrompt() }
+        try #require(await FolderSearchGate.waitForEntry(entered, timeout: .seconds(5)))
+        let original = try #require(controller.model.activeDocument)
+        try #require(!controller.model.hasPendingRecoveryCleanup)
+        if releaseBeforeCommit {
+            coordinator.afterSessionRecoveryPersisted = { [weak coordinator] in
+                coordinator?.afterSessionRecoveryPersisted = nil
+                release.signal()
+                _ = await save.value
+            }
+        }
+
+        let result = await coordinator.saveSessionForTermination()
+        if !releaseBeforeCommit {
+            #expect(controller.model.isSavingActiveDocument)
+            #expect(!result.persisted)
+            release.signal()
+            _ = await save.value
+        }
+        try #require(controller.model.hasPendingRecoveryCleanup)
+        #expect(controller.model.activeDocument?.mutationGeneration == original.mutationGeneration)
+        #expect(sessions.publicationCount == before)
+        #expect(sessions.session == frozen)
+        guard case let .pendingRecoveryCleanup(owner) = result else {
+            Issue.record("A newly failed cleanup must keep termination suspended")
+            return
+        }
+        #expect(owner === controller)
+
+        await owner.model.retryRecoveryCleanup()
+        #expect(!owner.model.hasPendingRecoveryCleanup)
+        #expect(await coordinator.saveSessionForTermination().persisted)
+        #expect(sessions.publicationCount == before + 1)
+    }
+
     @Test(arguments: [false, true])
     func dirtyEditDuringRecoveryCannotPublishAnOlderTerminationSnapshot(injectBaselineObservation: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -40,7 +113,7 @@ extension SessionViewStateRoundTripTests {
         let termination = Task { @MainActor in await coordinator.saveSessionForTermination() }
         try await waitForCondition { firstGate.entered }
 
-        // This is the ordinary editor-binding path: dirty -> dirty does not schedule a coordinator session save.
+        // A dirty edit must invalidate the actual document, even while Quit owns publication.
         controller.model.tabStore.updateActiveDocument { $0.edited(text: "second edit") }
         let currentDocument = try #require(controller.model.activeDocument)
         #expect(currentDocument.mutationGeneration > firstDocument.mutationGeneration)
@@ -177,7 +250,7 @@ extension SessionViewStateRoundTripTests {
         }
     }
 
-    private func waitForCondition(_ condition: @MainActor () -> Bool) async throws {
+    func waitForCondition(_ condition: @MainActor () -> Bool) async throws {
         for _ in 0 ..< 1000 where !condition() {
             try await Task.sleep(for: .milliseconds(10))
         }

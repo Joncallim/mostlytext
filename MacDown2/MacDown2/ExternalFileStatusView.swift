@@ -38,21 +38,12 @@ struct ExternalFileStatusView: View {
             FileNoticeActions {
                 HStack(spacing: 8) {
                     Image(systemName: "externaldrive.badge.exclamationmark")
-                    let explanation = Text(
+                    FileNoticeExplanation(message: Text(
                         """
                         Recovery for \(url.lastPathComponent) could not be cleaned up. \
                         Keep this window open, or use Save As.
                         """
-                    )
-                    .font(.callout)
-                    .fixedSize(horizontal: false, vertical: true)
-                    // Keep the choices in sight even when the filename fills many lines.
-                    ViewThatFits(in: .vertical) {
-                        explanation
-                        ScrollView { explanation }
-                            .frame(height: 46)
-                    }
-                    .frame(maxHeight: 46)
+                    ))
                 }
                 Button("Reveal") {
                     NSWorkspace.shared.activateFileViewerSelecting([url])

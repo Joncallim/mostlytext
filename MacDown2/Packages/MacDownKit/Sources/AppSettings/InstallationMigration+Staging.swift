@@ -28,16 +28,21 @@ extension InstallationMigration {
         try tree.syncDirectories(stage)
     }
 
-    func verifyStage(_ record: InstallationMigrationRecord, descriptor: Int32) throws {
+    func verifyStage(_ record: InstallationMigrationRecord, descriptor: Int32, published: Bool = false) throws {
         let tree = InstallationTree(storage: storage)
         for (index, role) in ["Source", "EditorImport", "Current"].enumerated() {
             let child = try tree.openParent(descriptor, components: [role]); defer { Darwin.close(child) }
             try storage.validate(child, kind: S_IFDIR, mode: 0o700)
-            try tree.verifyCopy(record.trees[index], beneath: child)
+            try tree.verifyCopy(record.trees[index], beneath: child, published: published)
         }
         let state = try tree.openParent(descriptor, components: ["State"]); defer { Darwin.close(state) }
         try storage.validate(state, kind: S_IFDIR, mode: 0o700)
-        try tree.verifyCopy(record.trees[record.adoptsDevelopment ? 0 : 2], beneath: state, workingCommands: true)
+        try tree.verifyCopy(
+            record.trees[record.adoptsDevelopment ? 0 : 2],
+            beneath: state,
+            published: published,
+            workingCommands: true
+        )
         let source = try preferences(beneath: descriptor, source: true)
         let current = try preferences(beneath: descriptor, source: false)
         guard try source.digests == record.sourcePreferenceDigests,
@@ -49,7 +54,7 @@ extension InstallationMigration {
         let descriptor = try tree
             .openParent(storage.directory, components: [Self.generation]); defer { Darwin.close(descriptor) }
         try storage.validate(descriptor, kind: S_IFDIR, mode: 0o700)
-        try verifyStage(record, descriptor: descriptor)
+        try verifyStage(record, descriptor: descriptor, published: true)
         try tree.syncDirectories(descriptor)
         try storage.verify()
     }

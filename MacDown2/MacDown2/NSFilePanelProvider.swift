@@ -3,6 +3,7 @@ import Darwin
 import FileCore
 import Foundation
 import os
+import UniformTypeIdentifiers
 import Workspace
 
 /// Evidence of an explicit folder-panel choice for one document. This value is not a resource grant:
@@ -209,16 +210,44 @@ final class NSFilePanelProvider: FilePanelProviding {
 
     func chooseSaveLocation(defaultName: String, format: FileFormat) async -> URL? {
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = defaultName
-        panel.allowedContentTypes = [format.utType]
-        panel.canCreateDirectories = true
-
+        Self.configureSavePanel(panel, defaultName: defaultName, format: format)
         return await present(panel)
     }
 
-    private func present(
-        _ panel: NSOpenPanel, trace: OpenPanelTrace? = nil,
-        afterPresentation: (@MainActor (NSOpenPanel) -> Void)? = nil,
+    func chooseSaveDestination(
+        defaultName: String,
+        format: FileFormat
+    ) async -> Result<SaveAsDestination, FileStoreError>? {
+        let panel = NSSavePanel()
+        Self.configureSavePanel(panel, defaultName: defaultName, format: format)
+        var choice: Result<SaveAsDestination, FileStoreError>?
+        let url = await present(panel, onSelection: { choice = SaveAsDestination.capture($0) })
+        return url == nil ? nil : choice
+    }
+
+    static func configureSavePanel(_ panel: NSSavePanel, defaultName: String, format: FileFormat) {
+        // The first type supplies the default extension. Restricting the list to it alone
+        // lets AppKit turn an explicit name like Mixed.json into Mixed.json.txt.
+        let formats = FileFormatRegistry.defaultFormats
+        let aliases = formats.flatMap(\.extensions).compactMap { UTType(filenameExtension: $0) }
+        var seen = Set<UTType>()
+        panel.allowedContentTypes = ([format.utType] + formats.map(\.utType) + aliases).filter {
+            seen.insert($0).inserted
+        }
+        // A hidden trailing suffix can turn a visible “Mixed.json” back into “Mixed.json.md”.
+        panel.isExtensionHidden = false
+        panel.nameFieldStringValue = defaultName
+        panel.canCreateDirectories = true
+    }
+
+    private static func selectedURL(in panel: NSSavePanel) -> URL? {
+        guard let open = panel as? NSOpenPanel else { return panel.url }
+        return open.urls.first
+    }
+
+    private func present<Panel: NSSavePanel>(
+        _ panel: Panel, trace: OpenPanelTrace? = nil,
+        afterPresentation: (@MainActor (Panel) -> Void)? = nil,
         onSelection: (@MainActor (URL) -> Void)? = nil
     ) async -> URL? {
         await withCheckedContinuation { continuation in
@@ -227,7 +256,7 @@ final class NSFilePanelProvider: FilePanelProviding {
                 let request = PanelRequest(continuation, window: targetWindow)
                 trace?.markPresentation()
                 panel.beginSheetModal(for: targetWindow) { result in
-                    let selected = result == .OK ? panel.urls.first : nil
+                    let selected = result == .OK ? Self.selectedURL(in: panel) : nil
                     if let selected {
                         onSelection?(selected)
                     }
@@ -237,28 +266,11 @@ final class NSFilePanelProvider: FilePanelProviding {
             case .modal:
                 trace?.markPresentation()
                 let result = panel.runModal()
-                let selected = result == .OK ? panel.urls.first : nil
+                let selected = result == .OK ? Self.selectedURL(in: panel) : nil
                 if let selected {
                     onSelection?(selected)
                 }
                 continuation.resume(returning: selected)
-            case .cancelled:
-                continuation.resume(returning: nil)
-            }
-        }
-    }
-
-    private func present(_ panel: NSSavePanel) async -> URL? {
-        await withCheckedContinuation { continuation in
-            switch presentation(keyWindow: NSApp.keyWindow) {
-            case let .sheet(targetWindow):
-                let request = PanelRequest(continuation, window: targetWindow)
-                panel.beginSheetModal(for: targetWindow) { result in
-                    request.finish(result == .OK ? panel.url : nil)
-                }
-            case .modal:
-                let result = panel.runModal()
-                continuation.resume(returning: result == .OK ? panel.url : nil)
             case .cancelled:
                 continuation.resume(returning: nil)
             }

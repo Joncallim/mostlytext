@@ -41,6 +41,7 @@ struct DeletedDocumentDiscardTests {
         let defaults = try #require(UserDefaults(suiteName: "discard-deleted-\(UUID().uuidString)"))
         let preferences = FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
             recoveryBuffer: buffer,
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
@@ -145,7 +146,9 @@ struct DeletedDocumentDiscardTests {
             request, controller: fixture.controller, window: fixture.window
         ))
 
-        fixture.controller.model.tabStore.newTab(document: FileDocument(text: "replacement"))
+        fixture.controller.model.tabStore.newTab(
+            document: FileDocument(text: "replacement", recoveryBuffer: fixture.coordinator.recoveryBuffer)
+        )
         #expect(!fixture.coordinator.revealRequestIsCurrent(
             request, controller: fixture.controller, window: fixture.window
         ))

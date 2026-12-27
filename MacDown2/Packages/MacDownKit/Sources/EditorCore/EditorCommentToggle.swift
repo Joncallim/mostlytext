@@ -60,7 +60,7 @@ enum EditorCommentToggle {
 
         // Removing a comment marker can leave a `\r` directly before an unrelated `\n` (mixed endings), which would
         // be read back as one `\r\n`, dropping a line.
-        guard !EditorLineTransforms.createsCRLFPair(replacements, in: text) else { return nil }
+        guard !EditorLineTransforms.mergesLineBreaks(replacements, in: text) else { return nil }
 
         return EditorLineTransforms.makeTransaction(
             replacements: replacements,
@@ -171,7 +171,7 @@ enum EditorCommentToggle {
                     lineLengths: lineLengths,
                     insertionColumns: result.insertionColumns,
                     deltas: result.deltas,
-                    newLength: newLength
+                    newLength: newLength + EditorLineTransforms.selectedSuffix(of: original, beyond: groupRange)
                 )
                 return NSRange(location: groupRange.location + remapped.location, length: remapped.length)
             }
@@ -183,8 +183,17 @@ enum EditorCommentToggle {
                 open: blockComment.open,
                 close: blockComment.close
             )
+            let newLength = newContent.utf16.count
             return ToggleOutcome(range: groupRange, newContent: newContent) { original in
-                NSRange(location: original.location + shift, length: original.length)
+                func remap(_ position: Int) -> Int {
+                    let offset = position - groupStart
+                    if offset > groupRange.length {
+                        return groupStart + newLength + (offset - groupRange.length)
+                    }
+                    return groupStart + min(max(0, offset + shift), newLength)
+                }
+                let start = remap(original.location)
+                return NSRange(location: start, length: remap(NSMaxRange(original)) - start)
             }
         }
 
@@ -347,18 +356,16 @@ enum EditorCommentToggle {
         let clampedEnd = min(max(0, end), newLength)
         return NSRange(location: clampedLocation, length: max(0, clampedEnd - clampedLocation))
     }
+}
 
-    /// Whole-block toggle for a `lineComment`-less profile: if `content`
-    /// already starts with `open` and ends with `close`, strip them;
-    /// otherwise wrap. `shift` is how much every position AT OR AFTER the
-    /// block's own start moves by (positive when wrapping, negative when
-    /// stripping) — a fixed amount, since this is a single insertion/
-    /// deletion at the block's own start, unlike the per-line case.
+extension EditorCommentToggle {
+    /// Match the exact delimiters even when the first scalar of the body
+    /// joins the opening delimiter into a single grapheme.
     private static func blockCommentToggle(_ content: String, open: String,
                                            close: String) -> (content: String, shift: Int) {
         let openLength = (open as NSString).length
         let closeLength = (close as NSString).length
-        if content.hasPrefix(open), content.hasSuffix(close),
+        if content.utf8.starts(with: open.utf8), content.utf8.reversed().starts(with: close.utf8.reversed()),
            (content as NSString).length >= openLength + closeLength {
             let contentNSString = content as NSString
             let inner = contentNSString.substring(

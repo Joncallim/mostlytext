@@ -15,6 +15,7 @@ extension AppDelegate {
         guard normalLaunchReady else {
             return startup.canQuitWithoutSession ? .terminateNow : .terminateCancel
         }
+        updateLaunchOrder.quitPending = true
         coordinator.commandReceiver?.suspendAdmission()
         Task { @MainActor in
             let result = await coordinator.saveSessionForTermination()
@@ -24,6 +25,7 @@ extension AppDelegate {
                 await themeCatalog.shutdown()
             } else {
                 coordinator.commandReceiver?.resumeAdmission()
+                updateLaunchOrder.quitPending = false
             }
             NSApp.reply(toApplicationShouldTerminate: terminate)
         }

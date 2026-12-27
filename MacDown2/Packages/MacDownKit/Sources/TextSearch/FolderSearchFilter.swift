@@ -53,15 +53,23 @@ public struct FolderSearchFilter: Sendable, Equatable {
     }
 
     func matches(_ path: IndexedPath) -> Bool {
-        if let includeGlobs, !includeGlobs.contains(where: { Self.matchesGlob($0, path: path) }) {
-            return false
-        }
-        guard !excludeGlobs.contains(where: { Self.matchesGlob($0, path: path) }) else { return false }
-        return true
+        matcher.matches(path)
     }
 
-    private static func matchesGlob(_ pattern: String, path: IndexedPath) -> Bool {
-        let target = pattern.unicodeScalars.contains("/") ? path.relativePath : path.basename
-        return GlobPattern.matches(pattern: pattern, text: target)
+    var matcher: Matcher {
+        Matcher(included: includeGlobs?.map(GlobPattern.init), excluded: excludeGlobs.map(GlobPattern.init))
+    }
+
+    /// Compile the scope once per search, independently of the number of files.
+    struct Matcher: Sendable {
+        let included: [GlobPattern]?
+        let excluded: [GlobPattern]
+
+        func matches(_ path: IndexedPath) -> Bool {
+            if let included, !included.contains(where: { $0.matches(path) }) {
+                return false
+            }
+            return !excluded.contains(where: { $0.matches(path) })
+        }
     }
 }

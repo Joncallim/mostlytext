@@ -17,6 +17,7 @@ extension ExternalFileController {
             guard recoveryRetryAction.map(matchesPendingMoveRetry) != true else { return nil }
             pendingMove = nil
         }
+        consumeDeferredMoveRead()
         let url = snapshot.revision.url
         guard !destinationIsOpen(url) else {
             applyUnavailable(.moveCollidesWithOpenDocument, to: document, model: model)
@@ -25,6 +26,13 @@ extension ExternalFileController {
 
         preparingMoveGeneration = context.generation
         defer { endMovePreparation(context.generation) }
+        guard await model.finishPriorPublication(for: document), model.canChangeFileIdentity,
+              isCurrent(context, in: model), !disposed else {
+            // The file can move while another Save As is still waiting
+            // for the session. Re-read it once that owner has finished.
+            deferMoveObservation(context, in: model)
+            return nil
+        }
         let rebound: FileDocument
         do {
             rebound = try await document.renamed(to: url, preparedBy: document.recoveryBuffer)
@@ -40,6 +48,38 @@ extension ExternalFileController {
         guard await prepareMoveRecovery(from: document, to: replacement) else { return nil }
         await onInitialMoveRecoveryPrepared?()
         return await finishPreparedMove(move)
+    }
+
+    private func deferMoveObservation(_ context: OperationContext, in model: WorkspaceModel) {
+        guard !disposed, let url = context.fileURL, isBindingCurrent(generation: context.generation, url: url)
+        else { return }
+        deferredMoveGeneration = context.generation
+        refreshDeferredMove(in: model)
+    }
+
+    func refreshDeferredMove(in model: WorkspaceModel) {
+        guard let generation = deferredMoveGeneration, model.canChangeFileIdentity else { return }
+        deferredMoveGeneration = nil
+        guard !disposed, generation == lifecycleGeneration, let url = boundURL,
+              model.activeDocument?.fileURL?.standardizedFileURL == url else { return }
+        // Dispatch is not delivery. A successful Quit must still wait for
+        // the matching observation, including while the read is debounced.
+        awaitingMoveReadGeneration = generation
+        Task { [monitor] in
+            await monitor.requestRefresh(expectedURL: url, bindingToken: generation)
+        }
+    }
+
+    func consumeDeferredMoveRead() {
+        if deferredMoveGeneration != nil {
+            deferredMoveGeneration = nil
+        }
+        awaitingMoveReadGeneration = nil
+    }
+
+    var awaitsObservedMoveRead: Bool {
+        !disposed && ownsActiveTab && (deferredMoveGeneration == lifecycleGeneration
+            || awaitingMoveReadGeneration == lifecycleGeneration)
     }
 
     /// Only a matching, recoverable failure may keep the move reserved between attempts.
@@ -73,11 +113,25 @@ extension ExternalFileController {
         let generation = lifecycleGeneration
         preparingMoveGeneration = generation
         defer { endMovePreparation(generation) }
-        await preserveCurrentDocumentAfterStaleInitialMove(in: model)
+        await preserveCurrentDocumentAfterStaleInitialMove(in: model, reversing: move)
         if isBindingCurrent(generation: generation, url: url.standardizedFileURL) {
             await monitor.requestRefresh(expectedURL: url, bindingToken: generation)
         }
         return true
+    }
+
+    /// A Finder move has already changed the disk path when we learn about it.
+    /// Until this binding adopts the new identity, Quit cannot promise to reopen it.
+    var isPreparingObservedMove: Bool {
+        !disposed && ownsActiveTab && preparingMoveGeneration == lifecycleGeneration
+    }
+
+    /// Remember only the destination lifetime. The retry itself stays on the
+    /// controller and must still match the live source when the user responds.
+    var pendingMoveRetryEpoch: UUID? {
+        guard ownsActiveTab, let model, let move = pendingMove, ownsPendingMove(move, in: model),
+              let recoveryRetryAction, matchesPendingMoveRetry(recoveryRetryAction) else { return nil }
+        return move.replacement.recoveryEpoch
     }
 
     private func destinationIsOpen(_ url: URL) -> Bool {
@@ -100,20 +154,50 @@ extension ExternalFileController {
         guard preparingMoveGeneration != move.context.generation else { return }
         preparingMoveGeneration = move.context.generation
         defer { endMovePreparation(move.context.generation) }
+        guard await verifyMoveDestination(move, in: model) else { return }
         guard isCurrent(move.context, in: model) else {
             discardMoveRetry()
-            await abandonStaleMoveRetry()
+            await abandonStaleMoveRetry(move)
             return
         }
         guard await prepareMoveRecovery(from: move.source, to: move.replacement) else { return }
         _ = await finishPreparedMove(move)
     }
 
+    /// Finder can move the same file twice while a recovery action is
+    /// suspended. Never rebind a tab to a different writer at the first name.
+    private func verifyMoveDestination(_ move: PendingMove, in model: WorkspaceModel) async -> Bool {
+        let expected = move.snapshot.revision
+        let store = move.source.fileStore
+        let actual = await Task.detached(priority: .userInitiated) {
+            try? store.readRevision(from: expected.url)
+        }.value
+        guard ownsPendingMove(move, in: model) else { return false }
+        guard actual == expected else {
+            discardMoveRetry()
+            // A dirty migration can already have retired the source draft.
+            // Rebase that lifetime before looking for its new destination.
+            if move.replacement.state == .dirty || move.replacement.state == .conflict {
+                await abandonStaleMoveRetry(move)
+            } else {
+                // A clean preparation removed recovery at the proposed
+                // version. The next missing-file draft must outrank it.
+                model.tabStore.updateActiveDocument {
+                    $0.advancingRecoveryVersion(after: move.replacement.mutationGeneration)
+                }
+            }
+            deferMoveObservation(move.context, in: model)
+            return false
+        }
+        return true
+    }
+
     private func finishPreparedMove(_ move: PendingMove) async -> OperationContext? {
-        guard let model, ownsPendingMove(move, in: model) else { return nil }
+        guard let model, ownsPendingMove(move, in: model),
+              await verifyMoveDestination(move, in: model) else { return nil }
         let collision = destinationIsOpen(move.snapshot.revision.url)
         guard !collision, isCurrent(move.context, in: model) else {
-            await preserveCurrentDocumentAfterStaleInitialMove(in: model)
+            await preserveCurrentDocumentAfterStaleInitialMove(in: model, reversing: move)
             if collision, lifecycleGeneration == move.context.generation,
                let current = model.activeDocument, current.id == move.source.id {
                 applyUnavailable(.moveCollidesWithOpenDocument, to: current, model: model)
@@ -121,6 +205,8 @@ extension ExternalFileController {
             return nil
         }
         pendingMove = nil
+        let receipt = CleanMoveReceipt(moveRollback, after: move)
+        moveRollback = nil
         let replacement = replacementForMove(move)
         let snapshot = move.snapshot
         model.tabStore.updateActiveDocument { _ in replacement }
@@ -144,19 +230,121 @@ extension ExternalFileController {
         }
 
         afterMovePublication?()
+        await publishMove(move, replacement: replacement, receipt: receipt, model: model)
+        coordinator?.scheduleSaveSession()
+        return accepted
+    }
+
+    private func publishMove(
+        _ move: PendingMove, replacement: FileDocument, receipt: CleanMoveReceipt?, model: WorkspaceModel
+    ) async {
         // Publish the accepted identity before clearing its migration redirect.
         // If the session write fails, retaining the redirect remains the safe
         // crash-recovery outcome.
-        if await model.tabStore.saveSession(), move.source.state != .clean {
-            _ = await move.source.recoveryBuffer.acknowledgeMigration(
-                from: move.source.id,
-                sourceEpoch: move.source.recoveryEpoch,
-                to: replacement.id,
-                destinationEpoch: replacement.recoveryEpoch
-            )
+        let published = await model.tabStore.publishRenameSession()
+        if !disposed, model.activeDocument?.id == replacement.id,
+           model.activeDocument?.recoveryEpoch == replacement.recoveryEpoch {
+            if published {
+                _ = await move.source.recoveryBuffer.acknowledgeMigration(
+                    from: move.source.id,
+                    sourceEpoch: move.source.recoveryEpoch,
+                    to: replacement.id,
+                    destinationEpoch: replacement.recoveryEpoch
+                )
+                await receipt?.retireUnusedCopy()
+            } else if let receipt {
+                unpublishedCleanMove = receipt
+            }
         }
-        coordinator?.scheduleSaveSession()
-        return accepted
+    }
+
+    /// A refusal leaves only identity information. The next attempt must
+    /// read the live draft instead of replaying a captured block of text.
+    struct MoveRollback: Equatable {
+        let id: String
+        let source: UUID
+        let unusedID: String
+        let unused: UUID
+        let owner: UUID
+        let generation: UInt
+
+        func matches(_ link: RecoveryMigration) -> Bool {
+            link.sourceDocumentID == id && link.sourceEpoch == source.uuidString.lowercased()
+                && link.destinationDocumentID == unusedID && link.destinationEpoch == unused.uuidString.lowercased()
+        }
+    }
+
+    func reserveMoveRollback(_ move: PendingMove, to preserved: FileDocument) {
+        guard preserved.id == move.source.id, preserved.recoveryEpoch != move.source.recoveryEpoch,
+              move.replacement.state != .clean, lifecycleGeneration == move.context.generation else { return }
+        moveRollback = MoveRollback(
+            id: move.source.id, source: move.source.recoveryEpoch, unusedID: move.replacement.id,
+            unused: move.replacement.recoveryEpoch, owner: preserved.recoveryEpoch, generation: move.context.generation
+        )
+    }
+
+    private func rollbackOwner(_ rollback: MoveRollback, in model: WorkspaceModel) -> FileDocument? {
+        guard !disposed, ownsActiveTab, lifecycleGeneration == rollback.generation,
+              moveRollback == rollback, let current = model.activeDocument,
+              current.id == rollback.id, current.recoveryEpoch == rollback.owner else { return nil }
+        return current
+    }
+
+    /// A saved session can still name A after its draft was moved to B.
+    /// Roll that exact copy back to the protected A. A crash before
+    /// publication follows A → B → A′. Never touch another opening of B.
+    func finishMoveRollback(in model: WorkspaceModel) async {
+        guard let rollback = moveRollback else { return }
+        guard let buffer = rollbackOwner(rollback, in: model)?.recoveryBuffer else {
+            moveRollback = nil
+            return
+        }
+        guard let links = try? await buffer.pendingMigrations(),
+              let latest = rollbackOwner(rollback, in: model) else { return }
+        guard links.contains(where: rollback.matches) else {
+            moveRollback = nil
+            return
+        }
+        guard latest.state != .clean,
+              await recoveryExecutor.migrate(
+                  buffer, oldID: rollback.unusedID, sourceEpoch: rollback.unused, document: latest
+              ).isComplete,
+              rollbackOwner(rollback, in: model) != nil else { return }
+        moveRollback = nil
+        guard await model.tabStore.publishRenameSession(), !disposed, ownsActiveTab,
+              lifecycleGeneration == rollback.generation, model.activeDocument?.recoveryEpoch == rollback.owner,
+              await buffer.acknowledgeMigration(
+                  from: rollback.id, sourceEpoch: rollback.source, to: rollback.unusedID,
+                  destinationEpoch: rollback.unused
+              ).isAbsent else { return }
+        await buffer.acknowledgeMigration(
+            from: rollback.unusedID, sourceEpoch: rollback.unused, to: rollback.id, destinationEpoch: rollback.owner
+        )
+    }
+
+    /// Settle the previous recovery first. A further refusal belongs
+    /// to the new observation's normal, owner-bound Retry action.
+    func finishRollbackBeforeMoving(
+        _ move: PendingMove, retry action: RecoveryAction, in model: WorkspaceModel
+    ) async -> Bool {
+        // A clean source can move directly. Keep the old draft until
+        // publication above verifies the new path.
+        if move.source.state == .clean, move.replacement.state == .clean {
+            return true
+        }
+        await finishMoveRollback(in: model)
+        guard ownsPendingMove(move, in: model) else { return false }
+        if moveRollback == nil, isCurrent(move.context, in: model) {
+            return true
+        }
+        let location = await move.source.recoveryBuffer.recoveryLocation(
+            for: move.source.id, epoch: move.source.recoveryEpoch
+        )
+        guard ownsPendingMove(move, in: model) else { return false }
+        recoveryRetryAction = action
+        noticeTask?.cancel()
+        notice = .recoveryCleanup(location)
+        return false
     }
 
     func matchesPendingMoveRetry(_ action: RecoveryAction) -> Bool {

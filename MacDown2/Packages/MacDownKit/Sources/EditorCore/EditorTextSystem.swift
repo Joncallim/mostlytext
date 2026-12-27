@@ -29,26 +29,21 @@ public final class EditorTextSystem {
         stack.layoutManager
     }
 
-    /// Per-tab undo manager, independent of every other tab. `EditorTextView` hands
-    /// this to AppKit (`NSTextView.undoManager` would otherwise be the WINDOW's), so
-    /// Cmd-Z in one tab can never undo — or desynchronise the line index of —
-    /// another tab that shares the window (tabbed documents).
-    public let undoManager = UndoManager()
+    /// EditorTextView supplies its own undo manager so a window-level
+    /// undo cannot desynchronize a different tab's text and line index.
+    let history = EditorUndoManager()
+    public var undoManager: UndoManager {
+        history
+    }
 
     private let stack: TextKitStack
     private var lastAppliedConfiguration: EditorConfiguration?
     private var lastAppliedOverscroll: OverscrollState?
-    /// Not `private`: `EditorTextSystem+Content.swift`'s `setText`/
-    /// `replaceTextFromExternal` also reset this on a whole-document
-    /// replacement.
+    /// A whole-document replacement resets both measurements in
+    /// EditorTextSystem+Content and advances the same revision as noteTextEdit().
     var lastFrameSyncSignature: FrameSyncSignature?
-    /// Not `private`: see `lastFrameSyncSignature`'s note above.
     var measuredContentHeight: CGFloat = 0
     var frameSyncTask: Task<Void, Never>?
-    /// Not `private`: `EditorTextSystem+Content.swift`'s `setText`/
-    /// `replaceTextFromExternal` bump this on every whole-document
-    /// replacement, mirroring the incremental-edit path's own bump in
-    /// `noteTextEdit()` below.
     var editRevision: UInt64 = 0
     var lastExternalReplacementText: String?
     /// `true` while no `EditorView` hosts this system (Preview Only, between mounts): its text view has no delegate,
@@ -63,16 +58,17 @@ public final class EditorTextSystem {
     /// never retain it as a frozen snapshot. The storage delegate must pair
     /// this proposal with an actual edit; an editing assist can veto it.
     public var preEditObserver: ((_ range: NSRange, _ replacement: String, _ oldSource: NSString) -> Void)?
-    /// An IME commit or cancellation can change storage without an ordinary
-    /// `textDidChange` edit callback. The mounted highlighter uses this to
-    /// discard any pre-composition parse and request a fresh visible paint.
+    /// A composition can end without an ordinary edit callback. The
+    /// highlighter discards any prior parse and requests a visible paint.
     public var compositionEndedObserver: (() -> Void)?
+    public let composition = EditorCompositionState()
     /// True only while repairing the binding after unmarking or clearing the marked range.
     var isPublishingCompositionEnd = false
     /// The final layout of a long caret jump can reveal text without a new
     /// clip bounds notification. Let the viewport painter recheck that text.
     package var caretJumpSettledObserver: (() -> Void)?
     let metricsStore = EditorDocumentMetricsStore()
+    var needsMetricsAfterComposition = false
     let contentHeightMeter = ContentHeightMeter()
     /// Prevents a disk-driven replacement from flowing back through the
     /// editor binding as a user edit. Setter is `internal` (not `private`)
@@ -100,6 +96,7 @@ public final class EditorTextSystem {
     var lineIndexNeedsRebuild = false
     /// The original replacements of a spliced transaction, reported to observers instead of the one wide edit.
     var transactionEditsToReport: [TextReplacement]?
+    var pendingLineEndingEdit: EditorLineEndingMap?
     /// Validated against the old storage before a spliced native edit. A true value permits shifting existing
     /// line starts instead of scanning the entire new document when no replacement can change line boundaries.
     var splicedEditPreservesLineBoundaries = false
@@ -114,6 +111,11 @@ public final class EditorTextSystem {
     /// Set by `scrollOffset`'s setter before the scroll view exists yet
     /// (session restore); applied by `applyPendingScrollOffset()` once it does.
     var pendingScrollOffset: CGFloat?
+    var readingRequest: EditorReadingRequest? {
+        didSet { waitingForReadingBounds = false }
+    }
+
+    var waitingForReadingBounds = false
     var pendingCaretJump: EditorCaretJump?
     weak var redrawAnchor: EditorRedrawAnchor?
     var sourceReveal: EditorSourceReveal?
@@ -172,26 +174,15 @@ public final class EditorTextSystem {
     public init(identity: String, initialText: String, configuration: EditorConfiguration) {
         self.identity = identity
         stack = TextKitStack()
-        // `setText` below performs the single authoritative
-        // `lineIndex.rebuild` scan of `initialText`; starting from an empty
-        // index here avoids scanning the same text twice on every open.
+        // Let setText index the source once on open.
         lineIndex = EditorLineIndex(text: "" as NSString)
-        // `self` is fully initialized as of this point (every stored
-        // property without a default has now been assigned), so it is safe
-        // to hand a reference to the text view here — see
-        // `EditorTextView.owningSystem`'s doc comment for why it needs one.
+        // The view and its history hold weak references back to this system.
         (stack.textView as? EditorTextView)?.owningSystem = self
+        history.system = self
         apply(configuration)
         setText(initialText)
         registerUndoRedoObservers()
     }
-
-    // MARK: - Content
-
-    // `setText`/`viewportSnapshot`/`replaceTextFromExternal` live in
-    // `EditorTextSystem+Content.swift` (extracted to keep this file under
-    // its line-count limit, mirroring the established
-    // `DocumentEditorSplitView+EditorPane.swift` precedent).
 
     /// The current plain-text content of the editor.
     public var text: String {
@@ -343,14 +334,8 @@ public final class EditorTextSystem {
         // paragraph meter's height on a very large source. Its current usage
         // bound is a layout-owned lower bound for the scroll frame, including
         // after undo/redo. Do not carry it between text/width revisions.
-        let observedHeight: CGFloat
-        if string.length > ContentHeightMeter.estimationThreshold {
-            let usage = layoutManager.usageBoundsForTextContainer.maxY
-            let candidate = usage + textView.textContainerInset.height * 2
-            observedHeight = usage >= 0 && candidate.isFinite && candidate >= 0 ? candidate : 0
-        } else {
-            observedHeight = 0
-        }
+        let estimatesWholeText = string.length > ContentHeightMeter.estimationThreshold
+        let observedHeight = estimatesWholeText ? layoutHeight : 0
         guard signature != lastFrameSyncSignature else {
             measuredContentHeight = max(measuredContentHeight, observedHeight)
             applyMeasuredFrameHeight(scrollView: scrollView)
@@ -368,13 +353,25 @@ public final class EditorTextSystem {
         applyMeasuredFrameHeight(scrollView: scrollView)
     }
 
+    private var layoutHeight: CGFloat {
+        let usage = max(layoutManager.usageBoundsForTextContainer.maxY, visibleTrailingHeight ?? 0)
+        let candidate = usage + textView.textContainerInset.height * 2
+        return usage >= 0 && candidate.isFinite && candidate >= 0 ? candidate : 0
+    }
+
     /// Grow or shrink to the current measurement. Checking the clip can
     /// reenter navigation, so read the measurement only after that check.
     func applyMeasuredFrameHeight(scrollView: NSScrollView) {
         let revision = editRevision
+        // Even individual paragraph measurements can underestimate wrapping.
+        // Use the mounted layout for this pass only. Caching its old height
+        // would prevent a newly widened or shortened source from shrinking.
+        let mounted = textView.window != nil && !isDetachedFromEditorView
+        let measured = (textView.textStorage?.length ?? 0) <= ContentHeightMeter.estimationThreshold
+        let liveHeight = mounted && measured ? layoutHeight : 0
         let floor = activeRedrawHeight
         guard revision == editRevision, self.scrollView === scrollView else { return }
-        let height = max(measuredContentHeight, scrollView.bounds.height, floor)
+        let height = max(measuredContentHeight, scrollView.bounds.height, floor, liveHeight)
         if textView.frame.height != height {
             textView.frame.size.height = height
         }
@@ -389,9 +386,8 @@ public final class EditorTextSystem {
     func prepareForDeallocation() {
         frameSyncTask?.cancel()
         frameSyncTask = nil
-        redrawAnchor = nil
-        pendingCaretJump = nil
-        sourceReveal = nil
+        cancelPendingExternalViewport()
+        pendingScrollOffset = nil
         textView.delegate = nil
         stack.layoutManager.textContainer = nil
         undoRedoObservers.forEach(NotificationCenter.default.removeObserver)

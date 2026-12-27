@@ -35,7 +35,7 @@ extension WorkspaceIndexFreshnessTests {
         }
         guard await FolderSearchGate.waitForEntry(gate.entered) else {
             gate.release()
-            await stale.value
+            _ = await stale.value
             Issue.record("The old folder rebuild did not start")
             return
         }
@@ -43,7 +43,8 @@ extension WorkspaceIndexFreshnessTests {
         controller.model.setFolderRoot(newRoot)
         await controller.setFileTreeRoot(newRoot)
         gate.release()
-        await stale.value
+        let didFocus = await stale.value
+        #expect(!didFocus)
 
         #expect(controller.fileTreeModel.root == newRoot.standardizedFileURL)
         #expect(controller.fileTreeModel.selectedURL == nil)

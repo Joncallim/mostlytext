@@ -123,6 +123,37 @@ public extension ScrollSyncController {
         jumpHold = nil
     }
 
+    var acceptsInitialPosition: Bool {
+        lastVisibleSourceLine == nil && pendingHeadingJump == nil && !isJumping
+    }
+
+    /// Use the restored editor only before either pane navigates. The map
+    /// can arrive before the editor attaches (publish now) or after it
+    /// (layout will resolve the retained line as usual).
+    func restoreInitialEditorLine(_ line: Int) {
+        guard line > 1, acceptsInitialPosition else { return }
+        lastVisibleSourceLine = line
+        reanchorPreviewAfterContentChange()
+    }
+
+    /// A reader who explicitly saved the first line is already at the
+    /// destination. Retain that line across later saves, even when the
+    /// hidden editor still has an older, nonzero pixel fallback.
+    func restoreInitialPreviewLine(_ line: Int) {
+        if line == 1, acceptsInitialPosition {
+            lastVisibleSourceLine = 1
+        } else {
+            restoreInitialEditorLine(line)
+        }
+    }
+
+    /// Switching between split and Preview alone changes the block heights.
+    /// Keep the last accepted source anchor unless an explicit jump owns it.
+    func previewWidthDidChange() {
+        guard pendingHeadingJump == nil, !isJumping else { return }
+        reanchorPreviewAfterContentChange()
+    }
+
     /// Resolve against the newly committed source map, even when no child
     /// has reported a height yet. Paged layout can mount this block directly.
     internal func restoredPreviewTarget() -> PreviewBlockTarget? {
@@ -216,5 +247,26 @@ public extension ScrollSyncController {
             return (resolved.blockIndex, min(max(offsetWithinBlock / scrollableHeight, 0), 1))
         }
         return (resolved.blockIndex, resolved.localProgress)
+    }
+}
+
+extension ScrollSyncController {
+    /// In the unpaged stack all preceding blocks are measured. Scroll
+    /// offsets can round and the anchor can include the top gap. Keep
+    /// the full valid interval, clamped at the end of the document.
+    func missedEagerJump(
+        _ target: PreviewBlockTarget, line: Int, offset: Double,
+        viewportHeight: Double, insets: (padding: Double, gap: Double)
+    ) -> Bool {
+        guard lastVisibleSourceLine == line, blockTarget(forLine: line) == target,
+              targetPreviewFraction == nil, targetPreviewBlock == nil, headingJumpID == nil,
+              viewportHeight > 0, offset.isFinite, height(for: target.blockIndex) > 0,
+              let anchor = previewScrollTarget(forFraction: 0, viewportHeight: viewportHeight, preciseBlock: target)
+        else { return false }
+        let maximum = max(0, totalHeight + 2 * insets.padding - viewportHeight)
+        let overflow = max(0, height(for: target.blockIndex) - viewportHeight)
+        let start = insets.padding + offsetUpTo(blockIndex: target.blockIndex) + overflow * anchor.anchorY
+        let minimum = target.blockIndex == 0 && anchor.anchorY == 0 ? 0 : min(start, maximum)
+        return offset < minimum - 1 || offset > min(start + insets.gap, maximum) + 1
     }
 }

@@ -118,6 +118,35 @@
         }
       }
     },
+    "Recovery needs attention. Keep this window open and retry, or use Save As.": {
+      "comment": "Recovery is pending with no specific file to reveal. Translations await native review.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovery needs attention. Keep this window open and retry, or use Save As."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La récupération nécessite votre attention. Gardez cette fenêtre ouverte et réessayez, ou utilisez Enregistrer sous."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "復元データの確認が必要です。このウィンドウを開いたまま再試行するか、「別名で保存」を使ってください。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Odzyskiwanie wymaga uwagi. Pozostaw to okno otwarte i spróbuj ponownie lub użyj polecenia „Zachowaj jako”."
+          }
+        }
+      }
+    },
     "Resolve the external file change before saving, or use Save As to keep this copy.": {
       "localizations": {
         "fr": {

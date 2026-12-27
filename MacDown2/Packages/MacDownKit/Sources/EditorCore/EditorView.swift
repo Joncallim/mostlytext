@@ -2,17 +2,6 @@ import AppKit
 import FileCore
 import SwiftUI
 
-final class EditorAttachmentScrollView: NSScrollView {
-    var onWindowChange: (() -> Void)?
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        DispatchQueue.main.async { [weak self] in
-            self?.onWindowChange?()
-        }
-    }
-}
-
 /// A SwiftUI representable that wraps a TextKit 2-backed `NSTextView`.
 ///
 /// The view uses a cached ``EditorTextSystem`` keyed by `identity` so that the
@@ -104,7 +93,7 @@ public struct EditorView: NSViewRepresentable {
             size: CGSize(width: width, height: height)
         )
         system.textView.autoresizingMask = [.width]
-        system.applyPendingScrollOffset()
+        system.restoreViewportOnMount()
 
         system.textView.delegate = context.coordinator
         system.isDetachedFromEditorView = false

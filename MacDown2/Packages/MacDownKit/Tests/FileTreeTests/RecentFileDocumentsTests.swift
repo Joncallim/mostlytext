@@ -1,3 +1,4 @@
+import FileCore
 @testable import FileTree
 import Foundation
 import Testing
@@ -17,7 +18,7 @@ private struct LegacyRecentRecord: Encodable {
 @MainActor
 @Suite("RecentFileDocuments")
 struct RecentFileDocumentsTests {
-    private final class TempFile {
+    final class TempFile {
         let url: URL
 
         init(name: String = "\(UUID().uuidString).md") throws {
@@ -35,7 +36,7 @@ struct RecentFileDocumentsTests {
         }
     }
 
-    private func makePreferences() throws -> FileTreePreferences {
+    func makePreferences() throws -> FileTreePreferences {
         let suite = "com.joncallim.macdown2.recent-files-test.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         return FileTreePreferences(store: UserDefaultsFileTreePreferenceStore(defaults: defaults))
@@ -252,11 +253,13 @@ struct RecentFileDocumentsTests {
         let file = try TempFile(name: "saved.md")
         let store = try RecentFileDocuments(preferences: makePreferences())
         store.record(file.url)
+        let before = try FileStore().readRevision(from: file.url)
         let replacement = file.url.deletingLastPathComponent().appendingPathComponent("replacement.tmp")
         try Data("saved".utf8).write(to: replacement)
         _ = try FileManager.default.replaceItemAt(file.url, withItemAt: replacement)
 
-        store.noteWrite(of: file.url)
+        let after = try FileStore().readRevision(from: file.url)
+        try store.noteWrite(#require(FileRewrite(prior: before, published: after)))
 
         #expect(store.resolve(file.url) != nil)
         #expect(store.documents.count == 1)
@@ -266,7 +269,10 @@ struct RecentFileDocumentsTests {
         let file = try TempFile(name: "unrecorded.md")
         let store = try RecentFileDocuments(preferences: makePreferences())
 
-        store.noteWrite(of: file.url)
+        let files = FileStore()
+        let before = try files.readRevision(from: file.url)
+        let after = try files.write("saved", to: file.url, expectedRevision: before)
+        try store.noteWrite(#require(FileRewrite(prior: before, published: after)))
 
         #expect(store.documents.isEmpty)
     }

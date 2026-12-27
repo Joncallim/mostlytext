@@ -103,6 +103,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
     /// Per-block measured heights, keyed by position in ``displayBlocks``.
     /// Fed to ``ScrollSyncController`` so it can map editor lines to preview
     /// scroll offsets. Cleared whenever the block list changes.
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State var heightBatch = PreviewHeightBatch()
     @State var geometryAuthority = PreviewGeometryAuthority()
     @State var reanchorSchedule = PreviewReanchorSchedule()
@@ -115,6 +116,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
         pendingPagedNavigation?.ready
     }
 
+    @State var eagerLanding = PreviewEagerLanding()
     @State var landingVerification: Task<Void, Never>?
 
     var sourceIdentity: String {
@@ -184,10 +186,12 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     .coordinateSpace(name: "previewScrollContent")
                 }
                 .background(theme.background.swiftUIColor)
-                .onScrollPhaseChange { _, newPhase in previewPhaseDidChange(newPhase) }
+                .onScrollPhaseChange { _, newPhase in
+                    previewPhaseDidChange(newPhase, using: proxy)
+                }
                 .onScrollGeometryChange(for: Double.self) { geometry in
                     geometry.contentOffset.y
-                } action: { _, newOffset in
+                } action: { oldOffset, newOffset in
                     // The reset itself is the first reliable post-layout
                     // signal when the changed block is outside the viewport.
                     // Restore after that geometry turn, before another pane
@@ -200,9 +204,13 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                             controller.reanchorPreviewAfterContentChange()
                         }
                     }
-                    if usesPages, geometryAuthority.ownsFrame(frameKey) {
+                    if geometryAuthority.ownsFrame(frameKey) {
                         visibleBlockTracker.recordViewportOffset(newOffset, frameKey: frameKey)
-                        updateMountedPages()
+                        if usesPages {
+                            updateMountedPages()
+                        } else {
+                            checkEagerLanding(using: proxy, movingFrom: oldOffset)
+                        }
                     }
                     // Source replacement, first layout and scrollTo all emit
                     // geometry. Only an actual Preview interaction may drive
@@ -245,7 +253,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     geometryAuthority.beginFrame(frameKey)
                     visibleBlockTracker.beginFrame(frameKey, blocks: newBlocks, layoutOffset: layoutOffset)
                     visibleBlockTracker.setViewportHeight(Double(viewportGeometry.size.height))
-                    clearPagedNavigation()
+                    clearNavigation()
                     // Drop only the stale *tail* — entries past the new block
                     // count would otherwise inflate the scroll map's totals
                     // once the document gets shorter. Surviving entries are
@@ -285,7 +293,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     let animated = controller.animatesNextPreviewScroll
                     let preciseBlock = controller.targetPreviewBlock
                     controller.animatesNextPreviewScroll = false
-                    scroll(
+                    scrollEager(
                         to: fraction,
                         preciseBlock: preciseBlock,
                         animated: animated,
@@ -323,7 +331,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     if usesPages {
                         navigatePaged(to: target.block, animated: target.animated)
                     } else {
-                        scroll(
+                        scrollEager(
                             to: 0, preciseBlock: target.block, animated: target.animated,
                             using: proxy, viewportHeight: Double(viewportGeometry.size.height)
                         )
@@ -331,7 +339,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                 }
                 .onDisappear {
                     previewDidDisappear()
-                    clearPagedNavigation()
+                    clearNavigation()
                 }
             }
         }

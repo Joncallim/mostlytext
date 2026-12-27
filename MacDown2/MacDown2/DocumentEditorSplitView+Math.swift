@@ -10,12 +10,9 @@ extension DocumentEditorSplitView {
         let localeIdentifier: String
     }
 
-    var mathTaskID: MathPreviewSourceStamp? {
-        coordinator?.mathLiveSource(in: model, identity: identity)?.stamp
-    }
-
     var mathPresentationTaskID: MathPresentationTaskID {
-        .init(evaluationID: mathSession.evaluationID, blocks: previewDisplayCache.output,
+        .init(evaluationID: canPresentPreparedSource ? mathSession.evaluationID : nil,
+              blocks: previewDisplayCache.output,
               localeIdentifier: locale.identifier)
     }
 
@@ -27,6 +24,9 @@ extension DocumentEditorSplitView {
     }
 
     func refreshMathAnalysis() async {
+        if currentMathDisplay != nil {
+            return
+        }
         mathDisplay = nil
         guard let coordinator, let live = coordinator.mathLiveSource(in: model, identity: identity),
               let document = parseSession.document else {
@@ -41,7 +41,7 @@ extension DocumentEditorSplitView {
     }
 
     func refreshMathPresentation() async {
-        guard let binding = mathSession.binding, mathSession.evaluationID != nil,
+        guard canPresentPreparedSource, let binding = mathSession.binding, mathSession.evaluationID != nil,
               let document = parseSession.document, let blocks = previewDisplayCache.output,
               binding.isCurrent(coordinator?.mathLiveSource(in: model, identity: identity)) else { return }
         do {

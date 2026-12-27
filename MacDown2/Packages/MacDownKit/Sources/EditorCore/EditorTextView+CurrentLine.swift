@@ -9,10 +9,11 @@ extension EditorTextView {
         guard currentLineColor.alphaComponent > 0, let system = owningSystem,
               let textLayoutManager, !visible.isEmpty else { return 0 }
         let activeLine = system.currentLogicalLine
+        let lines = system.presentedLines
         let inset = textContainerInset
         let containerTop = CGPoint(x: visible.minX - inset.width, y: visible.minY - inset.height)
         let first = textLayoutManager.textLayoutFragment(for: containerTop)?.rangeInElement.location
-        guard first != nil || system.lineIndex.utf16Length == 0 else { return 0 }
+        guard first != nil || lines.utf16Length == 0 else { return 0 }
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
         currentLineColor.setFill()
@@ -28,24 +29,27 @@ extension EditorTextView {
             let offset = textLayoutManager.offset(from: textLayoutManager.documentRange.location,
                                                   to: fragment.rangeInElement.location)
             fillCurrentLine(fragment: fragment, offset: offset, activeLine: activeLine,
-                            system: system, viewport: (visible, inset.height))
+                            lines: lines, viewport: (visible, inset.height))
             return true
         }
         return visited
     }
 
     private func fillCurrentLine(fragment: NSTextLayoutFragment, offset: Int, activeLine: Int,
-                                 system: EditorTextSystem, viewport: (visible: NSRect, insetTop: CGFloat)) {
+                                 lines: EditorPresentedLines, viewport: (
+                                     visible: NSRect,
+                                     insetTop: CGFloat
+                                 )) {
         let (visible, insetTop) = viewport
         let frame = fragment.layoutFragmentFrame
-        let extra = system.trailingEmptyLine(in: fragment, startingAt: offset)
-        if system.lineIndex.line(atUTF16Offset: offset) == activeLine {
-            fillBand(top: frame.minY + insetTop, height: extra?.typographicBounds.minY ?? frame.height,
+        let extra = lines.trailingEmptyLine(in: fragment, startingAt: offset)
+        if lines.line(atUTF16Offset: offset) == activeLine {
+            fillBand(top: frame.minY + insetTop, height: extra?.bounds.minY ?? frame.height,
                      visible: visible)
         }
-        if activeLine == system.lineIndex.lineCount, let extra {
-            fillBand(top: frame.minY + extra.typographicBounds.minY + insetTop,
-                     height: extra.typographicBounds.height, visible: visible)
+        if activeLine == lines.lineCount, let extra {
+            fillBand(top: frame.minY + extra.bounds.minY + insetTop,
+                     height: extra.bounds.height, visible: visible)
         }
     }
 

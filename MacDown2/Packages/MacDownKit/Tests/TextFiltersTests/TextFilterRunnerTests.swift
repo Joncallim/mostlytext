@@ -96,6 +96,30 @@ struct TextFilterRunnerTests {
         #expect(start.duration(to: .now) < .seconds(3))
     }
 
+    @Test(arguments: [false, true])
+    func cancellationBeforeDispatchPrecedesEvenALaunchError(_ missing: Bool) async throws {
+        let directory = try TextFilterFixtures.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let marker = directory.appendingPathComponent("started")
+        let command = try Self.command("#!/bin/sh\ncat > \"\(marker.path)\"\n", in: directory)
+        if missing {
+            try FileManager.default.removeItem(at: command.executableURL)
+        }
+        let task = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            do {
+                _ = try await TextFilterRunner().run(command, input: "source")
+                Issue.record("A cancelled command returned output")
+            } catch TextFilterError.cancelled {
+                return
+            } catch {
+                Issue.record(error)
+            }
+        }
+        await task.value
+        #expect(!FileManager.default.fileExists(atPath: marker.path))
+    }
+
     @Test func cancellationTerminatesTheProcessAndThrowsCancelled() async throws {
         try await TextFilterFixtures.withOwnedTemporaryDirectory { directory, owner in
             let command = try Self.command(TextFilterFixtures.sleepLong, in: directory)

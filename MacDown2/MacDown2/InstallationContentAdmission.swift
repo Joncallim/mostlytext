@@ -8,7 +8,15 @@ import Workspace
 
 @MainActor
 enum InstallationContentAdmission {
-    static func validate(_ locations: ApplicationStorageLocations, preferences: InstallationPreferences) throws {
+    static func recovery(for locations: ApplicationStorageLocations) async throws -> SessionRecovery {
+        let admission = WorkspaceSessionStore(fileURL: locations.session).inspectSession()
+        guard admission.permitsPublication else { throw LegacyMigrationFailure.invalidRecord }
+        let buffer = RecoveryBuffer(recoveryDirectory: locations.recovery)
+        return try await SessionRecovery(session: admission.session ?? .empty, buffer: buffer)
+    }
+
+    static func validate(_ locations: ApplicationStorageLocations, preferences: InstallationPreferences,
+                         themes: ThemeCatalogStore.InstallationContext = .migration) throws {
         let application = try InstallationPreferences.decode(preferences.application) ?? [:]
         let workspace = try InstallationPreferences.decode(preferences.workspace) ?? [:]
         guard try UserDefaultsAppSettingsStore.admitsInstallationPreferences(preferences.application),
@@ -30,13 +38,6 @@ enum InstallationContentAdmission {
             guard library.skippedCount == 0 else { throw LegacyMigrationFailure.invalidRecord }
         case .unreadable, .unsupportedVersion: throw LegacyMigrationFailure.invalidRecord
         }
-        if FileManager.default.fileExists(atPath: locations.themes.path) {
-            for url in try FileManager.default.contentsOfDirectory(at: locations.themes,
-                                                                   includingPropertiesForKeys: [.isRegularFileKey])
-                where url.pathExtension == "json" {
-                let bytes = try Data(contentsOf: url)
-                _ = try ThemeFile.decode(bytes)
-            }
-        }
+        try ThemeCatalogStore.validateInstallationThemes(in: locations.themes, context: themes)
     }
 }

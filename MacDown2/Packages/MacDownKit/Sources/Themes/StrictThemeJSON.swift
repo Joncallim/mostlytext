@@ -36,8 +36,8 @@ struct StrictThemeJSON {
         case 0x22:
             _ = try string()
         case 0x5B:
-            // No array is part of this declarative file schema.
-            throw ThemeFileError.invalidJSON
+            guard depth < 8 else { throw ThemeFileError.excessiveNesting }
+            try array(depth: depth + 1)
         default:
             let start = offset
             while let byte = peek, ![0x20, 0x09, 0x0A, 0x0D, 0x2C, 0x7D, 0x5D].contains(byte) {
@@ -45,6 +45,24 @@ struct StrictThemeJSON {
             }
             guard offset > start else { throw ThemeFileError.invalidJSON }
         }
+    }
+
+    /// Inspect even unsupported shapes for duplicates and nesting. The
+    /// structure check rejects arrays after verifying the JSON syntax.
+    private mutating func array(depth: Int) throws {
+        offset += 1
+        whitespace()
+        if peek != 0x5D {
+            try value(depth: depth)
+            whitespace()
+            while peek == 0x2C {
+                offset += 1
+                try value(depth: depth)
+                whitespace()
+            }
+        }
+        guard peek == 0x5D else { throw ThemeFileError.invalidJSON }
+        offset += 1
     }
 
     private mutating func object(depth: Int) throws {

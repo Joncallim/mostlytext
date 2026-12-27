@@ -31,16 +31,28 @@ extension ExternalFileController {
         }
     }
 
-    func synchronize(with document: FileDocument?) {
-        guard !disposed else { return }
-
-        // Save As can replace an unavailable source with a healthy destination
-        // before rebinding its watcher. The old source's warning must not
-        // follow the newly published document; a cancelled or failed Save As
-        // leaves backingState unavailable and keeps the warning visible.
-        if case .unavailable = notice, document?.backingState == .available {
-            notice = .none
+    func endSidebarMove() {
+        guard let held = sidebarMove else { return }
+        sidebarMove = nil
+        guard !disposed, ownsActiveTab, held.binding == lifecycleGeneration else { return }
+        // A successful rebind probes the new URL itself. A refused move,
+        // including a changed draft, can leave the original binding live.
+        synchronize(with: model?.activeDocument)
+        guard let url = boundURL, held.binding == lifecycleGeneration else { return }
+        Task { [monitor] in
+            await monitor.requestRefresh(expectedURL: url, bindingToken: held.binding)
         }
+    }
+
+    func synchronize(with document: FileDocument?) {
+        // A deferred panel can return after another tab became active.
+        // Preserve this tab's watcher and any inactive-draft retry.
+        guard !disposed, ownsActiveTab else { return }
+
+        // A successful Save As can publish a healthy destination before
+        // rebinding. Its first observation may be a no-op. Retire the old
+        // choice here, while a cancelled or failed save keeps it intact.
+        retireResolvedDecision(for: document)
 
         if let move = pendingMove,
            move.source.id != document?.id || move.source.recoveryEpoch != document?.recoveryEpoch {
@@ -66,6 +78,18 @@ extension ExternalFileController {
         }
 
         bind(fileURL: fileURL.standardizedFileURL, document: document, generation: generation)
+    }
+
+    /// A watcher can reconcile an identical disk version without replacing
+    /// editor text or rebinding. Only retire file decisions. A pending
+    /// recovery or monitoring failure has an independent lifecycle.
+    func retireResolvedDecision(for document: FileDocument?) {
+        guard let document, document.backingState == .available, document.state != .conflict else { return }
+        latestExternalSnapshot = nil
+        switch notice {
+        case .unavailable, .conflict: notice = .none
+        default: break
+        }
     }
 
     private func updateExistingBinding(with document: FileDocument?) -> Bool {

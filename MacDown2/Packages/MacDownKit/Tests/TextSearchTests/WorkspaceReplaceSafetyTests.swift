@@ -9,8 +9,7 @@ struct WorkspaceReplaceSafetyTests {
     func unexpectedWriteFailureUsesActionableCopyWithoutRawErrorDetails() {
         let underlying = NSError(domain: "PrivateStorageDetails", code: 42)
         let outcome = WorkspaceReplaceEngine.outcome(
-            forWriteError: .writeFailed(underlying: underlying),
-            url: URL(fileURLWithPath: "/tmp/example.md"), updated: "replacement", count: 1
+            forWriteError: .writeFailed(underlying: underlying)
         )
         guard case let .failed(message) = outcome else {
             Issue.record("unexpected write failure must remain failed")
@@ -305,5 +304,22 @@ private final class QueryCounter: @unchecked Sendable {
         defer { lock.unlock() }
         queries += 1
         return queries > 1
+    }
+}
+
+extension WorkspaceReplaceSafetyTests {
+    @Test(arguments: [false, true])
+    func anotherWritersEquivalentTextIsNeverCountedAsOurReplacement(utf16: Bool) async throws {
+        let tree = try WorkspaceSearchEngineTempTree()
+        try tree.write("a.md", text: "foo one")
+        let results = await searchResults(tree, query: "foo")
+        let foreign = try #require("bar one".data(using: utf16 ? .utf16 : .utf8))
+        var seams = WorkspaceReplaceEngine.TestSeams()
+        seams.beforeWrite = { url in try? foreign.write(to: url, options: .atomic) }
+        let outcomes = await WorkspaceReplaceEngine(seams: seams).replace(
+            root: tree.root, plans: plans(results, replacement: "bar")
+        )
+        #expect(outcomes.first?.outcome == .skippedChangedSinceSearch)
+        #expect(try Data(contentsOf: tree.root.appendingPathComponent("a.md")) == foreign)
     }
 }

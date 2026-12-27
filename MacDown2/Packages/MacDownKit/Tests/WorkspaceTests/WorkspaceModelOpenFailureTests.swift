@@ -11,6 +11,8 @@ import Testing
 @MainActor
 @Suite("WorkspaceModel open failure")
 struct WorkspaceModelOpenFailureTests {
+    private let storage = WorkspaceTestStorage()
+
     @Test func openMissingFileReportsFileMissing() async {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }
@@ -19,7 +21,7 @@ struct WorkspaceModelOpenFailureTests {
         let panel = FakeFilePanelProvider()
         panel.nextFileURL = url
 
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         await model.openFile()
 
         #expect(model.activeDocument == nil)
@@ -42,7 +44,7 @@ struct WorkspaceModelOpenFailureTests {
 
         let panel = FakeFilePanelProvider()
         panel.nextFileURL = missingURL
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         await model.openFile()
         #expect(model.lastError != nil)
 
@@ -59,7 +61,7 @@ struct WorkspaceModelOpenFailureTests {
         let url = directory.appendingPathComponent("real.md")
         _ = try FileStore().write("content", to: url)
         let panel = HeldFilePanel(url: url)
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         let opening = Task { await model.openFile() }
         let deadline = ContinuousClock.now.advanced(by: .seconds(2))
         while await !panel.hasPendingChoice, ContinuousClock.now < deadline {

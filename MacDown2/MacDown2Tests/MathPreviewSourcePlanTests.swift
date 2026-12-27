@@ -92,3 +92,72 @@ struct MathPreviewSourcePlanTests {
         #expect(plan.drawableEntries.isEmpty)
     }
 }
+
+extension MathPreviewSourcePlanTests {
+    @Test func cumulativeReferenceReplayLeavesSourceIntactAndAllowsLaterSmallBlocks() async throws {
+        let repeated = String(repeating: "[a][r]\n\n", count: 300)
+        let source = "[r]:" + String(repeating: " ", count: 4096) + "x\n\n[s]: /small\n\n"
+            + repeated + "[$x$][r]\n\n[b][s]\n\nplain"
+        let request = try await request(source)
+        try #require(request.document.sourceFacts?.links.count == 302)
+        try #require(request.blocks.count == 303)
+        let plan = try await MathPreviewSourcePlanner.prepare(request)
+        var replayBytes = 0
+        var literal = 0
+        for block in request.blocks.prefix(300) {
+            switch plan.blocks[block.id] {
+            case let .parsed(input):
+                replayBytes += input.rewritten.utf8.count - block.source.utf8.count
+                #expect(input.source.utf8.elementsEqual(block.source.utf8))
+            case .literal:
+                literal += 1
+                #expect(block.source.contains("[a][r]"))
+            case nil: Issue.record("Lost an authored paragraph")
+            }
+        }
+        #expect(replayBytes > 0 && replayBytes <= 1_048_576)
+        #expect(literal > 0)
+        guard case .literal? = plan.blocks[request.blocks[300].id] else {
+            Issue.record("The equation cannot use an over-budget prefix")
+            return
+        }
+        #expect(plan.drawableEntries.isEmpty)
+        #expect(plan.notices.first?.kind == .resourceLimit)
+        for block in request.blocks.suffix(2) {
+            guard case let .parsed(input)? = plan.blocks[block.id] else {
+                Issue.record("An expensive definition should not disable later small paragraphs")
+                continue
+            }
+            #expect(input.source.utf8.elementsEqual(block.source.utf8))
+            if block.source.contains("[b][s]") {
+                #expect(input.rewritten.contains("/small"))
+            }
+        }
+    }
+}
+
+extension MathPreviewSourcePlanTests {
+    @Test func failedExpandedInputsCannotReplayTheSameLargeDefinitionWithoutLimit() async throws {
+        // Each definition alone fits. Its short body takes it over the per-block limit.
+        let padded = "[r]:" + String(repeating: " ", count: 65526) + "x\n\n"
+        let medium = "[m]:" + String(repeating: " ", count: 4096) + "y\n\n"
+        let source = padded + medium + "[s]: /small\n\n"
+            + String(repeating: "[a][r]\n\n", count: 17) + "[b][m]\n\n[c][s]\n\nplain"
+        let request = try await request(source)
+        try #require(request.document.sourceFacts?.links.count == 19 && request.blocks.count == 20)
+        let plan = try await MathPreviewSourcePlanner.prepare(request)
+        for block in request.blocks.prefix(18) {
+            guard case .literal? = plan.blocks[block.id] else {
+                Issue.record("Materialized definitions count even when the combined input cannot be parsed")
+                return
+            }
+        }
+        for block in request.blocks.suffix(2) {
+            guard case let .parsed(input)? = plan.blocks[block.id] else {
+                Issue.record("The remaining space still fits an independent short definition")
+                return
+            }
+            #expect(input.source.utf8.elementsEqual(block.source.utf8))
+        }
+    }
+}

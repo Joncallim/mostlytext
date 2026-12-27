@@ -9,6 +9,8 @@ import Testing
 /// and the Save As destination baseline stays the separately captured one.
 @MainActor
 struct WorkspaceSaveAsLineageAdverseOrderTests {
+    private let storage = WorkspaceTestStorage()
+
     private struct Case {
         let override: FileEncodingMetadata
         let expectedBytes: (String) -> Data?
@@ -44,7 +46,7 @@ struct WorkspaceSaveAsLineageAdverseOrderTests {
         let writer = DocumentWriter(onRequestQueued: { barrier.secondSaveEnteredWriterLane() })
         defer { barrier.cancelAndAllowPublication() }
 
-        let loaded = try FileDocument(fileURL: url, fileStore: heldStore).load()
+        let loaded = try storage.loadDocument(at: url, fileStore: heldStore)
         let olderSnapshot = loaded.edited(text: "café 1")
         #expect(olderSnapshot.encoding == .utf8Default)
         let destination = directory.appendingPathComponent("copy.txt")
@@ -100,7 +102,7 @@ struct WorkspaceSaveAsLineageAdverseOrderTests {
         let store = FileStore(afterBaselineVerification: { _ in barrier.arriveAndWait() })
         let writer = DocumentWriter(onRequestQueued: { barrier.secondSaveEnteredWriterLane() })
         defer { barrier.cancelAndAllowPublication() }
-        let loaded = try FileDocument(fileURL: source, fileStore: store).load()
+        let loaded = try storage.loadDocument(at: source, fileStore: store)
         let snapshot = loaded.edited(text: "café 1")
 
         let first = Task { try await writer.save(snapshot, encodingOverride: testCase.override) }

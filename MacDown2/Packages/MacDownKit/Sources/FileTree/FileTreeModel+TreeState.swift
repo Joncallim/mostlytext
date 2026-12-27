@@ -111,26 +111,30 @@ extension FileTreeModel {
         watchers.removeValue(forKey: url)?.handle.cancel()
     }
 
-    func evictSubtree(_ url: URL) {
+    func evictSubtree(_ url: URL, keepingParent: Bool = false) {
         let prefix = url.standardizedFileURL.pathComponents
-        let reloadKeys = reloadTokens.keys.filter { $0.pathComponents.starts(with: prefix) }
+        func affected(_ key: URL) -> Bool {
+            let path = key.pathComponents
+            return (!keepingParent || path.count > prefix.count) && path.starts(with: prefix)
+        }
+        let reloadKeys = reloadTokens.keys.filter { affected($0) }
         for key in reloadKeys {
             // A missing token invalidates every in-flight reader while avoiding
             // an unbounded token map for deleted/churned subtrees.
             reloadTokens.removeValue(forKey: key)
         }
-        for key in watchers.keys.filter({ $0.pathComponents.starts(with: prefix) }) {
+        for key in watchers.keys.filter({ affected($0) }) {
             cancelWatcher(at: key)
         }
-        let taskKeys = rescanTasks.keys.filter { $0.pathComponents.starts(with: prefix) }
+        let taskKeys = rescanTasks.keys.filter { affected($0) }
         for key in taskKeys {
             rescanTasks.removeValue(forKey: key)?.cancel()
         }
-        let childKeys = children.keys.filter { $0.pathComponents.starts(with: prefix) }
+        let childKeys = children.keys.filter { affected($0) }
         for key in childKeys {
             children.removeValue(forKey: key)
         }
-        expanded = Set(expanded.filter { !$0.pathComponents.starts(with: prefix) })
+        expanded = Set(expanded.filter { !affected($0) })
     }
 
     func clearRows() {
@@ -140,6 +144,10 @@ extension FileTreeModel {
     }
 
     private func reconcileRowState() {
+        // Removing an obsolete row during a listing refresh is not a new
+        // selection. The replacement path may be the very reason we refreshed.
+        reconcilingRows = true
+        defer { reconcilingRows = false }
         if let selectedURL, !containsCurrentNode(selectedURL) {
             self.selectedURL = nil
         }

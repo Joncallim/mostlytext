@@ -6,6 +6,8 @@ import Testing
 @MainActor
 @Suite("WorkspaceModel recovery and save lifetimes")
 struct WorkspaceModelRecoveryTests {
+    private let storage = WorkspaceTestStorage()
+
     @Test func discardCloseRetiresTheExactRecoveryLifetime() async throws {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }
@@ -45,10 +47,10 @@ struct WorkspaceModelRecoveryTests {
                 beforeRollbackSwap: { _, _ in throw POSIXError(.EIO) }
             )
         )
-        let document = try FileDocument(fileURL: url, fileStore: store)
+        let document = try FileDocument(fileURL: url, fileStore: store, recoveryBuffer: storage.buffer)
             .load()
             .edited(text: "ours")
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        let tabStore = storage.makeTabStore()
         tabStore.newTab(document: document)
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore())
 
@@ -95,10 +97,10 @@ struct WorkspaceModelRecoveryTests {
                 beforeRollbackSwap: { _, _ in throw POSIXError(.EIO) }
             )
         )
-        let document = try FileDocument(fileURL: url, fileStore: store)
+        let document = try FileDocument(fileURL: url, fileStore: store, recoveryBuffer: storage.buffer)
             .load()
             .edited(text: "ours")
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        let tabStore = storage.makeTabStore()
         tabStore.newTab(document: document)
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore())
 
@@ -119,8 +121,8 @@ struct WorkspaceModelRecoveryTests {
         let initialURL = directory.appendingPathComponent("initial.md")
         _ = try FileStore().write("initial", to: initialURL)
         let panel = FakeFilePanelProvider()
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
-        let document = try FileDocument(fileURL: initialURL).load().edited(text: "one")
+        let tabStore = storage.makeTabStore()
+        let document = try FileDocument(fileURL: initialURL, recoveryBuffer: storage.buffer).load().edited(text: "one")
         tabStore.newTab(document: document)
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore(), panel: panel)
 

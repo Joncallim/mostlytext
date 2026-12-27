@@ -21,41 +21,21 @@ struct SidebarView: View {
     var body: some View {
         List(selection: sidebarSelection) {
             ForEach(model.sectionOrder) { section in
-                if section == .outline {
-                    // A disclosure group nested in the List was registering
-                    // every heading as a child row even with the split column
-                    // hidden. Give the List direct rows to virtualize.
-                    Section(isExpanded: expansionBinding(for: section)) {
-                        if model.sidebarVisible {
-                            outlineContent
-                        }
-                    } header: {
-                        sectionLabel(for: section)
-                    }
-                } else {
-                    Section {
-                        DisclosureGroup(isExpanded: expansionBinding(for: section)) {
-                            content(for: section)
-                        } label: {
-                            sectionLabel(for: section)
-                        }
-                    }
+                // Keep rows directly in the List. A nested disclosure group
+                // both indents controls and eagerly registers every heading.
+                Section(isExpanded: expansionBinding(for: section)) {
+                    content(for: section)
+                } header: {
+                    sectionLabel(for: section)
                 }
             }
         }
         .listStyle(.sidebar)
         .navigationSplitViewColumnWidth(min: 180, ideal: 220)
         .focused($outlineFocused)
-        .onChange(of: outlineController.focusRequestID) { _, _ in
-            outlineFocused = true
-            // FocusState is applied by SwiftUI on the next update pass. Wait
-            // for that pass before invalidating command validation so the
-            // formatting menu observes the actual first responder, not the
-            // pre-focus state.
-            Task { @MainActor in
-                await Task.yield()
-                coordinator?.commandStateDidChange()
-            }
+        .background { outlineFocusMarker }
+        .onChange(of: outlineFocused) { _, _ in
+            coordinator?.commandStateDidChange()
         }
         .onKeyPress(.return) { handleSidebarReturn() }
         .alert(
@@ -130,8 +110,14 @@ struct SidebarView: View {
         case .search: "searchSectionHeader"
         }
         return HStack {
-            Label { Text(verbatim: title) } icon: { Image(systemName: section.systemImage) }
-            Spacer()
+            ViewThatFits(in: .horizontal) {
+                Label { Text(verbatim: title) } icon: { Image(systemName: section.systemImage) }
+                    .fixedSize()
+                Text(verbatim: title)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
             if let index = model.sectionOrder.firstIndex(of: section) {
                 HStack(spacing: 8) {
                     Button {
@@ -152,6 +138,7 @@ struct SidebarView: View {
                     .help("Move \(title) Down")
                     .accessibilityLabel("Move \(title) Down")
                 }
+                .fixedSize()
                 .buttonStyle(.plain)
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.secondary)
@@ -159,6 +146,10 @@ struct SidebarView: View {
             }
         }
         .accessibilityIdentifier(identifier)
+    }
+
+    private func reviewWindow() -> NSWindow? {
+        coordinator?.controllers.first { $0.folderSearchModel === folderSearchModel && !$0.isClosed }?.window
     }
 
     /// Mirrors the `ForEach.onMove` offset convention `Workspace.reorder`
@@ -177,7 +168,9 @@ struct SidebarView: View {
         case .folder:
             folderContent
         case .outline:
-            EmptyView() // The Outline is a direct section in the List.
+            if model.sidebarVisible {
+                outlineContent
+            }
         case .search:
             // Resolves against `folderSearchModel.root` -- the root the
             // search actually ran against -- not `fileTreeModel.rootAccessURL`
@@ -192,12 +185,11 @@ struct SidebarView: View {
             // NEW root that happens to share that path -- silently opening
             // the wrong file, rather than the file the user actually saw
             // and clicked.
-            FolderSearchView(model: folderSearchModel) { presented in
-                guard folderSearchModel.isCurrentResult(presented),
+            FolderSearchView(model: folderSearchModel, reviewWindow: reviewWindow) { presented, index in
+                guard let range = folderSearchModel.matchRange(in: presented, at: index),
                       let root = folderSearchModel.root,
                       root == presented.accessRoot,
                       folderSearchModel.lexicalRoot == presented.lexicalRoot,
-                      let firstMatch = presented.match.matches.first,
                       let originController = coordinator?.controllers.first(where: {
                           $0.folderSearchModel === folderSearchModel
                       })
@@ -219,7 +211,7 @@ struct SidebarView: View {
                         // would give it; access is still the physical root.
                         root: presented.lexicalRoot,
                         folderAccessURL: root,
-                        range: firstMatch.range,
+                        range: range,
                         origin: origin
                     )
                 }
@@ -280,6 +272,8 @@ struct SidebarView: View {
         case let .unsupportedFormat(formatName):
             Text("No outline available for \(formatName)")
                 .foregroundStyle(.secondary)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
         case .noHeadings:
             Text("No headings")
                 .foregroundStyle(.secondary)
@@ -294,15 +288,13 @@ struct SidebarView: View {
     func activateFileTreeURL(_ url: URL) {
         guard let row = fileTreeModel.rows.first(where: { $0.id == url }) else { return }
         if row.entry.isDirectory, !row.entry.isPackage {
-            Task { await fileTreeModel.toggleExpansion(url) }
-        } else {
+            let context = fileTreeModel.beginOperation()
             Task {
-                await coordinator?.openDocument(
-                    at: url,
-                    folderRoot: fileTreeModel.root,
-                    folderAccessURL: fileTreeModel.rootAccessURL
-                )
+                guard fileTreeModel.isCurrent(context), fileTreeModel.selectedRootIsCurrent else { return }
+                await fileTreeModel.toggleExpansion(url)
             }
+        } else {
+            coordinator?.openTreeItem(url, in: fileTreeModel)
         }
     }
 }
@@ -327,11 +319,31 @@ private extension SidebarView {
             activateFileTreeURL(url)
         } else if isJSON, let jsonSelected = outlineController.jsonSelectedItemID {
             outlineController.activateJSON(jsonSelected)
-        } else if let selectedItemID = outlineController.selectedItemID {
+        } else if !isJSON, let selectedItemID = outlineController.selectedItemID {
             outlineController.activate(selectedItemID)
         } else {
             return .ignored
         }
         return .handled
+    }
+}
+
+private extension SidebarView {
+    @ViewBuilder
+    var outlineFocusMarker: some View {
+        if let owner = coordinator?.controllers.first(where: { $0.model === model }),
+           let id = owner.outlineListFocus.pending {
+            OutlineListReadiness { [weak owner] window in
+                guard let owner, owner.outlineListFocus.take(id, in: owner, window: window) else { return }
+                outlineFocused = true
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onChange(of: model.sidebarVisible, initial: true) { [weak owner] _, visible in
+                if !visible {
+                    owner?.outlineListFocus.cancel()
+                }
+            }
+        }
     }
 }

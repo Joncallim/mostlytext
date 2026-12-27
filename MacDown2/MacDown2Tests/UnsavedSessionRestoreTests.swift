@@ -39,7 +39,7 @@ struct LaunchSessionConsumptionTests {
     @Test func theLaunchSessionIsHandedOutOnlyOnce() {
         let session = WorkspaceSession(tabs: [], activeTabID: nil)
         let store = StubSessionStore(session: session)
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
             sessionStore: store,
             recoveryBuffer: RecoveryBuffer(recoveryDirectory: FileManager.default.temporaryDirectory
@@ -49,7 +49,8 @@ struct LaunchSessionConsumptionTests {
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
 
         #expect(coordinator.consumeLaunchSession() != nil)

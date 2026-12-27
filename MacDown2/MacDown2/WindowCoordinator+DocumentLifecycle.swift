@@ -1,4 +1,5 @@
 import AppKit
+import Workspace
 
 /// Close/Save/Save As, in both their real-menu ("key window") and
 /// explicit-target forms. Split out of `WindowCoordinator.swift`'s main
@@ -86,6 +87,23 @@ extension WindowCoordinator {
         guard let origin = DocumentActionAuthority(model: controller.model),
               origin.isCurrent(in: controller) else { return }
         Task { await controller.saveDocumentFromExplicitOrigin(origin: origin) }
+    }
+
+    /// A banner belongs to the window where the write failed. A later
+    /// key window cannot authorize a destination prompt for that document.
+    func retryFailedSave(_ retry: SaveFailureRetry, in model: WorkspaceModel) async {
+        guard let owner = controllers.first(where: { $0.model === model }),
+              let origin = DocumentActionAuthority(model: model),
+              origin.isCurrent(in: owner), model.canRetrySave(retry) else { return }
+        await owner.externalFileController.drainRecovery()
+        guard origin.isCurrent(in: owner) else { return }
+        await model.retrySave(retry) {
+            guard origin.isCurrent(in: owner) else { return }
+            await owner.saveDocumentAsFromExplicitOrigin()
+        }
+        guard origin.isCurrent(in: owner) else { return }
+        owner.externalFileController.synchronize(with: model.activeDocument)
+        owner.updateTitleAndEditedState()
     }
 
     /// Uses `saveDocumentAsFromExplicitOrigin()`, not the plain

@@ -2,6 +2,7 @@
 """Pure ownership checks; never launch, sample or signal a native application."""
 import importlib.util
 import os
+import runpy
 from pathlib import Path
 import time
 import unittest
@@ -37,6 +38,33 @@ class OwnershipTests(unittest.TestCase):
                 patch.object(module.subprocess, "run") as sample:
             self.assertEqual(module.sample_apps(executable, time.time(), Path("/tmp/not-created"), 1), [])
             sample.assert_not_called()
+
+
+class SelectedAppTests(unittest.TestCase):
+    def test_complete_selection_keeps_the_new_composition_cases(self):
+        verify = runpy.run_path(str(Path(__file__).with_name("verify-shared-app-probe.py")))["verify_execution"]
+        suites = ("SharedMathActivationTests", "MathPreviewLiveSourceTests", "MathPreviewNavigationTests",
+                  "MathPreviewRecoveryTests", "MathMountedExponentDiagnosticsTests", "HeadingPreviewSessionTests",
+                  "HeadingPreviewNavigationTests", "HeadingPreviewAppTests", "HeadingExportActivationTests",
+                  "EditorStatusBarThemeTests")
+        records = [f"Suite {name} passed" for name in suites] + [
+            "Test aParseWhileMarkedRecoversBothPreviewActionsAfterCancellation() passed",
+            "Test undoAfterCancellingMarkedTextTargetsThePriorAuthoredEdit() passed",
+            "Test changingThePreviewLocaleDuringMarkedInputRestoresThePreparedLinks() passed",
+            "Test markedInputKeepsUndoAndRedoForTheAuthoredEdit(path:) with 6 test cases passed",
+            "Test equationReconversionRetainsMarkedSelection(_:) with 3 test cases passed",
+            "Test headingReconversionOwnsTheSelectionAndCancelsDeferredReveal(deferred:) with 2 test cases passed",
+            "Test run with 37 tests in 10 suites passed",
+            "TOC-PHASE configuration=Debug",
+        ]
+        log = "\n".join(records)
+        verify(log, "Debug")
+        for record in records:
+            with self.subTest(missing=record), self.assertRaises(SystemExit):
+                verify(log.replace(record, ""), "Debug")
+        for old, changed in [("6 test cases", "5 test cases"), ("37 tests", "33 tests"), ("Debug", "Release")]:
+            with self.subTest(replacement=changed), self.assertRaises(SystemExit):
+                verify(log.replace(old, changed), "Debug")
 
 
 if __name__ == "__main__":

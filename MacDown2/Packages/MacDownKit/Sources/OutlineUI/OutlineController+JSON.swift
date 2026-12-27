@@ -50,6 +50,9 @@ public extension OutlineController {
         // A pending action was created from the previously displayed text.
         pendingJSONJumpSourceRange = nil
         jsonItems = result?.outlineItems ?? []
+        if let selected = jsonSelectedItemID, JSONOutlineBuilder.item(withID: selected, in: jsonItems) == nil {
+            jsonSelectedItemID = nil
+        }
         jsonAvailability = newAvailability
         jsonDiagnostic = result?.diagnostic
         lastAppliedJSONText = result?.text
@@ -74,7 +77,8 @@ public extension OutlineController {
 
     /// JSON outline row activated (click or Return). Publishes
     /// `pendingJSONJumpSourceRange` (UTF-16) and moves `jsonSelectedItemID`.
-    func activateJSON(_ id: String) {
+    func activateJSON(_ id: String, from revision: Int? = nil) {
+        guard revision == nil || revision == jsonRebuildCount else { return }
         guard let item = JSONOutlineBuilder.item(withID: id, in: jsonItems) else { return }
         pendingJSONJumpSourceRange = item.sourceRange
         jsonSelectedItemID = id
@@ -92,11 +96,29 @@ public extension OutlineController {
     /// Moves keyboard focus onto the JSON outline, selecting a row when
     /// nothing is selected yet.
     func requestJSONFocus() {
-        if jsonSelectedItemID == nil {
-            jsonSelectedItemID = jsonCurrentItemID
-                ?? JSONOutlineBuilder.visibleRows(jsonItems, collapsed: jsonCollapsedItemIDs).first?.id
-        }
+        let rows = JSONOutlineBuilder.visibleRows(jsonItems, collapsed: jsonCollapsedItemIDs)
+        let preferred = jsonSelectedItemID ?? jsonCurrentItemID
+        jsonSelectedItemID = preferred.flatMap { visibleJSONTarget($0, rows: rows) } ?? rows.first?.id
         jsonFocusRequestID += 1
+    }
+
+    private func visibleJSONTarget(_ id: String, rows: [JSONOutlineRow]) -> String? {
+        if rows.contains(where: { $0.id == id }) {
+            return id
+        }
+        // Traverse in source order. The last visible row before a hidden
+        // descendant is the collapsed ancestor, even for keys containing dots.
+        let visible = Set(rows.map(\.id))
+        var ancestor: String?
+        for row in JSONOutlineBuilder.visibleRows(jsonItems, collapsed: []) {
+            if visible.contains(row.id) {
+                ancestor = row.id
+            }
+            if row.id == id {
+                return ancestor
+            }
+        }
+        return nil
     }
 
     /// Clears the JSON channel (format transition away from JSON, or a

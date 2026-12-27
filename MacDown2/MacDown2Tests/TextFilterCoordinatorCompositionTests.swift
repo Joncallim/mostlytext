@@ -14,6 +14,78 @@ import Workspace
 /// Composition (IME) fail-open coverage for `TextFilterCoordinator`, split from `TextFilterCoordinatorTests` for size.
 @MainActor
 extension TextFilterCoordinatorTests {
+    @Test(arguments: ["marked", "retired", "edited", "selection", "detached"])
+    func invalidSourceDoesNotLaunchACommand(_ change: String) async throws {
+        let directory = try Self.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let started = directory.appendingPathComponent("started")
+        let command = try Self.makeCommand(
+            """
+            #!/bin/sh
+            cat > "\(started.path)"
+            printf 'changed'
+            """,
+            in: directory
+        )
+        let fixture = try Self.makeController()
+        let controller = fixture.controller
+        defer { controller.close() }
+        let filters = fixture.coordinator.textFilterCoordinator
+        let target = try #require(filters.editingTarget(for: controller))
+        let system = target.textSystem
+        switch change {
+        case "marked":
+            system.textView.setMarkedText(
+                "ni", selectedRange: NSRange(location: 2, length: 0), replacementRange: NSRange(location: 0, length: 0)
+            )
+            try #require(system.textView.hasMarkedText())
+            #expect(filters.editingTarget(for: controller) == nil)
+        case "retired":
+            fixture.coordinator.controllers = []
+            #expect(filters.editingTarget(for: controller) == nil)
+        case "edited":
+            system.textView.insertText("z", replacementRange: NSRange(location: 0, length: 0))
+        case "selection":
+            system.textView.setSelectedRange(NSRange(location: 4, length: 3))
+        default:
+            system.setAwaitingEditorView(true)
+        }
+        let source = system.text
+        await filters.run(command, against: target)
+        #expect(!FileManager.default.fileExists(atPath: started.path))
+        #expect(system.text == source)
+        #expect(controller.textFilterTaskHandles.isEmpty)
+        if change == "marked" {
+            #expect(system.textView.hasMarkedText())
+        }
+    }
+
+    @Test func menuFilterTargetsOnlyTheWindowChosenBeforeDispatch() async throws {
+        let directory = try Self.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fixture = try Self.makeController()
+        let coordinator = fixture.coordinator
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let other = directory.appendingPathComponent("other.md")
+        try Data("other".utf8).write(to: other)
+        await coordinator.openDocument(at: other, useAmbientWindow: false)
+        let second = try #require(coordinator.controllerForDocument(url: other))
+        let firstSystem = try #require(fixture.controller.editorStore.existingSystem(for: fixture.tabID.uuidString))
+        let otherID = try #require(second.model.tabStore.activeTabID)
+        let otherSystem = try #require(second.editorStore.existingSystem(for: otherID.uuidString))
+        firstSystem.selectedRange = NSRange(location: 4, length: 3)
+        let command = try Self.makeCommand("#!/bin/sh\ntr 'a-z' 'A-Z'\n", in: directory)
+        let filters = coordinator.textFilterCoordinator
+        #expect(filters.runFromMenu(command, in: nil) == nil)
+        let pending = try #require(filters.runFromMenu(command, in: fixture.controller.window))
+        second.window?.makeKeyAndOrderFront(nil)
+        await pending.value
+        #expect(firstSystem.text == "one TWO")
+        #expect(otherSystem.text == "other")
+        firstSystem.undoManager.undo()
+        #expect(firstSystem.text == "one two")
+    }
+
     /// Cross-feature review (2026-10-11), F1: a composition started while the filter ran is invisible to the
     /// content-revision baseline (marked text posts no `didChange`), so the result was applied at stale offsets.
     @Test func aCompositionStartedWhileTheFilterRunsDiscardsTheResultAndKeepsTheComposition() async throws {

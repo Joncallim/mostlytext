@@ -35,9 +35,9 @@ enum FileSaveFailurePresentation {
             diagnostics.first?.message ?? String(localized: "The file's contents could not be verified after saving.",
                                                  bundle: bundle, locale: locale)
         case .conditionalPublicationRecoveryRequired:
-            // Unreachable in practice: `workspaceError(for:)`
+            // Unreachable in practice: `saveFailure(_:for:request:)`
             // (`WorkspaceModel+SavingSupport.swift`) intercepts this case
-            // before it ever becomes `.saveFailed(underlying:)`, mapping it
+            // before it ever becomes `.saveFailed(underlying:retry:)`, mapping it
             // instead to the distinct `WorkspaceError
             // .conditionalPublicationRecoveryRequired(url)` that
             // `WorkspaceRecoveryRequiredNotice` renders with the actual

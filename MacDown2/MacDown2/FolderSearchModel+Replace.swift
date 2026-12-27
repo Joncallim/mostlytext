@@ -12,6 +12,26 @@ typealias FolderReplaceRunner = @Sendable (
 
 typealias FolderReplacePreviewBuilder = @Sendable (URL, ReplacementPlan) async -> ReplacementFilePreview
 
+/// One use of the destructive button authorizes only the exact review that
+/// presented it. A retained dialog must never borrow a newer search or root.
+struct FolderReplaceConfirmation: Identifiable {
+    let id = UUID()
+    let root: URL
+    let authority: FileStoreRootAuthority
+    let plans: [ReplacementPlan]
+}
+
+/// Inclusions survive automatic scans only for the same folder, exact
+/// filename bytes and unchanged revision. This grants no file access.
+struct FolderReplaceSelection {
+    let root: URL
+    var revisions: [Data: FileRevision] = [:]
+
+    func includes(_ match: FolderSearchMatch) -> Bool {
+        revisions[Data(match.relativePath.utf8)] == match.revision
+    }
+}
+
 /// What a finished Replace in Folder did, kept on screen after the follow-up
 /// re-search so the user can see which files were skipped and why.
 struct FolderReplaceSummary: Equatable {
@@ -36,6 +56,15 @@ extension FolderSearchModel {
             },
             { root, plan in await engine.preview(root: root, plan: plan) }
         )
+    }
+
+    func reviewedSelection(at root: URL, resuming partial: FolderReplaceSelection? = nil) -> FolderReplaceSelection {
+        var selection = partial ?? FolderReplaceSelection(root: root)
+        for match in results {
+            let key = Data(match.relativePath.utf8)
+            selection.revisions[key] = isIncluded(path: match.relativePath) ? match.revision : nil
+        }
+        return selection
     }
 
     var includedResults: [FolderSearchMatch] {
@@ -88,8 +117,17 @@ extension FolderSearchModel {
     }
 
     func requestReplace() {
-        guard canReplace else { return }
-        isConfirmingReplace = true
+        guard !isConfirmingReplace, canReplace, let root, let publicationRoot else { return }
+        replaceConfirmation = FolderReplaceConfirmation(
+            root: root,
+            authority: publicationRoot,
+            plans: includedResults.map { ReplacementPlan($0, replacementText: replacement) }
+        )
+    }
+
+    func dismissReplace(_ id: UUID) {
+        guard replaceConfirmation?.id == id else { return }
+        replaceConfirmation = nil
     }
 
     func togglePreview(path: String) {
@@ -115,6 +153,7 @@ extension FolderSearchModel {
     /// (#183 F14). Files already written stay written; the engine stops at the
     /// next file boundary.
     func retireReplaceRun() {
+        replaceConfirmation = nil
         replaceGeneration += 1
         replaceTask?.cancel()
         replaceTask = nil
@@ -122,10 +161,16 @@ extension FolderSearchModel {
         replaceSummary = nil
     }
 
-    func confirmReplace() {
-        isConfirmingReplace = false
-        guard canReplace, let root, let publicationRoot else { return }
-        let plans = includedResults.map { ReplacementPlan($0, replacementText: replacement) }
+    func confirmReplace(_ id: UUID) {
+        guard let review = replaceConfirmation, review.id == id else { return }
+        replaceConfirmation = nil
+        guard canReplace, review.root == root, review.authority === publicationRoot else { return }
+        let root = review.root
+        let publicationRoot = review.authority
+        let plans = review.plans
+        // The automatic follow-up must not check a file we just skipped,
+        // or a new revision the user never selected.
+        let reviewed = reviewedSelection(at: root)
         isReplacing = true
         replaceSummary = nil
         replaceCompleted = 0
@@ -147,15 +192,15 @@ extension FolderSearchModel {
             )
             // Notified even when the run was superseded: the files are already rewritten on disk.
             for result in results {
-                if case .replaced = result.outcome {
-                    fileWasRewritten(root.appendingPathComponent(result.relativePath))
+                if let rewrite = result.rewrite {
+                    fileWasRewritten(rewrite)
                 }
             }
             guard replaceGeneration == thisGeneration else { return }
             replaceSummary = Self.summarize(results)
             isReplacing = false
             replaceTask = nil
-            scheduleSearch(debounced: false, keepingReplaceSummary: true)
+            scheduleSearch(debounced: false, keepingReplaceSummary: true, reviewedIncludedResults: reviewed)
         }
     }
 
@@ -173,6 +218,7 @@ extension FolderSearchModel {
     }
 
     func replacementDidChange() {
+        replaceConfirmation = nil
         previews = [:]
         previewGeneration += 1
         for path in expandedPaths {
@@ -185,7 +231,6 @@ extension FolderSearchModel {
         expandedPaths = []
         previews = [:]
         previewGeneration += 1
-        isConfirmingReplace = false
         if !keepingSummary, !isReplacing {
             replaceSummary = nil
         }

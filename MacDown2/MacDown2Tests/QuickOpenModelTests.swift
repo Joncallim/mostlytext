@@ -276,6 +276,8 @@ struct QuickOpenModelTests {
         }
         let refreshed = try #require(model.selectedResult)
         #expect(refreshed.path.relativePath == selected.path.relativePath)
+        #expect(!model.select(selected))
+        #expect(model.select(refreshed))
         #expect(await gate.admit(refreshed, from: origin))
     }
 

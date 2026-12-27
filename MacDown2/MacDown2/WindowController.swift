@@ -25,11 +25,9 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     let jsonAnalysisStore: JSONAnalysisStore
     let themeController: ThemeController
     let outlineController: OutlineController
+    let outlineListFocus = OutlineListFocus()
     let fileTreeModel: FileTreeModel
-    /// One index per window, mirroring `fileTreeModel`'s own per-window
-    /// scope (EPIC-22 §6.15, Slice 6a) — kept in sync with
-    /// `fileTreeModel.root` exclusively through `setFolderRoot(_:accessURL:)`
-    /// below, never mutated directly by any other call site.
+    /// The window's index follows the selected root through WindowController+WorkspaceIndex.
     let workspaceFileIndex: WorkspaceFileIndex
     let previewResourceState = PreviewResourceWindowState() // Window-local authority for renderer load tokens.
     let markdownPreviewNavigation = MarkdownPreviewNavigation()
@@ -51,14 +49,16 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     /// `WindowController+TextFilterTasks.swift`.
     var textFilterTaskHandles: [UUID: TextFilterTaskHandle] = [:]
     private var lastObservedTitle: String = ""
-    private var lastObservedDirty: Bool = false
+    private var lastDirtyGeneration: DirtyEditorGeneration?
     private var lastObservedURL: URL?
     private var lastObservedLanguageID: String?
     /// When the workspace index was last re-walked (`refreshWorkspaceIndex`).
     var lastWorkspaceIndexRefresh: Date?
     var lastWorkspaceIndexRefreshRoot: URL?
+    var unresolvedSessionFolder: UnresolvedSessionFolder?
     /// Root-request identity prevents an older A → B → A completion from
     /// claiming freshness for the latest request that happens to use the same URL.
+    var workspaceRootSelection: SelectedFolder?
     var workspaceRootRequestGeneration: UInt = 0
     /// A refresh may use the current tree root only after the current explicit
     /// root request has applied it. After that point, accepted renames may
@@ -88,7 +88,8 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         fileTreePreferences: FileTreePreferences,
         recoveryExecutor: any RecoveryActionExecuting = DefaultRecoveryActionExecutor(),
         workspaceFileIndex: WorkspaceFileIndex = WorkspaceFileIndex(),
-        initialContentController: NSViewController? = nil
+        initialContentController: NSViewController? = nil,
+        restoringInBackground: Bool = false
     ) {
         self.model = model
         self.coordinator = coordinator
@@ -114,8 +115,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
             recoveryExecutor: recoveryExecutor
         )
 
-        // Eagerly create the text system and parse session for the active tab so session-save can read cursor/scroll
-        // state and the preview can render immediately once SwiftUI mounts the view.
+        // A hidden tab still owns its editor and parse session so saving never needs to mount the view.
         let shell = WorkspaceShellView(
             model: model,
             editorStore: editorStore,
@@ -134,19 +134,20 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         .environment(\.previewResourceWindowState, previewResourceState)
         .environment(\.markdownPreviewNavigation, markdownPreviewNavigation)
         let hostingController: NSViewController = initialContentController ?? NSHostingController(rootView: shell)
-        let window = DocumentWindow(contentViewController: hostingController)
+        let window = DocumentWindow.make(content: hostingController, restoringInBackground: restoringInBackground)
         window.coordinator = coordinator
-        Self.restoreFrame(of: window)
         window.title = model.activeDocument?.fileURL?.lastPathComponent ?? String(localized: "Untitled")
         window.minSize = NSSize(width: 400, height: 300)
         window.tabbingMode = .preferred
 
         super.init(window: window)
+        // Assigning the controller's window resets its frame autosave name.
+        Self.restoreFrame(of: window)
         installPreviewIdentityInvalidation()
         makeSessionsForActiveTab()
         externalFileController.attach(owner: self)
         installFolderSearchHooks()
-        installSaveAsGuard()
+        installSaveHandlers()
         window.delegate = self
         startWindowObservations()
     }
@@ -181,30 +182,6 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         _ = jsonAnalysisStore.session(for: identity)
     }
 
-    private static func makeExternalFileController(
-        model: WorkspaceModel,
-        editorStore: EditorTextSystemStore,
-        coordinator: WindowCoordinator,
-        recoveryExecutor: any RecoveryActionExecuting
-    ) -> ExternalFileController {
-        ExternalFileController(
-            model: model,
-            editorStore: editorStore,
-            identity: model.tabStore.activeTab?.id.uuidString ?? UUID().uuidString,
-            coordinator: coordinator,
-            monitor: AppDelegate.uiTestingFileMonitorDebounce.map { DocumentFileMonitor(debounce: $0) }
-                ?? DocumentFileMonitor(),
-            recoveryExecutor: recoveryExecutor
-        )
-    }
-
-    private static func makeFileTreeModel(preferences: FileTreePreferences) -> FileTreeModel {
-        FileTreeModel(
-            preferences: preferences,
-            supportedExtensions: Set(FileFormatRegistry.defaultFormats.flatMap(\.extensions))
-        )
-    }
-
     deinit {
         let controller = externalFileController
         Task { @MainActor in
@@ -216,23 +193,21 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         let document = model.activeDocument
         previewResourceState.reconcile(with: document)
         let baseTitle = document?.fileURL?.lastPathComponent ?? String(localized: "Untitled")
-        let isDirty = document?.state == .dirty || document?.state == .conflict
+        let generation = model.tabStore.activeTab.flatMap(DirtyEditorGeneration.init)
+        let isDirty = generation != nil
         let title = isDirty ? "● \(baseTitle)" : baseTitle
         let url = document?.fileURL
 
-        let changed = title != lastObservedTitle || isDirty != lastObservedDirty || url != lastObservedURL
+        let changed = title != lastObservedTitle || isDirty != (lastDirtyGeneration != nil) || url != lastObservedURL
+        let edited = isDirty && generation != lastDirtyGeneration
         lastObservedTitle = title
-        lastObservedDirty = isDirty
+        lastDirtyGeneration = generation
         lastObservedURL = url
         if changed {
-            window?.title = title
-            if let documentWindow = window as? DocumentWindow {
-                documentWindow.documentRepresentedURL = url
-            } else {
-                window?.representedURL = url
-            }
-            window?.isDocumentEdited = isDirty
-            coordinator?.scheduleSaveSession()
+            applyWindowTitle(title, url: url, edited: isDirty)
+            coordinator?.scheduleSaveSession(for: self)
+        } else if edited {
+            coordinator?.requestSessionRefresh(for: self)
         }
 
         // Re-attach the highlighter if the active document's format changed
@@ -258,7 +233,11 @@ final class WindowController: NSWindowController, NSWindowDelegate {
 
     func windowWillClose(_: Notification) {
         isClosed = true
+        (window as? DocumentWindow)?.discardRestoredContent()
+        outlineListFocus.cancel()
         stopWorkspaceEvents()
+        // Revoke pending write confirmations before releasing access to the root.
+        folderSearchModel.setRoot(nil)
         coordinator?.commandReceiver?.documentClosed(commandDocumentLifetime)
         revokeValidatedExports()
         previewResourceState.close()
@@ -322,7 +301,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         await externalFileController.drainRecovery()
         guard model.isAdmittedSaveAsCurrent(admission, for: document) else { return }
         let provider = NSFilePanelProvider(window: window)
-        guard let url = await provider.chooseSaveLocation(
+        guard let choice = await provider.chooseSaveDestination(
             defaultName: WorkspaceModel.defaultSaveAsName(for: document),
             format: document.format
         ) else { return }
@@ -333,24 +312,46 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         // it is up (a sheet blocks neither); without this the save would
         // write whichever document is active *now* to the name the user
         // chose for that one.
-        await model.saveAs(to: url, expecting: document, admission: admission)
+        await model.saveAs(to: choice, expecting: document, admission: admission)
     }
-}
 
-extension WindowController {
+    func saveDocumentAs() async {
+        await saveDocumentAsFromExplicitOrigin()
+    }
+
     private func startWindowObservations() {
         fileTreeModel.startObservingPreferences()
         updateTitleAndEditedState()
         startObservingActiveDocument()
         externalFileController.start()
     }
-
-    func saveDocumentAs() async {
-        await saveDocumentAsFromExplicitOrigin()
-    }
 }
 
 private extension WindowController {
+    static func makeExternalFileController(
+        model: WorkspaceModel,
+        editorStore: EditorTextSystemStore,
+        coordinator: WindowCoordinator,
+        recoveryExecutor: any RecoveryActionExecuting
+    ) -> ExternalFileController {
+        ExternalFileController(
+            model: model,
+            editorStore: editorStore,
+            identity: model.tabStore.activeTabID?.uuidString,
+            coordinator: coordinator,
+            monitor: AppDelegate.uiTestingFileMonitorDebounce.map { DocumentFileMonitor(debounce: $0) }
+                ?? DocumentFileMonitor(),
+            recoveryExecutor: recoveryExecutor
+        )
+    }
+
+    static func makeFileTreeModel(preferences: FileTreePreferences) -> FileTreeModel {
+        FileTreeModel(
+            preferences: preferences,
+            supportedExtensions: Set(FileFormatRegistry.defaultFormats.flatMap(\.extensions))
+        )
+    }
+
     func installPreviewIdentityInvalidation() {
         previewResourceState.setCurrentPreviewDocument { [weak model] in
             (model?.tabStore.activeTabID, model?.activeDocument)
@@ -360,6 +361,8 @@ private extension WindowController {
             state?.invalidateForIdentityChange()
         }
         model.tabStore.setActiveIdentityWillChange { [weak self] old, new in
+            self?.externalFileController.admitFirstTab(new?.tabID)
+            self?.outlineListFocus.cancel()
             self?.revokeExportsForIdentityChange(from: old?.tabID, to: new?.tabID)
             invalidate()
         }
@@ -371,11 +374,7 @@ private extension WindowController {
         model.setFolderAssociationWillChange(invalidate)
         fileTreeModel.setRootAccessWillChange { [weak self] in
             invalidate()
-            self?.stopWorkspaceEvents()
-            // A vanished or replaced folder scope must retire the old
-            // search rows synchronously, before a watcher or root rebuild
-            // can leave them actionable against a different folder.
-            self?.folderSearchModel.rootAccessWasRevoked()
+            self?.invalidateWorkspaceIndex()
         }
     }
 }
@@ -383,11 +382,9 @@ private extension WindowController {
 extension WindowController {
     func windowDidBecomeKey(_: Notification) {
         guard !isClosed else { return }
-        // AppKit uses this delegate hook when a document window or native tab becomes key.
         coordinator?.updateKeyModel()
-        coordinator?.scheduleSaveSession()
-        // The inactive polling cadence is intentionally low; refresh once
-        // synchronously when a native tab becomes visible again.
+        coordinator?.scheduleSaveSession(for: self)
+        // Refresh when a tab becomes visible. Inactive tabs poll infrequently.
         updateTitleAndEditedState()
         externalFileController.retryMonitoring()
         Task { [weak self] in

@@ -65,10 +65,12 @@ public final class ScrollSyncController {
     /// Preview scroll. Block identities and heights can change on reload;
     /// retaining a source line lets the replacement content regain the same
     /// reading position without treating its layout callbacks as user input.
-    @ObservationIgnored var lastVisibleSourceLine: Int?
+    @ObservationIgnored public internal(set) var lastVisibleSourceLine: Int?
     @ObservationIgnored var lastPreviewLocalOffset: Double?
 
     public internal(set) var headingJumpID: UUID?
+    /// Only a validated, resolved heading moves the detached editor.
+    public internal(set) var acceptedHeadingID: UUID?
     @ObservationIgnored var pendingHeadingJump: PendingHeadingJump?
 
     /// The preview block index we most recently asked the preview to scroll
@@ -390,8 +392,6 @@ public final class ScrollSyncController {
         return map.entries.last?.blockIndex
     }
 
-    /// Not `private`: also called by ``blockTarget(forLine:)`` in another
-    /// file of this same module.
     func localProgress(in lineRange: ClosedRange<Int>, for line: Int) -> Double {
         let clamped = min(max(line, lineRange.lowerBound), lineRange.upperBound)
         let count = max(lineRange.count - 1, 1)

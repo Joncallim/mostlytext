@@ -1,5 +1,5 @@
 import AppSettings
-import FileCore
+@testable import FileCore
 import FileTree
 import Foundation
 import Highlighting
@@ -50,15 +50,17 @@ struct PaletteOriginTargetingTests {
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: rootDirectory, withIntermediateDirectories: true)
         let recoveryBuffer = RecoveryBuffer(recoveryDirectory: rootDirectory.appendingPathComponent("Recovery"))
-        let preferences = FileTreePreferences()
+        let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
+            sessionStore: SessionViewStateRoundTripTests.MemorySessionStore(),
             recoveryBuffer: recoveryBuffer,
             themeController: ThemeController(),
             grammarRegistry: GrammarRegistry(),
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel()
+            appSettings: AppSettingsModel(),
+            workspaceStateStore: TestWorkspaceStateStore()
         )
         let controllerA = WindowController(
             model: coordinator.makeWindowModel(),
@@ -108,9 +110,9 @@ struct PaletteOriginTargetingTests {
         try FileManager.default.createDirectory(at: dirA, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: dirB, withIntermediateDirectories: true)
         fixture.controllerA.model.setFolderRoot(dirA)
-        await fixture.controllerA.fileTreeModel.setRoot(dirA)
+        await fixture.controllerA.setFileTreeRoot(dirA)
         fixture.controllerB.model.setFolderRoot(dirB)
-        await fixture.controllerB.fileTreeModel.setRoot(dirB)
+        await fixture.controllerB.setFileTreeRoot(dirB)
 
         let controllersBefore = fixture.coordinator.controllers.count
         fixture.coordinator.createInFolder(isDirectory: false, controller: fixture.controllerA)
@@ -269,6 +271,45 @@ struct PaletteOriginTargetingTests {
         let createdWindow = try #require(created.window)
         let originWindow = try #require(fixture.controllerA.window)
         #expect(createdWindow.tabGroup === originWindow.tabGroup)
+    }
+
+    @Test func retryUsesTheOriginatingWindowAndTheRequestedByteOrderMark() async throws {
+        let fixture = try Self.makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.rootDirectory) }
+        let source = fixture.rootDirectory.appendingPathComponent("origin.txt")
+        let other = fixture.rootDirectory.appendingPathComponent("other.txt")
+        let blocked = fixture.rootDirectory.appendingPathComponent("block-first-write")
+        try Data("before".utf8).write(to: source)
+        try Data("unrelated".utf8).write(to: other)
+        try Data().write(to: blocked)
+        let writer = FileStore(afterBaselineVerification: { _ in
+            if FileManager.default.fileExists(atPath: blocked.path) {
+                throw POSIXError(.EACCES)
+            }
+        })
+        let model = fixture.controllerA.model
+        let neighbor = fixture.controllerB.model
+        let origin = try FileDocument(fileURL: source, fileStore: writer, recoveryBuffer: fixture.recoveryBuffer)
+            .load().edited(text: "abc")
+        let sibling = try FileDocument(fileURL: other, recoveryBuffer: fixture.recoveryBuffer)
+            .load().edited(text: "do not write")
+        model.tabStore.newTab(document: origin)
+        neighbor.tabStore.newTab(document: sibling)
+        let encoding = FileEncodingMetadata(encoding: .utf16BigEndian, bom: .utf16BigEndian)
+        await fixture.controllerA.saveDocument(withEncoding: encoding)
+        guard case let .saveFailed(_, retry) = model.lastError else {
+            Issue.record("Expected a retryable save failure")
+            return
+        }
+        try FileManager.default.removeItem(at: blocked)
+        await fixture.coordinator.retryFailedSave(retry, in: neighbor)
+        #expect(try Data(contentsOf: source) == Data("before".utf8))
+        await fixture.coordinator.retryFailedSave(retry, in: model)
+        #expect(try Data(contentsOf: source) == Data([254, 255, 0, 97, 0, 98, 0, 99]))
+        #expect(try Data(contentsOf: other) == Data("unrelated".utf8))
+        #expect(model.activeDocument?.encoding == encoding)
+        #expect(model.lastError == nil)
+        #expect(neighbor.activeDocument?.state == .dirty)
     }
 
     @Test func saveFromAnExplicitOriginSavesOnlyThatOriginsDocument() async throws {

@@ -358,8 +358,19 @@ extension ViewportCaretReflowTests {
         container.widthTracksTextView = false
         system.layoutManager.textViewportLayoutController.layoutViewport()
         system.textView.layoutSubtreeIfNeeded()
+        let clip = scroll.contentView
+        let initial = clip.bounds
         system.revealSelection(utf16Range: insertion, flash: false)
+        let atReturn = clip.bounds
         let before = try #require(system.visibleUTF16Range)
+        if !NSLocationInRange(insertion.location, before) {
+            // Capture the first miss before another lookup can cause layout.
+            let atRead = clip.bounds
+            let caret = system.insertionRect(insertion, in: scroll)
+            print("Initial jump", insertion, "visible", before, "clip", initial, atReturn, atRead,
+                  "caret", caret as Any, "after measurement", clip.bounds, "width", container.size.width,
+                  "selection", system.selectedRange)
+        }
         try #require(NSLocationInRange(insertion.location, before))
         try requireVisibleInsertion(insertion, system: system, scroll: scroll)
     }

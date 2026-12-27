@@ -33,6 +33,15 @@ extension ViewportHighlighterIntegrationTests {
         await session.waitForPendingParse()
         let originColour = try await waitForForeground(in: system, at: 3)
         let headingColour = try #require(originColour)
+        // The initial heading can have colour before the publication's
+        // deferred coverage check runs. With Reduce Motion that check can
+        // see the first jump immediately. Isolate the two settled redraws.
+        let painter = try #require(highlighter.viewportPainter)
+        let deadline = ContinuousClock.now + .seconds(1)
+        while painter.hasPendingCoverageCheck || painter.refreshScheduled {
+            try #require(ContinuousClock.now < deadline)
+            try await Task.sleep(for: .milliseconds(1))
+        }
         let storage = try #require(system.textView.textStorage)
         let readback = PresentationNotificationReadback()
         let observer = readback.observe(storage)

@@ -1,11 +1,76 @@
 import AppKit
 import AppSettings
+import EditorCore
+import FileCore
+import MarkdownEngine
 import OutlineUI
 import Preview
 import SwiftUI
 import Themes
 
 extension DocumentEditorSplitView {
+    /// Read the live, clamped viewport. A saved pixel offset or a caret
+    /// need not identify the top visible line in this window.
+    func alignRestoredPreview() {
+        guard let navigation = markdownPreviewNavigation, navigation.mounted?.tabID == tab.id,
+              navigation.mounted?.scroll === scrollController else { return }
+        navigation.displayedFrame = previewDisplayCache.frame
+        navigation.alignWhenReady(tabID: tab.id, scroll: scrollController) {
+            guard let live = model.tabStore.activeTab, live.id == tab.id,
+                  PreviewRouter.previewKind(for: live.document.format) == .markdown,
+                  let editor = editorStore.existingSystem(for: identity),
+                  let session = parseStore.existingSession(for: identity),
+                  let parsed = session.document, let source = session.publishedText,
+                  let frame = previewDisplayCache.frame,
+                  frame == PreviewResourceParsedFrame(parserIdentity: session.identity, document: parsed),
+                  live.document.text.isExactlyEqual(to: source)
+            else { return false }
+            switch live.previewLayout ?? Self.defaultPreviewLayout(from: appSettings?.previewExport) {
+            case .split:
+                guard !editor.isRestoringReadingPosition, editor.textView.window != nil, editor.canApplyCommandEdit,
+                      let offset = editor.viewportSnapshot().topVisibleUTF16Offset,
+                      editor.text.isExactlyEqual(to: source) else { return false }
+                scrollController.restoreInitialEditorLine(parsed.sourceMap.line(atUTF16Offset: offset))
+            case .previewOnly:
+                // A pixel fallback can still align a later split. Only a
+                // matching hint may navigate before the editor is visible.
+                guard let hint = navigation.pendingPosition(for: live.id, editor: editor) else { return false }
+                guard scrollController.acceptsInitialPosition,
+                      hint.recoveryEpoch == live.document.recoveryEpoch, hint.sourceSHA256 == frame.sourceSHA256,
+                      hint.line > 0, hint.line <= parsed.sourceMap.lineCount,
+                      navigation.matchesHiddenEditor(editor, frame: frame, source: source)
+                else { return true }
+                rememberPreviewLine(hint.line, in: editor)
+                scrollController.restoreInitialPreviewLine(hint.line)
+            case .editorOnly:
+                return false
+            }
+            return true
+        }
+    }
+
+    /// An options reparse may be busy while the displayed text is still
+    /// current. Only the actual frame, document and text system can say.
+    func rememberPreviewLine(_ line: Int, in editor: EditorTextSystem) {
+        guard let live = model.tabStore.activeTab, live.id == tab.id,
+              (live.previewLayout ?? Self.defaultPreviewLayout(from: appSettings?.previewExport)) == .previewOnly,
+              PreviewRouter.previewKind(for: live.document.format) == .markdown,
+              let navigation = markdownPreviewNavigation,
+              navigation.mounted?.tabID == tab.id, navigation.mounted?.scroll === scrollController,
+              let session = parseStore.existingSession(for: identity),
+              let parsed = session.document, let source = session.publishedText,
+              let frame = previewDisplayCache.frame,
+              frame == PreviewResourceParsedFrame(parserIdentity: session.identity, document: parsed),
+              live.document.text.isExactlyEqual(to: source),
+              navigation.matchesHiddenEditor(editor, frame: frame, source: source)
+        else { return }
+        let map = parsed.sourceMap
+        guard line > 0, line <= map.lineCount else { return }
+        editor.rememberPreviewPosition(
+            line: line, utf16Offset: map.utf16Range(ofLines: line ... line).location, sourceLength: map.utf16Length
+        )
+    }
+
     @ViewBuilder
     var previewPane: some View {
         switch PreviewRouter.previewKind(for: document.format) {
@@ -23,10 +88,21 @@ extension DocumentEditorSplitView {
                 ) { loader, loadID in
                     markdownPreview(loader: loader, loadID: loadID)
                 }
+                .frame(minHeight: 30)
                 PreviewResourcesNotice(model: model, document: document)
             }
             .onAppear {
                 markdownPreviewNavigation?.mounted = (tab.id, scrollController)
+                alignRestoredPreview()
+            }
+            .onChange(of: previewDisplayCache.frameID) { _, _ in
+                alignRestoredPreview()
+            }
+            .onChange(of: scrollController.acceptedHeadingID) { _, _ in
+                if let line = scrollController.lastVisibleSourceLine,
+                   let editor = editorStore.existingSystem(for: identity) {
+                    rememberPreviewLine(line, in: editor)
+                }
             }
             .onDisappear {
                 if let navigation = markdownPreviewNavigation, navigation.mounted?.scroll === scrollController {
@@ -74,7 +150,7 @@ extension DocumentEditorSplitView {
             }
         )
         .environment(\.previewOpenDocument) { [weak coordinator] url in
-            Task { @MainActor in await coordinator?.openDocument(at: url) }
+            coordinator?.openPreviewDocument(url)
         }
         .overlay(alignment: .topTrailing) {
             HStack(spacing: 4) {

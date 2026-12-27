@@ -254,8 +254,8 @@ struct EditorLargeScrollGeometryTests {
         try await check(system, scroll, model)
     }
 
-    private func visibleTail(system: EditorTextSystem, scroll: NSScrollView,
-                             tail: NSRange) async throws -> NSRange? {
+    func visibleTail(system: EditorTextSystem, scroll: NSScrollView,
+                     tail: NSRange) async throws -> NSRange? {
         for _ in 0 ..< 25 {
             scroll.layoutSubtreeIfNeeded()
             if let visible = system.visibleUTF16Range,

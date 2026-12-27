@@ -7,10 +7,14 @@ import SwiftUI
 @MainActor
 final class LegacyImportWindowController: NSWindowController, NSWindowDelegate {
     init(startup: ApplicationMigrationStartup) {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 590, height: 540),
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: ApplicationMigrationView.size),
                               styleMask: [.titled, .miniaturizable], backing: .buffered, defer: false)
         window.title = String(localized: "MostlyText Migration")
-        window.contentView = NSHostingView(rootView: ApplicationMigrationView(startup: startup))
+        let content = NSHostingView(rootView: ApplicationMigrationView(startup: startup))
+        // AppKit owns this nonresizable window throughout startup. Changing
+        // phases must not animate a window resize during a layout pass.
+        content.sizingOptions = []
+        window.contentView = content
         window.isReleasedWhenClosed = false
         super.init(window: window)
         window.delegate = self

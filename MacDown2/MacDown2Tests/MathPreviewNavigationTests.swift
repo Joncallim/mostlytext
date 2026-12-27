@@ -155,3 +155,39 @@ struct MathPreviewNavigationTests {
         #expect(system.selectionSet == original && prepared.session.pendingNavigation == nil)
     }
 }
+
+extension MathPreviewNavigationTests {
+    @Test(arguments: ["diagnostic", "expression", "remount"])
+    func equationReconversionRetainsMarkedSelection(_ action: String) async throws {
+        let prepared = try await prepare()
+        defer { MathPreviewLiveSourceTests.dispose(prepared.fixture) }
+        let identity = prepared.fixture.tabID.uuidString
+        let system = try #require(prepared.fixture.controller.editorStore.existingSystem(for: identity))
+        let window = try activate(prepared)
+        let view = system.textView
+        try #require(window.makeFirstResponder(view))
+        if action == "remount" {
+            system.setAwaitingEditorView(true)
+            navigate(prepared)
+            system.setAwaitingEditorView(false)
+            try #require(prepared.session.pendingNavigation != nil)
+        }
+        let original = view.string
+        view.setMarkedText("First", selectedRange: .init(location: 1, length: 0),
+                           replacementRange: .init(location: 0, length: 5))
+        try #require(view.hasMarkedText() && view.string == original)
+        let selection = system.selectionSet
+        let range = view.markedRange()
+        if action == "remount" {
+            prepared.fixture.coordinator.finishMathSourceNavigation(
+                in: prepared.fixture.controller.model, identity: identity, session: prepared.session
+            )
+        } else {
+            navigate(prepared, diagnostic: action == "diagnostic")
+        }
+        #expect(prepared.session.pendingNavigation == nil)
+        #expect(view.hasMarkedText() && view.markedRange() == range)
+        #expect(system.selectionSet == selection && window.firstResponder === view)
+        #expect(view.string.utf8.elementsEqual(original.utf8))
+    }
+}

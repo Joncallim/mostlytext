@@ -10,13 +10,15 @@ import Testing
 @MainActor
 @Suite("WorkspaceModel save destination routing")
 struct RequiresDestinationToSaveTests {
+    private let storage = WorkspaceTestStorage()
+
     @Test func noActiveDocumentDoesNotRequireADestination() {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         #expect(!model.requiresDestinationToSave)
     }
 
     @Test func anUntitledDocumentRequiresADestination() {
-        let model = WorkspaceModel(stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore())
         model.newDocument()
         model.tabStore.updateActiveDocument { $0.updatingText("hello") }
 
@@ -27,10 +29,10 @@ struct RequiresDestinationToSaveTests {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }
         let url = directory.appendingPathComponent("missing.md")
-        let document = FileDocument(fileURL: url, text: "keep")
+        let document = FileDocument(fileURL: url, text: "keep", recoveryBuffer: storage.buffer)
             .updatingText("keep")
             .markingBackingUnavailable(.missingOrMoved)
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        let tabStore = storage.makeTabStore()
         tabStore.newTab(document: document)
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore())
 
@@ -42,8 +44,8 @@ struct RequiresDestinationToSaveTests {
         defer { cleanup(directory) }
         let url = directory.appendingPathComponent("normal.md")
         try? "keep".write(to: url, atomically: true, encoding: .utf8)
-        let document = FileDocument(fileURL: url, text: "keep").updatingText("changed")
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        let document = FileDocument(fileURL: url, text: "keep", recoveryBuffer: storage.buffer).updatingText("changed")
+        let tabStore = storage.makeTabStore()
         tabStore.newTab(document: document)
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore())
 
@@ -55,7 +57,7 @@ struct RequiresDestinationToSaveTests {
         let sentinel = temporaryDirectory().appendingPathComponent("must-not-be-consumed.md")
         defer { cleanup(sentinel.deletingLastPathComponent()) }
         panel.nextSaveURL = sentinel
-        let model = WorkspaceModel(stateStore: FakeStateStore(), panel: panel)
+        let model = WorkspaceModel(tabStore: storage.makeTabStore(), stateStore: FakeStateStore(), panel: panel)
         model.newDocument()
         model.tabStore.updateActiveDocument { $0.updatingText("hello") }
 
@@ -72,10 +74,10 @@ struct RequiresDestinationToSaveTests {
         let sentinel = directory.appendingPathComponent("must-not-be-consumed.md")
         let panel = FakeFilePanelProvider()
         panel.nextSaveURL = sentinel
-        let document = FileDocument(fileURL: missing, text: "keep")
+        let document = FileDocument(fileURL: missing, text: "keep", recoveryBuffer: storage.buffer)
             .updatingText("changed")
             .markingBackingUnavailable(.missingOrMoved)
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        let tabStore = storage.makeTabStore()
         tabStore.newTab(document: document)
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore(), panel: panel)
 
@@ -93,8 +95,8 @@ struct RequiresDestinationToSaveTests {
         let sentinel = directory.appendingPathComponent("must-not-be-consumed.md")
         let panel = FakeFilePanelProvider()
         panel.nextSaveURL = sentinel
-        let document = FileDocument(fileURL: url, text: "before").updatingText("after")
-        let tabStore = TabStore(sessionStore: FakeSessionStore())
+        let document = FileDocument(fileURL: url, text: "before", recoveryBuffer: storage.buffer).updatingText("after")
+        let tabStore = storage.makeTabStore()
         tabStore.newTab(document: document)
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore(), panel: panel)
 

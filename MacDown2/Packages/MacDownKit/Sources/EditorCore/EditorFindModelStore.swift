@@ -47,11 +47,14 @@ public final class EditorFindModelStore {
 
     /// Removes the cached model for `identity`. Call when the tab closes.
     public func evict(_ identity: String) {
-        models.removeValue(forKey: identity)
+        models.removeValue(forKey: identity)?.isActive = false
     }
 
     /// Removes every cached model. Call when the owning window closes.
     public func evictAll() {
+        for model in models.values {
+            model.isActive = false
+        }
         models.removeAll()
         recentQueries.removeAll()
     }

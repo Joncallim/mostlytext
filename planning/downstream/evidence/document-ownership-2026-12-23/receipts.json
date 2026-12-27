@@ -1,0 +1,1432 @@
+{
+  "scope": "Private macOS 26 arm64 guest. Test archives and logs stay private. Each result is one invocation. Overlapping test counts cannot be added.",
+  "combined_release": {
+    "local_commit": "ba625db1d43fe0b4314355cdc61803243c0a7ffc",
+    "tree": "af170504465ece2d4dee48026112957ab23c3a43",
+    "parents": [
+      "7872dedbdd4f75972f3af16224b1923564c66b88",
+      "eb7d8da46ae6f1d61b8af14305b1763e2deb24c6"
+    ],
+    "app_source_tree": "597618ed37575fe25aaf2859f380daa77c8bd7c2",
+    "archive_sha256": "0a7b55dffaea51de7e1c71bb757ee69abc30b9c1655fb49382cb780c4a69c053",
+    "files": 388,
+    "files_manifest_sha256": "d8c464469ce1e297df0042eddfd953b14e41aebe1921cc84f45568a0001b6353",
+    "executable_sha256": "c6c1c2fa5cd978b16cc5f0a9885ef9079d39c91e835a506cbe3257bfa465f98e",
+    "cli_sha256": "3141d84fac9cfd46575ac5275e54c312ce79196511646ddf64c35679bd3482a3"
+  },
+  "receipts": {
+    "app-admit62red": {
+      "kind": "app",
+      "source": "7c14f6563982e077bb0822eb162979eee106f273",
+      "archive_sha256": "3cf863712ee4cf595fab01bbc5a946f8c7eab24b9fa9a0aa0db51709acf4e78f",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "2d2c4444bb12455fb39edc9528306aa766ac6b3b85224eefb370e9d4cdfc51e0",
+      "runs": [
+        {
+          "log": "guest23-reader-admit62red-first",
+          "sha256": "e6741a7d6746e0899704251b031a5add45d9fd0bb2429907f71abf5fcd902acd",
+          "result": "Test run with 3 tests in 3 suites failed after 3.086 seconds with 4 issues.",
+          "started_at": "Wed Dec 23 18:31:33 UTC 2026",
+          "finished_at": "Wed Dec 23 18:31:39 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-admit62red-next1",
+          "sha256": "5e87cc5fe0746f2333909dd6b5383963dc2288f73b72035d6e3ad678128829a1",
+          "result": "Test run with 2 tests in 1 suite failed after 2.829 seconds with 7 issues.",
+          "started_at": "Wed Dec 23 18:31:41 UTC 2026",
+          "finished_at": "Wed Dec 23 18:31:44 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-admit62red-next2",
+          "sha256": "6893bea728693bf8f897645a775785e05b3a361643a2e469649f8ed1038c7b03",
+          "result": "Test run with 1 test in 1 suite failed after 1.776 seconds with 4 issues.",
+          "started_at": "Wed Dec 23 18:31:45 UTC 2026",
+          "finished_at": "Wed Dec 23 18:31:48 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-admit62a": {
+      "kind": "app",
+      "source": "b93ca70f4d36fbe6e7acb2ec380d20ac209db372",
+      "archive_sha256": "cac194c1f3d139cbad3fe0017ee0d96a88a5b7c933906b18d6c36f834a907c63",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "324cdb0a5446aa10984c5f8fbda61231d3b8d60b486c7466302a71bce39c8c03",
+      "runs": [
+        {
+          "log": "guest23-reader-admit62a-first",
+          "sha256": "1ae92d29b1d18a0d99372357fd232c09ae3690cc16dceba1434b27e08565913e",
+          "result": "Test run with 3 tests in 3 suites passed after 2.451 seconds.",
+          "started_at": "Wed Dec 23 18:34:06 UTC 2026",
+          "finished_at": "Wed Dec 23 18:34:11 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-admit62a-next1",
+          "sha256": "a177117235e29a6cd1a28803984e4e806a299a0df8728357abb4f53e23f14e39",
+          "result": "Test run with 2 tests in 1 suite passed after 1.373 seconds.",
+          "started_at": "Wed Dec 23 18:34:12 UTC 2026",
+          "finished_at": "Wed Dec 23 18:34:14 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-admit62a-next2",
+          "sha256": "13814e3956f549b5a324de974b00504c25cba33a93c302566a8d8578cc7e95e7",
+          "result": "Test run with 1 test in 1 suite passed after 1.170 seconds.",
+          "started_at": "Wed Dec 23 18:34:15 UTC 2026",
+          "finished_at": "Wed Dec 23 18:34:17 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-admit62a-next3",
+          "sha256": "98053914d9461017235465129bbc9bdbb83e021a511536b7b132d99e3f235d85",
+          "result": "Test run with 15 tests in 2 suites passed after 11.812 seconds.",
+          "started_at": "Wed Dec 23 18:34:18 UTC 2026",
+          "finished_at": "Wed Dec 23 18:34:31 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-admit62a-next4",
+          "sha256": "8230fd442e6c3a3eb91f2f591453e0b491ab0dc55c6ca4cbe64d66995257b713",
+          "result": "Test run with 43 tests in 5 suites passed after 15.505 seconds.",
+          "started_at": "Wed Dec 23 18:34:32 UTC 2026",
+          "finished_at": "Wed Dec 23 18:34:48 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-search63red": {
+      "kind": "app",
+      "source": "7477898fd95311c9a81c1faa7f75d1b9a855697c",
+      "archive_sha256": "5218712714110127fac58f8a9d24bcfcae916ccf1bb3465359f59054907195aa",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "7242d18aa72a5d16a2599cc7062fb86e8089053cdcda17bbddb0df545145a237",
+      "runs": [
+        {
+          "log": "guest23-reader-search63red-first",
+          "sha256": "b637ad448633e756c7fa09cbf798cb57813f541a0be6bde78545c7bedb1fd233",
+          "result": "Test run with 2 tests in 1 suite failed after 4.149 seconds with 4 issues.",
+          "started_at": "Wed Dec 23 18:49:42 UTC 2026",
+          "finished_at": "Wed Dec 23 18:49:49 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-search63red-next1",
+          "sha256": "91e99e84b0abbfca93542d44ecf4fff87ac569a97d3293e7a310f73003513097",
+          "result": "Test run with 2 tests in 2 suites failed after 4.390 seconds with 3 issues.",
+          "started_at": "Wed Dec 23 18:49:50 UTC 2026",
+          "finished_at": "Wed Dec 23 18:49:56 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-search63probe2": {
+      "kind": "app",
+      "source": "44458339ef38c09c97154610be81cb9c93ad2438",
+      "test_overlay_sha256": "22da87fe158bd0582cecd06e9391668cafad95f48413d29eb4f85ffbc4a0e18c",
+      "archive_sha256": "194344f2ca92ae8ab0619c4a81a2d90bf2e2e330818a77692fc614343227c379",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "fe1146ff67d65a953c8cefe7a631de00c13fb30b2c1cd00195fdd301693c6e0b",
+      "runs": [
+        {
+          "log": "guest23-reader-search63probe2-first",
+          "sha256": "2e5151fbbae27fc607a75f9616191b4beddfe6ccd9f704efc025d23c33c05149",
+          "result": "Test run with 2 tests in 1 suite passed after 3.372 seconds.",
+          "started_at": "Wed Dec 23 19:01:14 UTC 2026",
+          "finished_at": "Wed Dec 23 19:01:19 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-search63probe2-next1",
+          "sha256": "3fc662a5b00ad163dcc02362cef6ec575af5c74bb081cdfd93cac8f46c810449",
+          "result": "Test run with 2 tests in 2 suites failed after 0.948 seconds with 2 issues.",
+          "started_at": "Wed Dec 23 19:01:21 UTC 2026",
+          "finished_at": "Wed Dec 23 19:01:23 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug",
+      "qualifier": "Includes an explicit MainActor annotation. See 41f84609."
+    },
+    "app-search63b": {
+      "kind": "app",
+      "source": "82ae7eceb9f92e16ae87769c0d602b8993786c3e",
+      "archive_sha256": "da8593abf9bbfd14355cb7d60ecc3d65e4d560fb2e6c4a519b308711882c100d",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "b503e23b682cb54295cd26377f111557f4f9be61120ba741d286b0f275af8b09",
+      "runs": [
+        {
+          "log": "guest23-reader-search63b-first",
+          "sha256": "bd986da484e932ad32bc58cf9fa66048fe23f843ac511ab1f2fb5b8f9c1f4182",
+          "result": "Test run with 2 tests in 1 suite passed after 3.249 seconds.",
+          "started_at": "Wed Dec 23 19:03:05 UTC 2026",
+          "finished_at": "Wed Dec 23 19:03:10 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-search63b-next1",
+          "sha256": "9e108b6d0b8cdc3650a77d58abeb8b11ec1031f1b070b60f8fe7199684dc778d",
+          "result": "Test run with 2 tests in 2 suites passed after 0.958 seconds.",
+          "started_at": "Wed Dec 23 19:03:11 UTC 2026",
+          "finished_at": "Wed Dec 23 19:03:12 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-search63b-next2",
+          "sha256": "a9549d7f5da5f39e7871124f3d72b3299468e6d1507f94bc591b38ec5d2d9796",
+          "result": "Test run with 41 tests in 5 suites passed after 20.703 seconds.",
+          "started_at": "Wed Dec 23 19:03:13 UTC 2026",
+          "finished_at": "Wed Dec 23 19:03:34 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-search63b-next3",
+          "sha256": "65ea7d2cddc00080cf76525137c16f8a10d4e852860cfa700d07bffcc82bf4b9",
+          "result": "Test run with 43 tests in 7 suites passed after 5.093 seconds.",
+          "started_at": "Wed Dec 23 19:03:36 UTC 2026",
+          "finished_at": "Wed Dec 23 19:03:41 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-move63red2": {
+      "kind": "app",
+      "source": "51650f929fbc4aee1d7ee20f507b50c227911734",
+      "archive_sha256": "0688a0e4777eb156ac6e62e6afbe81285a1c4626a1bde15e06402b3dde7e31d5",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "c8407df07ea1b1f8055279ce344bedd8581731d729a5e9f3fb9a68d3d64ba73a",
+      "runs": [
+        {
+          "log": "guest23-reader-move63red2-first",
+          "sha256": "f6d695339aa09e15de8e19b9e934d8e3d1f1e465ad19105196b206eed1048b5b",
+          "result": "Test run with 2 tests in 1 suite failed after 1.924 seconds with 15 issues.",
+          "started_at": "Wed Dec 23 19:10:42 UTC 2026",
+          "finished_at": "Wed Dec 23 19:10:46 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-move63red3": {
+      "kind": "app",
+      "source": "86f2efefe621cb23986909fe321253131c9903ee",
+      "archive_sha256": "c53da0d89a578b6ff3691c71598cdc81b46b77655e77f719f963c627ae69d140",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "3834b90bd3817bb5ba3682de7884692db96330915590b1255b12e9d71622af69",
+      "runs": [
+        {
+          "log": "guest23-reader-move63red3-first",
+          "sha256": "2d062116d09d25bf9e313f5ea4b9a6addcc56ad8cbaa50704bcf0aa029164cf3",
+          "result": "Test run with 2 tests in 1 suite failed after 2.032 seconds with 15 issues.",
+          "started_at": "Wed Dec 23 19:12:41 UTC 2026",
+          "finished_at": "Wed Dec 23 19:12:45 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-move63red3-next1",
+          "sha256": "5ace3c08537845e1782a513f0d4496fb02f82ff69bb64925055b6b23f001fbf5",
+          "result": "Test run with 3 tests in 1 suite failed after 5.493 seconds with 2 issues.",
+          "started_at": "Wed Dec 23 19:12:46 UTC 2026",
+          "finished_at": "Wed Dec 23 19:12:52 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-move63trace2": {
+      "kind": "app",
+      "source": "86f2efefe621cb23986909fe321253131c9903ee",
+      "archive_sha256": "b1d7f152ed7d0d0efeb91f17519414d60f8435692273aec13bacb0ec6f46fb15",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "7e959cd33210e2c580491dd719052b2018faeed2beaaa432ca2a11e770227dab",
+      "runs": [
+        {
+          "log": "guest23-reader-move63trace2-first",
+          "sha256": "ac95ec694b6019e7f5c65e8053fc394a878ebb32f3ce6ea5e6869344b273cf49",
+          "result": "Test run with 2 tests in 1 suite failed after 2.438 seconds with 15 issues.",
+          "started_at": "Wed Dec 23 19:15:15 UTC 2026",
+          "finished_at": "Wed Dec 23 19:15:19 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug",
+      "qualifier": "Instrumented private observation only. Use move63ready for the synchronized failing control."
+    },
+    "app-move63ready": {
+      "kind": "app",
+      "source": "86f2efefe621cb23986909fe321253131c9903ee",
+      "test_overlay_sha256": "a98c5d0fbc36c9a3a0285aa70dd797a0b8c42d320783af8d1fec9257242b11c4",
+      "archive_sha256": "7746d170bf30f727bc5c85ce32a8182e3d82feb19903bea38a18106d4bbf6fdb",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "c7a2e41475098a784d96bb088d09ffe7c7bdaffbee1e14843cbbf1b58ada7255",
+      "runs": [
+        {
+          "log": "guest23-reader-move63ready-first",
+          "sha256": "2f6defdba5b056a314d9bd5729e678b2f69c1931329937f439ab2a043c74e797",
+          "result": "Test run with 2 tests in 1 suite failed after 2.844 seconds with 13 issues.",
+          "started_at": "Wed Dec 23 19:18:31 UTC 2026",
+          "finished_at": "Wed Dec 23 19:18:36 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug",
+      "qualifier": "Includes the five binding synchronization lines from 1f1f1704."
+    },
+    "app-move63a": {
+      "kind": "app",
+      "source": "1f1f17040dc5e07454671f95dba42a77370c66a7",
+      "archive_sha256": "310e4d1174b2d3411918a3497c50f130ac97c0d4a40b7417cb443ca73ab70650",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "88f84f8a75f8b85aba26dc27b68dff774c05ebc296a3dfc9380369bf94710eba",
+      "runs": [
+        {
+          "log": "guest23-reader-move63a-first",
+          "sha256": "de9056ece743c2c051e9c4b552d546b508e87fd5647e7d03266eb39adde98703",
+          "result": "Test run with 2 tests in 1 suite failed after 2.355 seconds with 2 issues.",
+          "started_at": "Wed Dec 23 19:21:49 UTC 2026",
+          "finished_at": "Wed Dec 23 19:21:53 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-move63a-next1",
+          "sha256": "e554f0c9f7a1849ad64bdfeac97b65d2fff528ede75f18dfd6f0ee1209b8c336",
+          "result": "Test run with 3 tests in 1 suite passed after 7.862 seconds.",
+          "started_at": "Wed Dec 23 19:21:54 UTC 2026",
+          "finished_at": "Wed Dec 23 19:22:03 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-move63a-next2",
+          "sha256": "cff90a4ba4b0ca3d7397c22626147b093adfed3f31f471d67fe65ff4e843388b",
+          "result": "Test run with 42 tests in 5 suites passed after 22.531 seconds.",
+          "started_at": "Wed Dec 23 19:22:04 UTC 2026",
+          "finished_at": "Wed Dec 23 19:22:27 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-move63a-next3",
+          "sha256": "867ecd75f7627f85f112ed402f6a8a75bf7249fcbc4ea07165caec22942fa25f",
+          "result": "Test run with 43 tests in 7 suites passed after 4.955 seconds.",
+          "started_at": "Wed Dec 23 19:22:30 UTC 2026",
+          "finished_at": "Wed Dec 23 19:22:35 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-move63a-next4",
+          "sha256": "7ad573bdf1cc595169df3564c8f0cb794f82509608800895521989a8f40358fb",
+          "result": "Test run with 45 tests in 2 suites passed after 83.000 seconds.",
+          "started_at": "Wed Dec 23 19:22:37 UTC 2026",
+          "finished_at": "Wed Dec 23 19:24:00 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-move63b": {
+      "kind": "app",
+      "source": "55f8b8ade52bd7f0cd475f35332cf37797658e29",
+      "archive_sha256": "311cf9453414a698c1532bbe0d22934ce52294848cf78ee7acf3c9b73dfb5764",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "56096e5045566674e1405721a3e1459276790ac77590e6241dd24c398ca1f817",
+      "runs": [
+        {
+          "log": "guest23-reader-move63b-first",
+          "sha256": "0ab0b15e382c68fba027db50b5e89595c2c5eb87206912b020d5869fae6909e7",
+          "result": "Test run with 4 tests in 1 suite failed after 2.992 seconds with 1 issue.",
+          "started_at": "Wed Dec 23 19:25:09 UTC 2026",
+          "finished_at": "Wed Dec 23 19:25:14 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-move63b-next1",
+          "sha256": "884604fc817c99226f020b8559dc96a388e8b200652d9d82bc55bb9f86a94e95",
+          "result": "Test run with 7 tests in 2 suites failed after 8.661 seconds with 1 issue.",
+          "started_at": "Wed Dec 23 19:25:15 UTC 2026",
+          "finished_at": "Wed Dec 23 19:25:24 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-move63b-next2",
+          "sha256": "6513b44ae55fe21d187f3d7852ce2c93629a5f9979bde2e1b411b29479180373",
+          "result": "Test run with 33 tests in 4 suites failed after 7.935 seconds with 1 issue.",
+          "started_at": "Wed Dec 23 19:25:26 UTC 2026",
+          "finished_at": "Wed Dec 23 19:25:34 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-move63c": {
+      "kind": "app",
+      "source": "4caa52364684ac0d229828e5ea432aa3157bebb8",
+      "archive_sha256": "eb50fc0aef99700a9af44eca6111d9a13d6efd5d8499ccc2863b7be4f35d00f6",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "ca20d3c13254e051fb12b9c3bc36db9fa78de79340742ed9edcfe9b87ac2ddc9",
+      "runs": [
+        {
+          "log": "guest23-reader-move63c-first",
+          "sha256": "e282f0a2a62d869fcdabdc21b969d96b03cd50a1b9c1fcbb11eb450d1b1913b3",
+          "result": "Test run with 4 tests in 1 suite passed after 3.207 seconds.",
+          "started_at": "Wed Dec 23 19:27:06 UTC 2026",
+          "finished_at": "Wed Dec 23 19:27:11 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-move63c-next1",
+          "sha256": "4d5b20491eee7064b47f11e583e31c3c49115b57a58e86c7f7f528edb5ebe5ce",
+          "result": "Test run with 7 tests in 2 suites passed after 11.737 seconds.",
+          "started_at": "Wed Dec 23 19:27:14 UTC 2026",
+          "finished_at": "Wed Dec 23 19:27:26 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-move63c-next2",
+          "sha256": "c8d78c548fd3f1d759aea82e199f77d8d12b596deb0f4c641fed6c5afcbba31b",
+          "result": "Test run with 33 tests in 4 suites passed after 10.761 seconds.",
+          "started_at": "Wed Dec 23 19:27:28 UTC 2026",
+          "finished_at": "Wed Dec 23 19:27:40 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-exp64red": {
+      "kind": "app",
+      "source": "caec6540d03d2c82502d10b092c7992c70d9933a",
+      "archive_sha256": "c7af31dcbb9aee848892afdb5da04af2bf199e793e6b6fced7e08f82c880ed6a",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "b96ed1ea43044003b246ec53554f409dee03ea7fbba4bf70d9d2d7a2f5ee563b",
+      "runs": [
+        {
+          "log": "guest23-reader-exp64red-first",
+          "sha256": "a2657b3a6e06dfdfbea65ed4d9bb554c03df9c50d30b2f9ee171032612f5afd2",
+          "result": "Test run with 2 tests in 1 suite failed after 1.084 seconds with 11 issues.",
+          "started_at": "Wed Dec 23 19:24:13 UTC 2026",
+          "finished_at": "Wed Dec 23 19:24:16 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-exp64red-next1",
+          "sha256": "cc7efed46e1723f9eb88c1f346ff9d6177dee723d85fb2ff3c993a9c9743fb87",
+          "result": "Test run with 26 tests in 4 suites failed after 3.789 seconds with 11 issues.",
+          "started_at": "Wed Dec 23 19:24:18 UTC 2026",
+          "finished_at": "Wed Dec 23 19:24:22 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-exp64a": {
+      "kind": "app",
+      "source": "38496b96ef7a38bf3871870934b3ca76b957babc",
+      "archive_sha256": "2fe9c6eaa7313337b79aaee7c094ccef5174b47ebc716dd598d02182884af598",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "b5e0e5c987bf2563e09c85a43911f55fb3ecbfcecb628859862c2e075a557f8b",
+      "runs": [
+        {
+          "log": "guest23-reader-exp64a-first",
+          "sha256": "d309affecb1b99017714b6d4402426457d6e9ef861d2aad61e3f89548874fec9",
+          "result": "Test run with 2 tests in 1 suite passed after 1.232 seconds.",
+          "started_at": "Wed Dec 23 19:29:18 UTC 2026",
+          "finished_at": "Wed Dec 23 19:29:22 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-exp64a-next1",
+          "sha256": "3f811e28add4111dd180a7431c8833043f490c1a86ccdbab07c11c7f92c4c814",
+          "result": "Test run with 26 tests in 4 suites passed after 3.770 seconds.",
+          "started_at": "Wed Dec 23 19:29:24 UTC 2026",
+          "finished_at": "Wed Dec 23 19:29:28 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-owners64red": {
+      "kind": "app",
+      "source": "0b52b5eee2f0d7fae9a580e69e7b8fb0cf26017b",
+      "archive_sha256": "a81e3f53b2ec905a97563833107270415f678897c41adf91cc369a97acc8f8c2",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "84dd931ba5d51cfe22d9b700adb44dad586ef28bffe7268fc7f7fa044e92db43",
+      "runs": [
+        {
+          "log": "guest23-reader-owners64red-first",
+          "sha256": "15a6ef6379dcfaff19b16c6f5872c0100332443b0d19b0b92bf1fa803aac2715",
+          "result": "Test run with 2 tests in 2 suites passed after 1.283 seconds.",
+          "started_at": "Wed Dec 23 19:34:19 UTC 2026",
+          "finished_at": "Wed Dec 23 19:34:22 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-owners64red2": {
+      "kind": "app",
+      "source": "9cb994cc4b3b3491eed081f65c810d4e11f310e2",
+      "archive_sha256": "71056ba41639a5a16d9ad82cd777c595c56254a199f74beba375e72159bd2ee7",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "659bda20eff43066217d2524cb8b967e5f38fa9d20cb73b197790800fca187bb",
+      "runs": [
+        {
+          "log": "guest23-reader-owners64red2-first",
+          "sha256": "c34667de45fcf3d3f396f0779d5210eee21500f4c8e200118c83cdc990593134",
+          "result": "Test run with 2 tests in 2 suites failed after 2.177 seconds with 3 issues.",
+          "started_at": "Wed Dec 23 19:36:13 UTC 2026",
+          "finished_at": "Wed Dec 23 19:36:16 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-pre65": {
+      "kind": "app",
+      "source": "e63014a2370bb55155c3a8f2b0919e7d07e5c1c0",
+      "archive_sha256": "46031eb73f44862dbaf54659374c9bb32c9ce870b176a3b452a4d2a068bec277",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "29408ac3cb6c0dccf003c59338d17bd35fff0a50cbad5d0b52141820f3bd3800",
+      "runs": [
+        {
+          "log": "guest23-reader-pre65-first",
+          "sha256": "e0cc14f1458d7e75199e7c7120a5113bcf2d7f7d254d92af21aa02fd3cff0894",
+          "result": "Test run with 3 tests in 2 suites passed after 2.038 seconds.",
+          "started_at": "Wed Dec 23 19:39:13 UTC 2026",
+          "finished_at": "Wed Dec 23 19:39:16 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-pre65-next1",
+          "sha256": "8a8e4384b8177ceb2b8795d752b76f3b5b8bb2f5e022267763f07af3beba5287",
+          "result": "Test run with 28 tests in 4 suites passed after 3.965 seconds.",
+          "started_at": "Wed Dec 23 19:39:18 UTC 2026",
+          "finished_at": "Wed Dec 23 19:39:22 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-pre65-next2",
+          "sha256": "36616642d3dadf279db79543ec0713421131812f491fdfb10b51b4b38656e768",
+          "result": "Test run with 8 tests in 2 suites passed after 9.535 seconds.",
+          "started_at": "Wed Dec 23 19:39:24 UTC 2026",
+          "finished_at": "Wed Dec 23 19:39:34 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-owners65a": {
+      "kind": "app",
+      "source": "c0a20aaa5272e24f4545a352872646e4b3077444",
+      "archive_sha256": "5f12b80b812cb35d0f558078c2a23ac4011e6f6189f56fdd918fba58a357907f",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "c9df7364a19803256e9c1e5c49a1a9abd86a4425c8dd0ca4ab4d507322b4646a",
+      "runs": [
+        {
+          "log": "guest23-reader-owners65a-first",
+          "sha256": "7119a6c0960bc5da43fb68a8b4a4c9796bbd8c294f226ffbceec17717e627b8e",
+          "result": "Test run with 3 tests in 2 suites passed after 2.166 seconds.",
+          "started_at": "Wed Dec 23 19:42:44 UTC 2026",
+          "finished_at": "Wed Dec 23 19:42:48 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-owners65a-next1",
+          "sha256": "091444a96a23d9a8e23deac3ae305da0771680b939d43ae4bd94e120cb60732d",
+          "result": "Test run with 28 tests in 4 suites passed after 4.356 seconds.",
+          "started_at": "Wed Dec 23 19:42:49 UTC 2026",
+          "finished_at": "Wed Dec 23 19:42:54 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-owners65a-next2",
+          "sha256": "1da54eac8c611907d01fb5f5bcc5118c0f28358eae721b43624e9ebef1e357b1",
+          "result": "Test run with 8 tests in 2 suites passed after 9.926 seconds.",
+          "started_at": "Wed Dec 23 19:42:55 UTC 2026",
+          "finished_at": "Wed Dec 23 19:43:06 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-owners65a-next3",
+          "sha256": "d1ddb237b7ca6c8bebecb6d32a9c28ca94136c2b06cca96dadac7cd79b82170c",
+          "result": "Test run with 47 tests in 6 suites passed after 26.023 seconds.",
+          "started_at": "Wed Dec 23 19:43:08 UTC 2026",
+          "finished_at": "Wed Dec 23 19:43:34 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-owners65a-next4",
+          "sha256": "af4b90c9060aa6969831e01d827c77532d30659e702620f8c428b8e439073614",
+          "result": "Test run with 43 tests in 7 suites passed after 4.387 seconds.",
+          "started_at": "Wed Dec 23 19:43:36 UTC 2026",
+          "finished_at": "Wed Dec 23 19:43:40 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-migrate66red2": {
+      "kind": "app",
+      "source": "094859976950b67e56fddddaa9057480781ab536",
+      "archive_sha256": "0d58eb6cc2c60d26d6b220fb10b526442c316a037b18a21e20d7c5af4b8b941d",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "a20f7190fdd1020bef24b0bf8d1be0842e9ef1ba5277905bdfbd192887ebbb83",
+      "runs": [
+        {
+          "log": "guest23-reader-migrate66red2-first",
+          "sha256": "b7d1d03162d2946ac7b2a105fe8791a5716dbf49c6b50669a537e37cc3b370dc",
+          "result": "Test run with 3 tests in 2 suites failed after 0.251 seconds with 7 issues.",
+          "started_at": "Wed Dec 23 19:53:55 UTC 2026",
+          "finished_at": "Wed Dec 23 19:53:57 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-migrate66a": {
+      "kind": "app",
+      "source": "98c29dc51ade355ba4e78c217e992e1758968783",
+      "archive_sha256": "9346d9782b8865fe58913a4d7052ffb6ede8ed11a20bb50c6186b542e6acc8ef",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "247c1cee21291fbd280c8fe43dba609e5b005c98452830eb5e6bd3b00d455e3e",
+      "runs": [
+        {
+          "log": "guest23-reader-migrate66a-first",
+          "sha256": "40f01ab63fca3db218813c04bae6ff4dbe6ea3357a99541147119942488a6804",
+          "result": "Test run with 3 tests in 2 suites failed after 0.357 seconds with 4 issues.",
+          "started_at": "Wed Dec 23 19:56:41 UTC 2026",
+          "finished_at": "Wed Dec 23 19:56:44 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-migrate66a-next1",
+          "sha256": "f3c19072dd3ddeba8f49731827de8b176b2f4f71e1a41d8d5a40b82341f6f656",
+          "result": "Test run with 17 tests in 2 suites failed after 1.939 seconds with 4 issues.",
+          "started_at": "Wed Dec 23 19:56:45 UTC 2026",
+          "finished_at": "Wed Dec 23 19:56:48 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-stale66red": {
+      "kind": "app",
+      "source": "ae77fe104e811efbf6522126bdec3cdf11a52abd",
+      "archive_sha256": "0d9e5c2deb1a41eaa19da68ff593041869d9304b291e9b0fbf33667290467dfa",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "5b3cfc0775beea9c686a66663223d4592ce3468e708fac9707ab8e8d327918f9",
+      "runs": [
+        {
+          "log": "guest23-reader-stale66red-first",
+          "sha256": "5c09f47c71e98d81669217b82f6b8c3a641b720d04923507af9727d9b457eeeb",
+          "result": "Test run with 2 tests in 2 suites failed after 2.111 seconds with 15 issues.",
+          "started_at": "Wed Dec 23 20:01:45 UTC 2026",
+          "finished_at": "Wed Dec 23 20:01:49 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-stale66a": {
+      "kind": "app",
+      "source": "553d31b03db4fc6061973a0b639e7a014fd6bb33",
+      "archive_sha256": "86249d04b8c8a6536672a64d60e8ca315ba0836d18ef505476396343ba4ba19a",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "86b28fd3f0ca636558d46582f4201f47a1da5e467a96752244a0bdc2f39ef287",
+      "runs": [
+        {
+          "log": "guest23-reader-stale66a-first",
+          "sha256": "68dfbb4503ed5222190a55cae7e3db275d1b2ac3589b4cc4bfb01e6f77a1f147",
+          "result": "Test run with 5 tests in 3 suites failed after 2.220 seconds with 1 issue.",
+          "started_at": "Wed Dec 23 20:04:27 UTC 2026",
+          "finished_at": "Wed Dec 23 20:04:31 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-stale66a-next1",
+          "sha256": "9efd67d76eb22f6d74bb17ff123755aabc777505ac869f93f37c7d7a99ac3008",
+          "result": "Test run with 23 tests in 3 suites failed after 7.804 seconds with 1 issue.",
+          "started_at": "Wed Dec 23 20:04:33 UTC 2026",
+          "finished_at": "Wed Dec 23 20:04:41 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-stale66a-next2",
+          "sha256": "f9c50fb3944a2aa863925173fa98a561afe11d8d06f641f0e42974b926a48b4f",
+          "result": "Test run with 49 tests in 5 suites passed after 112.379 seconds.",
+          "started_at": "Wed Dec 23 20:04:43 UTC 2026",
+          "finished_at": "Wed Dec 23 20:06:36 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-stale66b": {
+      "kind": "app",
+      "source": "a2201d7b1ddb9a6e415aea288ff788430ff4ba0e",
+      "archive_sha256": "b4e73c5e397f29ac183da1a57205af4cad30c036bfc484e1e954bb14a833c67d",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "49e8043e485130b389390d12b4511171a62e2f3df6f4f054a03258c54216bf75",
+      "runs": [
+        {
+          "log": "guest23-reader-stale66b-first",
+          "sha256": "8bf6762608e10800571487d2b6002096ce3e2efe4b817b110c79d2665fdd397b",
+          "result": "Test run with 5 tests in 3 suites passed after 2.140 seconds.",
+          "started_at": "Wed Dec 23 20:06:53 UTC 2026",
+          "finished_at": "Wed Dec 23 20:06:57 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        },
+        {
+          "log": "guest23-reader-stale66b-next1",
+          "sha256": "52ec2ea7be11d1abb23da20f07658ad4962e0a1d4501667cc866151f28befc52",
+          "result": "Test run with 23 tests in 3 suites passed after 6.090 seconds.",
+          "started_at": "Wed Dec 23 20:06:58 UTC 2026",
+          "finished_at": "Wed Dec 23 20:07:05 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "app-final67": {
+      "kind": "app",
+      "source": "ba625db1d43fe0b4314355cdc61803243c0a7ffc",
+      "archive_sha256": "3f63164eed96b523402d3dc179af7ca160cccd1a90bac560f508f5a4f8e3c915",
+      "guest_executable_sha256": "3e448fa3efca0364a1e138b83d3cf8ea8f4f8da9d05e8b7ea0f9a97ab4e2bda4",
+      "runs": [
+        {
+          "log": "guest23-reader-final67-first",
+          "sha256": "e82d99601cf3d3c2949482882f511304d6d67c1259186ddae81b6f334409c12d",
+          "result": "Test run with 6 tests in 4 suites passed after 1.965 seconds.",
+          "started_at": "Wed Dec 23 20:30:32 UTC 2026",
+          "finished_at": "Wed Dec 23 20:30:36 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "unavailableFolderSurvivesPublicationWithoutAuthorizingItsAlias|staleGrantCannotFollowAnotherFolderAtTheSameName|installationSkipsUnreadableOrDisplacedGrantsBeforeMappingPaths|aManagedAliasDoesNotReplaceAnUnresolvedOrDifferentFolderGrant|managedFolderBookmarkWithoutAnAliasRelocatesOnlyInsideOwnedState|UpdateChannelConfigurationTests"
+        },
+        {
+          "log": "guest23-reader-final67-next1",
+          "sha256": "d537de56cf54dd72ae4cedfb62de8f5898b7d74bc13e28c45447a351a18c466b",
+          "result": "Test run with 23 tests in 3 suites passed after 5.347 seconds.",
+          "started_at": "Wed Dec 23 20:30:38 UTC 2026",
+          "finished_at": "Wed Dec 23 20:30:43 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "InstallationBookmarkTests|InstallationStartupTests|SidebarMoveLifetimeTests"
+        },
+        {
+          "log": "guest23-reader-final67-next2",
+          "sha256": "28ff97831160118b93215350527029e420061a9dca0f723d66db902e13476afe",
+          "result": "Test run with 28 tests in 4 suites passed after 3.796 seconds.",
+          "started_at": "Wed Dec 23 20:30:45 UTC 2026",
+          "finished_at": "Wed Dec 23 20:30:49 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "OrdinaryExportSnapshotTests|OrdinaryExportResourceAccessTests|OrdinaryExportOriginTests|ExportDocumentProtectionTests"
+        },
+        {
+          "log": "guest23-reader-final67-next3",
+          "sha256": "62dfb79079e0b53db82f28241259b3c494c60c7f6346e2fb56c73476cf854995",
+          "result": "Test run with 49 tests in 5 suites passed after 110.924 seconds.",
+          "started_at": "Wed Dec 23 20:30:50 UTC 2026",
+          "finished_at": "Wed Dec 23 20:32:42 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "SessionViewStateRoundTripTests|DocumentActionOwnershipTests|FolderRootRequestOrderTests|FolderSearchMatchLifetimeTests"
+        },
+        {
+          "log": "guest23-reader-final67-next4",
+          "sha256": "06ec25960cf5e091db80012e2c590f74dc43a9e35292798c82bee067c6ca7a8d",
+          "result": "Test run with 43 tests in 7 suites passed after 6.559 seconds.",
+          "started_at": "Wed Dec 23 20:32:44 UTC 2026",
+          "finished_at": "Wed Dec 23 20:32:51 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "ExternalFileControllerSaveAsNoticeTests|ExternalSourceFidelityTests|ExternalFileControllerMoveRetryTests|ExternalFileControllerCloseRecoveryTests|ExternalFileControllerRecoveryTests|WatcherBaselineOrderingTests|ExternalFileControllerBindRetryFlowTests"
+        },
+        {
+          "log": "guest23-reader-final67-next5",
+          "sha256": "2b795d346ace5bbce8729ae92b33a49fd331a6f9169c40f1165c8e54ecb519e6",
+          "result": "Test run with 48 tests in 12 suites passed after 31.889 seconds.",
+          "started_at": "Wed Dec 23 20:32:53 UTC 2026",
+          "finished_at": "Wed Dec 23 20:33:25 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "SessionRestoreRecoveryBufferTests|UnsavedSessionRestoreTests|WelcomeLaunchSessionTests|LaunchSessionConsumptionTests|LaunchRestoreSettlingTests|QuitBeforeLaunchRestoreTests|WindowFrameRestoreTests|UseDiskVersionRaceTests|PreserveHelperRebaseTests|CloseAfterRetireTests|WindowCloseRetiredLifetimeTests|WindowControllerEpochCloseTests"
+        },
+        {
+          "log": "guest23-reader-final67-next6",
+          "sha256": "78dcda8e32929346ceb9e3b5035711df7f373cc543e9a29537aaba3ca84f023c",
+          "result": "Test run with 48 tests in 5 suites passed after 22.082 seconds.",
+          "started_at": "Wed Dec 23 20:33:26 UTC 2026",
+          "finished_at": "Wed Dec 23 20:33:49 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "CommandStdinIntegrationTests|TextFilterCoordinatorTests|TextFilterCommandsTests|SecuredHTMLPreviewNativeTests|SnippetPickerTests"
+        },
+        {
+          "log": "guest23-reader-final67-next7",
+          "sha256": "ffd4f368cb8bdc219e917ece7f78d404d50787055972ed82dd12e748a03da8f0",
+          "result": "Test run with 74 tests in 6 suites passed after 21.150 seconds.",
+          "started_at": "Wed Dec 23 20:33:51 UTC 2026",
+          "finished_at": "Wed Dec 23 20:34:12 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "FolderSearchNavigationTests|FolderSearchCancellationTests|FolderSearchModelTests|WorkspaceIndexRefreshBehaviorTests|QuickOpenModelTests|QuickOpenStaleOriginTests"
+        },
+        {
+          "log": "guest23-reader-final67-next8",
+          "sha256": "e8b82c298a1c8b1f94a2d7275faceb7494bc2b82dfbdf88609fdd5131f230d14",
+          "result": "Test run with 33 tests in 3 suites passed after 7.051 seconds.",
+          "started_at": "Wed Dec 23 20:34:14 UTC 2026",
+          "finished_at": "Wed Dec 23 20:34:22 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "FindBarLayoutTests|DocumentEditorFindNavigationTests|PseudoLocalizationLayoutTests"
+        }
+      ],
+      "configuration": "Release with RELEASE_PREVIEW_PROBE"
+    },
+    "app-debug67": {
+      "kind": "app",
+      "source": "7872dedbdd4f75972f3af16224b1923564c66b88",
+      "archive_sha256": "cc1aceecd46dbb3bf12350a419524b3c4743d7ba9f342959fc4097be4ea4b0c3",
+      "guest_executable_sha256": "70f4078733b7f88db98514e073c5fbf4a82ef9aeef26d669d38b30a8839cc2ec",
+      "guest_debug_library_sha256": "e04a5a9ead0063ad3124c4a6bcde1010c94814dcb7c21322ee1f169f693254d2",
+      "runs": [
+        {
+          "log": "guest23-reader-debug67-first",
+          "sha256": "adae50469adc0b2a7275ffb60a7923747b9f9ae7b112bd5530b09d8cbb97d3a5",
+          "result": "Test run with 48 tests in 12 suites passed after 31.297 seconds.",
+          "started_at": "Wed Dec 23 20:34:36 UTC 2026",
+          "finished_at": "Wed Dec 23 20:35:09 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "SessionRestoreRecoveryBufferTests|UnsavedSessionRestoreTests|WelcomeLaunchSessionTests|LaunchSessionConsumptionTests|LaunchRestoreSettlingTests|QuitBeforeLaunchRestoreTests|WindowFrameRestoreTests|UseDiskVersionRaceTests|PreserveHelperRebaseTests|CloseAfterRetireTests|WindowCloseRetiredLifetimeTests|WindowControllerEpochCloseTests"
+        },
+        {
+          "log": "guest23-reader-debug67-next1",
+          "sha256": "d0f55fb5dfb4a5cd36cfd9d95fa2d74c92cfdbf5e067cc66a49e54ca78e4d2aa",
+          "result": "Test run with 23 tests in 3 suites passed after 5.551 seconds.",
+          "started_at": "Wed Dec 23 20:35:10 UTC 2026",
+          "finished_at": "Wed Dec 23 20:35:16 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "InstallationBookmarkTests|InstallationStartupTests|SidebarMoveLifetimeTests"
+        },
+        {
+          "log": "guest23-reader-debug67-next2",
+          "sha256": "92d6a68427a00eb08cd9655065edf56b3e72604c69a4c0ad868bf1413fac152f",
+          "result": "Test run with 43 tests in 7 suites passed after 5.282 seconds.",
+          "started_at": "Wed Dec 23 20:35:17 UTC 2026",
+          "finished_at": "Wed Dec 23 20:35:23 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "ExternalFileControllerSaveAsNoticeTests|ExternalSourceFidelityTests|ExternalFileControllerMoveRetryTests|ExternalFileControllerCloseRecoveryTests|ExternalFileControllerRecoveryTests|WatcherBaselineOrderingTests|ExternalFileControllerBindRetryFlowTests"
+        },
+        {
+          "log": "guest23-reader-debug67-next3",
+          "sha256": "cf562d060d4bc07d0d0f4ec6430e61647d4d613b01fcce12fb5cdc58de25412e",
+          "result": "Test run with 49 tests in 5 suites passed after 114.419 seconds.",
+          "started_at": "Wed Dec 23 20:35:24 UTC 2026",
+          "finished_at": "Wed Dec 23 20:37:19 UTC 2026",
+          "session_unchanged": true,
+          "active_on_launch": true,
+          "filter": "SessionViewStateRoundTripTests|DocumentActionOwnershipTests|FolderRootRequestOrderTests|FolderSearchMatchLifetimeTests"
+        }
+      ],
+      "configuration": "Debug"
+    },
+    "package-cold62red": {
+      "kind": "package",
+      "source": "790aa1e03cafe4f62817f196a98fa9a3bac724ef",
+      "archive_sha256": "21617884a8fc3989c29789ef27b7bac39e966c0c461ec63d8f008285a50674bf",
+      "test_binary_sha256": "cce624de5c2b3a67ce9b5f79273262650aec56c9d38fd91149bbf87b497977ed",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-cold62red-s0",
+          "sha256": "d2e3e09508e98c5ad1014c4c218fe81040e9f9203a53db3901094b4f1fc0354a",
+          "result": "duplicate key trap",
+          "started_at": "Wed Dec 23 18:29:38 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-cold62red-s1",
+          "sha256": "bdf237b92267ddf81810a040cb32b1e65c57b0734c3cdf056bdda2c335664f9f",
+          "result": "duplicate key trap",
+          "started_at": "Wed Dec 23 18:29:41 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-cold62red-s2",
+          "sha256": "c8a2a7ddaaabc3c6274cdcf4a0a2c67bcfe8dde6f756e7eebddf45c10853e8e9",
+          "result": "duplicate key trap",
+          "started_at": "Wed Dec 23 18:29:43 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-cold62red-s3",
+          "sha256": "b56c9a89c0a2fccac34fdda8454a31319168043fee40275f67a1da79bacf0e97",
+          "result": "Test run with 3 tests in 3 suites failed after 0.035 seconds with 7 issues.",
+          "started_at": "Wed Dec 23 18:29:44 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-cold62red-s4",
+          "sha256": "1bdde127e40b094edab88d1b46d805bd014d9988b7ba214b18da9241365cee92",
+          "result": "Test run with 7 tests in 1 suite failed after 0.070 seconds with 24 issues.",
+          "started_at": "Wed Dec 23 18:29:45 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-collider62": {
+      "kind": "package",
+      "source": "6465adcee9579f5c73670c698e7cbb2343050c8c",
+      "archive_sha256": "3f048dafa997bcdbf3f2cf3e40b4c32e35b303df8caafc1da8e9cb9064e0ffa6",
+      "test_binary_sha256": "d54de820b3c3d7e4949e9819558d1a3a1d98576a2339a55f744c8fc64abee07e",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-collider62-rescan",
+          "sha256": "a820fd1dc81c8d19ca2e17ccd6a3b349c61cb0a62548a326aac1eb2259d3f398",
+          "result": "Test run with 1 test in 0 suites failed after 0.002 seconds with 1 issue.",
+          "started_at": "Wed Dec 23 18:32:46 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-collider62-shape",
+          "sha256": "1298366c08aa6acd43d9c1d26576fae017b0a4ad805ffc819e000b515b672737",
+          "result": "Test run with 1 test in 1 suite failed after 0.002 seconds with 5 issues.",
+          "started_at": "Wed Dec 23 18:32:49 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-paths62red": {
+      "kind": "package",
+      "source": "b453ac2cffd93db3fc00c0a56ef1735821f421a5",
+      "archive_sha256": "e515c72babdb362b543542e95facdb44b4ca818fde432c33b8778ce8ea64e26e",
+      "test_binary_sha256": "0c2bc751427aa9ce467e5475ae4b469d92c680c5ba79761ce5f84b366113ea33",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-paths62red-direct",
+          "sha256": "747ca4f893148685f92ebdf5c25eebe6bbe025dac6005389f0080aa8dc3b3614",
+          "result": "duplicate key trap",
+          "started_at": "Wed Dec 23 18:35:27 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-paths62red-real",
+          "sha256": "ae5f3e02109f130e0b621a76e749e799b86b2c183fb09fee5868886391882da6",
+          "result": "duplicate key trap",
+          "started_at": "Wed Dec 23 18:35:24 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-cold62a": {
+      "kind": "package",
+      "source": "7bde72def112bcd5180bf661e052e5b4a7429462",
+      "archive_sha256": "45fd7af74ab218922937a63cd6365e660d6070a378df625b08f2482c445c7fd5",
+      "test_binary_sha256": "0e9f116918d297cdb0f4a56eed549dc29aead504ecce5d10e7011906c719fb95",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-cold62a-complete",
+          "sha256": "7605699a7d1e24f5b4a06714ffe5379a08ae15fde2886843e213f0ec964eb752",
+          "result": "Test run with 248 tests in 29 suites passed after 4.603 seconds.",
+          "started_at": "Wed Dec 23 18:40:23 UTC 2026",
+          "finished_at": "Wed Dec 23 18:40:28 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-cold62a-guest",
+          "sha256": "04e7565ff0efc2f8f85a8f17640093bf0d0d82b8c055889580fb607f2705da79",
+          "result": "Test run with 629 tests in 103 suites passed after 83.872 seconds.",
+          "started_at": "Wed Dec 23 18:40:31 UTC 2026",
+          "finished_at": "Wed Dec 23 18:41:55 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-cold62a-s0",
+          "sha256": "8c9cf73155f4153255b421452a31512a78d323e24aac4690cb3431468daea9f2",
+          "result": "Test run with 22 tests in 4 suites passed after 0.115 seconds.",
+          "started_at": "Wed Dec 23 18:38:31 UTC 2026",
+          "finished_at": "Wed Dec 23 18:38:32 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-cold62a-s1",
+          "sha256": "09bade9871060b9d526028df83230461ad893988c463d310d286140e15a8e46e",
+          "result": "Test run with 248 tests in 29 suites failed after 3.671 seconds with 1 issue.",
+          "started_at": "Wed Dec 23 18:38:34 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-cold62a-s2",
+          "sha256": "2a6770b4f08b5d81e88ba00207fe02b7871e9d533936decc22006cfeb1f30110",
+          "result": "Test run with 630 tests in 103 suites failed after 91.750 seconds with 3 issues.",
+          "started_at": "Wed Dec 23 18:38:40 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-more62red": {
+      "kind": "package",
+      "source": "3926f92c543aa94ac09994e00960e0ea6fe984d7",
+      "archive_sha256": "4819741c72fddf63e56b16fc3cec9b358fe651d7a62be0ea16973512d31e87db",
+      "test_binary_sha256": "a96d0226672063e542b85fbfa0f0daf60894838eaa4f454c9bc0e3ba305509b8",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-more62red-case",
+          "sha256": "5da5f2410c11a9dfb87030f92ac848ca59fcdcec1a151f07dd6e81b3e161bc25",
+          "result": "Test run with 9 tests in 2 suites failed after 0.081 seconds with 20 issues.",
+          "started_at": "Wed Dec 23 18:42:36 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-more62b": {
+      "kind": "package",
+      "source": "d6d818474acd35a3f99fd470d0ca20112cb04d17",
+      "archive_sha256": "4f5e2820fa5162b48d052e946997a4b748cde23e5f98c06c7a690be24d23c3fb",
+      "test_binary_sha256": "2c2847f2f84c671c898c5bc800a6a87fab11210f7f66ad09a0d4ea1e210e49ab",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-more62b-focus",
+          "sha256": "acd19de89f37531102ae5f76a3214c715f49ba6c2e6e7c5fba9f51b1fad482e5",
+          "result": "Test run with 10 tests in 2 suites passed after 0.072 seconds.",
+          "started_at": "Wed Dec 23 18:46:33 UTC 2026",
+          "finished_at": "Wed Dec 23 18:46:35 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-more62b-wide",
+          "sha256": "00c8f2cdb3a05f4d725e08bdc5cce5189d3e620bfa56dedeeaebd8f40ccaff6d",
+          "result": "Test run with 250 tests in 30 suites passed after 4.543 seconds.",
+          "started_at": "Wed Dec 23 18:46:37 UTC 2026",
+          "finished_at": "Wed Dec 23 18:46:41 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-amb63red": {
+      "kind": "package",
+      "source": "909c5b52b8f5d5d873ec939c9df30eb0fd00824d",
+      "archive_sha256": "53083b7e099fb95d502779ed025229a79f64e5c8a3b66959ae127ed7657718ec",
+      "test_binary_sha256": "570fbd60f55e01e523e23b8bb21f33be374a07b40d9c934a03006e608dd05dca",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-amb63red-held",
+          "sha256": "6e12686b8ee773368f9398f8b5ebc2c5dfd18d3af095dcfe8a0725e256ca4cfd",
+          "result": "Test run with 1 test in 1 suite failed after 0.018 seconds with 5 issues.",
+          "started_at": "Wed Dec 23 19:04:35 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-amb63a": {
+      "kind": "package",
+      "source": "3eda6e4dc82449654c9b0dd34088455d36c0d9a9",
+      "archive_sha256": "60e99f4625ac638e111596dc7663160d3a6b4a5d97ce979653f1dbc46bc58d6d",
+      "test_binary_sha256": "e284d9f268008b123c9b97a4b5f749ab58980b855f3a8f9088753328318b1aff",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-amb63a-file",
+          "sha256": "e3692625ab2f336ebe32b0801a2074e0633c919fc581a3ecff018af445c0642a",
+          "result": "Test run with 115 tests in 12 suites passed after 1.892 seconds.",
+          "started_at": "Wed Dec 23 19:06:46 UTC 2026",
+          "finished_at": "Wed Dec 23 19:06:48 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-amb63a-held",
+          "sha256": "f2bcfb3929371890712c61fd345c5240cbaf335d4e88659c2d1e7bae6fa9eae5",
+          "result": "Test run with 1 test in 1 suite passed after 0.020 seconds.",
+          "started_at": "Wed Dec 23 19:06:42 UTC 2026",
+          "finished_at": "Wed Dec 23 19:06:43 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-life63a": {
+      "kind": "package",
+      "source": "5f10cf7db00b83288e73fd7c843101590410b5fb",
+      "archive_sha256": "211a235bce5007eacf2eb8aa3e4eb68d14390ce703817ae0a709b9cd95bfc6bd",
+      "test_binary_sha256": "7b47642ee4509b076d6c87f1267a1159485e44e52991e8ab9a935a1cb1a82be0",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-life63a-focus",
+          "sha256": "1e835aaf153498298a1b3fcb70779109ef898c4bc68cee11c094c8baa435020c",
+          "result": "Test run with 6 tests in 1 suite passed after 0.177 seconds.",
+          "started_at": "Wed Dec 23 19:20:43 UTC 2026",
+          "finished_at": "Wed Dec 23 19:20:45 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-life63a-wide",
+          "sha256": "93bfe3b5c3bfb2b9924b221d01180413df99fea6d677d296d8cb8dbb86a0931e",
+          "result": "Test run with 445 tests in 65 suites passed after 36.996 seconds.",
+          "started_at": "Wed Dec 23 19:20:46 UTC 2026",
+          "finished_at": "Wed Dec 23 19:21:23 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-exp64a": {
+      "kind": "package",
+      "source": "38496b96ef7a38bf3871870934b3ca76b957babc",
+      "archive_sha256": "2ff149fe71c1711667be00098fa51fb427e8b457632b9183b252b7aa0143c65e",
+      "test_binary_sha256": "7f9b81ea46821bb900a7e5e2eee239e8a138d3251d24e3179519debd8ea0b7d3",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-exp64a-wide",
+          "sha256": "5129ee6596f4c10c2519879c2e4a2acb87cee6b58a508032d3c1ce5eca869deb",
+          "result": "Test run with 574 tests in 75 suites passed after 15.640 seconds.",
+          "started_at": "Wed Dec 23 19:29:46 UTC 2026",
+          "finished_at": "Wed Dec 23 19:30:03 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-late64red2": {
+      "kind": "package",
+      "source": "569ec5486d9026b9807fec39871f6a062db4795a",
+      "archive_sha256": "1e417d2431945fed1013497e1c5ca68ea438cd103891e0840a6ef20fd2006749",
+      "test_binary_sha256": "543cf406341dfed11a6c3d9b7b9e7f4c3f7f74c5abd37cf0879f7435f9fb7e78",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-late64red2-late",
+          "sha256": "cc29024e79851ece4b0dd0f6a9d7f695a62e442518428e0d548edb29a709e484",
+          "result": "Test run with 2 tests in 0 suites failed after 0.191 seconds with 7 issues.",
+          "started_at": "Wed Dec 23 19:34:15 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-rollback65red": {
+      "kind": "package",
+      "source": "e380175cc5730acabb761bebbbe3e2bdbed669cb",
+      "archive_sha256": "41ad799a96938068d9196194bc6185fc377b67d14776fd570eceb088f2143aa0",
+      "test_binary_sha256": "7f94f7a3ab9bb073bd0f64f86d6cb1090560b9e9bcc3f1c328ff03bf55e68fa8",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-rollback65red-later",
+          "sha256": "caca547dc6c995723f3468185f034c42bc94431192d2cc1682522d9d01cedb07",
+          "result": "Test run with 1 test in 0 suites failed after 0.466 seconds with 3 issues.",
+          "started_at": "Wed Dec 23 19:37:54 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-late65a": {
+      "kind": "package",
+      "source": "c0a20aaa5272e24f4545a352872646e4b3077444",
+      "archive_sha256": "d6f80797a2dac2d1846b509fd23f9a2c89460fadbf5d38a1547eb91ca4587235",
+      "test_binary_sha256": "7115157ce5d282ac111bf1c1c05af97c9e2c68599ff8f13eeb20dcdf31155663",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-late65a-late",
+          "sha256": "792c71fecc74862d4822ba7d5b22a80ac574045adf7c510626bc7c3c28a7ac32",
+          "result": "Test run with 9 tests in 0 suites passed after 1.306 seconds.",
+          "started_at": "Wed Dec 23 19:41:30 UTC 2026",
+          "finished_at": "Wed Dec 23 19:41:33 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-late65a-wide",
+          "sha256": "89c5e58a44206409fa4d739b9dfc22be39cc43ee227e5168d8fdf1c2c9958cd2",
+          "result": "Test run with 1021 tests in 140 suites passed after 51.997 seconds.",
+          "started_at": "Wed Dec 23 19:41:36 UTC 2026",
+          "finished_at": "Wed Dec 23 19:42:28 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-fallback65red": {
+      "kind": "package",
+      "source": "ff397ab15ff694a985a66a57f57e58f9f09931b6",
+      "archive_sha256": "a1da1adee573ebfea2f1bcf1853b0b19e8090025f0ba663441e3ba39d750a9c5",
+      "test_binary_sha256": "993bbe6df15db532158111b33f71a100285cfc056617cc0c44bb97ae2df9dcb0",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-fallback65red-fwd",
+          "sha256": "72c1d1e5a2593a2954dd199b79c6d5525e0c4a33809c8f864628ed272d17ad70",
+          "result": "Test run with 1 test in 0 suites failed after 0.420 seconds with 1 issue.",
+          "started_at": "Wed Dec 23 19:43:54 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-fallback65a": {
+      "kind": "package",
+      "source": "287a3d924d7e6eb402d4a637439ceade8dc73631",
+      "archive_sha256": "9b01876742e66ac2d35570f8b30eecd7452d856674c5de0984e0dff984607a1b",
+      "test_binary_sha256": "31b809f2cb1b40e0198d4a429ed8039ff219b4c6ba6d93544ff2a7f6258492bb",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-fallback65a-all",
+          "sha256": "92797edd0614db8273a968513f24c527434449b9bb78281a3b14251936f9d565",
+          "result": "Test run with 1022 tests in 140 suites passed after 59.985 seconds.",
+          "started_at": "Wed Dec 23 19:47:02 UTC 2026",
+          "finished_at": "Wed Dec 23 19:48:02 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-fallback65a-focus",
+          "sha256": "8d309bee315ae2836733082af949638a95535ae63b788ce42720a311a9dc6932",
+          "result": "Test run with 10 tests in 0 suites passed after 1.317 seconds.",
+          "started_at": "Wed Dec 23 19:46:57 UTC 2026",
+          "finished_at": "Wed Dec 23 19:47:00 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-restart66red": {
+      "kind": "package",
+      "source": "53a3a1305d34b2d7f0ff5dc429371f73ba542a98",
+      "archive_sha256": "9797fe2df271f039f0ea4c552da17eb1687a6a599ed0779d86384a3456b55b9a",
+      "test_binary_sha256": "ec6796601c4879b939cd196dac2a0066f098940a383df68fcfd4f4f19f77c73d",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-restart66red-failed",
+          "sha256": "e9cd8c80d302f52dea390d7c9671d3d22eae4dfbc46a788bc5b9cde01db6ffed",
+          "result": "Test run with 1 test in 0 suites failed after 0.775 seconds with 2 issues.",
+          "started_at": "Wed Dec 23 19:50:25 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-after66red": {
+      "kind": "package",
+      "source": "a6a5869a276b92786318ac8a42ce001684054309",
+      "archive_sha256": "08c65816cef2d360117565a8050278ce58e55204988f264cc83a336002758ee3",
+      "test_binary_sha256": "d823b11f82cfb336f3a47ffd654e70f0b7f0b8619d13a3c0e9ddb4e92b8c1674",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-after66red-cases",
+          "sha256": "7bbd40eebc6869b6c2a00c7fc46fccee3e4b453087ee80752990c14e2a3f29a6",
+          "result": "Test run with 1 test in 0 suites failed after 1.182 seconds with 7 issues.",
+          "started_at": "Wed Dec 23 19:54:04 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-session66red": {
+      "kind": "package",
+      "source": "ae8cbd0f729e11cb11bc266d90aa3811b6bdccb0",
+      "archive_sha256": "5ff2e5816f8d091a0782527166cae9675eaa023921c67f083b34757664c4a69f",
+      "test_binary_sha256": "f65786935aaf4286a820327710705f54aa3c02e1131d46fa813e7fdb39b90692",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-session66red-publish",
+          "sha256": "c40eded32d02be043df3bb2eb82071e10d67553db489f9cd12617f26cc9e6625",
+          "result": "Test run with 1 test in 0 suites failed after 0.162 seconds with 2 issues.",
+          "started_at": "Wed Dec 23 19:55:28 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-restart66a": {
+      "kind": "package",
+      "source": "0554becaabb798ae485932a149c57ae2ba63c7cb",
+      "archive_sha256": "9ccc476ab248a3649c4657549f34c78d3c5c1238b185223c011c9c04f77145ec",
+      "test_binary_sha256": "40204aa1f25c24a6d2a141073230c4ad6936a057afa92ecbdc8266e3383b70fc",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-restart66a-fwd",
+          "sha256": "3ff630c90628223bb653a72648d033311f4f64f0f5157635b30be96634c9aa02",
+          "result": "Test run with 13 tests in 1 suite passed after 2.598 seconds.",
+          "started_at": "Wed Dec 23 19:58:06 UTC 2026",
+          "finished_at": "Wed Dec 23 19:58:10 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-stale66a": {
+      "kind": "package",
+      "source": "553d31b03db4fc6061973a0b639e7a014fd6bb33",
+      "archive_sha256": "7f610a3b6d1cc779083875f5989d5997bc871ca795179afddcb235c055884168",
+      "test_binary_sha256": "fa41551fae7ae86f5ec2e2e4b47eadf9cedc279da81f179b5eb3f9dcbcde7abe",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-stale66a-focus",
+          "sha256": "e88f7cf6dc93a79da9dfb4e0c53d106c1d94f700cfac3f737128ce56dbe26cfb",
+          "result": "Test run with 13 tests in 1 suite passed after 3.048 seconds.",
+          "started_at": "Wed Dec 23 20:07:07 UTC 2026",
+          "finished_at": "Wed Dec 23 20:07:12 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-stale66a-wide",
+          "sha256": "f6ef3e0ee69b28d3331bbfdf03516433676447856ab7a09325fd2aa87c02cf78",
+          "result": "Test run with 1023 tests in 140 suites passed after 52.623 seconds.",
+          "started_at": "Wed Dec 23 20:07:14 UTC 2026",
+          "finished_at": "Wed Dec 23 20:08:07 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-twice67red": {
+      "kind": "package",
+      "source": "b36bae5831522a1610271283c99c537e78b2ab2f",
+      "archive_sha256": "52571c9e075fde9c37816ffd5bd4405e46a19a86d6be9ff6a87470e5ba93dbaa",
+      "test_binary_sha256": "53b89c263cf9d4072671c73a37a1cc34729afba9c9ed2a60d688132e86c441d1",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-twice67red-fresh",
+          "sha256": "215e27614b3c2e0a694ee0b837cdf8d6f6a521576136674a4c9f22c11060f577",
+          "result": "Test run with 1 test in 0 suites failed after 0.173 seconds with 2 issues.",
+          "started_at": "Wed Dec 23 20:06:49 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-return67red": {
+      "kind": "package",
+      "source": "820f078defa411e466309ec210f2c19531a42633",
+      "archive_sha256": "d88d8cb802b859559539fd6496b1469195d74167b699501f4e4ca99675ecdbe5",
+      "test_binary_sha256": "d2aa1d602605de71a15da81ae07891d28ea3f8cf9162fb10073cba2c21b6c8b7",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-return67red-next",
+          "sha256": "7cc7f6d3d6f6e88d4f99202714bb331f4123d885f74f9575dc940b7912a540c5",
+          "result": "Test run with 2 tests in 0 suites failed after 1.393 seconds with 10 issues.",
+          "started_at": "Wed Dec 23 20:13:15 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-twice67b": {
+      "kind": "package",
+      "source": "4c955168971bbe2c329458dcff2f49b03c27c1c7",
+      "archive_sha256": "cd4e34d865a058d8b08033f4c3a2f20205caf7fd0fa588fa4535884a1749144b",
+      "test_binary_sha256": "da7f2a47ddce78b7bab04bca6878aa1f4d6262d2586aac40b6ceb91a3f3681e7",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-twice67b-fast",
+          "sha256": "ca23a3759d90ae35706667a039585df35f0b9c8275adfc033b74836e9c1df053",
+          "result": "Test run with 45 tests in 7 suites failed after 23.459 seconds with 1 issue.",
+          "started_at": "Wed Dec 23 20:19:16 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-visibility67red": {
+      "kind": "package",
+      "source": "1f7fe8a7047015e2535b49fa23c160798eed8767",
+      "archive_sha256": "40517d35be4485cc4b00d911e36368095b361f2fccb42f19559c1f755c659552",
+      "test_binary_sha256": "0fb1f623eff10dfb8ee42a66129cffaa9ebe1dc1ef72eab1b5e542a9e161e215",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-visibility67red-fast",
+          "sha256": "808edbfa7d573f74f1fbac10ee982d822de8d44a1ff8dcfe7c4d4eb16144dd48",
+          "result": "Test run with 1 test in 1 suite failed after 0.429 seconds with 2 issues.",
+          "started_at": "Wed Dec 23 20:21:10 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-visibility67a": {
+      "kind": "package",
+      "source": "8b7256ebe3c6333376ff2cb5a4b5b9b9dfd0daf0",
+      "archive_sha256": "7b9a944303142e8db1d5a86c93436aacf8ab27637c5ff4e75edbd45421ff850e",
+      "test_binary_sha256": "f6a662e20a040a9774bb7adb36515489ec8a65423f3082b7f54630f7dbeb707e",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-visibility67a-checked",
+          "sha256": "4a9362ea6cad5290ac835870ccff451fa608e737c62c27fece360ec16771ff3e",
+          "result": "Test run with 45 tests in 7 suites passed after 25.390 seconds.",
+          "started_at": "Wed Dec 23 20:23:30 UTC 2026",
+          "finished_at": "Wed Dec 23 20:23:56 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-visibility67a-fast",
+          "sha256": "a51484f16ee9e8de156b4e243dc2d91793d4391b3f60485ab6cb56f49d4f897e",
+          "result": "Test run with 3 tests in 1 suite passed after 2.511 seconds.",
+          "started_at": "Wed Dec 23 20:23:24 UTC 2026",
+          "finished_at": "Wed Dec 23 20:23:28 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-visibility67a-filecore",
+          "sha256": "6cf65effe00f5a57a53eb1a7998373250723236216f1deb408e5429870d211cb",
+          "result": "Test run with 301 tests in 50 suites passed after 49.365 seconds.",
+          "started_at": "Wed Dec 23 20:24:58 UTC 2026",
+          "finished_at": "Wed Dec 23 20:25:48 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-visibility67a-wide",
+          "sha256": "e294edd30d8a12cc9e538c1b28b81abf5650c88ef10faddecc20c09fa39b87f1",
+          "result": "Test run with 1023 tests in 140 suites passed after 58.317 seconds.",
+          "started_at": "Wed Dec 23 20:23:57 UTC 2026",
+          "finished_at": "Wed Dec 23 20:24:56 UTC 2026"
+        }
+      ],
+      "configuration": "Release"
+    },
+    "package-group67": {
+      "kind": "package",
+      "source": "7872dedbdd4f75972f3af16224b1923564c66b88",
+      "archive_sha256": "80a87c6dad1d5cb0b94e58c538725560ea3b48dd23502b6e079e804596d61016",
+      "test_binary_sha256": "2c365ee6a627b9e662450a9d2017271c33126d94ce6d2506edab952f78685da1",
+      "runs": [
+        {
+          "log": "guest23-p8-kitcheck-group67-focus",
+          "sha256": "a4edb15339fcb47c85e20eba112c091ac671f9297b6bf4ac44b7a33ac068cfc3",
+          "result": "Test run with 3 tests in 1 suite passed after 2.073 seconds.",
+          "started_at": "Wed Dec 23 20:26:22 UTC 2026",
+          "finished_at": "Wed Dec 23 20:26:26 UTC 2026"
+        },
+        {
+          "log": "guest23-p8-kitcheck-group67-integrated",
+          "sha256": "c3cfbc471334b40fa761fb1d755af8fe4e046d68cff1213572d072785f411010",
+          "result": "Test run with 359 tests in 57 suites passed after 42.020 seconds.",
+          "started_at": "Wed Dec 23 20:26:28 UTC 2026",
+          "finished_at": "Wed Dec 23 20:27:10 UTC 2026"
+        }
+      ],
+      "configuration": "Release",
+      "quick_look_probe_sha256": "fb1470cc2a26be88edaf3c7f2256e2bacc4be1df65bb288618a97e817668a8ec"
+    }
+  }
+}

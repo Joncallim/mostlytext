@@ -4,7 +4,9 @@ public extension EditorTextSystem {
     /// The primary selection is the visual current line even when an earlier
     /// secondary selection is the first range reported by AppKit.
     var currentLogicalLine: Int {
-        lineIndex.line(atUTF16Offset: selectionSet.primaryRange.location)
+        let lines = presentedLines
+        let selection = lines.mark == nil ? selectionSet.primaryRange : textView.selectedRange()
+        return lines.line(atUTF16Offset: selection.location)
     }
 
     internal func invalidateCurrentLinePresentation() {
@@ -48,7 +50,8 @@ public extension EditorTextSystem {
             from: scrollView.contentView
         )
         let start = layoutManager.textLayoutFragment(for: topPoint)?.rangeInElement.location
-        guard start != nil || lineIndex.utf16Length == 0 else { return }
+        let lines = presentedLines
+        guard start != nil || lines.utf16Length == 0 else { return }
 
         let documentStart = contentStorage.documentRange.location
         layoutManager.enumerateTextLayoutFragments(
@@ -66,8 +69,9 @@ public extension EditorTextSystem {
             let baselineY = frame.minY + firstLine.typographicBounds.minY + firstLine.glyphOrigin.y
             let offset = contentStorage.offset(from: documentStart, to: fragment.rangeInElement.location)
             body(offset, baselineY)
-            if let extra = trailingEmptyLine(in: fragment, startingAt: offset), offset != lineIndex.utf16Length {
-                body(lineIndex.utf16Length, frame.minY + extra.typographicBounds.minY + extra.glyphOrigin.y)
+            if let extra = lines.trailingEmptyLine(in: fragment, startingAt: offset),
+               offset != lines.utf16Length {
+                body(lines.utf16Length, frame.minY + extra.baseline)
             }
             return true
         }

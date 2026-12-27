@@ -18,7 +18,7 @@ public extension RecoveryBuffer {
 
     func load(for documentID: String, epoch: UInt) throws -> String? {
         try loadFenceLedgerIfNeeded()
-        guard let url = recoveryURLToLoad(for: documentID, epoch: legacyLifetime(epoch)) else { return nil }
+        guard let url = try recoveryURLToLoad(for: documentID, epoch: legacyLifetime(epoch)) else { return nil }
         return try Self.readExactUTF8(at: url)
     }
 

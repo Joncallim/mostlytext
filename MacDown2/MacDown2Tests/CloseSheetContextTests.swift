@@ -3,6 +3,7 @@ import AppKit
 import Foundation
 @testable import MacDown2
 import Testing
+import UniformTypeIdentifiers
 import Workspace
 
 /// PR #468 review P2: replacing the `mutationGeneration` comparison in the close sheet's context check dropped the
@@ -118,6 +119,41 @@ struct CloseSheetContextTests {
         #expect(alert.alertStyle == .warning)
         #expect(alert.informativeText.contains("location"))
         #expect(alert.informativeText.contains("draft.md"))
+    }
+
+    @Test func savePanelKeepsTheDefaultButAcceptsRegisteredDestinationTypes() throws {
+        let formats = FileFormatRegistry.defaultFormats
+        let plain = try #require(formats.first { $0.id == "plaintext" })
+        let json = try #require(formats.first { $0.id == "json" })
+        let markdown = try #require(formats.first { $0.id == "markdown" })
+        let panel = NSSavePanel()
+        NSFilePanelProvider.configureSavePanel(panel, defaultName: "Source.txt", format: plain)
+        let types = panel.allowedContentTypes
+        #expect(panel.nameFieldStringValue == "Source.txt")
+        #expect(types.first == plain.utType)
+        #expect(types.contains(json.utType))
+        #expect(types.contains(markdown.utType))
+        let extensions = formats.flatMap(\.extensions)
+        let declared = extensions.compactMap { UTType(filenameExtension: $0) }
+        #expect(Set(types) == Set(formats.map(\.utType) + declared))
+        #expect(Set(types).count == types.count)
+        #expect(!panel.allowsOtherFileTypes)
+
+        let second = NSSavePanel()
+        NSFilePanelProvider.configureSavePanel(second, defaultName: "Mixed.json", format: json)
+        #expect(second.allowedContentTypes.first == json.utType)
+        #expect(second.allowedContentTypes.contains(markdown.utType))
+        #expect(!second.allowsOtherFileTypes)
+    }
+
+    @Test func savePanelShowsTheRealSuffixWhenTheStemAlsoLooksLikeAnExtension() throws {
+        let markdown = try #require(FileFormatRegistry.defaultFormats.first { $0.id == "markdown" })
+        let panel = NSSavePanel()
+        panel.isExtensionHidden = true
+        NSFilePanelProvider.configureSavePanel(panel, defaultName: "Mixed.json.md", format: markdown)
+        #expect(!panel.isExtensionHidden)
+        #expect(panel.nameFieldStringValue == "Mixed.json.md")
+        #expect(panel.allowedContentTypes.first == markdown.utType)
     }
 
     @Test func aDisposedExplicitPanelOriginCancelsInsteadOfGoingModal() {

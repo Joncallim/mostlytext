@@ -104,10 +104,13 @@ public final class WorkspaceModel {
     /// Test seam for a local edit arriving while dirty Save As recovery is
     /// finalizing. Production leaves this unset.
     var onSaveAsRecoveryFinalized: (@MainActor () async -> Void)?
+    /// Interpose an edit after the reconciled destination draft is persisted.
+    var onSaveAsDraftPersisted: (@MainActor () -> Void)?
     /// Former lifetimes whose post-Save As retirement needs an explicit retry
     /// after a destination session was already published. This is a set, not
     /// a single slot: a later Save As must not overwrite older cleanup work.
     var pendingRecoveryCleanupActions: Set<PendingRecoveryCleanupAction> = []
+    var isReplayingRecovery = false
     var pendingSaveAsRecoveryContinuations: [PendingRecoveryCleanupAction: SaveAsRecoveryContinuation] = [:]
     /// The app owns the canonical multi-window session file. A window-local
     /// `TabStore` may intentionally use a no-op store, so dirty Save As must
@@ -133,8 +136,20 @@ public final class WorkspaceModel {
     /// Asks the host whether another window already has `url` open; Save As refuses such a name.
     public var isOpenInAnotherWindow: (@MainActor (URL) -> Bool)?
 
-    /// Called after a save or Save As published `url` on disk.
-    public var onDocumentWritten: (@MainActor (URL) -> Void)?
+    /// The host holds this destination through the asynchronous Save As handoff.
+    public var beginSaveAsDestination: (@MainActor (URL) throws -> (@MainActor () -> Void))?
+
+    /// A retry may still adopt a written destination even if the original tab
+    /// could not change identity during the first attempt.
+    public var pendingSaveAsDestinations: [URL] {
+        pendingSaveAsRecoveryContinuations.values.compactMap(\.replacement.fileURL)
+    }
+
+    /// The host can separate later typing from the snapshot waiting for disk.
+    @ObservationIgnored public var onSaveSnapshot: (@MainActor (UUID) -> Void)?
+
+    /// Carries the actual predecessor and successor of an existing file.
+    public var onDocumentWritten: (@MainActor (FileRewrite) -> Void)?
     /// Test seam: runs after a recovery-retry step finished persisting a replacement, before it revalidates and
     /// publishes it (#183 F01 — the awaited persistence is a suspension point at which the user can edit).
     var afterRecoveryRetryPersistence: (@MainActor () async -> Void)?
@@ -237,9 +252,16 @@ public final class WorkspaceModel {
         return activeSaveOperations.values.contains { $0.contains(lifetime) }
     }
 
-    /// `true` if the active tab exists and is not pinned.
+    /// The destination can already be clean while the save is still
+    /// securing its session or removing recovery. Keep the owner for
+    /// the entire operation, including a picker and any recovery retry.
+    public var saveRequiresWindow: Bool {
+        hasPendingRecoveryCleanup || isReplayingRecovery
+            || !activeSaveOperations.isEmpty || !saveAsAdmissions.isEmpty
+    }
+
     public var canClose: Bool {
-        tabStore.canCloseActiveTab
+        tabStore.canCloseActiveTab && !saveRequiresWindow
     }
 
     /// Not `private`: read/written by `WorkspaceModel+SidebarLayout.swift`.
@@ -281,33 +303,6 @@ public final class WorkspaceModel {
         lastError = nil
     }
 
-    /// Production new-document path. It observes the durable recovery ledger
-    /// before publishing the untitled lifetime, unlike the synchronous
-    /// compatibility helper retained for pure state tests and previews.
-    ///
-    /// `encoding` seeds the new document's `FileEncodingMetadata` — the App
-    /// target passes the Formats pane's preference here; every other caller
-    /// (tests, the synchronous `newDocument()`) keeps today's UTF-8 default.
-    @discardableResult
-    public func newManagedDocument(
-        encoding: FileEncodingMetadata = .utf8Default,
-        shouldPublish: @escaping @MainActor () -> Bool = { true }
-    ) async -> Bool {
-        isCreatingDocument = true
-        defer { isCreatingDocument = false }
-        do {
-            let document = try await FileDocument.create(encoding: encoding, recoveryBuffer: tabStore.recoveryBuffer)
-            await onManagedDocumentLifetimePrepared?()
-            guard !Task.isCancelled, shouldPublish() else { return false }
-            tabStore.newTab(document: document)
-            lastError = nil
-            return true
-        } catch {
-            lastError = .recoveryCleanupRequired(URL(fileURLWithPath: "Recovery"))
-            return false
-        }
-    }
-
     /// Opens an existing file chosen by the user into a new tab, or activates
     /// the existing tab if the file is already open.
     public func openFile() async {
@@ -335,11 +330,13 @@ public final class WorkspaceModel {
     /// Begins closing the active tab.
     public func requestCloseDocument() {
         guard pendingRecoveryCleanupActions.isEmpty else {
-            lastError = .recoveryCleanupRequired(
-                activeDocument?.fileURL ?? URL(fileURLWithPath: "Recovery")
-            )
+            if case .recoveryCleanupRequired = lastError {
+                return
+            }
+            lastError = .recoveryCleanupRequired(nil)
             return
         }
+        guard !saveRequiresWindow else { return }
         tabStore.requestCloseActiveTab()
     }
 
@@ -352,9 +349,13 @@ public final class WorkspaceModel {
         }
         let closingDocument = tabStore.activeDocument
         guard pendingRecoveryCleanupActions.isEmpty else {
-            lastError = .recoveryCleanupRequired(closingDocument?.fileURL ?? URL(fileURLWithPath: "Recovery"))
+            if case .recoveryCleanupRequired = lastError {
+                return
+            }
+            lastError = .recoveryCleanupRequired(nil)
             return
         }
+        guard resolution == .cancel || !saveRequiresWindow else { return }
         if resolution == .discard, let closingDocument {
             let cleanup = await closingDocument.recoveryBuffer.retireWithOutcome(
                 for: closingDocument.id,
@@ -363,7 +364,7 @@ public final class WorkspaceModel {
             guard cleanup.isAbsent else {
                 registerPendingRecovery(.retire(for: closingDocument))
                 await preserveOpenDocumentAfterFailedCloseRetirement(closingDocument)
-                lastError = recoveryCleanupWorkspaceError(cleanup, document: closingDocument)
+                lastError = recoveryCleanupError(cleanup)
                 return
             }
         }
@@ -373,24 +374,11 @@ public final class WorkspaceModel {
         let closingTabID = tabStore.activeTabID
         await tabStore.resolveClose(resolution) { [weak self] in
             await self?.saveInternalForClose()
-            return self?.tabStore.tabs.first { $0.id == closingTabID }?.document.state == .clean
+            guard let self, !saveRequiresWindow else { return false }
+            return tabStore.tabs.first { $0.id == closingTabID }?.document.state == .clean
         }
         if let closingDocument {
             await retireRecoveryIfClosed(closingDocument, tabID: closingTabID)
-        }
-    }
-
-    func recoveryCleanupWorkspaceError(
-        _ outcome: RecoveryCleanupResult,
-        document: FileDocument
-    ) -> WorkspaceError {
-        guard case let .failed(error) = outcome else {
-            return .recoveryCleanupRequired(document.fileURL ?? URL(fileURLWithPath: document.id))
-        }
-        switch error {
-        case let .markerWriteFailed(url, _), let .removalFailed(url, _), let .writeFailed(url, _),
-             let .verificationFailed(url):
-            return .recoveryCleanupRequired(url)
         }
     }
 }

@@ -201,6 +201,7 @@ public final class TabStore {
     var saveTask: Task<Void, Never>?
     var lastPublishedSession: WorkspaceSession?
     var hasRestoredSession = false
+    public private(set) var recoveryPublicationBlocked = false
     var openRequestGeneration: UInt = 0
     /// Test seam inside the detached detection operation; production leaves this unset.
     var beforeAutomaticEncodingDetection: (@Sendable () -> Void)?
@@ -295,18 +296,30 @@ public final class TabStore {
 
     // MARK: - Session persistence
 
-    /// Restores the prior session once. Missing files drop tabs; corrupt JSON
-    /// yields an empty session. Never throws and never blocks launch.
-    public func restoreSessionIfNeeded() async {
+    /// Do not consume a session when even one referenced draft cannot be
+    /// read. A later call can retry against the unchanged session.
+    public func restoreSessionIfNeeded(using prepared: SessionRecovery? = nil) async {
         guard !hasRestoredSession else { return }
         hasRestoredSession = true
+        guard let session = prepared?.session ?? sessionStore.loadSession(),
+              session.version == WorkspaceSession.currentVersion else { return }
 
-        guard let session = sessionStore.loadSession() else { return }
-        guard session.version == WorkspaceSession.currentVersion else { return }
-
+        recoveryPublicationBlocked = true
+        let recovery: SessionRecovery
+        do {
+            if let prepared {
+                guard prepared.buffer === recoveryBuffer else { throw CocoaError(.fileReadUnknown) }
+                recovery = prepared
+            } else {
+                recovery = try await SessionRecovery(session: session, buffer: recoveryBuffer)
+            }
+        } catch {
+            hasRestoredSession = false
+            return
+        }
         var restoredTabs: [WorkspaceTab] = []
-        for record in session.tabs {
-            if let tab = await restoreTab(from: record) {
+        for (record, draft) in recovery.restored {
+            if let tab = await restoreTab(from: record, recovered: draft) {
                 restoredTabs.append(tab)
             }
         }
@@ -321,7 +334,8 @@ public final class TabStore {
             activeTabID = nil
         }
 
-        await acknowledgePendingRecoveryMigrations()
+        recoveryPublicationBlocked = false
+        await acknowledgePendingRecoveryMigrations(published: session)
         await saveSession()
     }
 
@@ -334,6 +348,11 @@ public final class TabStore {
     /// last-good session rather than pointing at an unrecoverable lifetime.
     @discardableResult
     public func saveSession() async -> Bool {
+        await saveSession(verifyingPublication: false)
+    }
+
+    func saveSession(verifyingPublication: Bool) async -> Bool {
+        guard !recoveryPublicationBlocked else { return false }
         for tab in tabs
             where tab.document.state == .dirty || tab.document.state == .conflict
             || tab.document.state == .promptingClose {
@@ -345,19 +364,17 @@ public final class TabStore {
             let generation = tab.document.mutationGeneration
             let lifetime = tab.document.recoveryEpoch
             let recoveryBuffer = tab.document.recoveryBuffer
-            let persistenceTask: Task<Bool, Never> = Task.detached(priority: .utility) {
-                do {
-                    return try await recoveryBuffer.saveCurrentLifetime(
-                        content: content,
-                        for: documentID,
-                        version: generation,
-                        epoch: lifetime
-                    )
-                } catch {
-                    return false
-                }
+            let persistenceTask = Task.detached(priority: .utility) {
+                try await recoveryBuffer.saveCurrentLifetime(
+                    content: content,
+                    for: documentID,
+                    version: generation,
+                    epoch: lifetime
+                )
             }
-            let persisted = await persistenceTask.value
+            // A failed redirect can leave valid destination bytes with
+            // no path from the last session. Never accept a thrown write.
+            guard let persisted = try? await persistenceTask.value else { return false }
             if !persisted {
                 // A migration may have already written this exact immutable
                 // snapshot at the same version. It is safe to publish only
@@ -369,7 +386,11 @@ public final class TabStore {
             }
         }
         let session = currentSession()
-        sessionStore.saveSession(session)
+        if verifyingPublication {
+            guard sessionStore.saveSessionVerified(session) else { return false }
+        } else {
+            sessionStore.saveSession(session)
+        }
         lastPublishedSession = session
         return true
     }

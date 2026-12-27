@@ -1,0 +1,73 @@
+
+extension SessionViewStateRoundTripTests {
+    @Test(arguments: [2, 7, 8, 9])
+    func settledReparsedJump(_ pass: Int) async throws {
+        try await withReadingWindow { mounted, editor, tab, _ in
+            let owner = mounted.fixture.controller
+            let outline = owner.outlineController
+            let preview = try #require(LargeMarkdownPreviewAppTests.previewScrollIfPresent(in: mounted, editor: editor))
+            let prior = try #require(owner.markdownPreviewNavigation.displayedFrame)
+            let point = preview.contentView.bounds.origin
+            let session = try #require(owner.parseStore.existingSession(for: tab.id.uuidString))
+            session.textDidChange(mounted.source)
+            try await HeadingNativeHarness.wait(in: mounted, stage: "publish the same bytes again") {
+                guard let next = owner.markdownPreviewNavigation.displayedFrame else { return false }
+                return next.parserIdentity == prior.parserIdentity && next.revision > prior.revision
+                    && next.sourceSHA256 == prior.sourceSHA256 && !session.isParsing
+            }
+            try await self.requireAlignedViewport(in: mounted, editor: editor, minimum: 12)
+            print("MT_P163 reparsed", pass, point, preview.contentView.bounds.origin)
+            #expect(abs(preview.contentView.bounds.minY - point.y) <= 1)
+            let start = preview.contentView.bounds.origin
+            let width = "## Section 0000\r\n\r\n".utf16.count
+            let target = 80 * width
+            print("MT_P163 begin", pass, start)
+            let current = editor.topVisibleUTF16Offset / width
+            owner.model.tabStore.setPreviewLayout(.previewOnly, for: tab.id)
+            try await HeadingNativeHarness.wait(in: mounted, stage: "detached preview and outline") {
+                editor.isDetachedFromEditorView && editor.textView.window == nil && outline.items.count == 120
+                    && owner.markdownPreviewNavigation.displayedFrame != nil
+            }
+            try await self.requireAlignedViewport(in: mounted, editor: editor, minimum: 12, previewSection: current)
+            try #require(abs(preview.contentView.bounds.minY - start.y) <= 1)
+            print("MT_P163 prepared", pass, current, preview.contentView.bounds.minY)
+            outline.activate(80)
+            try #require(outline.pendingJumpLineRange?.lowerBound == 161)
+            try await HeadingNativeHarness.wait(in: mounted, stage: "Outline request consumed") {
+                outline.pendingJumpLineRange == nil
+            }
+            let heading = editor.selectedRange
+            #expect(heading.location == target && heading.length >= "## Section 0080".utf16.count)
+            #expect(editor.isRestoringReadingPosition)
+            #expect(editor.requestedOrVisiblePosition().topVisibleUTF16Offset == target)
+            if [1, 3, 5, 7, 8, 9].contains(pass) {
+                let clock = ContinuousClock()
+                let end = clock.now.advanced(by: .milliseconds(500))
+                let clip = preview.contentView
+                while clip.bounds.minY < start.y + 20 && clock.now < end {
+                    try await Task.sleep(for: .milliseconds(5))
+                }
+                print("MT_P163 interrupt", pass, ProcessInfo.processInfo.systemUptime, clip.bounds.minY, start.y)
+                if pass < 8 {
+                    var bounds = mounted.window.frame
+                    bounds.size.width -= pass == 5 ? 120 : 3
+                    if pass >= 3 { bounds.size.height -= 9 }
+                    mounted.window.setFrame(bounds, display: true)
+                } else {
+                    clip.scroll(to: start)
+                    preview.reflectScrolledClipView(clip)
+                }
+            }
+            try await self.requireAlignedViewport(in: mounted, editor: editor, minimum: 77, previewSection: 80)
+            print("MT_P163 end", pass, preview.contentView.bounds.minY, owner.markdownPreviewNavigation.mounted?.scroll.lastVisibleSourceLine ?? -1)
+            owner.model.tabStore.setPreviewLayout(.defaultMode, for: tab.id)
+            try await HeadingNativeHarness.wait(in: mounted, stage: "new reader position settled") {
+                editor.textView.window === owner.window && !editor.isRestoringReadingPosition
+            }
+            try await self.requireAlignedViewport(in: mounted, editor: editor, minimum: 77, previewSection: 80)
+            #expect(editor.topVisibleUTF16Offset == target)
+            #expect(editor.selectedRange == heading)
+            #expect(editor.text.isExactlyEqual(to: tab.document.text))
+        }
+    }
+}

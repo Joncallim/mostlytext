@@ -54,12 +54,21 @@ extension EditorLineTransforms {
             replacements.append(replacement)
 
             let newBlockStart = replacement.range.location + blockOffsetInNewContent
+            // Internal separators move with the block. Its final separator stays with
+            // the document position and can have a different width, including zero.
+            let oldEnd = group.endLine < lineIndex.lineCount ? lineIndex.lineStartOffsets[group.endLine] : nil
+            let newSeparatorLine = moveUp ? group.startLine - 1 : group.endLine + 1
+            let finalDelta = terminatorWidth(after: newSeparatorLine, lineIndex: lineIndex, text: text)
+                - terminatorWidth(after: group.endLine, lineIndex: lineIndex, text: text)
             for index in group.memberIndices {
-                let original = selection.ranges[index]
+                guard let original = movingSelection(selection.ranges[index], in: text,
+                                                     finalBreakChanges: finalDelta != 0) else { return nil }
                 let offset = original.location - blockStart
+                let start = newBlockStart + offset
+                let includesBreak = original.length > 0 && NSMaxRange(original) == oldEnd
                 resultsByOriginalIndex[index] = NSRange(
-                    location: newBlockStart + offset + delta,
-                    length: original.length
+                    location: start + delta,
+                    length: original.length + (includesBreak ? finalDelta : 0)
                 )
             }
 
@@ -71,9 +80,7 @@ extension EditorLineTransforms {
         // between them), which the next parse reads as ONE `\r\n`: a line would
         // vanish and the terminators would be silently rewritten. Such a move has
         // no faithful representation, so it declines instead (invariant 5).
-        guard !createsCRLFPair(replacements, in: text), !fusesInsideReplacement(replacements, in: text) else {
-            return nil
-        }
+        guard !mergesLineBreaks(replacements, in: text) else { return nil }
 
         return makeTransaction(
             replacements: replacements,
@@ -86,20 +93,66 @@ extension EditorLineTransforms {
         )
     }
 
-    /// A swap keeps every terminator but can put a `\r` next to a `\n` INSIDE the replacement text
-    /// (`blockJoined + adjacentTerminator + adjacentContent`), which `createsCRLFPair` — it only looks at
-    /// seams at replacement edges — cannot see. A swap must never create more CRLF pairs than it replaced.
-    static func fusesInsideReplacement(_ replacements: [TextReplacement], in text: NSString) -> Bool {
-        func pairs(_ string: String) -> Int {
-            let units = Array(string.utf16)
-            return units.count < 2 ? 0 : (1 ..< units.count).count { units[$0 - 1] == 0x0D && units[$0] == 0x0A }
+    private static func dividesCRLF(_ position: Int, in text: NSString) -> Bool {
+        position > 0 && position < text.length && text.character(at: position - 1) == 13
+            && text.character(at: position) == 10
+    }
+
+    static func containsWholeBreaks(_ range: NSRange, in text: NSString) -> Bool {
+        !dividesCRLF(range.location, in: text) && !dividesCRLF(NSMaxRange(range), in: text)
+    }
+
+    /// Preserve a partial selection of an unchanged CRLF as a selection of
+    /// the whole break. There is no half-break column at a narrower destination.
+    private static func movingSelection(_ range: NSRange, in text: NSString, finalBreakChanges: Bool) -> NSRange? {
+        if containsWholeBreaks(range, in: text) {
+            return range
         }
-        return replacements.contains { pairs($0.replacementText) > pairs(text.substring(with: $0.range)) }
+        guard !finalBreakChanges else { return nil }
+        let start = dividesCRLF(range.location, in: text) ? range.location - 1 : range.location
+        guard range.length > 0 else { return NSRange(location: start, length: 0) }
+        let end = NSMaxRange(range)
+        return NSRange(location: start, length: end - start + (dividesCRLF(end, in: text) ? 1 : 0))
+    }
+
+    /// The trailing separator can be selected even when a line command
+    /// replaces only the content. Its width is unchanged by the edit.
+    static func selectedSuffix(of selection: NSRange, beyond content: NSRange) -> Int {
+        max(0, NSMaxRange(selection) - NSMaxRange(content))
+    }
+
+    private static func terminatorWidth(after line: Int, lineIndex: EditorLineIndex, text: NSString) -> Int {
+        guard line < lineIndex.lineCount else { return 0 }
+        return lineIndex.lineStartOffsets[line] - NSMaxRange(lineIndex.utf16Range(ofLine: line, in: text))
+    }
+
+    /// Commands that preserve each logical break can accidentally join a lone CR to an
+    /// unrelated LF either inside a rebuilt block or at its edges. An existing CRLF is safe.
+    static func mergesLineBreaks(_ replacements: [TextReplacement], in text: NSString) -> Bool {
+        if createsCRLFPair(replacements, in: text) {
+            return true
+        }
+
+        func pairs(_ string: String) -> Int {
+            var count = 0
+            var afterCR = false
+            for byte in string.utf8 {
+                if afterCR, byte == 0x0A {
+                    count += 1
+                }
+                afterCR = byte == 0x0D
+            }
+            return count
+        }
+        return replacements.contains {
+            let newCount = pairs($0.replacementText)
+            return newCount > 0 && newCount > pairs(text.substring(with: $0.range))
+        }
     }
 
     /// Whether applying `replacements` (ascending, non-overlapping) would place a
     /// `\r` immediately before a `\n` where the original text had no such pair at
-    /// that seam. Only seams at replacement edges can change, so only those are
+    /// that seam. Only seams at replacement edges are
     /// examined, with a neighbouring replacement's text standing in for the original
     /// character when two replacements touch. A deletion (empty replacement) joins
     /// the characters on either side of it directly.

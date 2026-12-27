@@ -336,3 +336,19 @@ struct EditorLineTransformsTests {
         #expect(applied?.text == "AAA BBB CCC DDD")
     }
 }
+
+extension EditorLineTransformsTests {
+    @Test func adjacentRunsKeepEveryMemberInSourceOrder() {
+        let text = String(repeating: "ab\r\n", count: 1026) as NSString
+        let ranges = (0 ..< 1026).filter { $0 != 512 }.flatMap { line in
+            [NSRange(location: line * 4, length: 1), NSRange(location: line * 4 + 1, length: 1)]
+        }
+        let selection = EditorSelectionSet(ranges: ranges, primaryIndex: 1024)
+        let groups = EditorLineTransforms.mergedLineBlockGroups(
+            for: selection, lineIndex: EditorLineIndex(text: text)
+        )
+        #expect(groups.map(\.startLine) == [1, 514])
+        #expect(groups.map(\.endLine) == [512, 1026])
+        #expect(groups.map(\.memberIndices) == [Array(0 ..< 1024), Array(1024 ..< ranges.count)])
+    }
+}

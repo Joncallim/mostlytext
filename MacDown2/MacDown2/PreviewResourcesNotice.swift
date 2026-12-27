@@ -7,29 +7,54 @@ struct PreviewResourcesNotice: View {
     let model: WorkspaceModel
     let document: FileCore.FileDocument
 
+    @State private var showingDetails = false
+
     @Environment(\.previewResourceWindowState) private var owner
     @Environment(\.windowCoordinator) private var coordinator
 
     var body: some View {
         if owner?.hasGrant(for: document) != true {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    message
-                        .fixedSize(horizontal: true, vertical: false)
-                    Spacer(minLength: 0)
-                    grantButton
-                        .fixedSize(horizontal: true, vertical: false)
+            ViewThatFits(in: .vertical) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        message.fixedSize(horizontal: true, vertical: false)
+                        Spacer(minLength: 0)
+                        grantButton.fixedSize(horizontal: true, vertical: false)
+                    }
+                    details
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    message
-                    grantButton
-                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(8)
+                disclosure
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(8)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("previewResourcesNotice")
         }
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            message
+            grantButton
+        }
+    }
+
+    private var disclosure: some View {
+        Button { showingDetails.toggle() } label: {
+            Image(systemName: "folder.badge.questionmark")
+                .frame(width: 24, height: 18)
+        }
+        .help(explanation)
+        .accessibilityLabel(explanation)
+        .accessibilityIdentifier("previewResourcesDetails")
+        .popover(isPresented: $showingDetails) {
+            details
+                .frame(width: 268, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(12)
+        }
+        .padding(4)
     }
 
     private var message: some View {
@@ -43,6 +68,7 @@ struct PreviewResourcesNotice: View {
     private var grantButton: some View {
         if document.fileURL != nil {
             Button {
+                showingDetails = false
                 coordinator?.allowPreviewResources(in: model)
             } label: {
                 Text("Allow preview resources…")
@@ -54,8 +80,7 @@ struct PreviewResourcesNotice: View {
         }
     }
 
-    @ViewBuilder
-    private var explanation: some View {
+    private var explanation: Text {
         if document.fileURL == nil {
             Text("Save this document to allow local preview resources.")
         } else if owner?.selectionFailed == true {

@@ -32,21 +32,24 @@ public enum WorkspaceSessionAdmission: Sendable, Equatable {
               case let .valid(root) = JSONParser.parse(text), case let .object(members) = root.value else {
             return .unreadable
         }
-        let fields = Dictionary(uniqueKeysWithValues: members.map { ($0.key, $0.value) })
-        guard case let .number(version) = fields["version"]?.value else { return .unreadable }
+        // The scanner permits distinct Unicode spellings. Never index
+        // untrusted member names using Swift's canonical string equality.
+        guard case let .number(version) = members.first(where: { $0.key == "version" })?.value.value
+        else { return .unreadable }
         if version != "1" {
             return version.utf8.allSatisfy { (48 ... 57).contains($0) } && version != "0" ? .unsupported : .unreadable
         }
-        guard Set(fields.keys).isSubset(of: Set(WorkspaceSession.CodingKeys.allCases.map(\.rawValue))) else {
+        let known = Set(WorkspaceSession.CodingKeys.allCases.map { Array($0.rawValue.utf8) })
+        guard members.allSatisfy({ known.contains(Array($0.key.utf8)) }) else {
             return .unsupported
         }
-        guard case let .array(tabs) = fields["tabs"]?.value,
+        guard case let .array(tabs) = members.first(where: { $0.key == "tabs" })?.value.value,
               let session = try? JSONDecoder().decode(WorkspaceSession.self, from: bytes) else { return .unreadable }
-        let allowed = Set(TabRecord.CodingKeys.allCases.map(\.rawValue))
+        let allowed = Set(TabRecord.CodingKeys.allCases.map { Array($0.rawValue.utf8) })
         let complete = session.tabs.count == tabs.count && Set(session.tabs.map(\.id)).count == session.tabs.count &&
             tabs.allSatisfy { node in
                 guard case let .object(values) = node.value else { return false }
-                return Set(values.map(\.key)).isSubset(of: allowed)
+                return values.allSatisfy { allowed.contains(Array($0.key.utf8)) }
             } && retainedNestedFields(tabs, decoded: session.tabs)
         return complete ? .readable(session) : .partiallyReadable(session)
     }
@@ -71,9 +74,9 @@ public enum WorkspaceSessionAdmission: Sendable, Equatable {
     private static func retainsKeys(_ original: JSONNode, encoded: JSONNode, allowAbsentNull: Bool = false) -> Bool {
         switch (original.value, encoded.value) {
         case let (.object(before), .object(after)):
-            let fields = Dictionary(uniqueKeysWithValues: after.map { ($0.key, $0.value) })
+            let fields = Dictionary(uniqueKeysWithValues: after.map { (Array($0.key.utf8), $0.value) })
             return before.allSatisfy { field in
-                guard let value = fields[field.key] else {
+                guard let value = fields[Array(field.key.utf8)] else {
                     if allowAbsentNull, case .null = field.value.value {
                         return true
                     }

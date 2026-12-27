@@ -34,8 +34,17 @@ public extension EditorView {
             system.isDetachedFromEditorView = true
         }
         if system.scrollView === scrollView {
+            let offset = scrollView.contentView.bounds.origin.y
+            let request = system.pendingReadingPosition
+            let restoreColumn = system.readingRequest?.column != nil
+            guard system.scrollView === scrollView else { return }
             system.cancelPendingExternalViewport()
             system.scrollView = nil
+            if let request {
+                system.resumeReadingPosition(request, restoreColumn: restoreColumn)
+            } else if offset.isFinite {
+                system.pendingScrollOffset = max(0, offset)
+            }
         }
     }
 }
