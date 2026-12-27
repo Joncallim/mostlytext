@@ -58,10 +58,11 @@ at y = 0 must use the app setting. Check the optional geometry separately
 with the saved offset in the same coordinate system.
 
 In the padded session a width change is too late to fix a vertical
-clamp. Keep room for the two existing vertical insets if AppKit
-attempts to shrink the view during measurement. This lower bound
-applies only during a saved column request and must never grow the
-frame. Preserve cancellation by newer user actions. Determine
+clamp. If a nested resize leaves less room than the existing insets
+alone, retain the measured height for the current width and edit during
+the saved column request. Keeping only the inset space would discard
+the height of the lines between them. Never grow the frame in that
+callback. Preserve cancellation by newer user actions. Determine
 eligibility for horizontal correction in the coordinates of the
 unwrapped text container, including its current vertical origin.
 Reuse the existing limit on end-of-document lookup. Do not reinterpret

@@ -151,13 +151,17 @@ public extension EditorTextSystem {
         (textView.delegate as? EditorView.Coordinator)?.reportSettledReadingPosition(in: self)
     }
 
-    /// AppKit may shrink the frame to the clip height inside the
-    /// measurement setter. Keep room for the existing symmetric insets
-    /// until the saved row has been applied. Never grow the frame here.
-    internal var savedColumnPadding: CGFloat {
-        guard readingRequest?.column != nil, textView.isHorizontallyResizable,
-              !isDetachedFromEditorView else { return 0 }
-        return 2 * textView.textContainerInset.height
+    /// The clip can report its own height inside the measurement setter.
+    /// If even the two insets no longer fit, that would discard the text
+    /// height and clamp a valid offset. Protect only the current measurement
+    /// for this request. The view caps the floor at its existing height.
+    internal func savedColumnFloor(for proposed: NSSize) -> CGFloat {
+        guard readingRequest?.column != nil, !isDetachedFromEditorView,
+              textView.isHorizontallyResizable,
+              proposed.height < 2 * textView.textContainerInset.height,
+              let signature = lastFrameSyncSignature, signature.editRevision == editRevision,
+              signature.width == proposed.width else { return 0 }
+        return measuredContentHeight
     }
 
     /// The fixed origin belongs to the unwrapped container. Its first

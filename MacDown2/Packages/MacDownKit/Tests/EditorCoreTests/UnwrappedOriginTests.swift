@@ -47,17 +47,17 @@ struct UnwrappedOriginTests {
         }
     }
 
-    @Test(arguments: [NSScroller.Style.legacy, .overlay], [false, true])
-    func lastColumnAfterWideUnicodeTextIsReachable(style: NSScroller.Style, overscroll: Bool) async throws {
+    @Test(arguments: [NSScroller.Style.legacy, .overlay], [0.0, 300.0, 320.0])
+    func lastColumnAfterWideUnicodeTextIsReachable(style: NSScroller.Style, offset: CGFloat) async throws {
         let source = "abc\r\n" + String(repeating: "abcdefghij", count: 14) + "漢字 👩🏽‍💻"
         let selection = NSRange(location: source.utf16.count, length: 0)
         let store = EditorTextSystemStore()
         var config = EditorConfiguration.default
         config.wrapsLines = false
-        config.scrollsPastEnd = overscroll
-        // With the optional extra space the same amount of padding
-        // appears above the text. Restore the row, including that offset.
-        let offset: CGFloat = overscroll ? 300 : 0
+        // The app starts at zero. With extra padding the text starts
+        // one viewport later. Also start partway through the first line.
+        let padding: CGFloat = offset > 0 ? 300 : 0
+        config.scrollsPastEnd = padding > 0
         let system = store.system(for: "last", initialText: source, configuration: config)
         system.selectedRange = selection
         system.restoreReadingPosition(EditorViewportSnapshot(selectedRange: selection, scrollOffset: offset))
@@ -70,7 +70,7 @@ struct UnwrappedOriginTests {
         scroll.scrollerStyle = style
         try #require(scroll.frame.height == 300)
         system.apply(config)
-        try #require(system.textView.textContainerInset.height == config.textInsets.height + offset)
+        try #require(system.textView.textContainerInset.height == config.textInsets.height + padding)
         let deadline = ContinuousClock.now + .seconds(4)
         while system.isRestoringReadingPosition, ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(20))

@@ -41,7 +41,7 @@ public final class EditorTextView: NSTextView {
         // The last-row lookup can itself resize the view. This floor needs
         // no layout and protects those nested calls as well as the outer one.
         if size.width == current.width, size.height < current.height, let system = owningSystem {
-            let floor = max(system.redrawScrollerFloor, system.savedColumnPadding)
+            let floor = max(system.redrawScrollerFloor, system.savedColumnFloor(for: size))
             if floor > 0 {
                 size.height = max(size.height, min(current.height, floor))
             }
