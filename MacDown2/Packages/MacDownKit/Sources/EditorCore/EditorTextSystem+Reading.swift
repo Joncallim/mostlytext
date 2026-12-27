@@ -151,6 +151,28 @@ public extension EditorTextSystem {
         (textView.delegate as? EditorView.Coordinator)?.reportSettledReadingPosition(in: self)
     }
 
+    /// AppKit may shrink the frame to the clip height inside the
+    /// measurement setter. Keep room for the existing symmetric insets
+    /// until the saved row has been applied. Never grow the frame here.
+    internal var savedColumnPadding: CGFloat {
+        guard readingRequest?.column != nil, textView.isHorizontallyResizable,
+              !isDetachedFromEditorView else { return 0 }
+        return 2 * textView.textContainerInset.height
+    }
+
+    /// The fixed origin belongs to the unwrapped container. Its first
+    /// line can start below a full pane of padding. A clip starting in
+    /// that padding can still intersect the first paragraph.
+    private func paragraphsForColumn(in clip: NSClipView, bounds: NSRect) -> NSRange? {
+        guard !bounds.isEmpty else { return nil }
+        let rect = textView.convert(bounds, from: clip)
+        let origin = textView.textContainerOrigin
+        guard rect.maxY > origin.y else { return nil }
+        let top = CGPoint(x: 0, y: max(0, rect.minY - origin.y))
+        let bottom = CGPoint(x: 0, y: rect.maxY - origin.y)
+        return visibleParagraphs(from: top, to: bottom)
+    }
+
     /// A saved selection may be on a different page from the reader.
     /// Only a visible insertion row can justify moving sideways. The
     /// line numbers cover part of the clip, even when the clip starts at zero.
@@ -170,7 +192,7 @@ public extension EditorTextSystem {
                 textView.isHorizontallyResizable && !textView.hasMarkedText() && selectedRange == selection &&
                 editRevision == revision && readingRequest == request
         }
-        guard ownsRequest(), let visible = visibleUTF16Range,
+        guard ownsRequest(), let visible = paragraphsForColumn(in: clip, bounds: bounds),
               visible.location <= selection.location, selection.location <= NSMaxRange(visible),
               ownsRequest(), let caret = insertionRect(selection, in: scroll),
               var target = area.target(for: caret), ownsRequest(bounds) else { return }

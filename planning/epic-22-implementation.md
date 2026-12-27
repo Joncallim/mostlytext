@@ -49,6 +49,26 @@ only for an unchanged height, clip size and insets. Abort on real
 movement, lost ownership, or a different visible row. In particular
 a wheel event takes priority even if it did not move the view.
 
+### Optional extra space and a nonzero saved row
+
+The document editor explicitly sets `scrollsPastEnd` to false. The
+standalone editor supports a second setting that adds the pane height
+to the text inset above and below the text. A test that expects line two
+at y = 0 must use the app setting. Check the optional geometry separately
+with the saved offset in the same coordinate system.
+
+In the padded session a width change is too late to fix a vertical
+clamp. Keep room for the two existing vertical insets if AppKit
+attempts to shrink the view during measurement. This lower bound
+applies only during a saved column request and must never grow the
+frame. Preserve cancellation by newer user actions. Determine
+eligibility for horizontal correction in the coordinates of the
+unwrapped text container, including its current vertical origin.
+Reuse the existing limit on end-of-document lookup. Do not reinterpret
+the public visible range, the reader’s top anchor, a replacement from
+disk or the highlighter’s paint range. Never scroll vertically to a
+different row for a saved column.
+
 No session schema, document input, highlighting budget or release gate
 changes. Revert both editor changes together if the controlled
 scroll, end-of-line or relaunch checks fail. [Checks and remaining
