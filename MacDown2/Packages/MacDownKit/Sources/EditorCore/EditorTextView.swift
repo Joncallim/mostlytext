@@ -49,6 +49,16 @@ public final class EditorTextView: NSTextView {
 
     private var checkingLastRow = false
 
+    /// This plain-text editor uses a fixed leading margin even when a
+    /// distant line is wider than the window. AppKit's default origin
+    /// queries the used width of the whole unwrapped container, including
+    /// during repeated layout of the scrollbars and the insertion point.
+    override public var textContainerOrigin: NSPoint {
+        guard isHorizontallyResizable else { return super.textContainerOrigin }
+        let inset = textContainerInset
+        return NSPoint(x: inset.width, y: inset.height)
+    }
+
     var selectionBeforeMark: NSRange?
     var markedInsertion: MarkedInsertion?
     var inputUndoManager: UndoManager?

@@ -46,4 +46,40 @@ struct UnwrappedOriginTests {
             #expect(origin == NSPoint(x: inset.width, y: inset.height))
         }
     }
+
+    @Test(arguments: [NSScroller.Style.legacy, .overlay])
+    func lastColumnAfterWideUnicodeTextIsReachable(style: NSScroller.Style) async throws {
+        let source = "abc\r\n" + String(repeating: "abcdefghij", count: 14) + "漢字 👩🏽‍💻"
+        let selection = NSRange(location: source.utf16.count, length: 0)
+        let store = EditorTextSystemStore()
+        var config = EditorConfiguration.default
+        config.wrapsLines = false
+        let system = store.system(for: "last", initialText: source, configuration: config)
+        system.selectedRange = selection
+        system.restoreReadingPosition(EditorViewportSnapshot(selectedRange: selection, scrollOffset: 0))
+        try #require(system.isRestoringReadingPosition)
+        let mounted = EditorViewRealMountSupport.mount(
+            initialText: source, store: store, identity: "last", configuration: config
+        )
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let scroll = try #require(system.textView.enclosingScrollView)
+        scroll.scrollerStyle = style
+        let deadline = ContinuousClock.now + .seconds(4)
+        while system.isRestoringReadingPosition, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        mounted.hostingView.layoutSubtreeIfNeeded()
+        mounted.window.displayIfNeeded()
+        try #require(!system.isRestoringReadingPosition)
+        let clip = scroll.contentView
+        let actual = system.textView.firstRect(forCharacterRange: selection, actualRange: nil)
+        let visible = mounted.window.convertToScreen(clip.convert(clip.bounds, to: nil))
+        #expect(actual.height > 0)
+        #expect(visible.minX + clip.contentInsets.left <= actual.minX)
+        #expect(actual.minX < visible.maxX - clip.contentInsets.right)
+        #expect(visible.minY <= actual.midY && actual.midY < visible.maxY)
+        #expect(system.selectedRange == selection && !system.undoManager.canUndo)
+        #expect(system.text.utf8.elementsEqual(source.utf8))
+        #expect(mounted.document.text.utf8.elementsEqual(source.utf8))
+    }
 }
