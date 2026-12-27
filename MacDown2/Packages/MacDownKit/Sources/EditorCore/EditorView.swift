@@ -130,7 +130,7 @@ public struct EditorView: NSViewRepresentable {
         // text (marked-text updates post no `didChange`); pushing it would clear the marked range
         // mid-composition. The binding catches up when the composition commits.
         // One comparison serves both branches: each is a full-document compare on a large file (#18).
-        let hasMarkedText = system.textView.hasMarkedText()
+        let hasMarkedText = system.textView.hasMarkedText() || system.isHandlingMarkedBackspace
         let viewMatchesModel = !hasMarkedText && system.text.isExactlyEqual(to: text)
         if !context.coordinator.isApplyingModelText, !hasMarkedText, !viewMatchesModel {
             context.coordinator.isApplyingModelText = true
@@ -212,6 +212,7 @@ public struct EditorView: NSViewRepresentable {
 
             guard !isApplyingModelText,
                   let system,
+                  !system.isHandlingMarkedBackspace,
                   !system.isPerformingProgrammaticTextUpdate,
                   !system.isApplyingMultiRangeTransaction
             else { return }
@@ -266,7 +267,7 @@ public struct EditorView: NSViewRepresentable {
             // IME safety: marked text passes through untouched. A marked
             // range whose location is NSNotFound is never a real range.
             let marked = textView.markedRange()
-            if textView.hasMarkedText() ||
+            if system.isHandlingMarkedBackspace || textView.hasMarkedText() ||
                 (marked.location != NSNotFound && NSIntersectionRange(marked, affectedRange).length > 0)
             // swiftlint:disable:next opening_brace
             {
@@ -294,7 +295,7 @@ public struct EditorView: NSViewRepresentable {
         /// E10 command hook. Returns `true` when the command was handled,
         /// `false` when AppKit should continue with the responder chain.
         public func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-            guard let system else { return false }
+            guard let system, !system.isHandlingMarkedBackspace else { return false }
             // Escape collapses a multi-selection to its primary range
             // regardless of the Markdown-assist configuration below (§6.9)
             // — multi-cursor collapse is not a Markdown editing assist. Still

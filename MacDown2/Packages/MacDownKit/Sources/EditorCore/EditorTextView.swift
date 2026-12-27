@@ -63,6 +63,7 @@ public final class EditorTextView: NSTextView {
 
     var selectionBeforeMark: NSRange?
     var markedInsertion: MarkedInsertion?
+    var markedBackspace: MarkedBackspace?
     var inputUndoManager: UndoManager?
     var markedStorageGeneration: UInt64 = 0
     var markedLines: EditorPresentedLines.Mark?
@@ -194,19 +195,10 @@ public final class EditorTextView: NSTextView {
         drawSecondaryCarets(in: dirtyRect)
     }
 
-    /// Multi-selection typing (§6.9, §7.2): when more than one selection is
-    /// active, `owningSystem.applyMultiCursorInsert(_:)` replaces every one
-    /// of them with the typed text and returns `true`; `super` is not
-    /// called in that case, since calling it too would insert the text a
-    /// second time at whichever range AppKit itself considers primary.
-    /// `replacementRange.location != NSNotFound` means this call already
-    /// targets one specific, explicit range — including each of the N
-    /// individual sub-edits `EditorEditTransaction.apply(_:)` itself makes
-    /// through this same override while fanning out — so those always fall
-    /// through to `super` unchanged, exactly as before this override
-    /// existed. Synthetic bare carets live in the owning system's
-    /// `selectionSet` cache when AppKit cannot retain them in
-    /// `selectedRanges`; the same transaction inserts at those carets.
+    /// A single typing event fans out to all selections, including synthetic
+    /// carets that AppKit could not retain. Explicit ranges already target
+    /// one edit, including the individual writes of EditorEditTransaction.
+    /// Only the outer operation can initiate the transaction (§6.9, §7.2).
     override public func insertText(_ string: Any, replacementRange: NSRange) {
         if replacementRange.location == NSNotFound,
            let owningSystem, let text = string as? String,
@@ -222,7 +214,10 @@ public final class EditorTextView: NSTextView {
     /// range; synthetic bare carets delete one composed character in the
     /// requested direction. Both paths retain one transaction and undo step.
     override public func deleteBackward(_ sender: Any?) {
-        if let owningSystem, owningSystem.applyMultiCursorDelete(.backward) {
+        if let markedBackspace, !markedBackspace.isCurrent(in: self) {
+            return
+        }
+        if markedBackspace == nil, owningSystem?.applyMultiCursorDelete(.backward) == true {
             return
         }
         super.deleteBackward(sender)

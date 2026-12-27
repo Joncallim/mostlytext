@@ -1,19 +1,32 @@
 import AppKit
 
-/// IME / dead-key composition. AppKit reports none of the marked-text edits through `didChange`, so the editor's
-/// derived state (line index, multi-cursor cache, the SwiftUI binding) has to be repaired when a composition ends,
-/// and Undo/Redo must not run against text that holds a marked range its undo records know nothing about.
+/// Marked input can bypass ordinary change notifications. When composition ends,
+/// reconcile the line index, selections and binding before the next edit or Undo.
 public extension EditorTextView {
     override func keyDown(with event: NSEvent) {
         owningSystem?.cancelPendingExternalViewport()
-        if markedInsertion != nil, hasMarkedText(), event.keyCode == 51,
-           event.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift, .function]) {
-            // Backspace can commit a dead key and delete it in the
-            // same event. Let the input method finish both callbacks
-            // before deciding whether the tab has an edit to undo.
-            withMarkedInsertion { super.keyDown(with: event) }
-        } else {
+        guard event.keyCode == 51, hasMarkedText(),
+              event.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift, .function]),
+              markedBackspace == nil, let system = owningSystem else {
             super.keyDown(with: event)
+            return
+        }
+        // AppKit can commit the accent, then delete it with no mark.
+        // Both callbacks belong to this one decision about the document.
+        let input = MarkedBackspace(system: system, storage: textStorage, delegate: delegate,
+                                    generation: markedStorageGeneration)
+        markedBackspace = input
+        withMarkedInsertion { super.keyDown(with: event) }
+        markedBackspace = nil
+        guard input.stillOwns(self), !hasMarkedText() else { return }
+        if markedStorageGeneration == input.generation {
+            system.compositionDidEnd()
+        } else if let coordinator = delegate as? EditorView.Coordinator,
+                  coordinator.system === system, let model = coordinator.textBinding?.wrappedValue,
+                  model.isExactlyEqual(to: system.text) {
+            // A callback replaced both sides. Record only their agreement so
+            // the next key need not wait for SwiftUI to render the replacement.
+            coordinator.noteSynced(model)
         }
     }
 
@@ -36,7 +49,7 @@ public extension EditorTextView {
         withMarkedInsertion(replacing: replacementRange, settingMark: true) {
             super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
         }
-        if wasComposing, !hasMarkedText() {
+        if wasComposing, !hasMarkedText(), markedBackspace == nil {
             owningSystem?.compositionDidEnd()
         }
     }
@@ -44,7 +57,7 @@ public extension EditorTextView {
     override func unmarkText() {
         let wasComposing = hasMarkedText()
         withMarkedInsertion { super.unmarkText() }
-        if wasComposing {
+        if wasComposing, markedBackspace == nil {
             owningSystem?.compositionDidEnd()
         }
     }
@@ -61,7 +74,30 @@ public extension EditorTextView {
     }
 }
 
+extension EditorTextSystem {
+    var isHandlingMarkedBackspace: Bool {
+        (textView as? EditorTextView)?.markedBackspace != nil
+    }
+}
+
 extension EditorTextView {
+    /// A callback may replace the storage or reattach the editor before
+    /// AppKit sends the delete. Never carry that delete to the new content.
+    struct MarkedBackspace {
+        let system: EditorTextSystem
+        let storage: NSTextStorage?
+        let delegate: (any NSTextViewDelegate)?
+        let generation: UInt64
+
+        @MainActor func stillOwns(_ view: EditorTextView) -> Bool {
+            view.owningSystem === system && view.textStorage === storage && view.delegate === delegate
+        }
+
+        @MainActor func isCurrent(in view: EditorTextView) -> Bool {
+            stillOwns(view) && view.markedStorageGeneration == generation
+        }
+    }
+
     /// The first marked insertion already registers typing and erases Redo.
     /// Collect AppKit's own operations privately until the insertion commits.
     /// Selection replacement retains its ordinary AppKit deletion semantics.
