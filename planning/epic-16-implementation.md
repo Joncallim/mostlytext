@@ -13,6 +13,41 @@ encoding and search resources, with explicit unreviewed language deltas.
 Final E16 follows private candidate 1/native verification; no final freeze is
 claimed by interim source checks.
 
+### Counts in Settings, Snippets, Preview and Commands
+
+The first compiled check on [#3](https://github.com/Joncallim/mostlytext/issues/3#issuecomment-8118491283)
+found incorrect singular or plural wording in four messages. The lookup
+keys and their consumers are identical on main at `648e2e60` and the
+editor integration at `a0ac8551`.
+
+Use the existing app catalog to select the form for the actual count.
+Keep the same integer argument, lookup keys and locale selection. Give
+English and French explicit forms for the indentation width and skipped
+snippets. In Preview, the English verb must agree with the number of
+omitted placements. In Commands, the French title needs both the plural
+noun and the agreeing participle. Keep the working Japanese and Polish
+wording and the existing review status of draft translations.
+
+Verify the compiled messages with one and multiple items, including a
+single placement over the Preview limit. Recheck the four languages and
+the catalog inventory. These changes do not affect the accepted limits,
+document text, installed scripts or user settings. Layout, fluent review
+and the final freeze remain separate checks.
+
+The export warning for a formula or diagram inside a link has the same
+problem. Both export paths use one key in the ExportService package. Use
+that catalog's English and French forms for one or more fragments. The
+message must explain that the export preserves the source text. Keep
+the fallback behavior unchanged. Check the compiled package in the app
+and its copies in Quick Look.
+
+Two French overflow messages have a similar singular error. The folder
+replacement preview lists five regions and the export failure lists five
+diagnostics. With six, both show “1 autres”. Keep each limit and the five
+visible entries. Use a French singular form for the remaining item in
+both catalogs. Exercise the five, six and seven item boundaries, including
+unresolved resources and unavailable derived content in export errors.
+
 ### Command setup failure in the current language
 
 The Commands sheet formats a failed launch through
@@ -187,27 +222,24 @@ Verified structurally correct with `xcrun xcstringstool compile <file> --output-
 is the validation step to rerun after hand-editing any plural entry, since Xcode's own String
 Catalog editor is not scriptable.
 
-## Priority locales: current status
+## Priority locales and review status
 
 Per the epic's acceptance criteria ("at least one shipped non-English locale... without
 release-blocking clipping/truncation/untranslated critical UI" and "pluralised strings correct in
 at least three materially different plural-rule languages"), three locales have been seeded with
-real (maintainer/AI-authored, not yet professionally reviewed) translations across all ten
-catalogs, chosen specifically to cover three materially different CLDR plural-rule families:
+draft translations across the 16 owned catalogs. They cover three different
+plural-rule families:
 
 - **French (`fr`)** — CLDR "one" applies to 0 and 1 (differs from English's "one" = 1 only).
 - **Polish (`pl`)** — four plural categories (`one`/`few`/`many`/`other`).
 - **Japanese (`ja`)** — a single category (`other`); no grammatical plural distinction.
 
-The one pluralized string in the app (`PreviewContributionAdmission`'s preview-budget diagnostic)
-has explicit, verified-compiling plural variations for all three.
-
-**Translation quality disposition:** these are functional, complete-coverage translations
-authored without native-speaker/professional QA. They satisfy the epic's letter (a real,
-non-English locale is fully exercisable; plural rules are exercised in three families) but not a
-production-quality bar. **Native-speaker review of fr/pl/ja is a pre-1.0 release prerequisite**,
-tracked the same way as E15's carried-forward icon/VoiceOver prerequisites — it does not block
-engineering work, but it must be cleared before a production 1.0 ships.
+The [inventory](downstream/mostlytext-localization-inventory.json) records
+each message's forms and review state. The Preview warning uses an explicit
+form even in English because the verb after the noun also changes. A
+catalog can compile while an actual message still has the wrong wording.
+Check the compiled resources and the installed screens. Fluent review of
+the three shipped translations remains a prerequisite for public 1.0.
 
 The remaining priority locales (`zh-Hans`, `zh-Hant`, `de`, `es`, `ko-KR`) are architecturally
 ready (same catalog infrastructure) but have no seeded translations yet — this is honestly scoped

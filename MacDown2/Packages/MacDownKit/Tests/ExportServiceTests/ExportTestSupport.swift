@@ -1,10 +1,22 @@
-import ExportService
+@testable import ExportService
 import Foundation
 import Testing
 import Themes
 
 /// Shared test helpers for the ExportService test suite.
 enum ExportTestSupport {
+    /// Match the whole warning in the export bundle's language. A partial
+    /// English sentence can disappear even when the warning is present.
+    static func sourceFallbackWarning(count: Int) -> ExportDiagnostic {
+        ExportDiagnostic(
+            severity: .warning,
+            message: String(localized: """
+            \(count) math or diagram fragment(s) sit inside a link, reference definition or HTML construct \
+            and cannot be placed there; they are exported as their source text
+            """, bundle: .module)
+        )
+    }
+
     static func lightTheme() -> Theme {
         BundledThemes.light
     }

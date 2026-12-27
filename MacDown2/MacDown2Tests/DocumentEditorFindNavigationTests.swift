@@ -51,7 +51,7 @@ struct DocumentEditorFindNavigationTests {
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel(),
+            appSettings: AppSettingsModel(store: TestAppSettingsStore()),
             workspaceStateStore: TestWorkspaceStateStore()
         )
     }

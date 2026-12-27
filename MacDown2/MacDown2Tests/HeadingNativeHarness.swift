@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import AppSettings
 import CryptoKit
 import EditorCore
 import Foundation
@@ -41,9 +42,14 @@ enum HeadingNativeHarness {
         return "[TOC]\n\n# First\n\n" + paragraphs + "\n\n## \(lastHeading)\n"
     }
 
-    static func mount(source: String, layout: PreviewLayoutMode, sidebarVisible: Bool? = nil) async throws -> Mounted {
+    static func mount(
+        source: String, layout: PreviewLayoutMode, sidebarVisible: Bool? = nil, wrapsLines: Bool = true
+    ) async throws -> Mounted {
+        let settings = TestAppSettingsStore()
+        settings.editor.wrapsLines = wrapsLines
         let fixture = try TextFilterCoordinatorTests.makeController(
-            text: source, workspaceStateStore: sidebarVisible.map { SidebarState(sidebarVisible: $0) }
+            text: source, workspaceStateStore: sidebarVisible.map { SidebarState(sidebarVisible: $0) },
+            appSettings: AppSettingsModel(store: settings)
         )
         var transferred = false
         defer {
@@ -101,16 +107,21 @@ enum HeadingNativeHarness {
     }
 
     static func wait(
-        in mounted: Mounted, stage: String, condition: @MainActor () async -> Bool
+        in mounted: Mounted, stage: String,
+        until deadline: ContinuousClock.Instant = .now.advanced(by: .seconds(5)),
+        condition: @MainActor () async -> Bool
     ) async throws {
-        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        lastLinkClientDiagnostic = "No native link lookup in this stage"
         while ContinuousClock.now < deadline {
             mounted.content.layoutSubtreeIfNeeded()
             mounted.window.displayIfNeeded()
-            if await condition() {
+            if ContinuousClock.now < deadline, await condition(), ContinuousClock.now < deadline {
                 try #require(NSApp.keyWindow === mounted.window)
                 try #require(mounted.fixture.coordinator.controllers.count == 1)
                 return
+            }
+            if ContinuousClock.now >= deadline {
+                break
             }
             try await Task.sleep(for: .milliseconds(10))
         }

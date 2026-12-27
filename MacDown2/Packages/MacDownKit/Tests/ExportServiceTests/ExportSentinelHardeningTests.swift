@@ -38,7 +38,7 @@ struct ExportSentinelHardeningTests {
         // The contribution is not placed (its sentinel could not be told from authored text): the cell keeps its
         // source and the user is told, instead of derived markup landing inside an attribute silently.
         #expect(prepared.bodyHTML.contains("<td>$x$</td>"))
-        #expect(prepared.diagnostics.contains { $0.message.contains("exported as their source text") })
+        #expect(prepared.diagnostics.contains(ExportTestSupport.sourceFallbackWarning(count: 1)))
     }
 
     @Test func theTableCellContributionItselfIsStillPlaced() async throws {

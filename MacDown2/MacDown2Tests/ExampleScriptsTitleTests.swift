@@ -22,6 +22,15 @@ struct ExampleScriptsTitleTests {
         }
     }
 
+    @Test func frenchInstallTitleAgreesWithTheNumberOfAddedScripts() throws {
+        let resources = try bundle("fr")
+        for (count, expected) in [(1, "1 exemple de script ajouté"), (2, "2 exemples de scripts ajoutés")] {
+            #expect(TextFilterCommands.installedExamplesTitle(
+                count: count, bundle: resources, locale: Locale(identifier: "fr")
+            ) == expected)
+        }
+    }
+
     @Test(arguments: ["en", "fr", "ja", "pl"])
     func actualLocaleResourcesNeverExposeGrammarMarkup(_ language: String) throws {
         let title = try TextFilterCommands.installedExamplesTitle(

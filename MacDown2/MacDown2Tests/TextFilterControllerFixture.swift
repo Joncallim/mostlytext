@@ -10,11 +10,21 @@ import Testing
 import Themes
 import Workspace
 
+@MainActor
+final class TestAppSettingsStore: AppSettingsStoring {
+    var general: GeneralSettings = .default
+    var editor: EditorSettings = .default
+    var markdown: MarkdownSettings = .default
+    var previewExport: PreviewExportSettings = .default
+    var formats: FormatSettings = .default
+}
+
 /// Direct adapter fixtures keep a real controller/editor while omitting the separate workspace producer.
 extension TextFilterCoordinatorTests {
     static func makeController(
         text: String = "one two", mountWorkspace: Bool = true,
-        workspaceStateStore: (any WorkspaceStateStoring)? = nil
+        workspaceStateStore: (any WorkspaceStateStoring)? = nil,
+        appSettings: AppSettingsModel = AppSettingsModel()
     ) throws -> Fixture {
         let preferences = FileTreePreferences.isolated()
         let coordinator = WindowCoordinator(
@@ -26,7 +36,7 @@ extension TextFilterCoordinatorTests {
             fileTreePreferences: preferences,
             recentFolderRoots: RecentFolderRoots(preferences: preferences),
             recentFileDocuments: RecentFileDocuments(preferences: preferences),
-            appSettings: AppSettingsModel(),
+            appSettings: appSettings,
             workspaceStateStore: workspaceStateStore ?? TestWorkspaceStateStore()
         )
         let model = coordinator.makeWindowModel()

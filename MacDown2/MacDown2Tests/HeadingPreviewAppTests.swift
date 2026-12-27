@@ -15,28 +15,33 @@ struct HeadingPreviewAppTests {
     }
 
     @Test func malformedMarkupIsolatesTheTOCAndRealLinksRecoverAfterCorrection() async throws {
-        let valid = "[TOC]\n\n# Target\n"
-        let mounted = try await HeadingNativeHarness.mount(source: valid, layout: .split(fraction: 0.5))
-        defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
-        try await HeadingNativeHarness.wait(in: mounted, stage: "initial real TOC link") {
-            await HeadingNativeHarness.hasLink(label: "Target")
+        for wrapping in [true, false] {
+            try await checkTOCRecovery(wrapping: wrapping)
         }
+    }
+
+    private func checkTOCRecovery(wrapping: Bool) async throws {
+        let valid = "[TOC]\n\n# Target\n"
+        let mounted = try await HeadingNativeHarness.mount(
+            source: valid, layout: .split(fraction: 0.5), wrapsLines: wrapping
+        )
+        defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
+        let initial = try await waitForTarget(in: mounted, text: valid, after: -1, expectsError: false,
+                                              stage: "initial real TOC link")
         let broken = "<div title='unterminated>\n\n" + valid
         mounted.fixture.controller.model.tabStore.updateActiveDocument { $0.updatingText(broken) }
-        try await HeadingNativeHarness.wait(in: mounted, stage: "unverifiable TOC isolated with a diagnostic") {
-            let present = await HeadingNativeHarness.hasLink(label: "Target")
-            return !present && hasDiagnostics(in: mounted.content)
-        }
+        let isolated = try await waitForTarget(in: mounted, text: broken, after: initial, expectsError: true,
+                                               stage: "unverifiable TOC isolated with a diagnostic")
         #expect(mounted.fixture.controller.model.activeDocument?.text.utf8.elementsEqual(broken.utf8) == true)
         mounted.fixture.controller.model.tabStore.updateActiveDocument { $0.updatingText(valid) }
-        try await HeadingNativeHarness.wait(in: mounted, stage: "corrected TOC recovery") {
-            let present = await HeadingNativeHarness.hasLink(label: "Target")
-            return present && !hasDiagnostics(in: mounted.content)
-        }
+        let corrected = try await waitForTarget(in: mounted, text: valid, after: isolated, expectsError: false,
+                                                stage: "corrected TOC recovery")
         let recovered = await HeadingNativeHarness.hasLink(label: "Target")
         try #require(recovered)
         let system = try #require(mounted.fixture.controller.editorStore
             .existingSystem(for: mounted.fixture.tabID.uuidString))
+        let scroll = try #require(system.textView.enclosingScrollView)
+        try #require(scroll.hasHorizontalScroller == !wrapping)
         mounted.window.makeKeyAndOrderFront(nil)
         mounted.window.makeKey()
         try #require(NSApp.keyWindow === mounted.window)
@@ -46,6 +51,7 @@ struct HeadingPreviewAppTests {
         try await HeadingNativeHarness.wait(in: mounted, stage: "recovered native link action") {
             system.selectionSet == EditorSelectionSet(single: expected)
         }
+        print("TOC recovery wraps=\(wrapping) revisions=\(initial),\(isolated),\(corrected) errors=1")
     }
 
     nonisolated static let headingCases: [HeadingCase] = [
@@ -123,11 +129,44 @@ struct HeadingPreviewAppTests {
         #expect(mounted.window.firstResponder === focus && mounted.window.firstResponder !== system.textView)
     }
 
-    private func hasDiagnostics(in content: NSView) -> Bool {
+    private func waitForTarget(
+        in mounted: HeadingNativeHarness.Mounted, text: String, after previous: Int, expectsError: Bool, stage: String
+    ) async throws -> Int {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        let id = mounted.fixture.tabID.uuidString
+        let controller = mounted.fixture.controller
+        var accepted: Int?
+        try await HeadingNativeHarness.wait(in: mounted, stage: stage, until: deadline) {
+            // Reading AX can enter AppKit synchronously on the same thread
+            // the parser needs to publish. Do not search the old presentation.
+            guard let parser = controller.parseStore.existingSession(for: id),
+                  let revision = parser.document?.revision, revision > previous,
+                  parser.publishedText?.utf8.elementsEqual(text.utf8) == true else { return false }
+            let labels = diagnosticLabels(in: mounted.content)
+            HeadingNativeHarness.lastLinkClientDiagnostic = "Published revision \(revision), badge labels \(labels)"
+            if expectsError {
+                let label = PreviewDiagnosticLabel.error(count: 1).message()
+                guard !labels.isEmpty, labels.allSatisfy({ $0 == label }),
+                      HeadingNativeHarness.linkCount(label: "Target", until: deadline) == 0 else { return false }
+            } else {
+                guard labels.isEmpty,
+                      HeadingNativeHarness.linkCount(label: "Target", until: deadline) == 1 else { return false }
+            }
+            accepted = revision
+            return true
+        }
+        return try #require(accepted)
+    }
+
+    private func diagnosticLabels(in content: NSView) -> [String?] {
         let selector = NSSelectorFromString("accessibilityIdentifier")
-        return HeadingNativeHarness.nodes(in: content).contains { object in
+        return HeadingNativeHarness.nodes(in: content).filter { object in
             object.responds(to: selector) &&
                 object.perform(selector)?.takeUnretainedValue() as? String == "previewDiagnosticsBadge"
+        }.map { badge in
+            let label = NSSelectorFromString("accessibilityLabel")
+            guard badge.responds(to: label) else { return nil }
+            return badge.perform(label)?.takeUnretainedValue() as? String
         }
     }
 }

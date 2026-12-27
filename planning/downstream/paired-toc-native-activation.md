@@ -367,3 +367,29 @@ in a module without a string catalog. Mark that accessibility-hidden decoration
 verbatim; heading labels were already literal authored text. Do not add a
 spurious translated bullet or suppress compiled-string coverage. Actual full
 app-test execution remains downstream of this failed gate, not established.
+
+
+## Counting a Preview error after an edit
+
+An invalid table of contents must withdraw its link and announce one
+Preview error. Correcting the text must remove the error and make the
+original action work again. The first [hosted failure on #5](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8120049078)
+still had the old 16 bytes when the wait expired. It did not test
+recovery. The log does not identify what held up publication.
+
+Keep the same five seconds for each transition, including the native
+inspection. Wait for the live parser to publish a newer revision with
+exactly the requested bytes before looking for its link. Leave the
+debounce, Preview and accessibility actions in production control.
+Require the mounted diagnostic badge to expose the localized singular
+error label. After correction, require a real link press and its editor
+selection as before. Run the same edits with wrapping on and off, using
+fresh settings independent of the preceding Find window.
+
+A failed lookup cannot prove a link is gone. Only a complete traversal
+of the focused window can establish zero matches. Missing focus, failed
+reads, duplicates, truncation and late returns all prevent acceptance.
+The same rule applies while marked text temporarily withdraws actions.
+Keep the native button control, main-thread execution and traversal
+bounds. The check does not establish VoiceOver speech or signed
+candidate behavior.

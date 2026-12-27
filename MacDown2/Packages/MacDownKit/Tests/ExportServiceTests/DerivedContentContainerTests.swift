@@ -159,13 +159,13 @@ struct DerivedContentContainerTests {
         #expect(!prepared.bodyHTML.contains("E12INLINE"))
         #expect(!prepared.bodyHTML.contains("E12BLOCK"))
         #expect(prepared.bodyHTML.contains("Price $5 - $10"))
-        #expect(prepared.diagnostics.contains { $0.message.contains("exported as their source text") })
+        #expect(prepared.diagnostics.contains(ExportTestSupport.sourceFallbackWarning(count: 2)))
     }
 
     @Test func aFullyPlacedExportReportsNoLeakWarning() async throws {
         let prepared = try await prepare("see $$x$$ here\n", replacing: "$$x$$", with: "<img alt=\"m\">")
 
-        #expect(!prepared.diagnostics.contains { $0.message.contains("exported as their source text") })
+        #expect(prepared.diagnostics.isEmpty)
     }
 
     @Test func aContributionOnASetextHeadingLineStaysInline() async throws {
@@ -251,7 +251,7 @@ struct DerivedContentContainerTests {
 
         #expect(prepared.bodyHTML.contains("<i>m</i>\u{200C}ها"))
         #expect(!prepared.bodyHTML.contains("E12"))
-        #expect(!prepared.diagnostics.contains { $0.message.contains("exported as their source text") })
+        #expect(prepared.diagnostics.isEmpty)
     }
 
     /// Review pass 8: authored text shaped like a sentinel, preceded by a Prepend scalar, was not seen by the

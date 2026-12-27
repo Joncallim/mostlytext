@@ -79,6 +79,9 @@ struct FolderSearchCountCopyTests {
     }
 
     @Test func compiledProgressAndPreviewCountsUseOwningCatalog() {
+        let french = Locale(identifier: "fr")
+        #expect(FolderSearchCountCopy.previewRemaining(matches: 1).message(locale: french) == "et 1 autre")
+        #expect(FolderSearchCountCopy.previewRemaining(matches: 2).message(locale: french) == "et 2 autres")
         let cases: [ProgressCase] = [
             .init(language: "fr", progress: "Remplacement de 1 sur 12…", remaining: "et 3 autres"),
             .init(language: "ja", progress: "1 / 12 件を置換中…", remaining: "ほか 3 件"),
