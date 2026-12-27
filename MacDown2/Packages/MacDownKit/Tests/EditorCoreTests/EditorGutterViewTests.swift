@@ -346,6 +346,9 @@ extension EditorGutterViewTests {
         let store = EditorTextSystemStore()
         var config = EditorConfiguration.default
         config.wrapsLines = owner == .wrapped
+        // Match DocumentEditorSplitView. A viewport of symmetric padding
+        // would move the second line below the visible area at y = 0.
+        config.scrollsPastEnd = false
         let background = owner == .background || owner == .quarter
         let waiting = background || owner == .wrapped
         let system = store.system(
@@ -374,6 +377,7 @@ extension EditorGutterViewTests {
         scroll.scrollerStyle = style
         mounted.window.setContentSize(NSSize(width: 400, height: 300))
         mounted.hostingView.layoutSubtreeIfNeeded()
+        system.apply(config)
         let clip = scroll.contentView
         try await settleReading(system, in: mounted)
         let caret = try #require(system.insertionRect(selection, in: scroll))

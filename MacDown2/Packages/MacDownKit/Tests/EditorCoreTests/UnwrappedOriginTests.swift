@@ -47,16 +47,20 @@ struct UnwrappedOriginTests {
         }
     }
 
-    @Test(arguments: [NSScroller.Style.legacy, .overlay])
-    func lastColumnAfterWideUnicodeTextIsReachable(style: NSScroller.Style) async throws {
+    @Test(arguments: [NSScroller.Style.legacy, .overlay], [false, true])
+    func lastColumnAfterWideUnicodeTextIsReachable(style: NSScroller.Style, overscroll: Bool) async throws {
         let source = "abc\r\n" + String(repeating: "abcdefghij", count: 14) + "漢字 👩🏽‍💻"
         let selection = NSRange(location: source.utf16.count, length: 0)
         let store = EditorTextSystemStore()
         var config = EditorConfiguration.default
         config.wrapsLines = false
+        config.scrollsPastEnd = overscroll
+        // With the optional extra space the same amount of padding
+        // appears above the text. Restore the row, including that offset.
+        let offset: CGFloat = overscroll ? 300 : 0
         let system = store.system(for: "last", initialText: source, configuration: config)
         system.selectedRange = selection
-        system.restoreReadingPosition(EditorViewportSnapshot(selectedRange: selection, scrollOffset: 0))
+        system.restoreReadingPosition(EditorViewportSnapshot(selectedRange: selection, scrollOffset: offset))
         try #require(system.isRestoringReadingPosition)
         let mounted = EditorViewRealMountSupport.mount(
             initialText: source, store: store, identity: "last", configuration: config
@@ -64,6 +68,9 @@ struct UnwrappedOriginTests {
         defer { EditorViewRealMountSupport.close(mounted) }
         let scroll = try #require(system.textView.enclosingScrollView)
         scroll.scrollerStyle = style
+        try #require(scroll.frame.height == 300)
+        system.apply(config)
+        try #require(system.textView.textContainerInset.height == config.textInsets.height + offset)
         let deadline = ContinuousClock.now + .seconds(4)
         while system.isRestoringReadingPosition, ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(20))
@@ -74,6 +81,7 @@ struct UnwrappedOriginTests {
         let clip = scroll.contentView
         let actual = system.textView.firstRect(forCharacterRange: selection, actualRange: nil)
         let visible = mounted.window.convertToScreen(clip.convert(clip.bounds, to: nil))
+        #expect(abs(clip.bounds.minY - offset) < 1)
         #expect(actual.height > 0)
         #expect(visible.minX + clip.contentInsets.left <= actual.minX)
         #expect(actual.minX < visible.maxX - clip.contentInsets.right)
