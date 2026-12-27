@@ -637,3 +637,58 @@ checks remain open. The 64-record local observation table covers the
 editor, input, save and external controls on this build, including
 intermediate and failed observations. Its SHA-256 is
 `1657f234bdf938f3ab4b3d0b568429fa2587bb78a1a9001db6b1431cb84af50d`.
+
+## Interrupted startup tests · 27 December 2026
+
+An earlier file request must leave later typing in the new document.
+The test for this behavior could delete the first document while the
+open was still waiting. That could leave a missing-file prompt over
+another test. The repair changes test setup and cleanup only.
+
+[The first complete run](https://github.com/Joncallim/mostlytext/actions/runs/52071651537/job/161007649952)
+on `2973749e` reached its 75-minute limit. The [original log and timeline](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8115841475)
+show two failures of the two-second setup wait before the test asked
+for a new tab. Between them, the app constructed an open-failure alert.
+The next test closed the newer window but failed its key-window check.
+The last visible case started the update consent test. The log lacks
+the alert's URL and a stack at timeout. Keep the cause of the initial
+delay and the exact sequence on that host open.
+
+On a separate macOS 26.6.2 virtual console, the following controls
+distinguished two test defects.
+
+1. With the same ownership test on `b9ddb7ae`, hold its synthetic
+   startup task until the existing wait expires. Observe the request
+   after the failing method exits. Intercept only the matching URL at
+   the point that would create an alert. For both new and already open
+   files, the temporary file was gone. Each request contained two copies
+   of its URL and reached the missing-file alert twice. The diagnostic
+   returned before showing the modal and waited for the request.
+2. On `20f0913d`, remove just the wait for the open from the new helper
+   in a temporary test build. Force an early throw in the fixture.
+   `aFailedSetupDrainsTheOpenBeforeRemovingItsFile` found no editor
+   instead of “original”. Its final safety wait still prevented a leak.
+
+The revised tests park their own prerequisite on the main actor before
+requesting the open. They release it and join the request on success and
+on error. The real five-second folder callback, key window, native tab,
+typing, source bytes, draft restoration and consent order checks remain.
+An independent source review checked the error path and the ordering of
+the keyboard and startup assertions.
+
+With neither diagnostic change present, the six affected methods passed
+in Debug (10.425 s) and Release (8.491 s). The wider serial selection
+passed 36 methods in each configuration (69.963 s and 57.850 s). It
+includes those six, both owning suites and the unwrapped editor at
+positions 4, 34, 54 and 60. All four tab and existing-file combinations
+ran in each selection. Xcode 26.6 used the committed package versions
+and application tree `e0e11d22a53ce88ed1f2d274af45ab7cfc2e6252`.
+These were foreground Swift Testing runs with a guest-only entry point.
+The normal app-target suite and installed signed build have separate gates.
+
+| Serial test selection | SHA-256 of combined output |
+|---|---|
+| Original setup, held past its deadline | `581befc94f5f9b599785db7e495bfcb15c713862d84f37148d875561a5296224` |
+| Early error, helper wait removed | `2416f543b7ffd3b436f5156806da5a623b2d07d93a19ae24fe37bbcfcb50bcc1` |
+| 36 methods in Debug | `df06baf124fe39b15cf8f0e7f3b19365983eb29ca8db9d582ee80c08e70ef28c` |
+| 36 methods in Release | `911ccdf61709a27a911bdedb506127d7c037dfaff507bc677dd40c087327c859` |
