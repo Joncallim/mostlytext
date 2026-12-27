@@ -103,10 +103,15 @@ extension SessionViewStateRoundTripTests {
     }
 
     func present(
-        _ tab: WorkspaceTab, in coordinator: WindowCoordinator, background: Bool = false
+        _ tab: WorkspaceTab, in coordinator: WindowCoordinator, background: Bool = false,
+        backgroundFrame: NSRect? = nil
     ) throws -> HeadingNativeHarness.Mounted {
         if background {
             let owner = coordinator.makeRestoredController(tab: tab, background: true)
+            if let backgroundFrame {
+                let window = try #require(owner.window)
+                window.setFrame(backgroundFrame, display: false)
+            }
             coordinator.controllers.append(owner)
             coordinator.applyRestoredState(controller: owner, tab: tab)
             let system = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))

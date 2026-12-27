@@ -1,5 +1,60 @@
 # EPIC-22 implementation architecture: Editor essentials (power-text workflows before macOS 1.0)
 
+## Restoring a narrow editor without laying out the whole file
+
+A reader opening a split window with line wrapping off should see the
+saved insertion point if that row is on screen. On main at `648e2e60`,
+asking where to position the text repeatedly requests layout of the entire
+unwrapped document. [The first main run](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8111139530)
+failed before typing. [Another run](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8111786695)
+lost the caret of a previously hidden tab even though its selection and
+text were correct. Track these as separate observations.
+
+### Scope of this repair
+
+* Keep the editor on TextKit 2. An unwrapped plain text view has a
+  rectangular, nontracking container. Use a stable origin from its
+  current insets. The width of a distant line must have no effect on
+  where the first line starts. Changing the font, the pane width, the bottom
+  allowance or the document must leave the caret and painted characters
+  in the same coordinate system. Leave wrapping to AppKit.
+* Keep the existing window, tab and editor owners. The saved origin
+  belongs to one request and text revision. Only a visible row can
+  justify revealing the selected column. A new scroll, selection, edit,
+  composition, external replacement, pane switch or teardown takes
+  precedence. Never reveal a distant line just because it contains
+  the caret. No polling, new persistence or cross-module dependency.
+* Count the ranges AppKit asks to lay out on a cold origin lookup
+  independently of elapsed time. Check actual first and last insertions,
+  the ruler, horizontal reach and remounting. Use the full-size original
+  four cases with the 12-second deadline, pre-edit and post-edit checks,
+  persistent and overlay scrollers, including previously hidden content.
+  Compare selection, source, file bytes and user scroll overrides. Run the
+  owning editor and app tests and repeat the relevant optimized behavior.
+  The separate 50 ms highlight measurement remains with #18.
+
+### When AppKit moves the scrollbars
+
+On the measured window the clip grew from 299 × 392 to 316 × 409
+points inside the width setter. The two 17-point scrollbars moved
+from outside the clip into its right and bottom insets. The usable
+rectangle did not move. The text view also replaced an estimated
+height. The old size check dismissed this as a newer viewport.
+
+Recognize that specific transition synchronously. Require the same
+usable rectangle, exact origin, leading and top insets, scroll view
+size and current owner. Recheck the actual insertion in the new
+geometry before scrolling. Keep the previous vertical rounding rule
+only for an unchanged height, clip size and insets. Abort on real
+movement, lost ownership, or a different visible row. In particular
+a wheel event takes priority even if it did not move the view.
+
+No session schema, document input, highlighting budget or release gate
+changes. Revert both editor changes together if the controlled
+scroll, end-of-line or relaunch checks fail. [Checks and remaining
+limits](downstream/evidence/hidden-editor-2026-12-24/position-and-layout.md).
+
+
 ## 24 December · Which selection survives a document action?
 
 A person can add a second selection below the first and make it primary.

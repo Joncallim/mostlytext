@@ -89,6 +89,16 @@ extension SessionViewStateRoundTripTests {
 extension SessionViewStateRoundTripTests {
     @Test(arguments: [4, 34, 54, 60])
     func restoredUnwrappedSplitShowsTheFirstEditedHeading(position: Int) async throws {
+        try await checkUnwrappedHeading(position: position)
+    }
+
+    @Test func unwrappedColumnSurvivesTilingBothScrollbars() async throws {
+        // Restore into a narrow window before it first gets focus. Widening
+        // the document then moves both scrollbars into the clip's insets.
+        try await checkUnwrappedHeading(position: 60, narrow: true)
+    }
+
+    private func checkUnwrappedHeading(position: Int, narrow: Bool = false) async throws {
         let domain = "app.mostlytext.tests.unwrapped.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: domain))
         defer { defaults.removePersistentDomain(forName: domain) }
@@ -111,11 +121,18 @@ extension SessionViewStateRoundTripTests {
             cursorPosition: position, selectionLength: 0,
             scrollOffset: position >= 54 ? 0 : 0.1, previewLayout: .split(fraction: 0.5)
         )
-        let mounted = try present(tab, in: coordinator, background: position == 60)
+        let mounted = try present(
+            tab, in: coordinator, background: position == 60,
+            backgroundFrame: narrow ? NSRect(x: 0, y: 110, width: 780, height: 501) : nil
+        )
         defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
         let window = mounted.window
         window.setFrame(NSRect(origin: window.frame.origin, size: NSSize(width: 780, height: 553)), display: true)
         let editor = try #require(mounted.fixture.controller.editorStore.existingSystem(for: tab.id.uuidString))
+        if narrow {
+            let scroll = try #require(editor.textView.enclosingScrollView)
+            scroll.scrollerStyle = .legacy
+        }
         try #require(window.makeFirstResponder(editor.textView))
         try await checkFirstInsertion(position, mounted: mounted, editor: editor)
         let view = editor.textView
@@ -138,10 +155,13 @@ extension SessionViewStateRoundTripTests {
         let gutter = try #require(scroll.verticalRulerView)
         let deadline = ContinuousClock.now + .seconds(12)
         var ready: ContinuousClock.Instant?
+        var previewMounted = false
         while ContinuousClock.now < deadline {
             mounted.content.layoutSubtreeIfNeeded()
             window.displayIfNeeded()
-            if let preview = LargeMarkdownPreviewAppTests.previewScrollIfPresent(in: mounted, editor: editor),
+            let pane = LargeMarkdownPreviewAppTests.previewScrollIfPresent(in: mounted, editor: editor)
+            previewMounted = pane != nil
+            if let preview = pane,
                preview.documentView?.bounds.height ?? 0 > preview.contentView.bounds.height,
                !editor.isRestoringReadingPosition {
                 let start = ready ?? .now
@@ -154,7 +174,10 @@ extension SessionViewStateRoundTripTests {
             }
             try await Task.sleep(for: .milliseconds(40))
         }
-        let settled = try #require(ready)
+        let settled = try #require(
+            ready,
+            "Offset \(position), Preview \(previewMounted), restoring \(editor.isRestoringReadingPosition)"
+        )
         try #require(settled.duration(to: .now) >= .milliseconds(400))
         #expect(view.isHorizontallyResizable)
         #expect(editor.selectedRange == expected)
