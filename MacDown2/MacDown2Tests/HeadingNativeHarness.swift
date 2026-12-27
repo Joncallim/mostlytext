@@ -22,6 +22,8 @@ enum HeadingNativeHarness {
 
     private struct PresentationUnavailable: Error {}
 
+    static var lastBadgeDiagnostic = ""
+
     private final class SidebarState: WorkspaceStateStoring {
         var previewReadingPositions: [UUID: PreviewReadingPosition] = [:]
         var editorReadingPositions: [UUID: EditorReadingPosition] = [:]
@@ -111,6 +113,7 @@ enum HeadingNativeHarness {
         until deadline: ContinuousClock.Instant = .now.advanced(by: .seconds(5)),
         condition: @MainActor () async -> Bool
     ) async throws {
+        lastBadgeDiagnostic = ""
         lastLinkClientDiagnostic = "No native link lookup in this stage"
         while ContinuousClock.now < deadline {
             mounted.content.layoutSubtreeIfNeeded()
@@ -135,6 +138,7 @@ enum HeadingNativeHarness {
         Issue.record("""
         Heading Preview stage: \(stage); parsed revision: \(parse?.document?.revision ?? -1);
         published bytes: \(parse?.publishedText?.utf8.count ?? 0); parsing: \(parse?.isParsing ?? false).
+        \(lastBadgeDiagnostic)
         \(lastLinkClientDiagnostic)
         Native accessibility attributes:\n\(attributes)
         """)

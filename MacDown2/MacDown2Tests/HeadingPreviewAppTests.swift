@@ -143,7 +143,7 @@ struct HeadingPreviewAppTests {
                   let revision = parser.document?.revision, revision > previous,
                   parser.publishedText?.utf8.elementsEqual(text.utf8) == true else { return false }
             let labels = diagnosticLabels(in: mounted.content)
-            HeadingNativeHarness.lastLinkClientDiagnostic = "Published revision \(revision), badge labels \(labels)"
+            HeadingNativeHarness.lastBadgeDiagnostic = "Published revision \(revision), badge labels \(labels)"
             if expectsError {
                 let label = PreviewDiagnosticLabel.error(count: 1).message()
                 guard !labels.isEmpty, labels.allSatisfy({ $0 == label }),

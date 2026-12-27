@@ -96,11 +96,12 @@ extension HeadingNativeHarness {
         var candidates: [String] = []
         var cursor = 0
         var complete = true
+        var searchedChild = false
         while complete, cursor < queue.count, cursor < 2048, ContinuousClock.now < deadline {
             let (element, depth) = queue[cursor]
             cursor += 1
             AXUIElementSetMessagingTimeout(element, 0.5)
-            let info = attributes(of: element, complete: &complete)
+            let info = attributes(of: element, matching: expectedRole, complete: &complete)
             if candidates.count < 32,
                info.role == NSAccessibility.Role.link.rawValue || info.title != nil || info.description != nil {
                 candidates.append("\(info.role ?? "nil") title=\(String((info.title ?? "").prefix(160))) " +
@@ -111,9 +112,16 @@ extension HeadingNativeHarness {
                !links.contains(where: { CFEqual($0, element) }) {
                 links.append(element)
             }
+            // macOS publishes its own window management controls under
+            // the green button. They are outside the mounted document.
+            if depth == 1, info.role == NSAccessibility.Role.button.rawValue,
+               isFullScreenButton(element, in: window) {
+                continue
+            }
+            searchedChild = searchedChild || depth > 0
             appendChildren(of: element, at: depth, to: &queue, complete: &complete)
         }
-        guard complete, cursor > 1, cursor == queue.count, ContinuousClock.now < deadline else {
+        guard complete, searchedChild, cursor == queue.count, ContinuousClock.now < deadline else {
             return .init(status: AXError.failure.rawValue, stage: "incomplete", matches: links.count,
                          visited: cursor, candidates: candidates)
         }
@@ -138,17 +146,30 @@ extension HeadingNativeHarness {
     }
 
     private static func attributes(
-        of element: AXUIElement, complete: inout Bool
+        of element: AXUIElement, matching expectedRole: String, complete: inout Bool
     ) -> Attributes {
         let role: String? = attribute(kAXRoleAttribute, of: element, complete: &complete)
+        guard let role, !role.isEmpty else {
+            complete = false
+            return Attributes(role: nil, title: nil, description: nil)
+        }
+        // A text area may fail a name query. It cannot be the link, but a
+        // child still could. Only matched roles need title and description.
+        guard role == expectedRole else { return Attributes(role: role, title: nil, description: nil) }
         let title: String? = attribute(kAXTitleAttribute, of: element, complete: &complete)
         let description: String? = attribute(kAXDescriptionAttribute, of: element, complete: &complete)
-        // A link without a readable name could still be the target.
-        if role == nil || (role == NSAccessibility.Role.link.rawValue &&
-            (title ?? "").isEmpty && (description ?? "").isEmpty) {
+        // A candidate without a readable name could still be the target.
+        if (title ?? "").isEmpty, (description ?? "").isEmpty {
             complete = false
         }
         return Attributes(role: role, title: title, description: description)
+    }
+
+    private static func isFullScreenButton(_ element: AXUIElement, in window: AXUIElement) -> Bool {
+        var button: CFTypeRef?
+        let result = AXUIElementCopyAttributeValue(window, kAXFullScreenButtonAttribute as CFString, &button)
+        guard result == .success, let button, CFGetTypeID(button) == AXUIElementGetTypeID() else { return false }
+        return CFEqual(element, button)
     }
 
     private static func appendChildren(
