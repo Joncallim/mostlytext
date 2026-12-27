@@ -44,7 +44,7 @@
   ],
   "sources": {
     "MacDown2/MacDown2UITests/D2GraphvizPreviewUITests.swift": "52342980223b2ed3b6606874303c15817251e4bc97b61bb0282b9238dc27c16f",
-    "MacDown2/MacDown2UITests/DeadKeyCompositionUITests.swift": "315ad9f3edf541e1438f960b2ea96ea9a2195fcecaf260451cbcdb36eec0ff8c",
+    "MacDown2/MacDown2UITests/DeadKeyCompositionUITests.swift": "0306940ff2a98f36d21bf7bf0619cf82623ff71492eb89210c420a24c73dc50e",
     "MacDown2/MacDown2UITests/EditingAssistsUITests.swift": "9240bbb8b05c080c50134f65b46c55a15e6d117d99695ec7764486800ab9b9ba",
     "MacDown2/MacDown2UITests/EditorTypingUITests.swift": "dac6c3ca4993e7e855ffd718810097cd55ba6f5de38e4a1d796fc84cf19feb6d",
     "MacDown2/MacDown2UITests/ExternalFileChangesUITests.swift": "821ac29c83a8186ad7af5673443f7873c8db908e2adb7e594d1c2581acb94fd2",
@@ -53,7 +53,7 @@
     "MacDown2/MacDown2UITests/MathExponentVisualUITests.swift": "7d078fcc4d46addea6f715c6972e10138234d627174e7704ba3de754de842387",
     "MacDown2/MacDown2UITests/MermaidPreviewUITests.swift": "ab98fe44881aad27767f95845aa4c702a7a3832823cafc1c76734d2aec71ad2d",
     "MacDown2/MacDown2UITests/MultiFormatUITests.swift": "45e9880b721eb64d67837a777073ff83693e9bec97410b004ce6fad9163d3634",
-    "MacDown2/MacDown2UITests/OutlineNavigationUITests.swift": "7f350c267be1850963c5a9838a53076c787daa6b2e7a4954b513ae17fd98d975",
+    "MacDown2/MacDown2UITests/OutlineNavigationUITests.swift": "b78f616c56beeb8d2afb5879e281ee07c64dc94c62723c6ab35e2887b3e3793d",
     "MacDown2/MacDown2UITests/PreviewLayoutUITests.swift": "a90e1cc66f773d0fa38de13301d3d23fb409e62c00f47db02063b9ac964a5f2b",
     "MacDown2/MacDown2UITests/TabLifecycleUITests.swift": "20b20772058747e0018baec3cd89dfc8459a2b2ada420f8493fe5c6b2b69ce63"
   },

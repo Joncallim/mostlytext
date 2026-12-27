@@ -115,6 +115,46 @@ extension ExternalSourceFidelityTests {
         }
     }
 
+    @Test(arguments: [false, true], [false, true])
+    func pendingReloadAfterAccentBackspace(replacingSelection: Bool, undoEnabled: Bool) async throws {
+        let fixture = try fixture(original: draft, monitor: silentMonitor)
+        defer { fixture.close() }
+        let window = try fixture.mount()
+        defer { window.close() }
+        let view = fixture.editor.textView
+        view.allowsUndo = undoEnabled
+        fixture.editor.selectedRange = NSRange(location: 5, length: replacingSelection ? 1 : 0)
+        view.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0),
+                           replacementRange: NSRange(location: NSNotFound, length: 0))
+        try Data("first".utf8).write(to: fixture.url, options: .atomic)
+        try await observeWhileMarked(fixture, url: fixture.url)
+        try #require(fixture.controller.compositionRefresh != nil)
+        let newest = "a😀e\u{301} latest\r\n"
+        try Data(newest.utf8).write(to: fixture.url, options: .atomic)
+        let event = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: window.windowNumber, context: nil,
+            characters: "\u{7f}", charactersIgnoringModifiers: "\u{7f}", isARepeat: false, keyCode: 51
+        ))
+        view.keyDown(with: event)
+        try #require(!view.hasMarkedText())
+        #expect(fixture.model.activeDocument?.state == (replacingSelection ? .dirty : .clean))
+        try await waitUntil("resolved disk change") {
+            fixture.model.activeDocument?.state == .conflict || fixture.model.activeDocument?.text == newest
+        }
+        let current = try #require(fixture.model.activeDocument)
+        let disk = try current.fileStore.readSnapshot(from: fixture.url)
+        let expected = replacingSelection ? "a😀e\u{301}end\r\n" : newest
+        #expect(fixture.controller.compositionRefresh == nil)
+        #expect(view.string.isExactlyEqual(to: expected))
+        #expect(current.text.isExactlyEqual(to: expected))
+        #expect(current.state == (replacingSelection ? .conflict : .clean))
+        let revision = replacingSelection ? current.pendingExternalRevision : current.lastKnownRevision
+        #expect(revision?.sha256 == disk.revision.sha256)
+        #expect(try Data(contentsOf: fixture.url) == Data(newest.utf8))
+        #expect(fixture.editor.selectedRange == NSRange(location: 5, length: 0))
+    }
+
     @Test func compositionStartingDuringMoveCleanupKeepsTheMoveAndTheMarkedText() async throws {
         let fixture = try fixture(original: draft, monitor: silentMonitor)
         defer { fixture.close() }

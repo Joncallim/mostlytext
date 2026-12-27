@@ -101,7 +101,11 @@ final class OutlineNavigationUITests: XCTestCase {
         context.app.typeKey(.return, modifierFlags: [])
         let count = context.app.staticTexts["statusBarCount"].firstMatch
         let selected = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "exists AND (label == %@ OR value == %@)", "8 selected", "8 selected"),
+            predicate: NSPredicate(
+                format: "exists == YES AND (label == %@ OR value == %@)",
+                "8 selected",
+                "8 selected"
+            ),
             object: count
         )
         XCTAssertEqual(XCTWaiter().wait(for: [selected], timeout: 5), .completed)

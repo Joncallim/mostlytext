@@ -1,5 +1,81 @@
 # EPIC-22 implementation architecture: Editor essentials (power-text workflows before macOS 1.0)
 
+## Restoring a narrow editor without laying out the whole file
+
+A reader opening a split window with line wrapping off should see the
+saved insertion point if that row is on screen. On main at `648e2e60`,
+asking where to position the text repeatedly requests layout of the entire
+unwrapped document. [The first main run](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8111139530)
+failed before typing. [Another run](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8111786695)
+lost the caret of a previously hidden tab even though its selection and
+text were correct. Track these as separate observations.
+
+### Scope of this repair
+
+* Keep the editor on TextKit 2. An unwrapped plain text view has a
+  rectangular, nontracking container. Use a stable origin from its
+  current insets. The width of a distant line must have no effect on
+  where the first line starts. Changing the font, the pane width, the bottom
+  allowance or the document must leave the caret and painted characters
+  in the same coordinate system. Leave wrapping to AppKit.
+* Keep the existing window, tab and editor owners. The saved origin
+  belongs to one request and text revision. Only a visible row can
+  justify revealing the selected column. A new scroll, selection, edit,
+  composition, external replacement, pane switch or teardown takes
+  precedence. Never reveal a distant line just because it contains
+  the caret. No polling, new persistence or cross-module dependency.
+* Count the ranges AppKit asks to lay out on a cold origin lookup
+  independently of elapsed time. Check actual first and last insertions,
+  the ruler, horizontal reach and remounting. Use the full-size original
+  four cases with the 12-second deadline, pre-edit and post-edit checks,
+  persistent and overlay scrollers, including previously hidden content.
+  Compare selection, source, file bytes and user scroll overrides. Run the
+  owning editor and app tests and repeat the relevant optimized behavior.
+  The separate 50 ms highlight measurement remains with #18.
+
+### When AppKit moves the scrollbars
+
+On the measured window the clip grew from 299 × 392 to 316 × 409
+points inside the width setter. The two 17-point scrollbars moved
+from outside the clip into its right and bottom insets. The usable
+rectangle did not move. The text view also replaced an estimated
+height. The old size check dismissed this as a newer viewport.
+
+Recognize that specific transition synchronously. Require the same
+usable rectangle, exact origin, leading and top insets, scroll view
+size and current owner. Recheck the actual insertion in the new
+geometry before scrolling. Keep the previous vertical rounding rule
+only for an unchanged height, clip size and insets. Abort on real
+movement, lost ownership, or a different visible row. In particular
+a wheel event takes priority even if it did not move the view.
+
+### Optional extra space and a nonzero saved row
+
+The document editor explicitly sets `scrollsPastEnd` to false. The
+standalone editor supports a second setting that adds the pane height
+to the text inset above and below the text. A test that expects line two
+at y = 0 must use the app setting. Check the optional geometry separately
+with the saved offset in the same coordinate system.
+
+In the padded session a width change is too late to fix a vertical
+clamp. If a nested resize leaves less room than the existing insets
+alone, retain the measured height for the current width and edit during
+the saved column request. Keeping only the inset space would discard
+the height of the lines between them. Never grow the frame in that
+callback. Preserve cancellation by newer user actions. Determine
+eligibility for horizontal correction in the coordinates of the
+unwrapped text container, including its current vertical origin.
+Reuse the existing limit on end-of-document lookup. Do not reinterpret
+the public visible range, the reader’s top anchor, a replacement from
+disk or the highlighter’s paint range. Never scroll vertically to a
+different row for a saved column.
+
+No session schema, document input, highlighting budget or release gate
+changes. Revert both editor changes together if the controlled
+scroll, end-of-line or relaunch checks fail. [Checks and remaining
+limits](downstream/evidence/hidden-editor-2026-12-24/position-and-layout.md).
+
+
 ## 24 December · Which selection survives a document action?
 
 A person can add a second selection below the first and make it primary.
@@ -2294,3 +2370,30 @@ of ranges sent to TextKit for one row of a paragraph with 8,192 words.
 Use the text container origin to find damaged visual lines, the sorted
 selection ranges to find overlaps and TextKit's own segment geometry
 to paint. Keep the highlighter's separate admission limits intact.
+
+### Cancelling a marked accent with a disk reload pending (#12, #6)
+
+A reader who cancels an accent at a caret should see the latest clean
+file. Removing selected text is an edit and must still protect the
+author's version. The [first run on b9ddb7ae](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-8116669932)
+showed a conflict even though Backspace restored the original text.
+The [native control](downstream/evidence/marked-line-numbers-2026-12-24/README.md)
+records a committed accent and a separate backward delete in one key event.
+The Undo boundary already spanned those callbacks. The mounted editor
+made one redundant binding write with the original text. The revision
+advanced, and the file controller marked the document dirty.
+
+Keep the operation in EditorCore. During unmodified marked Backspace,
+continue native input, Undo, selection invalidation and line tracking.
+Hold both directions of model synchronization until the event returns.
+If composition ends in the same editor, reconcile synchronously using
+the existing replacement precedence and exact byte comparison.
+A replacement must retire the pending delete and stale history. A mark
+that is still active must remain provisional. Do not change ordinary
+edit semantics, debounce, file conflict policy or the hosted test.
+
+Use a mounted binding to count actual writes and revisions, including
+a selection and replacement during the event. Check Undo and Redo.
+Use a real file and a silent watcher to distinguish a clean reread of
+the newest bytes from a genuine conflict without a second signal.
+Require the unchanged hosted keyboard sequence on the integrated head.

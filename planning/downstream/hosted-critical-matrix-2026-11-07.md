@@ -2,13 +2,99 @@
 
 ## Owner summary
 
-The current source inventory lists38 original UI methods across12files; only a
-few have genuine current-source runtime results. Extend that evidence to every
-retained method without using the protected CORTANA desktop or another account.
+The inventory covers 38 original UI methods across 12 files. Check
+every retained method on a disposable macOS runner. Leave the owner's
+desktop and the protected test desktop untouched.
 First prove the SDK's actual test enumeration, then execute bounded serial
 batches with exact individual case identities. A failure remains evidence and
 must be diagnosed before a materially corrected attempt. No compilation-only,
 skipped, expected-failure or source-declaration result is a native pass.
+
+## Selecting a heading from the keyboard · 27 December 2026
+
+[The first Outline test on `2973749e`](https://github.com/Joncallim/mostlytext/actions/runs/52072103213/job/161009103469)
+hid the sidebar, brought it back, moved down and pressed Return. Foundation
+raised `NSInvalidArgumentException` at line 104 before the test could check
+the selection. The [first result](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8116221398)
+remains a failure. It gives no verdict on the jump itself.
+
+The test now compares the existence flag with `YES` before checking the
+label or value. Foundation rejected the old format in isolation. The revised
+one matched exactly three of the eight combinations of presence, matching
+label and matching value. A missing element never passed. Keep the five-second
+deadline, all keyboard events and all three required observations. The status
+must show “8 selected” for `# Second` and “Ln 4, Col 1”. The complete editor
+text must still match the original Markdown.
+
+The source inventory changes only the hash of the reviewed test file.
+All 38 original methods, the supplemental case and the fixed batches stay
+in place. Require a fresh B09 result from the actual app for this change.
+
+## External file change during a pending accent · 27 December 2026
+
+A person typing an accent must be able to finish it even when another
+program saves the file. The original B02 test expected an immediate reload
+that erased the accent. [The December input decision](../epic-18-implementation.md#active-composition-during-external-changes-mostlytext-12-and-19)
+requires waiting for the user to finish. This updates the assertion in
+`testAnExternalReloadDuringAnOpenCompositionIsNotReverted` only. It keeps
+the same test identity, the other two keyboard cases and the fixed batches.
+
+[The first run](https://github.com/Joncallim/mostlytext/actions/runs/52072103213/job/161009103388)
+on `2973749e` passed real typing and Copy as SVG. After Option-E and an
+atomic replacement, line 91 saw `start`, a newline and the pending accent.
+It failed after waiting for disk text. XCTest then reported an assertion
+in teardown and restarted. The driver rejected the incomplete case. The
+other two keyboard cases did not run. Keep the [first result and archive
+digest](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8114730678)
+separate from results on the revised source.
+
+The keyboard test now protects both outcomes in one open document.
+
+1. Observe the pending accent across the write. Backspace cancels it.
+   Require the complete first replacement without a conflict.
+2. Start a new accent at the preserved insertion point, six characters
+   into the reloaded line. Write a second version. Check that no conflict
+   appears before commit. Typing e must produce the accented character
+   in the first version, show a conflict and leave the second version on disk.
+3. Choose Use Disk, require the complete second version and a dismissed
+   banner, then type a plain e. No previous source may return. Compare
+   the file bytes after each change.
+
+The ten-second observation window watches for a lost accent.
+Each transition needs its own positive result. The mounted
+`compositionRechecksCurrentBytesAfterAnExternalChange` and
+`pendingReloadAfterAccentBackspace` tests confirm an actual disk read
+while composing. The first uses an explicit commit or empty mark.
+The second sends Backspace. The UI test uses real keyboard input.
+
+### Cancelling an accent with Backspace
+
+The [next hosted run](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-8116669932)
+on `b9ddb7ae` exposed a product defect. The accent stayed visible during
+the write. After Backspace, the recording showed the original six
+characters, local edits and an external conflict. Line 93 failed waiting
+for the clean reload. The runner rejected the incomplete case. It did
+not reach the commit and Use Disk assertions. Keep both first failures.
+
+A separate test on a disposable Mac observed one redundant write of the
+original text when cancelling at the caret. The revision advanced from
+2 to 3. The mounted file controller marked the file dirty and then showed
+a conflict, with Undo enabled or disabled. The file changed twice. A
+silent watcher left the pending read to discover the second version.
+Removing an actual selection still needed to publish its deletion.
+
+Backspace can trigger several callbacks. Keep Undo, line tracking and
+gutter updates active. Wait until the key event returns to reconcile
+the bytes in the same editor. A changed storage generation retires the
+pending delete. If the replacement already agrees with the binding,
+remember that agreement immediately. In a separate test, changing both
+to `X` during the change notification and typing `!` before the next
+render previously lost that first key. The test checks the resulting
+`!X` and Undo. The order of the native callbacks is still unknown.
+
+No hosted keyboard steps or deadlines changed in the application repair.
+Require a complete run of B02 from the integrated revision. See the
+[paired native checks](evidence/redo-recovery-2026-12-24/README.md).
 
 ## Baseline, readiness and hold
 

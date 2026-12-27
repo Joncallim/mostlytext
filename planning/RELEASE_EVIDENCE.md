@@ -21,12 +21,28 @@ composition and lifecycle cases in the candidate record.
 
 The [subsequent Release run](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-7976668319)
 missed 50 ms in all ten edits, with correct final colour in each case.
-Both data sets remain part of the record. In the [latest editor run](downstream/evidence/live-preview-2026-12-23/README.md),
+Both data sets remain part of the record. In the [23 December editor run](downstream/evidence/live-preview-2026-12-23/README.md),
 eight of ten missed 50 ms. The longest synchronous publication in the
 separate trace was 7.597 ms. In two launches of the combined ordinary
 app, each of six heading edits per launch restored the expected pixels.
 Colour could still take 1.509 seconds to return over the virtual display.
 Keep the delay visible at candidate review.
+
+### Editing and external files · 27 December 2026
+
+In the [unwrapped editor measurements](downstream/evidence/hidden-editor-2026-12-24/position-and-layout.md#input-through-the-displayed-frame),
+all ten displayed changes had the expected colour. Seven missed 50 ms.
+Deleting at the start took 131.138 ms from input through the displayed
+frame. This measurement preceded the marked Backspace change. It keeps
+the 1.0.1 target open.
+
+The [mounted file and keyboard checks](downstream/evidence/redo-recovery-2026-12-24/README.md)
+reproduced a false conflict after cancelling an accent. With the fix,
+a clean file loaded the latest external edit. Deleting selected text
+still protected the local edit. The held parser tests also exercised
+file replacement and window closure. The original parser crash remains
+unexplained. Keep the [hosted UI checks](downstream/hosted-critical-matrix-2026-11-07.md)
+and the signed application checks separate from these tests.
 
 | Shared work | Evidence and remaining work as of 23 December |
 |---|---|
@@ -242,6 +258,13 @@ The authoritative closure set is issue **#115**. Specific inherited-debt owners 
 Historical table rows below are retained as evidence of what was known at the time. They are **not** current release dispositions where #115 or one of the issues above supersedes them.
 
 ## E22 (#112) re-gate — 2026-10-02 (Slice 11)
+
+**Editor language update, 27 December 2026.** The 17 missing labels below
+belong to the October version. The [repeated extraction and compiled
+language checks](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8114843997)
+found all 17 on `2973749e`. Eleven retain their names and six use numeric
+placeholders. All 692 comparisons passed across English, French, Japanese
+and Polish. Keep language review and the wider layout checks open.
 
 Baseline: `master` at `64fe71b` (PR #226). Last completed CI on `master` before it (`cbce54d`, run 37002283689, all green): Debug build, **Release build**, package build + tests — **2076 tests / 221 suites pass** — non-UI app-target tests — **291 tests / 46 suites pass** — `swiftformat --lint`, `swiftlint lint --strict`, compliance and project-inventory checks. XCUITests are **not** executed in CI (see "Known environment limits"); `build-for-testing` is not counted as UI evidence.
 

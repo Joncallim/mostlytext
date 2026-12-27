@@ -81,24 +81,52 @@ final class DeadKeyCompositionUITests: XCTestCase {
         XCTAssertTrue(waitForValue(of: textView) { $0.contains("é") }, "value: \(textView.value ?? "nil")")
     }
 
-    /// #436/#443: a model replacement (clean external reload) arriving while a composition is open must not be
-    /// reverted by the commit.
+    /// The disk write cannot discard the accent. Cancelling permits a clean reload. Committing
+    /// creates a conflict and only the user's choice can discard the composed character.
     func testAnExternalReloadDuringAnOpenCompositionIsNotReverted() throws {
         let textView = launchAndFocusEditor()
+        let banner = app.descendants(matching: .any).matching(identifier: "externalChangeBanner").firstMatch
+        let first = "EXTERNAL VERSION\n"
+        try replaceDuringAccent(in: textView, marked: "start\n´", replacement: first)
+        XCTAssertFalse(banner.exists)
+        textView.typeKey(.delete, modifierFlags: [])
+        XCTAssertTrue(waitForValue(of: textView) { $0 == first }, "Cancelling must reload the changed file")
+        XCTAssertFalse(banner.exists)
+        XCTAssertEqual(try Data(contentsOf: fixture), Data(first.utf8))
 
-        textView.typeKey("e", modifierFlags: .option) // composition open (marked "´"), document still clean
-        try "EXTERNAL VERSION\n".write(to: fixture, atomically: true, encoding: .utf8)
-        XCTAssertTrue(
-            waitForValue(of: textView) { $0.contains("EXTERNAL VERSION") },
-            "the clean document must reload; value: \(textView.value ?? "nil")"
-        )
+        // Without moving the caret, the next accent belongs at the old insertion point
+        // (offset 6, after "start\n") inside the reloaded text.
+        let latest = "LATEST EXTERNAL VERSION\n"
+        try replaceDuringAccent(in: textView, marked: "EXTERN´AL VERSION\n", replacement: latest)
+        XCTAssertFalse(banner.exists)
         textView.typeText("e")
+        XCTAssertTrue(banner.waitForExistence(timeout: 10))
+        XCTAssertEqual(textView.value as? String, "EXTERNéAL VERSION\n")
+        XCTAssertEqual(try Data(contentsOf: fixture), Data(latest.utf8))
 
-        // The reload clears the open composition, so the "e" lands as a plain letter at the preserved caret INSIDE
-        // the reloaded text ("EXTERNAeL VERSION"): the reload must survive and the old text must not come back.
-        XCTAssertTrue(
-            waitForValue(of: textView) { $0.contains("VERSION") && $0.contains("EXTERN") && !$0.contains("start") },
-            "the commit must not revert the reload; value: \(textView.value ?? "nil")"
+        app.buttons["externalConflictUseDiskButton"].click()
+        XCTAssertTrue(waitForValue(of: textView) { $0 == latest })
+        XCTAssertTrue(banner.waitForNonExistence(timeout: 10))
+        textView.click()
+        app.typeKey(.downArrow, modifierFlags: .command)
+        textView.typeText("e")
+        XCTAssertTrue(waitForValue(of: textView) { $0 == latest + "e" }, "Typing must not undo the reload")
+        XCTAssertEqual(try Data(contentsOf: fixture), Data(latest.utf8))
+    }
+
+    private func replaceDuringAccent(in textView: XCUIElement, marked: String, replacement: String) throws {
+        textView.typeKey("e", modifierFlags: .option)
+        XCTAssertTrue(waitForValue(of: textView) { $0 == marked }, "Option-E must start an accent")
+        try Data(replacement.utf8).write(to: fixture, options: .atomic)
+
+        // Keep the original observation window. Poll for losing the accent before the next key.
+        // The controller test separately verifies delivery of the read while the mark is active.
+        let interrupted = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in textView.value as? String != marked }, object: nil
         )
+        interrupted.isInverted = true
+        XCTAssertEqual(XCTWaiter().wait(for: [interrupted], timeout: 10), .completed)
+        XCTAssertEqual(textView.value as? String, marked)
+        XCTAssertEqual(try Data(contentsOf: fixture), Data(replacement.utf8))
     }
 }

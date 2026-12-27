@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 @testable import EditorCore
 import Foundation
 import Testing
@@ -86,7 +87,15 @@ extension EditorCompositionStateTests {
         if replacement {
             model.text = external
         }
+        let revision = system.contentRevision
+        var writes: [String] = []
+        let observer = model.$text.dropFirst().sink { writes.append($0) }
         view.keyDown(with: backspace)
+        observer.cancel()
+        #expect(writes == [])
+        if !replacement {
+            #expect(system.contentRevision == revision)
+        }
         try await waitForUndoBoundary(in: system, window: window)
         try #require(!view.hasMarkedText())
         if replacement {
@@ -109,6 +118,58 @@ extension EditorCompositionStateTests {
         #expect(model.text == typed)
         #expect(system.selectedRange == NSRange(location: 4, length: 0))
         #expect(system.lineIndex == EditorLineIndex(text: typed as NSString))
+    }
+
+    @Test func backspaceThatRemovesASelectionPublishesOneEdit() async throws {
+        let original = "A😀B\r\n"
+        let model = CompositionReplacementModel(original)
+        let (system, window) = mountCompositionEditor(model)
+        defer { window.orderOut(nil) }
+        let view = system.textView
+        try #require(window.makeFirstResponder(view))
+        system.selectedRange = NSRange(location: 1, length: 2)
+        view.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
+        try #require(view.hasMarkedText())
+        let revision = system.contentRevision
+        var writes: [String] = []
+        let observer = model.$text.dropFirst().sink { writes.append($0) }
+        try view.keyDown(with: backspaceEvent(in: window))
+        observer.cancel()
+        #expect(writes == ["AB\r\n"])
+        #expect(system.contentRevision == revision + 1)
+        try await waitForUndoBoundary(in: system, window: window)
+        #expect(system.text == "AB\r\n")
+        try #require(system.undoManager.canUndo)
+        system.undoManager.undo()
+        try await waitForUndoBoundary(in: system, window: window)
+        #expect(system.text == original && model.text == original)
+        #expect(system.lineIndex == EditorLineIndex(text: original as NSString))
+    }
+
+    @Test func replacementDuringBackspaceRetiresTheRemainingNativeDelete() async throws {
+        let model = CompositionReplacementModel("original")
+        let (system, window) = mountCompositionEditor(model)
+        defer { window.orderOut(nil) }
+        let view = system.textView
+        try #require(window.makeFirstResponder(view))
+        system.selectedRange = NSRange(location: 1, length: 0)
+        view.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
+        try #require(view.hasMarkedText())
+        let replacement = "X"
+        var writes: [String] = []
+        let observer = model.$text.dropFirst().sink { writes.append($0) }
+        let callback = NotificationCenter.default.publisher(for: NSText.didChangeNotification, object: view)
+            .first().sink { _ in
+                model.text = replacement
+                system.setText(replacement)
+                system.selectedRange = NSRange(location: 1, length: 0)
+            }
+        try view.keyDown(with: backspaceEvent(in: window))
+        callback.cancel()
+        observer.cancel()
+        #expect(writes == [replacement])
+        // A new keystroke can arrive before SwiftUI renders the replacement.
+        try await checkReplacement(replacement, in: system, window: window, model: model)
     }
 
     private func checkReplacement(

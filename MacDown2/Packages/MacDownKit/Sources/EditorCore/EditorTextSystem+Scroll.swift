@@ -22,10 +22,7 @@ public extension EditorTextSystem {
         }
     }
 
-    /// The UTF-16 offset of the character at the top-left of the visible rect.
-    ///
-    /// Returns `0` when the text view has no layout or is not installed in a
-    /// scroll view. This is the editor side of the scroll-sync seam.
+    /// UTF-16 offset at the top left, or zero without a mounted layout.
     var topVisibleUTF16Offset: Int {
         guard let scrollView else { return 0 }
 
@@ -52,6 +49,10 @@ public extension EditorTextSystem {
         guard !clip.isEmpty else { return nil }
         let top = textView.convert(clip.origin, from: scrollView.contentView)
         let bottom = textView.convert(NSPoint(x: clip.minX, y: clip.maxY), from: scrollView.contentView)
+        return visibleParagraphs(from: top, to: bottom)
+    }
+
+    internal func visibleParagraphs(from top: CGPoint, to bottom: CGPoint) -> NSRange? {
         guard let first = layoutManager.textLayoutFragment(for: top) else { return nil }
         let start = contentStorage.offset(
             from: contentStorage.documentRange.location, to: first.rangeInElement.location

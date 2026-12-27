@@ -151,6 +151,32 @@ public extension EditorTextSystem {
         (textView.delegate as? EditorView.Coordinator)?.reportSettledReadingPosition(in: self)
     }
 
+    /// The clip can report its own height inside the measurement setter.
+    /// If even the two insets no longer fit, that would discard the text
+    /// height and clamp a valid offset. Protect only the current measurement
+    /// for this request. The view caps the floor at its existing height.
+    internal func savedColumnFloor(for proposed: NSSize) -> CGFloat {
+        guard readingRequest?.column != nil, !isDetachedFromEditorView,
+              textView.isHorizontallyResizable,
+              proposed.height < 2 * textView.textContainerInset.height,
+              let signature = lastFrameSyncSignature, signature.editRevision == editRevision,
+              signature.width == proposed.width else { return 0 }
+        return measuredContentHeight
+    }
+
+    /// The fixed origin belongs to the unwrapped container. Its first
+    /// line can start below a full pane of padding. A clip starting in
+    /// that padding can still intersect the first paragraph.
+    private func paragraphsForColumn(in clip: NSClipView, bounds: NSRect) -> NSRange? {
+        guard !bounds.isEmpty else { return nil }
+        let rect = textView.convert(bounds, from: clip)
+        let origin = textView.textContainerOrigin
+        guard rect.maxY > origin.y else { return nil }
+        let top = CGPoint(x: 0, y: max(0, rect.minY - origin.y))
+        let bottom = CGPoint(x: 0, y: rect.maxY - origin.y)
+        return visibleParagraphs(from: top, to: bottom)
+    }
+
     /// A saved selection may be on a different page from the reader.
     /// Only a visible insertion row can justify moving sideways. The
     /// line numbers cover part of the clip, even when the clip starts at zero.
@@ -161,29 +187,19 @@ public extension EditorTextSystem {
         let revision = editRevision
         let clip = scroll.contentView
         let bounds = clip.bounds
-        let insets = clip.contentInsets
-        func matchesInsets(_ current: NSEdgeInsets) -> Bool {
-            insets.left == current.left && insets.right == current.right &&
-                insets.top == current.top && insets.bottom == current.bottom
-        }
+        var area = ColumnViewport(bounds: bounds, insets: clip.contentInsets, viewport: scroll.bounds)
         func ownsRequest(_ expected: NSRect? = nil) -> Bool {
             scroll.documentView === textView && scroll.contentView === clip &&
-                matchesInsets(clip.contentInsets) && (expected == nil || clip.bounds == expected) &&
+                area.matches(clip.contentInsets) && (expected == nil || clip.bounds == expected) &&
+                area.viewport == scroll.bounds &&
                 textView.window === window && scrollView === scroll && !isDetachedFromEditorView &&
                 textView.isHorizontallyResizable && !textView.hasMarkedText() && selectedRange == selection &&
                 editRevision == revision && readingRequest == request
         }
-        guard ownsRequest(), let visible = visibleUTF16Range,
+        guard ownsRequest(), let visible = paragraphsForColumn(in: clip, bounds: bounds),
               visible.location <= selection.location, selection.location <= NSMaxRange(visible),
               ownsRequest(), let caret = insertionRect(selection, in: scroll),
-              caret.height > 0, caret.midY >= bounds.minY, caret.midY < bounds.maxY,
-              caret.minX.isFinite else { return }
-        let left = max(0, insets.left)
-        let width = bounds.width - left - max(0, insets.right)
-        guard width > 0, caret.minX < bounds.minX + left || caret.minX >= bounds.minX + left + width,
-              ownsRequest(bounds) else { return }
-        var target = bounds
-        target.origin.x = max(-left, caret.minX - left - width / 2)
+              var target = area.target(for: caret), ownsRequest(bounds) else { return }
         // The initial document frame can be narrower than the first
         // measured row. Give the clip room to reach that row, using
         // existing layout only and at most half a pane beyond the caret.
@@ -195,9 +211,15 @@ public extension EditorTextSystem {
             guard ownsRequest(bounds) else { return }
             textView.frame.size.width = needed
             settled = clip.bounds
-            guard textView.frame.height == frame.height, textView.frame.width > frame.width,
-                  preservesReadingRow(from: bounds, to: settled, height: frame.height,
-                                      scale: window.backingScaleFactor) else { return }
+            let current = ColumnViewport(bounds: settled, insets: clip.contentInsets, viewport: scroll.bounds)
+            guard textView.frame.width > frame.width,
+                  area.permits(current, style: scroll.scrollerStyle, height: frame.height,
+                               newHeight: textView.frame.height, scale: window.backingScaleFactor) else { return }
+            area = current
+            if settled.size != bounds.size {
+                target.size = settled.size
+                guard ownsRequest(settled), insertionRect(selection, in: scroll) == caret else { return }
+            }
         }
         guard ownsRequest(settled) else { return }
         let constrained = clip.constrainBoundsRect(target)
@@ -207,16 +229,54 @@ public extension EditorTextSystem {
             scroll.reflectScrolledClipView(clip)
         }
     }
+}
 
-    /// When widening a flipped document, AppKit can round-trip a fractional
-    /// origin through the opposite edge, sometimes shifting it back one pixel.
-    /// Accept only those two results during our resize. Outside that setter,
-    /// even a subpixel scroll invalidates the measured position.
-    private func preservesReadingRow(from original: NSRect, to resized: NSRect,
-                                     height: CGFloat, scale: CGFloat) -> Bool {
-        guard original.size == resized.size, original.minX == resized.minX else { return false }
-        let edge = height - original.minY
-        let shift = (height - resized.minY) - edge
-        return shift == 0 || (edge * scale != (edge * scale).rounded() && shift * scale == 1)
+/// Geometry measured before a saved column is revealed. A change inside
+/// the synchronous width setter is valid only if the reading area survives.
+private struct ColumnViewport {
+    let bounds: NSRect
+    let insets: NSEdgeInsets
+    let viewport: NSRect
+
+    func target(for caret: NSRect) -> NSRect? {
+        // The raw clip can include the permanent bars and the ruler.
+        guard caret.height > 0, caret.minX.isFinite,
+              caret.midY >= bounds.minY + max(0, insets.top),
+              caret.midY < bounds.maxY - max(0, insets.bottom) else { return nil }
+        let column = caret.minX
+        let left = max(0, insets.left)
+        let width = bounds.width - left - max(0, insets.right)
+        guard width > 0, column < bounds.minX + left || column >= bounds.minX + left + width else { return nil }
+        var target = bounds
+        target.origin.x = max(-left, column - left - width / 2)
+        return target
+    }
+
+    func matches(_ current: NSEdgeInsets) -> Bool {
+        insets.left == current.left && insets.right == current.right &&
+            insets.top == current.top && insets.bottom == current.bottom
+    }
+
+    func permits(_ next: Self, style: NSScroller.Style, height: CGFloat,
+                 newHeight: CGFloat, scale: CGFloat) -> Bool {
+        guard viewport == next.viewport, bounds.minX == next.bounds.minX else { return false }
+        if bounds.size == next.bounds.size {
+            guard height == newHeight, matches(next.insets) else { return false }
+            // AppKit can round a fractional origin through the opposite
+            // edge of a flipped document. Accept just that one pixel.
+            let edge = height - bounds.minY
+            let shift = (height - next.bounds.minY) - edge
+            return shift == 0 || (edge * scale != (edge * scale).rounded() && shift * scale == 1)
+        }
+
+        // Both permanent bars moved inside the clip. Its extra space
+        // exactly matches the new trailing insets. The document height
+        // can change from an estimate, so the caller rechecks the caret.
+        let current = next.insets
+        return style == .legacy && bounds.minY == next.bounds.minY &&
+            insets.left == current.left && insets.top == current.top &&
+            insets.right == 0 && insets.bottom == 0 && current.right > 0 && current.bottom > 0 &&
+            bounds.width + current.right == next.bounds.width &&
+            bounds.height + current.bottom == next.bounds.height
     }
 }
