@@ -10,6 +10,44 @@ batches with exact individual case identities. A failure remains evidence and
 must be diagnosed before a materially corrected attempt. No compilation-only,
 skipped, expected-failure or source-declaration result is a native pass.
 
+## External file change during a pending accent · 27 December 2026
+
+A person typing an accent must be able to finish it even when another
+program saves the file. The original B02 test expected an immediate reload
+that erased the accent. [The December input decision](../epic-18-implementation.md#active-composition-during-external-changes-mostlytext-12-and-19)
+requires waiting for the user to finish. This updates the assertion in
+`testAnExternalReloadDuringAnOpenCompositionIsNotReverted` only. It keeps
+the same test identity, the other two keyboard cases and the fixed batches.
+
+[The first run](https://github.com/Joncallim/mostlytext/actions/runs/52072103213/job/161009103388)
+on `2973749e` passed real typing and Copy as SVG. After Option-E and an
+atomic replacement, line 91 saw `start`, a newline and the pending accent.
+It failed after waiting for disk text. XCTest then reported an assertion
+in teardown and restarted. The driver rejected the incomplete case. The
+other two keyboard cases did not run. Keep the [first result and archive
+digest](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8114730678)
+separate from results on the revised source.
+
+The keyboard test now protects both outcomes in one open document.
+
+1. Observe the pending accent across the write. Backspace cancels it.
+   Require the complete first replacement without a conflict.
+2. Start a new accent at the preserved insertion point, six characters
+   into the reloaded line. Write a second version. Check that no conflict
+   appears before commit. Typing e must produce the accented character
+   in the first version, show a conflict and leave the second version on disk.
+3. Choose Use Disk, require the complete second version and a dismissed
+   banner, then type a plain e. No previous source may return. Compare
+   the file bytes after each change.
+
+The original ten-second observation window now watches for a lost accent.
+Each transition also needs a positive result. Only the mounted
+`compositionRechecksCurrentBytesAfterAnExternalChange` test establishes
+that the controller actually received a read before input finished. Keep
+both branches of that test alongside the UI result. The source manifest
+binds the reviewed file. No app code, environment rule, input control,
+timeout limit or release requirement changes in this correction.
+
 ## Baseline, readiness and hold
 
 Prepare from combined sourceed96eb6421d8094d672a546f0d1afa5f73d085d4. Its PR124
