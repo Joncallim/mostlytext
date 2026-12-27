@@ -10,6 +10,26 @@ batches with exact individual case identities. A failure remains evidence and
 must be diagnosed before a materially corrected attempt. No compilation-only,
 skipped, expected-failure or source-declaration result is a native pass.
 
+## Selecting a heading from the keyboard · 27 December 2026
+
+[The first Outline test on `2973749e`](https://github.com/Joncallim/mostlytext/actions/runs/52072103213/job/161009103469)
+hid the sidebar, brought it back, moved down and pressed Return. Foundation
+raised `NSInvalidArgumentException` at line 104 before the test could check
+the selection. The [first result](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8116221398)
+remains a failure. It gives no verdict on the jump itself.
+
+The test now compares the existence flag with `YES` before checking the
+label or value. Foundation rejected the old format in isolation. The revised
+one matched exactly three of the eight combinations of presence, matching
+label and matching value. A missing element never passed. Keep the five-second
+deadline, all keyboard events and all three required observations. The status
+must show “8 selected” for `# Second` and “Ln 4, Col 1”. The complete editor
+text must still match the original Markdown.
+
+The source inventory changes only the hash of the reviewed test file.
+All 38 original methods, the supplemental case and the fixed batches stay
+in place. Require a fresh B09 result from the actual app for this change.
+
 ## External file change during a pending accent · 27 December 2026
 
 A person typing an accent must be able to finish it even when another
