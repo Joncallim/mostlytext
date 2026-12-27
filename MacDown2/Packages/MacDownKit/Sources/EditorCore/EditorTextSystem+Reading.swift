@@ -165,6 +165,7 @@ public extension EditorTextSystem {
         func ownsRequest(_ expected: NSRect? = nil) -> Bool {
             scroll.documentView === textView && scroll.contentView === clip &&
                 area.matches(clip.contentInsets) && (expected == nil || clip.bounds == expected) &&
+                area.viewport == scroll.bounds &&
                 textView.window === window && scrollView === scroll && !isDetachedFromEditorView &&
                 textView.isHorizontallyResizable && !textView.hasMarkedText() && selectedRange == selection &&
                 editRevision == revision && readingRequest == request
@@ -172,8 +173,7 @@ public extension EditorTextSystem {
         guard ownsRequest(), let visible = visibleUTF16Range,
               visible.location <= selection.location, selection.location <= NSMaxRange(visible),
               ownsRequest(), let caret = insertionRect(selection, in: scroll),
-              caret.height > 0, caret.midY >= bounds.minY, caret.midY < bounds.maxY,
-              caret.minX.isFinite, var target = area.target(for: caret.minX), ownsRequest(bounds) else { return }
+              var target = area.target(for: caret), ownsRequest(bounds) else { return }
         // The initial document frame can be narrower than the first
         // measured row. Give the clip room to reach that row, using
         // existing layout only and at most half a pane beyond the caret.
@@ -212,7 +212,12 @@ private struct ColumnViewport {
     let insets: NSEdgeInsets
     let viewport: NSRect
 
-    func target(for column: CGFloat) -> NSRect? {
+    func target(for caret: NSRect) -> NSRect? {
+        // The raw clip can include the permanent bars and the ruler.
+        guard caret.height > 0, caret.minX.isFinite,
+              caret.midY >= bounds.minY + max(0, insets.top),
+              caret.midY < bounds.maxY - max(0, insets.bottom) else { return nil }
+        let column = caret.minX
         let left = max(0, insets.left)
         let width = bounds.width - left - max(0, insets.right)
         guard width > 0, column < bounds.minX + left || column >= bounds.minX + left + width else { return nil }
