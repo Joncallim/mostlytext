@@ -19254,7 +19254,7 @@
       "catalog": "MacDown2/Packages/MacDownKit/Sources/EditorCore/Resources/Localizable.xcstrings",
       "bundle": "Bundle.module (SwiftPM processed resource)",
       "key": "Dedupe Lines",
-      "source_default_value": "Dedupe Lines",
+      "source_default_value": "Remove Duplicate Lines",
       "translator_comment": "First-party command, undo-action or structural label. Non-English values are unreviewed drafts; language review is required.",
       "required_locales": [
         "fr",

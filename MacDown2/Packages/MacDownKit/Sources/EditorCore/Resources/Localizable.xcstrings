@@ -129,7 +129,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Réduire le retrait"
+            "value": "Diminuer le retrait"
           }
         },
         "ja": {
@@ -152,7 +152,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dedupe Lines"
+            "value": "Remove Duplicate Lines"
           }
         },
         "fr": {
@@ -535,7 +535,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Fusionner les lignes"
+            "value": "Joindre les lignes"
           }
         },
         "ja": {
@@ -963,7 +963,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Supprimer les espaces de fin de ligne"
+            "value": "Supprimer les espaces en fin de ligne"
           }
         },
         "ja": {

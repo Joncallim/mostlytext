@@ -159,6 +159,39 @@ class ProductLabelTests(unittest.TestCase):
                 self.assertEqual(len(set(labels)), len(actions))
                 self.assertFalse(set(actions).intersection(labels))
 
+    @staticmethod
+    def label(strings, key, locale):
+        translations = strings[key]["localizations"]
+        if locale == "en" and locale not in translations:
+            return key
+        return translations[locale]["stringUnit"]["value"]
+
+    def test_line_operations_use_their_menu_name_for_undo(self):
+        app = subject.load_catalog(self.repo / "MacDown2/MacDown2/Localizable.xcstrings")["strings"]
+        editor = self.repo / "MacDown2/Packages/MacDownKit/Sources/EditorCore"
+        undo = subject.load_catalog(editor / "Resources/Localizable.xcstrings")["strings"]
+        actions = (
+            "Duplicate Line", "Delete Line", "Move Line Up", "Move Line Down", "Join Lines",
+            "Sort Lines", "Remove Duplicate Lines", "Trim Trailing Whitespace", "Uppercase",
+            "Lowercase", "Capitalize", "Increase Indent", "Decrease Indent", "Toggle Comment",
+        )
+        for action in actions:
+            undo_key = "Dedupe Lines" if action == "Remove Duplicate Lines" else action
+            for locale in ("en", "fr", "ja", "pl"):
+                with self.subTest(action=action, locale=locale):
+                    self.assertEqual(self.label(undo, undo_key, locale), self.label(app, action, locale))
+
+    def test_recovery_warning_names_the_adjacent_save_as_button(self):
+        app = subject.load_catalog(self.repo / "MacDown2/MacDown2/Localizable.xcstrings")["strings"]
+        workspace = self.repo / "MacDown2/Packages/MacDownKit/Sources/Workspace"
+        warnings = subject.load_catalog(workspace / "Resources/Localizable.xcstrings")["strings"]
+        recovery = "Recovery needs attention. Keep this window open and retry, or use Save As."
+        for locale in ("en", "fr", "ja", "pl"):
+            with self.subTest(locale=locale):
+                title = self.label(app, "Save As…", locale).removesuffix("…").strip()
+                self.assertTrue(title)
+                self.assertIn(title, self.label(warnings, recovery, locale))
+
     def test_finder_descriptions_and_builtin_snippets_use_translated_copy(self):
         import verify_infoplist_type_labels as finder
 
