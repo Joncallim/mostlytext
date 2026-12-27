@@ -23,19 +23,15 @@ extension DocumentWindowSettingsTests {
         }
         let host = try #require(coordinator.controllers.first)
         await coordinator.pendingNewDocumentTasks[ObjectIdentifier(host)]?.value
-        let held = FolderSearchGate()
-        defer { held.release() }
-        coordinator.restoreTask = Task { await held.wait() }
-        let opening = coordinator.openApplicationDocuments([url, url])
-        try #require(await FolderSearchGate.waitForEntry(held.entered))
-        coordinator.newDocument(addAsTab: addAsTab, relativeTo: host.window)
-        let owner = try #require(coordinator.controllers.first { $0 !== host })
-        let window = try #require(owner.window)
-        await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
-        let tab = try #require(owner.model.tabStore.activeTab)
-        try #require(window.isKeyWindow)
-        held.release()
-        await opening.value
+        let (owner, window, tab) = try await coordinator.withHeldApplicationOpen([url, url]) {
+            coordinator.newDocument(addAsTab: addAsTab, relativeTo: host.window)
+            let owner = try #require(coordinator.controllers.first { $0 !== host })
+            let window = try #require(owner.window)
+            await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
+            let tab = try #require(owner.model.tabStore.activeTab)
+            try #require(window.isKeyWindow)
+            return (owner, window, tab)
+        }
         let target = try #require(coordinator.controllerForDocument(url: url))
         #expect(coordinator.controllers.count == (existing ? 2 : 3))
         let key = try #require(NSApp.keyWindow)
@@ -69,24 +65,19 @@ extension LaunchRestoreSettlingTests {
             try? FileManager.default.removeItem(at: root)
         }
         let url = root.appendingPathComponent("doc.md")
-        let held = FolderSearchGate()
-        defer { held.release() }
-        coordinator.restoreTask = Task {
-            await held.wait()
+        let owner = try await coordinator.withHeldApplicationOpen([url], folder: root, restore: {
             if unsavedOnly {
                 await coordinator.restoreUnsavedSessionTabs()
             } else {
                 await coordinator.restoreSession()
             }
-        }
-        let request = coordinator.openApplicationDocuments([url], folder: root)
-        try #require(await FolderSearchGate.waitForEntry(held.entered))
-        coordinator.newDocument()
-        let owner = try #require(coordinator.controllers.first)
-        await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
-        try #require(owner.window?.isKeyWindow == true)
-        held.release()
-        await request.value
+        }, perform: {
+            coordinator.newDocument()
+            let owner = try #require(coordinator.controllers.first)
+            await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
+            try #require(owner.window?.isKeyWindow == true)
+            return owner
+        })
         let target = try #require(coordinator.controllerForDocument(url: url))
         #expect(coordinator.controllers.count == 2)
         #expect(owner.window?.isKeyWindow == true)
@@ -132,6 +123,33 @@ extension LaunchRestoreSettlingTests {
 }
 
 extension DocumentWindowSettingsTests {
+    @Test func aFailedSetupDrainsTheOpenBeforeRemovingItsFile() async throws {
+        enum Setup: Error { case interrupted }
+        let domain = "abandoned-open-\(UUID().uuidString)"
+        defer { cleanUp(domain: domain) }
+        let coordinator = try isolatedCoordinator(domain: domain)
+        defer { coordinator.controllers.forEach { $0.close() } }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(domain)
+            .appendingPathComponent("file.md")
+        let bytes = Data("original".utf8)
+        try bytes.write(to: url)
+        let held = try HeldStartupTask()
+        coordinator.restoreTask = held.task
+        let opening = coordinator.openApplicationDocuments([url])
+        do {
+            try await whileOpenIsHeld(opening, release: held.release) {
+                #expect(coordinator.controllerForDocument(url: url) == nil)
+                throw Setup.interrupted
+            }
+            Issue.record("The interrupted setup must still throw")
+        } catch Setup.interrupted {
+            #expect(coordinator.controllerForDocument(url: url)?.model.activeDocument?.text == "original")
+        }
+        // Keep even a broken helper from leaking a request into the next test.
+        await opening.value
+        #expect(try Data(contentsOf: url) == bytes)
+    }
+
     @Test func closingTheNewDocumentReleasesTheOlderOpen() async throws {
         let domain = "application-open-\(UUID().uuidString)"
         defer { cleanUp(domain: domain) }
@@ -143,19 +161,14 @@ extension DocumentWindowSettingsTests {
         coordinator.newDocument()
         let host = try #require(coordinator.controllers.first)
         await coordinator.pendingNewDocumentTasks[ObjectIdentifier(host)]?.value
-        let held = FolderSearchGate()
-        defer { held.release() }
-        coordinator.restoreTask = Task { await held.wait() }
-        let request = coordinator.openApplicationDocuments([url])
-        try #require(await FolderSearchGate.waitForEntry(held.entered))
-        coordinator.newDocument()
-        let newer = try #require(coordinator.controllers.first { $0 !== host })
-        await coordinator.pendingNewDocumentTasks[ObjectIdentifier(newer)]?.value
-        newer.close()
-        host.window?.makeKeyAndOrderFront(nil)
-        try #require(newer.isClosed && host.window?.isKeyWindow == true)
-        held.release()
-        await request.value
+        try await coordinator.withHeldApplicationOpen([url]) {
+            coordinator.newDocument()
+            let newer = try #require(coordinator.controllers.first { $0 !== host })
+            await coordinator.pendingNewDocumentTasks[ObjectIdentifier(newer)]?.value
+            newer.close()
+            host.window?.makeKeyAndOrderFront(nil)
+            try #require(newer.isClosed && host.window?.isKeyWindow == true)
+        }
         let target = try #require(coordinator.controllerForDocument(url: url))
         #expect(target.window?.isKeyWindow == true)
         #expect(target.model.activeDocument?.text == "safe")
@@ -289,47 +302,31 @@ extension DocumentWindowSettingsTests {
         defer { cleanUp(domain: domain) }
         let coordinator = try isolatedCoordinator(domain: domain)
         let order = UpdateLaunchOrder()
-        let restore = FolderSearchGate()
-        let finder = FolderSearchGate()
-        defer { restore.release(); finder.release() }
         var events: [String] = []
-        coordinator.restoreTask = Task { @MainActor in
-            await restore.wait()
-            events.append("restore")
-        }
-        try #require(await FolderSearchGate.waitForEntry(restore.entered))
-        let signal = AsyncStream<Void>.makeStream()
-        defer { signal.continuation.finish() }
-        let launch = order.schedule(in: coordinator) {
-            events.append("consent")
-            signal.continuation.yield(())
-        }
-        try #require(launch != nil)
+        let restore = try HeldStartupTask { events.append("restore") }
+        defer { restore.release() }
+        let finder = try HeldStartupTask { events.append("open") }
+        defer { finder.release() }
+        coordinator.restoreTask = restore.task
+        let launch = try #require(order.schedule(in: coordinator) { events.append("consent") })
         #expect(events.isEmpty)
-        let open = Task { @MainActor in
-            await finder.wait()
-            events.append("open")
-        }
-        let tracked = order.include(open)
+        let tracked = order.include(finder.task)
         order.quitPending = quitting
         restore.release()
-        try #require(await FolderSearchGate.waitForEntry(finder.entered))
-        await coordinator.restoreTask?.value
+        await launch.value
         #expect(events == ["restore"])
         finder.release()
         await tracked.value
-        await launch?.value
         if quitting {
             #expect(events == ["restore", "open"])
-            let late = FolderSearchGate()
-            defer { late.release() }
-            order.include(Task { await late.wait() })
-            try #require(await FolderSearchGate.waitForEntry(late.entered))
+            let late = try HeldStartupTask()
+            let pending = order.include(late.task)
             order.quitPending = false
             #expect(events == ["restore", "open"])
             late.release()
+            await pending.value
         }
-        try #require(await FolderSearchGate.waitForEntry(signal.stream))
+        #expect(events == ["restore", "open", "consent"])
         order.schedule(in: coordinator) { events.append("second start") }
         #expect(events == ["restore", "open", "consent"])
     }
@@ -341,7 +338,6 @@ extension LaunchRestoreSettlingTests {
             await coordinator.settleLaunchRestoration()
             let root = clean.deletingLastPathComponent()
             let gate = FolderSearchGate()
-            defer { gate.release() }
             coordinator.afterFolderSearchRootRebuild = { await gate.wait() }
             var admitted: [WindowController] = []
             let opening = Task { @MainActor in
@@ -350,12 +346,12 @@ extension LaunchRestoreSettlingTests {
                     admitting: { admitted.append($0); return true }
                 )
             }
-            try #require(await FolderSearchGate.waitForEntry(gate.entered, timeout: .seconds(5)))
-            try Data("replacement".utf8).write(to: clean, options: .atomic)
-            await coordinator.openDocument(at: clean)
-            let winner = try #require(coordinator.controllerForDocument(url: clean))
-            gate.release()
-            await opening.value
+            let winner = try await whileOpenIsHeld(opening, release: { gate.release() }, perform: {
+                try #require(await FolderSearchGate.waitForEntry(gate.entered, timeout: .seconds(5)))
+                try Data("replacement".utf8).write(to: clean, options: .atomic)
+                await coordinator.openDocument(at: clean)
+                return try #require(coordinator.controllerForDocument(url: clean))
+            })
             #expect(admitted.count == 1)
             #expect(admitted.first === winner)
             #expect(coordinator.controllers.count == 2)
