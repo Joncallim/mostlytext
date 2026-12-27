@@ -31,7 +31,8 @@ struct UnwrappedOriginTests {
         view.isHorizontallyResizable = true
         container.widthTracksTextView = false
         container.heightTracksTextView = false
-        container.containerSize = NSSize(width: .greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
+        let limit = CGFloat.greatestFiniteMagnitude
+        container.containerSize = NSSize(width: limit, height: limit)
         let line = String(repeating: "Heading ", count: 16)
         view.string = line + "\r\n漢字 👩🏽‍💻\n\n" + line
         for width: CGFloat in [240, 1600] {
