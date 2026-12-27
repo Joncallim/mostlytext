@@ -187,12 +187,14 @@ extension SessionViewStateRoundTripTests {
         let ruler = window.convertToScreen(gutter.convert(gutter.bounds, to: nil))
         try #require(scroll.rulersVisible && !gutter.isHidden && ruler.width > 0)
         let left = max(visible.minX, ruler.maxX)
+        let right = visible.maxX - max(0, clip.contentInsets.right)
+        let bottom = visible.minY + max(0, clip.contentInsets.bottom)
         print("Unwrapped insertion \(position) clip \(bounds) visible \(visible) caret \(insertion) " +
             "ruler \(ruler) insets \(clip.contentInsets) document \(scroll.documentVisibleRect)")
         #expect(ruler.minY < insertion.midY && insertion.midY < ruler.maxY)
         #expect(insertion.height > 0)
-        #expect(visible.minY <= insertion.midY && insertion.midY < visible.maxY)
-        #expect(left <= insertion.minX && insertion.minX < visible.maxX)
+        #expect(bottom <= insertion.midY && insertion.midY < visible.maxY)
+        #expect(left <= insertion.minX && insertion.minX < right)
         #expect(editor.topVisibleUTF16Offset == 0)
     }
 }

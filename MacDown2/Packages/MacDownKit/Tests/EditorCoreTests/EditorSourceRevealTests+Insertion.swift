@@ -97,7 +97,7 @@ extension EditorSourceRevealTests {
 
 extension EditorSourceRevealTests {
     enum ColumnChange: CaseIterable {
-        case vertical, horizontal, navigation, lateScroll, duringResize, wheel, selection
+        case vertical, horizontal, navigation, lateScroll, duringResize, wheel, selection, paneResize
 
         var grows: Bool {
             self == .duringResize || self == .wheel
@@ -140,9 +140,44 @@ extension EditorSourceRevealTests {
                 let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
                 clip.scroll(to: NSPoint(x: 0, y: offset - 1 / window.backingScaleFactor))
                 coordinator.userDidScroll(Notification(name: NSScrollView.didLiveScrollNotification, object: scroll))
+            case .paneResize:
+                system.scrollView?.bounds.size.width += 1
             case .selection:
                 system.textView.setSelectedRange(NSRange(location: 0, length: 0))
             }
+        }
+    }
+
+    @Test("A row behind a permanent scrollbar cannot move the reader sideways", arguments: [true, false])
+    func restoreAboveBottomInset(covered: Bool) async throws {
+        let line = String(repeating: "abcdefghij", count: 15) + "\n"
+        try await withWindow(line: line, repetitions: 36) { system, scroll, _ in
+            var config = EditorConfiguration.default
+            config.wrapsLines = false
+            config.scrollsPastEnd = false
+            system.apply(config)
+            scroll.automaticallyAdjustsContentInsets = false
+            scroll.contentInsets = NSEdgeInsets(top: 0, left: 0, bottom: 17, right: 17)
+            scroll.layoutSubtreeIfNeeded()
+            let clip = scroll.contentView
+            let target = NSRange(location: 22 * line.utf16.count + 130, length: 0)
+            system.selectedRange = target
+            system.textView.frame.size = NSSize(width: 1800, height: 1200)
+            clip.scroll(to: .zero)
+            let caret = try #require(system.insertionRect(target, in: scroll))
+            let offset = caret.midY - clip.bounds.height + (covered ? 8 : 32)
+            try #require(offset > 0 && caret.minX > clip.bounds.maxX)
+            system.restoreReadingPosition(EditorViewportSnapshot(selectedRange: target, scrollOffset: offset))
+            let request = try #require(system.readingRequest)
+            try #require(!system.applyPendingExternalViewport())
+            system.applyPendingScrollOffset()
+            let before = clip.bounds
+            try #require(clip.contentInsets.bottom == 17 && before.minX == 0)
+            try #require(caret.midY < before.maxY && (caret.midY >= before.maxY - 17) == covered)
+            system.finishReadingPosition(request)
+            #expect(clip.bounds.minY == before.minY)
+            #expect(covered ? clip.bounds.minX == 0 : clip.bounds.minX > 0)
+            #expect(system.selectedRange == target && !system.isRestoringReadingPosition)
         }
     }
 
@@ -183,7 +218,7 @@ extension EditorSourceRevealTests {
             }
             system.finishReadingPosition(request)
             let position = try #require(moved)
-            let stayed = change == .navigation || change == .selection
+            let stayed = change == .navigation || change == .selection || change == .paneResize
             try #require(stayed ? position == .zero : position != .zero)
             #expect(clip.bounds.origin == position)
             let expected = change == .selection ? NSRange(location: 0, length: 0) : target
