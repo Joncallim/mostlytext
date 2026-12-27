@@ -2,9 +2,9 @@
 
 ## Owner summary
 
-The current source inventory lists38 original UI methods across12files; only a
-few have genuine current-source runtime results. Extend that evidence to every
-retained method without using the protected CORTANA desktop or another account.
+The inventory covers 38 original UI methods across 12 files. Check
+every retained method on a disposable macOS runner. Leave the owner's
+desktop and the protected test desktop untouched.
 First prove the SDK's actual test enumeration, then execute bounded serial
 batches with exact individual case identities. A failure remains evidence and
 must be diagnosed before a materially corrected attempt. No compilation-only,
@@ -60,13 +60,41 @@ The keyboard test now protects both outcomes in one open document.
    banner, then type a plain e. No previous source may return. Compare
    the file bytes after each change.
 
-The original ten-second observation window now watches for a lost accent.
-Each transition also needs a positive result. Only the mounted
-`compositionRechecksCurrentBytesAfterAnExternalChange` test establishes
-that the controller actually received a read before input finished. Keep
-both branches of that test alongside the UI result. The source manifest
-binds the reviewed file. No app code, environment rule, input control,
-timeout limit or release requirement changes in this correction.
+The ten-second observation window watches for a lost accent.
+Each transition needs its own positive result. The mounted
+`compositionRechecksCurrentBytesAfterAnExternalChange` and
+`pendingReloadAfterAccentBackspace` tests confirm an actual disk read
+while composing. The first uses an explicit commit or empty mark.
+The second sends Backspace. The UI test uses real keyboard input.
+
+### Cancelling an accent with Backspace
+
+The [next hosted run](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-8116669932)
+on `b9ddb7ae` exposed a product defect. The accent stayed visible during
+the write. After Backspace, the recording showed the original six
+characters, local edits and an external conflict. Line 93 failed waiting
+for the clean reload. The runner rejected the incomplete case. It did
+not reach the commit and Use Disk assertions. Keep both first failures.
+
+A separate test on a disposable Mac observed one redundant write of the
+original text when cancelling at the caret. The revision advanced from
+2 to 3. The mounted file controller marked the file dirty and then showed
+a conflict, with Undo enabled or disabled. The file changed twice. A
+silent watcher left the pending read to discover the second version.
+Removing an actual selection still needed to publish its deletion.
+
+Backspace can trigger several callbacks. Keep Undo, line tracking and
+gutter updates active. Wait until the key event returns to reconcile
+the bytes in the same editor. A changed storage generation retires the
+pending delete. If the replacement already agrees with the binding,
+remember that agreement immediately. In a separate test, changing both
+to `X` during the change notification and typing `!` before the next
+render previously lost that first key. The test checks the resulting
+`!X` and Undo. The order of the native callbacks is still unknown.
+
+No hosted keyboard steps or deadlines changed in the application repair.
+Require a complete run of B02 from the integrated revision. See the
+[paired native checks](evidence/redo-recovery-2026-12-24/README.md).
 
 ## Baseline, readiness and hold
 

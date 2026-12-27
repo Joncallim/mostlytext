@@ -2379,8 +2379,9 @@ author's version. The [first run on b9ddb7ae](https://github.com/Joncallim/mostl
 showed a conflict even though Backspace restored the original text.
 The [native control](downstream/evidence/marked-line-numbers-2026-12-24/README.md)
 records a committed accent and a separate backward delete in one key event.
-The Undo boundary already spans those callbacks. The binding currently
-treats each as a finished edit.
+The Undo boundary already spanned those callbacks. The mounted editor
+made one redundant binding write with the original text. The revision
+advanced, and the file controller marked the document dirty.
 
 Keep the operation in EditorCore. During unmodified marked Backspace,
 continue native input, Undo, selection invalidation and line tracking.

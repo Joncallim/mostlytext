@@ -692,3 +692,64 @@ The normal app-target suite and installed signed build have separate gates.
 | Early error, helper wait removed | `2416f543b7ffd3b436f5156806da5a623b2d07d93a19ae24fe37bbcfcb50bcc1` |
 | 36 methods in Debug | `df06baf124fe39b15cf8f0e7f3b19365983eb29ca8db9d582ee80c08e70ef28c` |
 | 36 methods in Release | `911ccdf61709a27a911bdedb506127d7c037dfaff507bc677dd40c087327c859` |
+
+## Marked Backspace and external reload · 27 December 2026
+
+[The ordinary hosted test](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-8116669932)
+showed a false conflict after cancelling a dead key. The
+[callback and file checks](../../hosted-critical-matrix-2026-11-07.md#cancelling-an-accent-with-backspace)
+exercise the interaction with a pending atomic replacement.
+
+On macOS 26.6.2, [the failing revision](https://github.com/Joncallim/mostlytext/commit/20bd958c128affe1d6cf379d4c4128decf5b278e)
+and [the fix](https://github.com/Joncallim/mostlytext/commit/4322884995ad22bcc4869a9226d74d0dc8aa99f0) used
+the same 133 test and support files plus the same guest-only entry point.
+Three of the 1,915 tracked inputs differed. All three belong to EditorCore
+and cover the text view, its composition extension and the coordinator.
+The repaired `MacDown2` directory tree is `d3ede6527d3823636212dd62be012b1258aef2a5`.
+
+All four focused methods ran unchanged. Across the parameters, the
+original produced 14 failed assertions. After the repair the same tests
+passed. A clean cancellation preserved the byte representation of the
+decomposed accent, emoji and CRLF and loaded the newest bytes. Removing
+the selection left a conflict with the latest disk revision. In the
+separate editor test, one Undo recovered the selected emoji.
+
+The first extra parser command selected zero tests and the launcher
+rejected it. Adding the four test files from the earlier mounted reader
+check, each verified by hash, left all 1,915 tracked inputs unchanged.
+The four focused methods passed again. The three held-reader methods
+include nine file and language paths and four close paths. The other
+Debug selections used the smaller test host. The optimized build
+included the extra test files for all selections.
+
+| Serial group | Debug methods | Release methods |
+|---|---:|---:|
+| Editor input, appearance and movement | 157 | 157 |
+| External files | 50 | 50 |
+| Held reader and window lifetime | 3 | 3 |
+| Startup and column restoration | 36 | 36 |
+| Sessions, Outline and Preview | 55 | 55 |
+
+The selections overlap. Counts are per group. These foreground tests use
+the real window and controller code. They do not prove the original parser
+trigger, the 50 ms target or installed behavior of a signed candidate.
+
+| Focused log | SHA-256 |
+|---|---|
+| Debug before repair | `4e50407e5bed28e6716984a935a7f7b481f2599c43ed382c74990ede8c9bd5a9` |
+| Debug after repair | `50f870c8a560f3d756db405005c0a0d196f10cbb99a228c68d2be0ca4c3f185d` |
+| Debug with the additional reader files | `e03d1b94c0d2f763d0b6020ae3cdd10a7529d2629b6af320a05b738ed160bd56` |
+| Release after repair | `b793deb8877c09a1f9972c8ebcc1793dc155498024aed6dbdf215ee2588c8dce` |
+
+### Hosted job time
+
+[Run 52075383934](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8116767275)
+reached the 75-minute job limit with tests still advancing and 846 app
+test completions logged. There was no final verdict or package lock
+recheck. After 51 minutes 37 seconds of earlier work, the app step
+had 23 minutes 23 seconds left. The
+[previous completed app run](https://github.com/Joncallim/mostlytext/actions/runs/52066242263/job/160990384750)
+took about 22 minutes on a different runner. The combined job now has
+105 minutes. Its test commands, product timing targets and individual
+deadlines are unchanged. Keep the earlier startup failures and this
+separate unfinished run in the record.
