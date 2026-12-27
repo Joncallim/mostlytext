@@ -2370,3 +2370,29 @@ of ranges sent to TextKit for one row of a paragraph with 8,192 words.
 Use the text container origin to find damaged visual lines, the sorted
 selection ranges to find overlaps and TextKit's own segment geometry
 to paint. Keep the highlighter's separate admission limits intact.
+
+### Cancelling a marked accent with a disk reload pending (#12, #6)
+
+A reader who cancels an accent at a caret should see the latest clean
+file. Removing selected text is an edit and must still protect the
+author's version. The [first run on b9ddb7ae](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-8116669932)
+showed a conflict even though Backspace restored the original text.
+The [native control](downstream/evidence/marked-line-numbers-2026-12-24/README.md)
+records a committed accent and a separate backward delete in one key event.
+The Undo boundary already spans those callbacks. The binding currently
+treats each as a finished edit.
+
+Keep the operation in EditorCore. During unmodified marked Backspace,
+continue native input, Undo, selection invalidation and line tracking.
+Hold both directions of model synchronization until the event returns.
+If composition ends in the same editor, reconcile synchronously using
+the existing replacement precedence and exact byte comparison.
+A replacement must retire the pending delete and stale history. A mark
+that is still active must remain provisional. Do not change ordinary
+edit semantics, debounce, file conflict policy or the hosted test.
+
+Use a mounted binding to count actual writes and revisions, including
+a selection and replacement during the event. Check Undo and Redo.
+Use a real file and a silent watcher to distinguish a clean reread of
+the newest bytes from a genuine conflict without a second signal.
+Require the unchanged hosted keyboard sequence on the integrated head.
