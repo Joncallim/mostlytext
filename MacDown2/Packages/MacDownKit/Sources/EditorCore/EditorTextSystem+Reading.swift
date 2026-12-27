@@ -6,9 +6,11 @@ import AppKit
 struct EditorReadingRequest: Equatable {
     private let id = UUID()
     let column: NSRange?
+    let restoresPixels: Bool
 
-    init(column: NSRange? = nil) {
+    init(column: NSRange? = nil, restoresPixels: Bool = false) {
         self.column = column
+        self.restoresPixels = restoresPixels
     }
 }
 
@@ -73,7 +75,9 @@ public extension EditorTextSystem {
             (isDetachedFromEditorView || textView.isHorizontallyResizable)
         guard pixelsOnly ? (snapshot.scrollOffset > 0 || column) : hasReadingAnchor(snapshot) else { return }
         cancelPendingExternalViewport()
-        readingRequest = EditorReadingRequest(column: column ? selection : nil)
+        readingRequest = EditorReadingRequest(
+            column: column ? selection : nil, restoresPixels: pixelsOnly && snapshot.scrollOffset > 0
+        )
         pendingExternalViewport = snapshot
         pendingExternalViewportRevision = editRevision
         pendingScrollOffset = snapshot.scrollOffset
@@ -143,6 +147,17 @@ public extension EditorTextSystem {
 
     internal func finishReadingPosition(_ request: EditorReadingRequest?) {
         guard let request, readingRequest == request else { return }
+        if request.restoresPixels, let scroll = scrollView, let window = textView.window {
+            // Moving the clip can leave the viewport at its previous
+            // paragraphs. Measure the visible text before publishing the
+            // first line to Preview. Layout can itself deliver navigation.
+            layoutManager.textViewportLayoutController.layoutViewport()
+            guard readingRequest == request else { return }
+            guard scrollView === scroll, textView.window === window else {
+                cancelPendingExternalViewport()
+                return
+            }
+        }
         if let selection = request.column {
             revealSavedColumn(selection, request: request)
         }

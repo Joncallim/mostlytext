@@ -94,6 +94,12 @@ public extension WorkspaceModel {
         saveAsAdmissions = saveAsAdmissions.filter { $0.value != admission.id }
     }
 
+    /// A queued file observation may concern the document with an open
+    /// sheet. This lookup cannot authorize a write or replace the token.
+    func isSaveAsReserved(for document: FileDocument) -> Bool {
+        saveAsAdmissions[SavingDocumentLifetime(document)] != nil && isCurrent(document)
+    }
+
     func isAdmittedSaveAsCurrent(_ admission: SaveAsAdmission, for document: FileDocument) -> Bool {
         ownsSaveAs(admission, for: document) && isCurrent(document)
     }

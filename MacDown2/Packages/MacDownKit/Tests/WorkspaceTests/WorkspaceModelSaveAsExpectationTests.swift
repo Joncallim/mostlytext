@@ -31,7 +31,9 @@ struct WorkspaceModelSaveAsExpectationTests {
         let tabID = try #require(tabStore.activeTab).id
         let model = WorkspaceModel(tabStore: tabStore, stateStore: FakeStateStore())
         let original = try #require(model.activeDocument)
+        #expect(!model.isSaveAsReserved(for: original))
         let admission = try #require(model.reserveSaveAs(for: original))
+        #expect(model.isSaveAsReserved(for: original))
         defer { model.finishSaveAs(admission) }
 
         let replacement = try storage.loadDocument(at: source)
@@ -41,6 +43,8 @@ struct WorkspaceModelSaveAsExpectationTests {
         #expect(replacement.recoveryEpoch != original.recoveryEpoch)
         tabStore.updateActiveDocument { _ in replacement }
 
+        #expect(!model.isSaveAsReserved(for: replacement))
+        #expect(!model.isSaveAsReserved(for: original))
         #expect(!model.isAdmittedSaveAsCurrent(admission, for: original))
         #expect(!model.isCurrent(original, inTab: tabID))
     }

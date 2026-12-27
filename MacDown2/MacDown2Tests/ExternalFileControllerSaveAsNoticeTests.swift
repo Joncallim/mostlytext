@@ -159,6 +159,51 @@ struct ExternalFileControllerSaveAsNoticeTests {
         #expect(try Data(contentsOf: fixture.url) == Data(mine.utf8))
     }
 
+    @Test(arguments: [false, true])
+    func saveAsWhileTheOriginalDiskObservationIsQueued(replaced: Bool) async throws {
+        let bytes = Data("## aHeading\r\n".utf8)
+        let fixture = try ExternalSourceFidelityTests().fixture(original: "## aHeading\r\n")
+        defer { fixture.close() }
+        let model = fixture.model
+        let controller = fixture.controller
+        let destination = fixture.directory.appendingPathComponent("after.md")
+        let draft = "## Heading\r\n"
+        model.tabStore.updateActiveDocument { $0.updatingText(draft) }
+        fixture.editor.textView.string = draft
+        let captured = try #require(model.activeDocument)
+        let admission = try #require(model.reserveSaveAs(for: captured))
+        defer { model.finishSaveAs(admission) }
+        if replaced {
+            try bytes.write(to: fixture.url, options: .atomic)
+        }
+        let snapshot = try captured.fileStore.readSnapshot(from: fixture.url)
+        try #require((captured.lastKnownRevision != snapshot.revision) == replaced)
+        let gate = ObservationGate()
+        controller.afterObservationContextHandled = { _ in gate.record() }
+        let request = await controller.monitor.currentRequestGeneration()
+        controller.handle(DocumentFileObservationContext(
+            observation: .available(snapshot), bindingGeneration: controller.lifecycleGeneration,
+            requestGeneration: request, expectedURL: fixture.url
+        ))
+        await gate.wait()
+        let observed = try #require(model.activeDocument)
+        #expect(observed.lastKnownRevision == snapshot.revision)
+        #expect((observed.mutationGeneration != captured.mutationGeneration) == replaced)
+        #expect(model.isAdmittedSaveAsCurrent(admission, for: captured) == !replaced)
+        await model.saveAs(to: destination, expecting: captured, admission: admission)
+        let expected = replaced ? captured.fileURL : destination
+        #expect(model.activeDocument?.fileURL?.standardizedFileURL == expected?.standardizedFileURL)
+        #expect(model.activeDocument?.state == (replaced ? .dirty : .clean))
+        #expect(fixture.editor.textView.string.utf8.elementsEqual(draft.utf8))
+        #expect(try Data(contentsOf: fixture.url) == bytes)
+        if replaced {
+            #expect(!FileManager.default.fileExists(atPath: destination.path))
+        } else {
+            try #require(FileManager.default.fileExists(atPath: destination.path))
+            #expect(try Data(contentsOf: destination) == Data(draft.utf8))
+        }
+    }
+
     @Test func queuedSourceObservationCannotInvalidateTheSaveAsDestination() async throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)

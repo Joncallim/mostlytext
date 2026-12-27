@@ -199,8 +199,15 @@ final class ExternalFileController {
     private func applyAvailable(_ snapshot: FileSnapshot, to document: FileDocument, model: WorkspaceModel) {
         let reconciliation = document.reconcilingExternalSnapshot(snapshot)
         let replacement = reconciliation.document
-        guard reconciliation.disposition != .noChange else {
-            retireResolvedDecision(for: replacement)
+        // A late initial read can repeat the draft's exact baseline while
+        // Save As owns the edit. Replacing the draft would invalidate that
+        // request. Identical bytes in a new revision still count as a change.
+        let repeatsBaseline = reconciliation.disposition == .metadataAdvanced &&
+            document.state == .dirty && document.backingState == .available &&
+            document.pendingExternalRevision == nil && document.lastKnownRevision == snapshot.revision &&
+            model.isSaveAsReserved(for: document)
+        guard reconciliation.disposition != .noChange, !repeatsBaseline else {
+            retireResolvedDecision(for: document)
             return
         }
         let textChanged = !replacement.text.isExactlyEqual(to: document.text)
