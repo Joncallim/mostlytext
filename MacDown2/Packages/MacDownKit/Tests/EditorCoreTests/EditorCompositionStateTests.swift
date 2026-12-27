@@ -92,7 +92,7 @@ extension EditorCompositionStateTests {
         let observer = model.$text.dropFirst().sink { writes.append($0) }
         view.keyDown(with: backspace)
         observer.cancel()
-        #expect(writes.isEmpty)
+        #expect(writes == [])
         if !replacement {
             #expect(system.contentRevision == revision)
         }
@@ -168,7 +168,7 @@ extension EditorCompositionStateTests {
         callback.cancel()
         observer.cancel()
         #expect(writes == [replacement])
-        try await waitForUndoBoundary(in: system, window: window)
+        // A new keystroke can arrive before SwiftUI renders the replacement.
         try await checkReplacement(replacement, in: system, window: window, model: model)
     }
 

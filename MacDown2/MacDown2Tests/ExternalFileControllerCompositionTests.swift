@@ -115,13 +115,14 @@ extension ExternalSourceFidelityTests {
         }
     }
 
-    @Test(arguments: [false, true])
-    func pendingReloadAfterAccentBackspace(replacingSelection: Bool) async throws {
+    @Test(arguments: [false, true], [false, true])
+    func pendingReloadAfterAccentBackspace(replacingSelection: Bool, undoEnabled: Bool) async throws {
         let fixture = try fixture(original: draft, monitor: silentMonitor)
         defer { fixture.close() }
         let window = try fixture.mount()
         defer { window.close() }
         let view = fixture.editor.textView
+        view.allowsUndo = undoEnabled
         fixture.editor.selectedRange = NSRange(location: 5, length: replacingSelection ? 1 : 0)
         view.setMarkedText("´", selectedRange: NSRange(location: 1, length: 0),
                            replacementRange: NSRange(location: NSNotFound, length: 0))
