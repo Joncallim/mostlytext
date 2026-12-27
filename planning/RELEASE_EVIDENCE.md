@@ -243,6 +243,13 @@ Historical table rows below are retained as evidence of what was known at the ti
 
 ## E22 (#112) re-gate — 2026-10-02 (Slice 11)
 
+**Editor language update, 27 December 2026.** The 17 missing labels below
+belong to the October version. The [repeated extraction and compiled
+language checks](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8114843997)
+found all 17 on `2973749e`. Eleven retain their names and six use numeric
+placeholders. All 692 comparisons passed across English, French, Japanese
+and Polish. Keep language review and the wider layout checks open.
+
 Baseline: `master` at `64fe71b` (PR #226). Last completed CI on `master` before it (`cbce54d`, run 37002283689, all green): Debug build, **Release build**, package build + tests — **2076 tests / 221 suites pass** — non-UI app-target tests — **291 tests / 46 suites pass** — `swiftformat --lint`, `swiftlint lint --strict`, compliance and project-inventory checks. XCUITests are **not** executed in CI (see "Known environment limits"); `build-for-testing` is not counted as UI evidence.
 
 This section dispositions every E22 acceptance criterion. "Automated" means package/unit/integration tests in CI; "Release-app/manual" evidence is **unverified** unless stated, and stays so until #115 runs the exact release candidate. Nothing here is claimed as native-proven that was not natively run.
