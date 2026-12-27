@@ -5,12 +5,8 @@ import TextSearch
 /// (spaces, tabs, line endings) directly within the text content area
 /// (epic-22-implementation.md §6.8, §17 Slice 2c).
 ///
-/// This is a `draw(_:)` override rather than a separate overlay `NSView`:
-/// AppKit already calls `draw(_:)` with a viewport-clamped dirty rect on
-/// exactly the right schedule (scroll, edit, initial display), so a second
-/// view would need to reinvent that scroll/invalidation synchronization for
-/// no benefit. Never touches `layoutManager` (the legacy TextKit 1
-/// accessor) — only `textLayoutManager`, the TextKit 2 API.
+/// AppKit supplies the visible dirty rectangle on scroll, edit and first
+/// display. Draw in that pass using only TextKit 2's textLayoutManager.
 @MainActor
 public final class EditorTextView: NSTextView {
     /// Set once by `EditorTextSystem.init`, after `self` is fully
@@ -46,7 +42,11 @@ public final class EditorTextView: NSTextView {
                 size.height = max(size.height, min(current.height, floor))
             }
         }
+        let paragraph = owningSystem?.restoredParagraph
+        let prior = paragraph?.beforeContraction(from: current, to: size)
+        guard paragraph == nil || frame.size == current else { return }
         super.setFrameSize(size)
+        paragraph?.acceptContraction(from: prior)
     }
 
     private var checkingLastRow = false
@@ -179,6 +179,11 @@ public final class EditorTextView: NSTextView {
         findMatches = matches
         currentFindMatchIndex = currentIndex
         needsDisplay = true
+    }
+
+    override public func layout() {
+        super.layout()
+        owningSystem?.checkRestoredParagraph()
     }
 
     override public func draw(_ dirtyRect: NSRect) {

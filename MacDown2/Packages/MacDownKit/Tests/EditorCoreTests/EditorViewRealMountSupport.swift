@@ -2,6 +2,7 @@ import AppKit
 @testable import EditorCore
 import Foundation
 import SwiftUI
+import Testing
 
 /// Mounting helpers for `EditorViewRealMountTests`: hosts a real
 /// `EditorView` in an `NSHostingView`/`NSWindow` so `makeNSView`,
@@ -86,13 +87,17 @@ enum EditorViewRealMountSupport {
         mounted.window.close()
     }
 
-    static func pushModelText(_ newText: String, into mounted: Mounted) {
+    static func pushModelText(
+        _ newText: String, into mounted: Mounted,
+        onSelectionChange: ((NSRange) -> Void)? = nil
+    ) {
         mounted.document.text = newText
         mounted.hostingView.rootView = EditorView(
             text: mounted.document.binding,
             identity: mounted.identity,
             configuration: .default,
-            store: mounted.store
+            store: mounted.store,
+            onSelectionChange: onSelectionChange
         )
         mounted.hostingView.layoutSubtreeIfNeeded()
     }
@@ -119,5 +124,54 @@ enum EditorViewRealMountSupport {
         _ coordinator: V.Coordinator
     ) {
         V.dismantleNSView(view, coordinator: coordinator)
+    }
+}
+
+extension EditorViewRealMountTests {
+    enum NextStep: CaseIterable {
+        case none, replace, navigate, detach
+    }
+
+    @Test("Replacing text reports the live selection after the view finishes updating", arguments: NextStep.allCases)
+    func selectionAfterReplacement(_ next: NextStep) async throws {
+        let host = EditorViewRealMountSupport.self
+        let mounted = host.mount(initialText: "A longer document")
+        defer { host.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        let scroll = try #require(system.scrollView)
+        let coordinator = try #require(system.textView.delegate as? EditorView.Coordinator)
+        system.selectedRange = NSRange(location: 5, length: 3)
+
+        var reports: [NSRange] = []
+        func replace(_ text: String) {
+            host.pushModelText(text, into: mounted) { range in
+                reports.append(range)
+            }
+            #expect(system.text == text)
+            #expect(reports.isEmpty, "Do not update the status bar from inside a SwiftUI view update")
+        }
+
+        replace("猫🪴")
+        let first = try #require(coordinator.sync.pendingSelection)
+        switch next {
+        case .none:
+            break
+        case .replace:
+            replace("Another document")
+        case .navigate:
+            system.selectedRange = NSRange(location: 1, length: 2)
+            #expect(reports == [system.selectedRange])
+        case .detach:
+            host.dismantleThroughTheProtocol(EditorView.self, scroll, coordinator)
+        }
+
+        let last = coordinator.sync.pendingSelection
+        #expect(first.isCancelled == (next != .none))
+        await first.value
+        await last?.value
+        #expect(coordinator.sync.pendingSelection == nil)
+        let expected = next == .detach ? [] : [system.selectionSet.primaryRange]
+        #expect(reports == expected)
+        #expect(system.text == mounted.document.text)
     }
 }

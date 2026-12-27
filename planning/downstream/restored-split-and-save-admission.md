@@ -75,3 +75,101 @@ Use controlled before and after cases, the existing mounted regressions
 in Debug and optimized Release, and the complete hosted checks. Cross-check
 the final installed candidate separately. No change to the launch gates
 or the deferred edit-to-highlight measurement follows from these tests.
+
+## Selection changes when replacing the document
+
+[The second full app run](https://github.com/Joncallim/mostlytext/actions/runs/52157533492/job/161282580948)
+at [43d6a932](https://github.com/Joncallim/mostlytext/commit/43d6a932fff31b85e4dc15357d6cececabe4d7a8)
+reported SwiftUI state changes during view updates. This also happens
+when the contents list recovers from a broken link in isolation. In an
+instrumented window, each of the four model replacements across both wrap
+settings triggered the selection delegate from inside the view update.
+The editor's selection callback wrote the new range to SwiftUI before the
+update returned. The four runtime warnings coincided with those writes.
+Keep this separate from the failed Preview position check.
+
+The coordinator should still process every native selection change, including
+invalidation, navigation cancellation and frame measurement. Hold publication
+of the selection to the view only during a SwiftUI update. Report the live
+primary range once on the main actor after that update, while the same
+coordinator still owns the text system. A later selection, including a real
+click, must supersede the pending report immediately. A second replacement
+must supersede it too. Dismantling the pane must invalidate its report even
+if another view then uses the same text system. Keep user editing, Undo,
+composition and normal selection notifications synchronous.
+
+Test the callback order through a real hosting view, including consecutive
+replacements, a new selection and teardown. Recheck the application warning
+with the wrapped and unwrapped contents list and the actual link action.
+
+## Holding the chosen section through the first Markdown layout
+
+[The return from Preview Only](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8129447909)
+still failed on 43d6a932. The restored editor ended on section 84 after
+the reader chose section 80. In a separate instrumented window we ran
+both restore passes before the next display. The first callback reported
+the correct UTF-16 offset, 1,520. The first application of Markdown styles
+then reached TextKit. At the next layout the same clip origin pointed to
+offset 1,596. The editor width stayed at 395 points. In one run its
+height changed too. Detecting a resize alone would miss the other
+case. The hosted log cannot establish its callback order.
+
+* A measured source restore may need a correction when the text view
+  lays out the saved paragraph again. Only a restore that actually reached
+  the requested paragraph can claim this correction. Leave pixel restores
+  and ordinary scrolling alone. Do not pin the selection to the top.
+* Use the existing editor, text layout and scroll owners. The saved
+  observation belongs to one window, clip, text revision, selection and
+  scroll position. Discard it when the user scrolls, navigates, edits,
+  starts composition or changes the selection. Replacing the text, a new
+  restore and detaching must also discard it. Check ownership again after
+  layout and geometry reads. Do not delay the normal report.
+* Compare the laid-out paragraph with the requested one. A displaced
+  paragraph can be corrected once per observed layout change, keeping
+  its inset and horizontal position. Consume the observation before
+  scrolling. Keep observing only if the requested paragraph was reached.
+  Coalesce requests while a check runs. Never poll for completion, force
+  layout of the whole source or reschedule a frame pass from a correction.
+  The editor should do no work for this purpose during ordinary typing.
+* Check the real attached editor before and after Markdown styling. Require
+  actual styled text, the final paragraph, original selection and exact
+  source bytes. Check both first paint and a distinct theme change,
+  including a paragraph near the bottom. Try the wheel, scroller and
+  keyboard before and between these changes. Test that another restore,
+  a selection change, replacement and teardown can supersede a queued
+  check. Retain the rendered Preview check and timing limits. Time
+  controls used during diagnosis stay outside the shipping test suite.
+
+### A temporary bottom limit during the second style pass
+
+The first correction restored section 104 at UTF-16 offset 1,976. After
+the dark theme applied, the same paragraph moved to y = 4,101.48. The
+clip could initially scroll only to 3,967. Immediately after laying out
+the viewport its limit reached 4,173.5. The earlier placement had already
+published offset 1,917. This happened twice in an instrumented window
+with the same source and a 570-point viewport.
+
+Forcing layout ahead of every correction let the frame contract even
+when there was enough room. This moved the light theme case to offset
+2,014. Resolve the mounted viewport only if the requested origin would
+be clamped. Measure the paragraph and limit once more. Check the view,
+revision, selection, request and scroll position again. Keep the existing
+clamp when a paragraph really cannot be placed at the top. Do not grow
+the document to force a destination, ignore reader input or add a timer.
+
+### When the frame contracts first
+
+On 47788155 all nine styling cases passed alone. With the other
+149 tests in the same process the near-end case moved to offset
+2,014 and then 1,881. Finishing viewport layout before the scheduled
+check reproduced both offsets in three trials. AppKit shortened the
+document from 4,718.11 to 4,560 points and moved the origin from
+4,076.51 to 3,996.01 during the frame setter itself. The editor
+mistook this adjustment for navigation.
+
+Only a vertical contraction at the same width can account for this
+movement. Require the original position immediately before resizing
+and the native scroll limit immediately afterwards. Retain the same
+source paragraph at that origin. Keep live scrolling, keyboard input,
+movement anywhere else, new content and detachment authoritative.
+Exercise both the ordinary display cycle and the earlier layout order.

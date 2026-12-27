@@ -153,7 +153,7 @@ public extension EditorTextSystem {
         scheduleFrameHeightSync()
     }
 
-    internal func finishReadingPosition(_ request: EditorReadingRequest?) {
+    internal func finishReadingPosition(_ request: EditorReadingRequest?, anchor: EditorViewportSnapshot? = nil) {
         guard let request, readingRequest == request else { return }
         if request.restoresViewport, let scroll = scrollView, let window = textView.window {
             // Moving the clip can leave the viewport at its previous
@@ -172,9 +172,48 @@ public extension EditorTextSystem {
         if let selection = request.column {
             revealSavedColumn(selection, request: request)
         }
+        if let anchor, let clip = scrollView?.contentView, let window = textView.window,
+           anchor.topVisibleUTF16Offset == topVisibleUTF16Offset {
+            let paragraph = RestoredParagraph(snapshot: anchor, clip: clip, window: window, revision: editRevision)
+            guard readingRequest == request else { return }
+            restoredParagraph = paragraph
+        }
         guard readingRequest == request else { return }
         readingRequest = nil
         (textView.delegate as? EditorView.Coordinator)?.reportSettledReadingPosition(in: self)
+    }
+
+    /// Run outside AppKit's layout callback. Multiple layouts can share
+    /// this one observation. A newer reading request invalidates it.
+    internal func checkRestoredParagraph() {
+        guard let paragraph = restoredParagraph, paragraph.check == nil else { return }
+        paragraph.check = Task { @MainActor [weak self, weak paragraph] in
+            guard let self, let paragraph, restoredParagraph === paragraph else { return }
+            defer { paragraph.check = nil }
+            let attached = paragraph.stillVisible(in: self)
+            let top = attached ? topVisibleUTF16Offset : nil
+            let unchanged = attached && paragraph.stillVisible(in: self)
+            guard restoredParagraph === paragraph else { return }
+            guard unchanged, readingRequest == nil, pendingExternalViewport == nil, pendingScrollOffset == nil else {
+                restoredParagraph = nil
+                return
+            }
+            guard top != paragraph.snapshot.topVisibleUTF16Offset else { return }
+
+            // Consume before scrolling. The move can synchronously lay out
+            // the editor again. Only a successful placement can watch for
+            // a later layout, at the new origin and without a frame pass.
+            restoredParagraph = nil
+            let request = EditorReadingRequest()
+            readingRequest = request
+            pendingExternalViewport = paragraph.snapshot
+            pendingExternalViewportRevision = paragraph.revision
+            let placed = applyPendingExternalViewport(resolveLimit: true) { paragraph.stillVisible(in: self) }
+            guard readingRequest == request else { return }
+            pendingExternalViewport = nil
+            pendingExternalViewportRevision = nil
+            finishReadingPosition(request, anchor: placed ? paragraph.snapshot : nil)
+        }
     }
 
     /// The clip can report its own height inside the measurement setter.

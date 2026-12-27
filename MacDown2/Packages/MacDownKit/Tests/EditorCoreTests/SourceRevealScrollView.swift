@@ -161,3 +161,48 @@ extension EditorSourceRevealTests {
         }
     }
 }
+
+extension EditorSourceRevealTests {
+    enum LaterAction: CaseIterable {
+        case restore, selection, replacement, detach
+    }
+
+    @Test("A queued paragraph check yields to newer input or a different pane", arguments: LaterAction.allCases)
+    func supersedeAfterRestoring(_ action: LaterAction) async throws {
+        let row = "## Section 0000\r\n\r\n"
+        try await withWindow(line: row, repetitions: 120) { system, scroll, _ in
+            let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+            let selection = NSRange(location: 40 * row.utf16.count + 3, length: 12)
+            system.selectedRange = selection
+            system.restoreReadingPosition(EditorViewportSnapshot(
+                selectedRange: selection, scrollOffset: 1500,
+                topVisibleUTF16Offset: 80 * row.utf16.count, topVisibleFragmentOffset: 0
+            ))
+            await system.frameSyncTask?.value
+            try #require(!system.isRestoringReadingPosition)
+            try #require(system.topVisibleUTF16Offset == 80 * row.utf16.count)
+            system.checkRestoredParagraph()
+            let queued = try #require(system.restoredParagraph?.check)
+            let later = EditorViewportSnapshot(selectedRange: selection, scrollOffset: 320)
+            switch action {
+            case .restore:
+                scroll.onNextRead = { system.restoreReadingPosition(later) }
+            case .selection:
+                system.textView.setSelectedRange(NSRange(location: 0, length: 0))
+            case .replacement:
+                system.setText("new")
+            case .detach:
+                EditorView.dismantleNSView(scroll, coordinator: coordinator)
+            }
+
+            await queued.value
+            #expect(system.restoredParagraph == nil)
+            #expect(!system.isRestoringReadingPosition || action == .restore)
+            if action == .restore {
+                #expect(scroll.onNextRead == nil)
+                await system.frameSyncTask?.value
+                #expect(system.scrollOffset == 320)
+            }
+        }
+    }
+}

@@ -262,6 +262,7 @@ public extension EditorTextSystem {
     /// Keep unrelated session offsets and frame-height synchronization intact.
     internal func cancelPendingExternalViewport() {
         (scrollView as? EditorAttachmentScrollView)?.cancelResizeCorrection()
+        restoredParagraph = nil
         redrawAnchor = nil
         pendingCaretJump = nil
         sourceReveal = nil
@@ -274,6 +275,9 @@ public extension EditorTextSystem {
 
     internal func cancelExternalViewportForChangedSelection() {
         (scrollView as? EditorAttachmentScrollView)?.selectionDidChange(in: textView)
+        if let restoredParagraph, selectedRange != restoredParagraph.snapshot.selectedRange {
+            self.restoredParagraph = nil
+        }
         cancelRedrawForChangedSelection()
         if let jump = pendingCaretJump, selectedRange != jump.range {
             pendingCaretJump = nil
@@ -288,7 +292,9 @@ public extension EditorTextSystem {
     /// Restore by source location after layout, or bound the saved clip offset.
     /// Returns whether a final post-selection pass is needed.
     @discardableResult
-    internal func applyPendingExternalViewport() -> Bool {
+    internal func applyPendingExternalViewport(
+        resolveLimit: Bool = false, whileCurrent current: () -> Bool = { true }
+    ) -> Bool {
         guard let snapshot = pendingExternalViewport else { return false }
         guard pendingExternalViewportRevision == editRevision else {
             readingRequest = nil
@@ -307,7 +313,7 @@ public extension EditorTextSystem {
         let inset = textView.textContainerInset.height
         let maxY = max(0, textView.frame.height - bounds.height)
         // Both fragment and clip reads can deliver newer input.
-        guard scrollView.contentView === clip, self.scrollView === scrollView,
+        guard current(), scrollView.contentView === clip, self.scrollView === scrollView,
               pendingExternalViewportRevision == editRevision, pendingExternalViewport == snapshot,
               request == readingRequest else { return false }
         guard let frame = measured else {
@@ -320,15 +326,15 @@ public extension EditorTextSystem {
 
         pendingScrollOffset = nil
         var origin = bounds.origin
-        // The lookup point is already converted from the clip view, while
-        // the fragment frame itself begins inside NSTextView's vertical inset.
-        // Add that inset only when converting the frame back to a clip origin.
-        var fragmentOffset = snapshot.topVisibleFragmentOffset ?? 0
-        if request != nil, fragmentOffset >= frame.height || fragmentOffset < -inset {
-            // A shorter wrap must not push the reader into another paragraph.
-            fragmentOffset = 0
+        let goal = snapshot.readingOrigin(in: frame, inset: inset, restoring: request != nil)
+        if resolveLimit, goal > maxY {
+            // After restyling, the last page may still have its old limit.
+            // Resolve that case only, then measure the paragraph once more.
+            layoutManager.textViewportLayoutController.layoutViewport()
+            guard current(), request == readingRequest else { return false }
+            return applyPendingExternalViewport(whileCurrent: current)
         }
-        origin.y = min(max(0, frame.minY + inset + fragmentOffset), maxY)
+        origin.y = min(goal, maxY)
         clip.scroll(to: origin)
         guard self.scrollView === scrollView, clip.enclosingScrollView === scrollView,
               pendingExternalViewportRevision == editRevision, pendingExternalViewport == snapshot,
@@ -338,23 +344,12 @@ public extension EditorTextSystem {
         return true
     }
 
-    /// Brings the frame height up to date off the back of an editing or
-    /// caret-movement event, one run-loop turn later.
-    ///
-    /// Keyboard-driven caret movement and typing are entirely internal to
-    /// `NSTextView` — they never flow through SwiftUI's `updateNSView`, so
-    /// `syncFrameHeightToContent()` would otherwise never run for those paths
-    /// and the frame would fall behind the content again. Cheap on the common
-    /// path: the signature check inside no-ops once the frame has caught up.
-    ///
-    /// Deferred one run-loop turn because the delegate callbacks that drive
-    /// this fire *during* `NSTextView`'s own handling, before it has finished
-    /// updating its layout; measuring then reads a half-updated state.
-    ///
-    /// Apply only an outstanding viewport request. Never reveal the
-    /// selection just because the frame changed. That used to pull the
-    /// reader back to the caret whenever a scroll ended. NSTextView
-    /// already follows the caret during normal typing.
+    /// Keep the scrollable height current after typing, caret changes
+    /// and disk replacements. The height measurement is cached by text
+    /// revision and width. Native delegate calls arrive partway through
+    /// layout, so defer measurement. Only an outstanding viewport request
+    /// can move the reader. Never reveal the selection just because the
+    /// height changed.
     func scheduleFrameHeightSync() {
         frameSyncTask?.cancel()
         frameSyncTask = Task { @MainActor [weak self] in
@@ -390,11 +385,12 @@ public extension EditorTextSystem {
                   request == readingRequest else { return }
             syncFrameHeightToContent()
             guard !Task.isCancelled, request == readingRequest, canSettleReadingPosition() else { return }
-            _ = applyPendingExternalViewport()
+            let placed = applyPendingExternalViewport()
+            let anchor = placed ? pendingReadingPosition : nil
             guard !Task.isCancelled, request == readingRequest else { return }
             pendingExternalViewport = nil
             pendingExternalViewportRevision = nil
-            finishReadingPosition(request)
+            finishReadingPosition(request, anchor: anchor)
         }
     }
 }

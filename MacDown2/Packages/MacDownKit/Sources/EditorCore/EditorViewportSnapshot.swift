@@ -26,4 +26,66 @@ public struct EditorViewportSnapshot: Equatable {
         self.topVisibleUTF16Offset = topVisibleUTF16Offset
         self.topVisibleFragmentOffset = topVisibleFragmentOffset
     }
+
+    func readingOrigin(in frame: CGRect, inset: CGFloat, restoring: Bool) -> CGFloat {
+        // A shorter wrap must not push the reader into another paragraph.
+        var offset = topVisibleFragmentOffset ?? 0
+        if restoring, offset >= frame.height || offset < -inset {
+            offset = 0
+        }
+        // The fragment begins inside NSTextView's vertical inset. Add it
+        // only when converting back to a clip origin.
+        return max(0, frame.minY + inset + offset)
+    }
+}
+
+/// A delayed render can move a paragraph after a successful
+/// restore. Follow that paragraph until the reader moves the clip.
+@MainActor
+final class RestoredParagraph {
+    weak var clip: NSClipView?
+    weak var window: NSWindow?
+    private var origin: NSPoint
+    let revision: UInt64
+    let snapshot: EditorViewportSnapshot
+    var check: Task<Void, Never>?
+
+    init(snapshot: EditorViewportSnapshot, clip: NSClipView, window: NSWindow, revision: UInt64) {
+        self.snapshot = snapshot
+        self.clip = clip
+        self.window = window
+        self.revision = revision
+        origin = clip.bounds.origin
+    }
+
+    func beforeContraction(from old: NSSize, to new: NSSize) -> NSRect? {
+        guard old.width == new.width, old.height > new.height, let clip else { return nil }
+        let bounds = clip.bounds
+        guard bounds.origin == origin, !bounds.isEmpty else { return nil }
+        return bounds
+    }
+
+    /// AppKit can push the clip up to the new bottom inside setFrameSize.
+    /// Follow only that move. Never infer navigation from a new height alone.
+    func acceptContraction(from previous: NSRect?) {
+        guard let previous, let clip, let window else { return }
+        let current = clip.bounds
+        guard previous.origin == origin, current.size == previous.size,
+              current.minX == previous.minX, current.minY < previous.minY else { return }
+        let limit = clip.constrainBoundsRect(previous).minY
+        guard limit < previous.minY, abs(limit - current.minY) <= 1 / window.backingScaleFactor,
+              current == clip.bounds, previous.origin == origin else { return }
+        origin = current.origin
+    }
+
+    func stillVisible(in editor: EditorTextSystem) -> Bool {
+        guard let clip, let window, let scroll = editor.scrollView,
+              scroll.contentView === clip, clip.documentView === editor.textView else { return false }
+        let position = clip.bounds.origin
+        let pixel = 1 / window.backingScaleFactor
+        return abs(position.y - origin.y) <= pixel && abs(position.x - origin.x) <= pixel &&
+            editor.textView.window === window && editor.scrollView === scroll && !editor.isDetachedFromEditorView &&
+            !editor.textView.hasMarkedText() && snapshot.selectedRange == editor.selectedRange &&
+            revision == editor.editRevision
+    }
 }

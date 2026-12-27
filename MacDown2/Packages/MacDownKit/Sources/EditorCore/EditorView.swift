@@ -114,7 +114,9 @@ public struct EditorView: NSViewRepresentable {
 
     public func updateNSView(_ scrollView: NSScrollView, context: Context) {
         guard let system = context.coordinator.system else { return }
-
+        let wasUpdating = context.coordinator.sync.isUpdatingView
+        context.coordinator.sync.isUpdatingView = true
+        defer { context.coordinator.sync.isUpdatingView = wasUpdating }
         context.coordinator.onSelectionChange = onSelectionChange
         context.coordinator.onScrollChange = onScrollChange
         context.coordinator.onLayoutChange = onLayoutChange
@@ -355,7 +357,7 @@ public struct EditorView: NSViewRepresentable {
             system.scheduleFrameHeightSync()
             // The semantic primary range, not AppKit's topmost one: with Cmd-D / Select All Matches the two differ, and
             // the status bar and both outlines follow this callback.
-            onSelectionChange?(system.selectionSet.primaryRange)
+            publishSelection(in: system)
         }
 
         /// Maps the AppKit text command selectors E10 understands. Everything
