@@ -49,6 +49,23 @@ Distinguish each demonstrated defect from an inference about that run.
   source, scroll bounds, horizontal column and existing cancellation
   rules. Do not add a timer, another document scan or a new scroll owner.
   Retain the rendered-text check on the long split document.
+* An accepted Preview line carries a source location, even when the
+  editor has never been shown. The first optimized run of the combined
+  checks found both panes on section 84 after a move to section 80.
+  A separate trace captured offset 1,520 before attaching the editor,
+  1,596 while restoring, then 1,520 when settled. This shows a way to
+  measure too early. The failing run did not record the pending state.
+  Check the hidden anchor and start the stability interval for a split
+  window only after the editor has finished restoring it. Keep the
+  existing time limit, rendered heading, distance and exact section
+  assertions. In Preview Only, a pending editor anchor must survive
+  until an editor is attached.
+* Exercise a real clip with two passes before the next display. Verify
+  the offset in the first scroll callback against the laid-out paragraphs
+  at that instant, and against the selected section after display. Keep
+  the two existing passes. Use only the current viewport and validate
+  the request, attachment and revision after any layout. A source
+  position must never win over newer navigation or a different mount.
 * The mounted exponent check must capture complete text and attachment
   layout together with its image. Require both the accessibility labels
   and the expected attachment counts in the existing bounded fixture.

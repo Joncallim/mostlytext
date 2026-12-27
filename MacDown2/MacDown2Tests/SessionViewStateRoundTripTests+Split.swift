@@ -286,6 +286,8 @@ extension SessionViewStateRoundTripTests {
             try await HeadingNativeHarness.wait(in: mounted, stage: "Preview reading position") {
                 scroll.targetSourceLine == nil
             }
+            let target = 80 * "## Section 0000\r\n\r\n".utf16.count
+            #expect(editor.viewportSnapshot().topVisibleUTF16Offset == target)
             if opening.reloadsInPreview {
                 try await reloadInHiddenEditor(mounted, editor: editor, opening: opening)
             }
@@ -309,7 +311,14 @@ extension SessionViewStateRoundTripTests {
         while ContinuousClock.now < deadline {
             mounted.content.layoutSubtreeIfNeeded()
             window.displayIfNeeded()
-            if let preview = LargeMarkdownPreviewAppTests.previewScrollIfPresent(in: mounted, editor: editor) {
+            // A hidden editor keeps its anchor until the next mount. In
+            // Split, let both restore passes finish before asking macOS
+            // for the rendered heading. The previous layout can agree
+            // with a provisional editor line while both are moving.
+            if previewSection == nil, editor.isRestoringReadingPosition || editor.textView.window !== window {
+                lastPosition = "waiting for the restored editor"
+                matchedSince = nil
+            } else if let preview = LargeMarkdownPreviewAppTests.previewScrollIfPresent(in: mounted, editor: editor) {
                 let section = previewSection ?? (editor.topVisibleUTF16Offset / rowLength)
                 // The first heading can be clipped. Read the next one from
                 // the rendered viewport, never the estimated height of remote pages.
