@@ -210,8 +210,10 @@ enum HeadingNativeHarness {
     /// Ask AppKit to draw the clipped viewport when SwiftUI has not published
     /// the lazy child's accessibility node. This is rendered-view evidence,
     /// not a timestamp for pixels presented by the display compositor.
-    static func renderedViewportTextFrame(_ text: String, in scroll: NSScrollView,
-                                          diagnostic: Bool = false) -> CGRect? {
+    static func renderedViewportTextFrame(
+        _ text: String, in scroll: NSScrollView, diagnostic: Bool = false,
+        matching: ([String]) -> Bool = { _ in true }
+    ) -> CGRect? {
         guard let window = scroll.window else {
             if diagnostic {
                 print("Preview text recognition unavailable: detached window")
@@ -241,13 +243,15 @@ enum HeadingNativeHarness {
             print("Preview visible text recognition failed: \(error)")
             return nil
         }
-        if diagnostic {
-            let candidates = request.results?.prefix(12).compactMap { $0.topCandidates(1).first?.string } ?? []
-            print("Preview rendered viewport text candidates for \(text): \(candidates)")
+        let lines = (request.results ?? []).compactMap { observation -> (text: String, box: CGRect)? in
+            guard let candidate = observation.topCandidates(1).first else { return nil }
+            return (candidate.string, observation.boundingBox)
         }
-        guard let box = request.results?.first(where: {
-            $0.topCandidates(1).first?.string.contains(text) == true
-        })?.boundingBox else { return nil }
+        if diagnostic {
+            print("Preview rendered viewport text candidates for \(text): \(lines.prefix(12).map(\.text))")
+        }
+        guard let box = lines.first(where: { $0.text.contains(text) })?.box,
+              matching(lines.map(\.text)) else { return nil }
         let clipInWindow = clip.convert(clip.bounds, to: nil)
         let screen = window.convertToScreen(clipInWindow)
         return CGRect(x: screen.minX + box.minX * screen.width,
