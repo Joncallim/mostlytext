@@ -126,9 +126,11 @@ file there rules out adoption. Check development themes only if adopting
 that tree. An older unpublished plan uses its recorded selection during
 the existing pre-copy verification. Bind the direct Themes directory by
 identity under the open root, including aliases on case-insensitive disks.
-The app supplies the same strict decoder used for migration. Only the
-basename of a rejected input is useful to the review screen. Do not give
-it a source URL or allow a Finder action on that evidence.
+The app supplies the same strict decoder and managed theme count used for
+migration. Reject directories with a direct JSON name. Stop on an
+unmatched or changed catalog identity. The review screen receives a
+trusted product label and the rejected basename. Do not give it a source
+URL or allow a Finder action on that evidence.
 
 Keep source rechecks and strict checks on the staged and published
 installation. Previously published catalogs retain the existing recovery

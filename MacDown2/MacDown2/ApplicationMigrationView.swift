@@ -36,10 +36,16 @@ struct ApplicationMigrationView: View {
                     LocalizedStringKey("Close older installations before retrying. "
                         + "Existing files, preferences and recovery copies are preserved.")
                 )
-                if let name = startup.rejectedInputThemeName ?? startup.rejectedTheme?.url.lastPathComponent {
+                if let name = startup.rejectedInputTheme?.name ?? startup.rejectedTheme?.url.lastPathComponent {
                     Text("The theme file is invalid or uses unsupported settings.")
-                    Text(verbatim: name)
-                        .lineLimit(2).truncationMode(.middle).textSelection(.enabled)
+                    HStack {
+                        if let input = startup.rejectedInputTheme {
+                            Text(verbatim: input.fromDevelopment ? "MacDown 2" : "MostlyText")
+                                .fontWeight(.semibold).fixedSize()
+                        }
+                        Text(verbatim: name)
+                            .lineLimit(2).truncationMode(.middle).textSelection(.enabled)
+                    }
                     Text("Move this file out of the Themes folder, then retry.")
                     if let theme = startup.rejectedTheme {
                         Button("Reveal in Finder") {

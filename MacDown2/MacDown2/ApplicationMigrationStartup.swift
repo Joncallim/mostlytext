@@ -24,7 +24,7 @@ final class ApplicationMigrationStartup {
 
     private(set) var reviewDirectory: URL?
     private(set) var rejectedTheme: RejectedInstallationTheme?
-    private(set) var rejectedInputThemeName: String?
+    private(set) var rejectedInputTheme: InstallationContentAdmission.RejectedInputTheme?
     private var publishedInstallation: PreparedInstallationMigration?
     private(set) var hasSeparateDevelopmentBackup = false
     var didBecomeReady: (() -> Void)?
@@ -56,7 +56,7 @@ final class ApplicationMigrationStartup {
         running = true; phase = .migrating
         reviewDirectory = nil
         rejectedTheme = nil
-        rejectedInputThemeName = nil
+        rejectedInputTheme = nil
         defer { running = false }
         do {
             if let installation {
@@ -100,7 +100,7 @@ final class ApplicationMigrationStartup {
                 await startOptional(published)
             }
         } catch let input as InstallationContentAdmission.RejectedInputTheme {
-            rejectedInputThemeName = input.name
+            rejectedInputTheme = input
             phase = .blocked
         } catch { phase = .blocked }
     }

@@ -91,7 +91,8 @@ extension InstallationStartupTests {
             await controller.begin()
             #expect(controller.phase == .blocked && controller.canQuitWithoutSession && ready == 0)
             #expect(controller.rejectedTheme == nil && controller.locations == nil)
-            #expect(controller.rejectedInputThemeName == "harbour.json")
+            #expect(controller.rejectedInputTheme?.name == "harbour.json")
+            #expect(controller.rejectedInputTheme?.fromDevelopment == true)
             #expect(controller.reviewDirectory == nil && controller.optionalImport == nil)
             #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
             #expect(try Data(contentsOf: file) == bytes)
@@ -105,7 +106,7 @@ extension InstallationStartupTests {
         try files.moveItem(at: file, to: saved)
         await controller.begin()
         #expect(controller.phase == .ready && ready == 1 && controller.rejectedTheme == nil)
-        #expect(controller.rejectedInputThemeName == nil)
+        #expect(controller.rejectedInputTheme == nil)
         #expect(try Data(contentsOf: saved) == bytes)
         #expect(try fixture.publisher.snapshot().digests == source.digests)
     }
@@ -128,7 +129,8 @@ extension InstallationStartupTests {
         let controller = fixture.controller { source }
         await controller.begin()
         #expect(controller.phase == .blocked && controller.rejectedTheme == nil)
-        #expect(controller.rejectedInputThemeName == "current.json")
+        #expect(controller.rejectedInputTheme?.name == "current.json")
+        #expect(controller.rejectedInputTheme?.fromDevelopment == false)
         #expect(!files.fileExists(atPath: fixture.final.appendingPathComponent("installation-plan.json").path))
         #expect(try Data(contentsOf: rejected) == original)
 
@@ -136,7 +138,7 @@ extension InstallationStartupTests {
         try valid.write(to: rejected)
         await controller.begin()
         #expect(controller.phase == .preservedReview && controller.hasSeparateDevelopmentBackup)
-        #expect(controller.rejectedInputThemeName == nil && controller.rejectedTheme == nil)
+        #expect(controller.rejectedInputTheme == nil && controller.rejectedTheme == nil)
         let locations = try #require(controller.locations)
         #expect(try Data(contentsOf: locations.themes.appendingPathComponent("current.json")) == valid)
         #expect(try Data(contentsOf: locations.preservedDirectory
@@ -169,7 +171,8 @@ extension InstallationStartupTests {
         for _ in 0 ..< 2 {
             await controller.begin()
             #expect(controller.phase == .blocked && controller.rejectedTheme == nil)
-            #expect(controller.rejectedInputThemeName == "harbour.json")
+            #expect(controller.rejectedInputTheme?.name == "harbour.json")
+            #expect(controller.rejectedInputTheme?.fromDevelopment == true)
             let after = try files.contentsOfDirectory(atPath: fixture.final.path)
             #expect(after.filter { $0.hasPrefix("installation-stage-") }.count == 1)
             #expect(try Data(contentsOf: staged) == bytes)
@@ -179,7 +182,7 @@ extension InstallationStartupTests {
         let saved = fixture.root.appendingPathComponent("saved.json")
         try files.moveItem(at: file, to: saved)
         await controller.begin()
-        #expect(controller.phase == .ready && controller.rejectedInputThemeName == nil)
+        #expect(controller.phase == .ready && controller.rejectedInputTheme == nil)
         #expect(try Data(contentsOf: staged) == bytes)
         #expect(try Data(contentsOf: saved) == bytes)
         #expect(try fixture.publisher.snapshot().digests == source.digests)

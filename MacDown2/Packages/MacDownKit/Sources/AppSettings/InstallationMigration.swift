@@ -48,8 +48,13 @@ public actor InstallationMigration {
         return try prepare(sourcePreferences: empty, currentPreferences: empty)
     }
 
-    /// A read-only check of the selected migration input. Never pass a path to a source or stage.
-    public typealias ThemeAdmission = @Sendable (_ name: String, _ bytes: Data) throws -> Void
+    /// Direct entries from the selected source. No URL or access to a preserved or staged copy.
+    public enum ThemeInput: Sendable {
+        case catalog(names: [String])
+        case file(name: String, bytes: Data, fromDevelopment: Bool)
+    }
+
+    public typealias ThemeAdmission = @Sendable (ThemeInput) throws -> Void
 
     public func prepare(sourcePreferences: InstallationPreferences, currentPreferences: InstallationPreferences,
                         validateTheme: ThemeAdmission? = nil) throws -> PreparedInstallationMigration {
@@ -153,7 +158,8 @@ public actor InstallationMigration {
     func verifySources(_ record: InstallationMigrationRecord, validateTheme: ThemeAdmission? = nil) throws {
         let selected = record.adoptsDevelopment ? 0 : 2
         for (index, (source, captured)) in zip(sources, record.trees).enumerated() {
-            let tree = InstallationTree(storage: storage, validateTheme: index == selected ? validateTheme : nil)
+            let tree = InstallationTree(storage: storage, validateTheme: index == selected ? validateTheme : nil,
+                                        fromDevelopment: index == 0)
             guard try tree.snapshot(source).encoded() == captured.encoded()
             else { throw LegacyMigrationFailure.changedStorage }
         }

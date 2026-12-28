@@ -43,6 +43,12 @@ final class ThemeDirectory: Sendable {
         id.uuidString.lowercased() + ".json"
     }
 
+    static func managedIdentifier(_ name: String) -> UUID? {
+        guard name.hasSuffix(".json"), let id = UUID(uuidString: String(name.dropLast(5))),
+              name == Self.name(for: id) else { return nil }
+        return id
+    }
+
     func checkRoot() throws {
         let current = open(url.path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW_ANY)
         guard current >= 0 else { throw ThemeStorageError.directoryChanged }
@@ -80,8 +86,7 @@ final class ThemeDirectory: Sendable {
             count += 1
             guard count <= 1024 else { throw ThemeStorageError.tooManyDirectoryEntries }
             try visit(name)
-            guard name.hasSuffix(".json"), let id = UUID(uuidString: String(name.dropLast(5))),
-                  name == Self.name(for: id) else { continue }
+            guard let id = Self.managedIdentifier(name) else { continue }
             identifiers.append(id)
             guard identifiers.count <= ThemeCatalogSnapshot.maximumCustomThemes else {
                 throw ThemeCatalogError.catalogFull

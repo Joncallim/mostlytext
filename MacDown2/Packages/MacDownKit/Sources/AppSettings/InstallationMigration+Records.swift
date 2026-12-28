@@ -19,7 +19,8 @@ extension InstallationMigration {
             let selected = InstallationTree(storage: storage, validateTheme: validateTheme)
             let current = try selected.snapshot(sources[2])
             let adopts = !currentPreferences.populated && current.entries.isEmpty
-            let development = try (adopts ? selected : tree).snapshot(sources[0])
+            let development = try InstallationTree(storage: storage, validateTheme: adopts ? validateTheme : nil,
+                                                   fromDevelopment: true).snapshot(sources[0])
             let trees = try [development, tree.snapshot(sources[1]), current]
             record = try InstallationMigrationRecord(
                 version: 1, id: UUID(), sourcePaths: sources.map(\.path), destinationDomains: domains, trees: trees,

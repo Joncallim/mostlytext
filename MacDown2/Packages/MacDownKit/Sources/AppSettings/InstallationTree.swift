@@ -52,6 +52,7 @@ struct InstallationTree {
     static let maximumTotalBytes = 512 * 1024 * 1024
     let storage: MigrationJournalDirectory
     var validateTheme: InstallationMigration.ThemeAdmission?
+    var fromDevelopment = false
 
     func snapshot(_ url: URL) throws -> InstallationTreeSnapshot {
         let descriptor = open(url.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
@@ -65,7 +66,9 @@ struct InstallationTree {
         let before = try info(descriptor, kind: S_IFDIR)
         var result = try Scan(themes: themeDirectory(in: descriptor))
         try scan(descriptor, prefix: "", into: &result, depth: 0)
-        guard try info(descriptor, kind: S_IFDIR) == before else { throw LegacyMigrationFailure.changedStorage }
+        guard result.themes == nil, try info(descriptor, kind: S_IFDIR) == before else {
+            throw LegacyMigrationFailure.changedStorage
+        }
         let named = open(url.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
         guard named >= 0 else { throw LegacyMigrationFailure.changedStorage }
         defer { Darwin.close(named) }
@@ -76,7 +79,7 @@ struct InstallationTree {
     private func scan(_ descriptor: Int32, prefix: String, into result: inout Scan, depth: Int,
                       insideThemes: Bool = false) throws {
         guard depth <= 8 else { throw LegacyPreferenceSnapshotError.tooDeep }
-        for name in try names(descriptor) {
+        for name in try checkedNames(descriptor, insideThemes: insideThemes) {
             guard result.entries.count < Self.maximumEntries else { throw LegacyPreferenceSnapshotError.tooManyEntries }
             let path = prefix.isEmpty ? name : prefix + "/" + name
             guard path.utf8.count <= 1024 else { throw LegacyPreferenceSnapshotError.stringTooLong }
@@ -92,7 +95,7 @@ struct InstallationTree {
             result.entries.append(InstallationTreeEntry(path: path, directory: isDirectory,
                                                         identity: before, digest: digest))
             if isDirectory {
-                let themes = depth == 0 && before == result.themes
+                let themes = try result.enterDirectory(before, name: name, insideThemes: insideThemes, depth: depth)
                 try scan(child, prefix: path, into: &result, depth: depth + 1, insideThemes: themes)
             }
             var named = stat()
@@ -287,7 +290,26 @@ private extension InstallationTree {
     struct Scan {
         var entries: [InstallationTreeEntry] = []
         var total = 0
-        let themes: InstallationFileIdentity?
+        var themes: InstallationFileIdentity?
+
+        mutating func enterDirectory(_ identity: InstallationFileIdentity, name: String, insideThemes: Bool,
+                                     depth: Int) throws -> Bool {
+            guard !insideThemes || !name.hasSuffix(".json") else { throw LegacyMigrationFailure.unsafeStorage }
+            guard depth == 0, let expected = themes, identity.device == expected.device,
+                  identity.inode == expected.inode else { return false }
+            // A changed or unvisited catalog must fail the snapshot, never silently skip admission.
+            guard identity == expected else { throw LegacyMigrationFailure.changedStorage }
+            themes = nil
+            return true
+        }
+    }
+
+    func checkedNames(_ descriptor: Int32, insideThemes: Bool) throws -> [String] {
+        let entries = try names(descriptor)
+        if insideThemes {
+            try validateTheme?(.catalog(names: entries))
+        }
+        return entries
     }
 
     func themeDirectory(in root: Int32) throws -> InstallationFileIdentity? {
@@ -309,7 +331,7 @@ private extension InstallationTree {
         else { throw LegacyPreferenceSnapshotError.tooLarge }
         result.total += bytes.count
         if insideThemes, name.hasSuffix(".json") {
-            try validateTheme?(name, bytes)
+            try validateTheme?(.file(name: name, bytes: bytes, fromDevelopment: fromDevelopment))
         }
         return LegacyEditorJournalPlan.digest(bytes)
     }
