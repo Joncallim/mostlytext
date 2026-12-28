@@ -70,6 +70,28 @@ the actual macOS launch and policy results, and separate evidence of
 user state before and after the update. Keep private paths and documents
 out of public receipts.
 
+### Check a shared Applications folder
+
+Finder preserves access modes when it copies an app. A build made with
+a private file creation mask can therefore pass signature and content
+checks while only the installer can launch it. This happened in
+[private build 8](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-8143001042).
+
+The release script checks the staged tree before signing. After signing,
+it gives every real app directory and each executable in the release
+inventory mode `0755`. Other regular files get `0644`. It does this on both
+the staged app and the disk image copy, leaving the surrounding build and
+evidence directories private. It rejects shared files and links outside the
+app. On failure, preserve the logs and rebuild from a fresh output directory.
+Do not change permissions on an installed candidate to qualify it.
+
+After Finder installation and again after a Sparkle update, check from
+a different unprivileged identity in the disposable guest. Require access
+to the app and every real subdirectory, read access to resources, execute
+access to all nine inventoried binaries and no write access. Retain the
+failed paths if any. This is a separate check from the inventory below.
+Keep actual launch and CLI tests in the protected test session.
+
 ## Back on the release Mac
 
 Transfer the inventory as data. With the same inputs as before, run

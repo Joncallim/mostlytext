@@ -19,6 +19,7 @@ import json
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 import textwrap
 import unittest
@@ -251,6 +252,7 @@ class ReleaseScriptModeTests(unittest.TestCase):
         (self.repo / "compliance/tools").mkdir(parents=True)
         (self.repo / "MacDown2").mkdir()
         shutil.copy(SCRIPT, self.repo / "release/macos/sign-notarize-dmg.sh")
+        shutil.copy(SCRIPT.with_name("stage_app.py"), self.repo / "release/macos")
         shutil.copyfile(REPO / "LICENSE", self.repo / "LICENSE")
         shutil.copyfile(REPO / "compliance/inventory.json", self.repo / "compliance/inventory.json")
         (self.repo / "compliance/tools/compliance.py").write_text(FAKE_COMPLIANCE)
@@ -294,6 +296,44 @@ class ReleaseScriptModeTests(unittest.TestCase):
         result = self.run_script()
         self.assertEqual(result.returncode, 2)
         self.assertIn("usage:", result.stderr)
+
+    def test_private_build_mask_does_not_lock_the_app_to_the_installer(self) -> None:
+        result = subprocess.run(
+            ["bash", str(self.repo / "release/macos/sign-notarize-dmg.sh"), "--release-candidate"],
+            env=self.env, capture_output=True, text=True, timeout=60, umask=0o077,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        programs = json.loads((self.repo / "compliance/inventory.json").read_bytes())["artifact"]["macho_files"]
+        for parent in [self.out, self.out / "dmg-stage"]:
+            app = parent / "MostlyText.app"
+            for path in [app, *app.rglob("*")]:
+                if path.is_symlink():
+                    continue
+                relative = path.relative_to(app).as_posix()
+                expected = 0o755 if path.is_dir() or relative in programs else 0o644
+                self.assertEqual(stat.S_IMODE(path.stat().st_mode), expected, str(path))
+            self.assertEqual(os.readlink(app / "Contents/Frameworks/Sparkle.framework/Sparkle"), "Versions/B/Sparkle")
+        for path in [self.out, self.out / "evidence", self.out / "evidence/summary.txt"]:
+            self.assertEqual(path.stat().st_mode & 0o077, 0, str(path))
+
+    def test_packaging_never_changes_a_linked_private_file(self) -> None:
+        app = self.out / "MostlyText.app"
+        app.mkdir(parents=True)
+        outside = self.out / "private"
+        outside.write_text("private evidence")
+        outside.chmod(0o600)
+        member = app / "resource"
+        for link in (os.symlink, os.link):
+            with self.subTest(link=link.__name__):
+                link(outside, member)
+                result = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPT.with_name("stage_app.py")), "permissions", str(app)],
+                    capture_output=True, text=True, timeout=20,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("staged app", result.stderr)
+                self.assertEqual(stat.S_IMODE(outside.stat().st_mode), 0o600)
+                member.unlink()
 
     def test_explicit_candidate_version_names_the_signed_package(self) -> None:
         result = self.run_script("--closed-beta", MOSTLYTEXT_RELEASE_VERSION="1.2.3", MOSTLYTEXT_BUILD_NUMBER="43")
