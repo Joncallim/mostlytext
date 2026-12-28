@@ -52,6 +52,7 @@ struct EditorPerformanceTests {
         }
 
         let durationMilliseconds = milliseconds(duration)
+        print("Editor open through viewport layout (\(text.utf8.count) bytes): \(durationMilliseconds) ms")
         #expect(durationMilliseconds < 300, "1 MB open took \(durationMilliseconds) ms (budget 300 ms)")
     }
 

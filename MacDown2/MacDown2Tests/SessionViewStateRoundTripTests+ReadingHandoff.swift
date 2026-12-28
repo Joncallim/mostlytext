@@ -7,6 +7,21 @@ import Testing
 import Workspace
 
 extension SessionViewStateRoundTripTests {
+    func verifyRestyledViewport(
+        in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem, minimum: Int
+    ) async throws {
+        // Repeat the highlighter's attribute-only repaint after the first alignment.
+        let position = editor.scrollOffset
+        let storage = try #require(editor.textView.textStorage)
+        storage.beginEditing()
+        storage.edited(.editedAttributes, range: NSRange(location: 0, length: storage.length), changeInLength: 0)
+        storage.endEditing()
+        editor.textView.needsLayout = true
+        editor.textView.layoutSubtreeIfNeeded()
+        try await requireAlignedViewport(in: mounted, editor: editor, minimum: minimum)
+        #expect(editor.scrollOffset == position)
+    }
+
     @Test("The rendered split follows the source anchor without visiting the estimated pixel")
     func readingInMountedSplit() async throws {
         try await withReadingWindow { mounted, editor, tab, sessions in

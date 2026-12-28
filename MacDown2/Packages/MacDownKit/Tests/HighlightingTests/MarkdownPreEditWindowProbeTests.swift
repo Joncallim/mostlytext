@@ -14,15 +14,27 @@ struct MarkdownPreEditWindowProbeTests {
     private static let documentBytes = 1_048_576
     private static let windowLimit = 65536
 
-    private struct Case {
-        let name: String
+    private struct Document {
         let island: String
+        var atStart = false
+        let edits: [Edit]
+    }
+
+    private struct Edit {
+        let name: String
         let needle: String
         let replacement: String
         let expectedCandidate: Bool
-        var atStart = false
         /// A UTF-16 offset inside `needle`; nil replaces the whole needle.
         var insertionOffset: Int?
+
+        func range(in source: NSString) throws -> NSRange {
+            let match = source.range(of: needle)
+            try #require(match.location != NSNotFound)
+            guard let insertionOffset else { return match }
+            try #require((0 ... match.length).contains(insertionOffset))
+            return NSRange(location: match.location + insertionOffset, length: 0)
+        }
     }
 
     private enum Decision {
@@ -59,53 +71,51 @@ struct MarkdownPreEditWindowProbeTests {
         let registry = GrammarRegistry()
         let root = try #require(registry.configuration(for: "markdown"))
         let inline = try #require(registry.configuration(for: "markdown_inline"))
-        for specimen in Self.cases {
-            let original = fixture(specimen)
+        // Edits on identical input can read the same immutable root. Each
+        // accepted edit still gets a new local parse and a new full oracle.
+        for document in Self.documents {
+            let original = fixture(document)
             #expect(original.utf8.count == Self.documentBytes)
             let source = original as NSString
-            let match = source.range(of: specimen.needle)
-            try #require(match.location != NSNotFound)
-            let edit = if let offset = specimen.insertionOffset {
-                NSRange(location: match.location + offset, length: 0)
-            } else {
-                match
-            }
             let before = try layer(original, root: root, registry: registry)
             let oldRoot = try #require(before.snapshot()?.rootSnapshot.tree.rootNode)
-            let start = max(0, edit.location - 64)
-            let oldVisible = NSRange(location: start, length: min(source.length - start, edit.length + 192))
-            let selectionStart = ContinuousClock().now
-            let decision = try selectWindow(source: source, edit: edit, replacement: specimen.replacement,
-                                            visible: oldVisible, root: oldRoot)
-            let selectionDuration = ContinuousClock().now - selectionStart
-            guard case let .candidate(window) = decision else {
-                if case let .refused(reason) = decision {
-                    print("PREEDIT_WINDOW case=\(specimen.name) outcome=refused reason=\(reason) " +
-                        "selection=\(selectionDuration)")
+            for specimen in document.edits {
+                let edit = try specimen.range(in: source)
+                let start = max(0, edit.location - 64)
+                let oldVisible = NSRange(location: start, length: min(source.length - start, edit.length + 192))
+                let selectionStart = ContinuousClock().now
+                let decision = try selectWindow(source: source, edit: edit, replacement: specimen.replacement,
+                                                visible: oldVisible, root: oldRoot)
+                let selectionDuration = ContinuousClock().now - selectionStart
+                guard case let .candidate(window) = decision else {
+                    if case let .refused(reason) = decision {
+                        print("PREEDIT_WINDOW case=\(specimen.name) outcome=refused reason=\(reason) " +
+                            "selection=\(selectionDuration)")
+                    }
+                    #expect(!specimen.expectedCandidate, "\(specimen.name) refused a candidate")
+                    continue
                 }
-                #expect(!specimen.expectedCandidate, "\(specimen.name) refused a candidate")
-                continue
-            }
-            #expect(specimen.expectedCandidate, "\(specimen.name) admitted structural context")
-            guard specimen.expectedCandidate else { continue }
+                #expect(specimen.expectedCandidate, "\(specimen.name) admitted structural context")
+                guard specimen.expectedCandidate else { continue }
 
-            let edited = source.replacingCharacters(in: edit, with: specimen.replacement)
-            let visible = NSRange(
-                location: start,
-                length: min((edited as NSString).length - start, (specimen.replacement as NSString).length + 192)
-            )
-            let windowStart = ContinuousClock().now
-            let excerpt = (edited as NSString).substring(with: window)
-            let local = try layer(excerpt, root: root, registry: registry)
-            let windowDuration = ContinuousClock().now - windowStart
-            let oracleStart = ContinuousClock().now
-            let whole = try layer(edited, root: root, registry: registry)
-            let oracleDuration = ContinuousClock().now - oracleStart
-            try compare(whole: whole, local: local, inline: inline,
-                        context: Comparison(edited: edited, excerpt: excerpt, window: window,
-                                            visible: visible, name: specimen.name))
-            print("PREEDIT_WINDOW_COST case=\(specimen.name) selection=\(selectionDuration) " +
-                "windowParse=\(windowDuration) fullOracle=\(oracleDuration)")
+                let edited = source.replacingCharacters(in: edit, with: specimen.replacement)
+                let visible = NSRange(
+                    location: start,
+                    length: min((edited as NSString).length - start, (specimen.replacement as NSString).length + 192)
+                )
+                let windowStart = ContinuousClock().now
+                let excerpt = (edited as NSString).substring(with: window)
+                let local = try layer(excerpt, root: root, registry: registry)
+                let windowDuration = ContinuousClock().now - windowStart
+                let oracleStart = ContinuousClock().now
+                let whole = try layer(edited, root: root, registry: registry)
+                let oracleDuration = ContinuousClock().now - oracleStart
+                try compare(whole: whole, local: local, inline: inline,
+                            context: Comparison(edited: edited, excerpt: excerpt, window: window,
+                                                visible: visible, name: specimen.name))
+                print("PREEDIT_WINDOW_COST case=\(specimen.name) selection=\(selectionDuration) " +
+                    "windowParse=\(windowDuration) fullOracle=\(oracleDuration)")
+            }
         }
     }
 
@@ -250,10 +260,10 @@ struct MarkdownPreEditWindowProbeTests {
         return result
     }
 
-    private func fixture(_ specimen: Case) -> String {
+    private func fixture(_ document: Document) -> String {
         let stable = "# Stable\n\nPlain content between independent headings.\n\n"
-        let prefix = specimen.atStart ? "" : String(repeating: stable, count: 440_000 / stable.utf8.count)
-        let base = prefix + specimen.island
+        let prefix = document.atStart ? "" : String(repeating: stable, count: 440_000 / stable.utf8.count)
+        let base = prefix + document.island
         let remainder = Self.documentBytes - base.utf8.count
         precondition(remainder > 0)
         return base + String(repeating: stable, count: remainder / stable.utf8.count)
@@ -262,43 +272,40 @@ struct MarkdownPreEditWindowProbeTests {
 }
 
 private extension MarkdownPreEditWindowProbeTests {
-    private static let cases: [Case] = [
-        .init(name: "paragraph-middle",
-              island: "# Probe\n\nPlain alphatarget content with context\n\n**bold** tail.\n\n",
-              needle: "alphatarget", replacement: "betaword", expectedCandidate: true),
-        .init(name: "paragraph-start",
-              island: "# Probe\n\nPlain alphatarget content with context\n\n**bold** tail.\n\n",
-              needle: "alphatarget", replacement: "betaword", expectedCandidate: true, atStart: true),
-        .init(name: "paragraph-unicode",
-              island: "# Probe\n\nPlain cafétarget content with context\n\n**bold** tail.\n\n",
-              needle: "cafétarget", replacement: "漢字word", expectedCandidate: true),
-        .init(name: "paragraph-insert-middle",
-              island: "# Probe\n\nPlain alphatarget content with context\n\n**bold** tail.\n\n",
-              needle: "alphatarget", replacement: "x", expectedCandidate: true, insertionOffset: 5),
-        .init(name: "paragraph-insert-start",
-              island: "# Probe\n\nPlain alphatarget content with context\n\n**bold** tail.\n\n",
-              needle: "alphatarget", replacement: "x", expectedCandidate: true,
-              atStart: true, insertionOffset: 5),
-        .init(name: "paragraph-insert-unicode-context",
-              island: "# Probe\n\nPlain cafétarget content with context\n\n**bold** tail.\n\n",
-              needle: "cafétarget", replacement: "x", expectedCandidate: true, insertionOffset: 7),
-        .init(name: "paragraph-insert-at-space",
-              island: "# Probe\n\nPlain alphatarget content with context\n\n**bold** tail.\n\n",
-              needle: "alphatarget content", replacement: "x", expectedCandidate: false, insertionOffset: 11),
-        .init(name: "fence-opener",
-              island: "# Probe\n\n```js\nconst target = 'code';\n```\n\n**bold** tail.\n\n",
-              needle: "```js", replacement: "``js", expectedCandidate: false),
-        .init(name: "list-marker",
-              island: "# Probe\n\n- LIST_MARKER with **bold**\n  - nested `code`\n\nEnd.\n\n",
-              needle: "- LIST_MARKER", replacement: "  LIST_MARKER", expectedCandidate: false),
-        .init(name: "heading-word",
-              island: "# Probe\n\nPlain content with context\n\n**bold** tail.\n\n",
-              needle: "Probe", replacement: "Other", expectedCandidate: false),
-        .init(name: "markup-paragraph",
-              island: "# Probe\n\nPlain alphatarget with **bold** context\n\n",
-              needle: "alphatarget", replacement: "betaword", expectedCandidate: false),
-        .init(name: "long-paragraph",
-              island: "# Probe\n\n" + String(repeating: "a", count: 70000) + " alphatarget context\n\n",
-              needle: "alphatarget", replacement: "betaword", expectedCandidate: false),
+    private static let documents: [Document] = [
+        .init(island: "# Probe\n\nPlain alphatarget content with context\n\n**bold** tail.\n\n", edits: [
+            .init(name: "paragraph-middle", needle: "alphatarget", replacement: "betaword", expectedCandidate: true),
+            .init(name: "paragraph-insert-middle", needle: "alphatarget", replacement: "x",
+                  expectedCandidate: true, insertionOffset: 5),
+            .init(name: "paragraph-insert-at-space", needle: "alphatarget content", replacement: "x",
+                  expectedCandidate: false, insertionOffset: 11),
+        ]),
+        .init(island: "# Probe\n\nPlain alphatarget content with context\n\n**bold** tail.\n\n", atStart: true, edits: [
+            .init(name: "paragraph-start", needle: "alphatarget", replacement: "betaword", expectedCandidate: true),
+            .init(name: "paragraph-insert-start", needle: "alphatarget", replacement: "x",
+                  expectedCandidate: true, insertionOffset: 5),
+        ]),
+        .init(island: "# Probe\n\nPlain cafétarget content with context\n\n**bold** tail.\n\n", edits: [
+            .init(name: "paragraph-unicode", needle: "cafétarget", replacement: "漢字word", expectedCandidate: true),
+            .init(name: "paragraph-insert-unicode-context", needle: "cafétarget", replacement: "x",
+                  expectedCandidate: true, insertionOffset: 7),
+        ]),
+        .init(island: "# Probe\n\n```js\nconst target = 'code';\n```\n\n**bold** tail.\n\n", edits: [
+            .init(name: "fence-opener", needle: "```js", replacement: "``js", expectedCandidate: false),
+        ]),
+        .init(island: "# Probe\n\n- LIST_MARKER with **bold**\n  - nested `code`\n\nEnd.\n\n", edits: [
+            .init(name: "list-marker", needle: "- LIST_MARKER", replacement: "  LIST_MARKER",
+                  expectedCandidate: false),
+        ]),
+        .init(island: "# Probe\n\nPlain content with context\n\n**bold** tail.\n\n", edits: [
+            .init(name: "heading-word", needle: "Probe", replacement: "Other", expectedCandidate: false),
+        ]),
+        .init(island: "# Probe\n\nPlain alphatarget with **bold** context\n\n", edits: [
+            .init(name: "markup-paragraph", needle: "alphatarget", replacement: "betaword",
+                  expectedCandidate: false),
+        ]),
+        .init(island: "# Probe\n\n" + String(repeating: "a", count: 70000) + " alphatarget context\n\n", edits: [
+            .init(name: "long-paragraph", needle: "alphatarget", replacement: "betaword", expectedCandidate: false),
+        ]),
     ]
 }

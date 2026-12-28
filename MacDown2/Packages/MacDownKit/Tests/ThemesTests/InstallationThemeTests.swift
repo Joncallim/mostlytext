@@ -3,6 +3,17 @@ import Testing
 @testable import Themes
 
 struct InstallationThemeTests {
+    @Test func migrationCapacityCountsOnlyCanonicalManagedNames() throws {
+        let limit = ThemeCatalogSnapshot.maximumCustomThemes
+        var names = (0 ..< limit).map { String(format: "00000000-0000-4000-8000-%012x.json", $0) }
+        names += ["harbour.json", "00000000-0000-4000-8000-000000000ABC.json", "notes.txt"]
+        try ThemeCatalogStore.validateInstallationCapacity(names)
+        names.append("00000000-0000-4000-8000-000000000abc.json")
+        #expect(throws: ThemeCatalogError.catalogFull) {
+            try ThemeCatalogStore.validateInstallationCapacity(names)
+        }
+    }
+
     @Test func oversizedFileCanBeIdentifiedWithoutAcceptingChangedBytes() throws {
         let fixture = try ThemeDirectoryFixture()
         defer { fixture.cleanup() }

@@ -110,3 +110,32 @@ A case-sensitive volume can store two physical folders named
 `Recovery` and `recovery`. Preserve dates under either spelling.
 Compare versions only inside the same enumerated directory, even
 when a different folder happens to contain an identical document key.
+
+### Private build 8 follow-up · 28 December 2026
+
+On `cdfdc870`, a development profile with one unsupported JSON theme
+produced one full private stage on first launch and a second stage plus a
+retired plan on Retry. Validation first saw that file after copying the
+profile. Recovery intentionally retains interrupted work, so repeated
+attempts could exhaust disk space. The first and second attempts left the
+original files and destination preferences untouched.
+
+For this failure, check theme bytes already being read by AppSettings
+before committing a new plan. Check the current tree first, since even one
+file there rules out adoption. Check development themes only if adopting
+that tree. An older unpublished plan uses its recorded selection during
+the existing pre-copy verification. Bind the direct Themes directory by
+identity under the open root, including aliases on case-insensitive disks.
+The app supplies the same strict decoder and managed theme count used for
+migration. Reject directories with a direct JSON name. Stop on an
+unmatched or changed catalog identity. The review screen receives a
+trusted product label and the rejected basename. Do not give it a source
+URL or allow a Finder action on that evidence.
+
+Keep source rechecks and strict checks on the staged and published
+installation. Previously published catalogs retain the existing recovery
+rules and fingerprint-bound Finder action. Keep the transaction schema,
+preference boundary, original-MacDown offer and intact retained material.
+Exercise repeated refusal, interruption, inactive backups, correction and
+ordinary relaunch in addition to the signed reproduction. Other failure
+modes may still need retained stages. Never discard one based on its name.

@@ -84,12 +84,108 @@ extension InstallationStartupTests {
         let bytes = try Data(contentsOf: file)
         let source = try InstallationPreferences(application: ["legacy": true], workspace: nil)
         let controller = fixture.controller { source }
+        var ready = 0
+        controller.didBecomeReady = { ready += 1 }
+        let files = FileManager.default
+        for _ in 0 ..< 2 {
+            await controller.begin()
+            #expect(controller.phase == .blocked && controller.canQuitWithoutSession && ready == 0)
+            #expect(controller.rejectedTheme == nil && controller.locations == nil)
+            #expect(controller.rejectedInputTheme?.name == "harbour.json")
+            #expect(controller.rejectedInputTheme?.fromDevelopment == true)
+            #expect(controller.reviewDirectory == nil && controller.optionalImport == nil)
+            #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
+            #expect(try Data(contentsOf: file) == bytes)
+            let entries = try files.contentsOfDirectory(atPath: fixture.final.path)
+            #expect(entries.filter { $0.hasPrefix("installation-stage-") || $0.hasPrefix("retired-plan-")
+                    || $0 == "installation-plan.json"
+            }.isEmpty)
+        }
+
+        let saved = fixture.root.appendingPathComponent("saved.json")
+        try files.moveItem(at: file, to: saved)
         await controller.begin()
-        #expect(controller.phase == .blocked && controller.canQuitWithoutSession)
-        #expect(controller.rejectedTheme == nil && controller.locations == nil)
-        #expect(controller.reviewDirectory == nil)
+        #expect(controller.phase == .ready && ready == 1 && controller.rejectedTheme == nil)
+        #expect(controller.rejectedInputTheme == nil)
+        #expect(try Data(contentsOf: saved) == bytes)
+        #expect(try fixture.publisher.snapshot().digests == source.digests)
+    }
+
+    @Test func preflightChecksCurrentThemesButOnlyPreservesInactiveDevelopmentFiles() async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let files = FileManager.default
+        let source = try InstallationPreferences(application: ["development": true], workspace: nil)
+        let inactive = try unsupportedTheme(in: fixture.old.appendingPathComponent("Themes", isDirectory: true))
+        let original = try Data(contentsOf: inactive)
+        let current = fixture.final.appendingPathComponent("State", isDirectory: true)
+        for folder in [fixture.final, current] {
+            try files.createDirectory(at: folder, withIntermediateDirectories: false,
+                                      attributes: [.posixPermissions: 0o700])
+        }
+        let folder = current.appendingPathComponent("Themes", isDirectory: true)
+        let rejected = folder.appendingPathComponent("current.json")
+        try files.moveItem(at: unsupportedTheme(in: folder), to: rejected)
+        let controller = fixture.controller { source }
+        await controller.begin()
+        #expect(controller.phase == .blocked && controller.rejectedTheme == nil)
+        #expect(controller.rejectedInputTheme?.name == "current.json")
+        #expect(controller.rejectedInputTheme?.fromDevelopment == false)
+        #expect(!files.fileExists(atPath: fixture.final.appendingPathComponent("installation-plan.json").path))
+        #expect(try Data(contentsOf: rejected) == original)
+
+        let valid = try ThemeFile(theme: BundledThemes.dark).encoded()
+        try valid.write(to: rejected)
+        await controller.begin()
+        #expect(controller.phase == .preservedReview && controller.hasSeparateDevelopmentBackup)
+        #expect(controller.rejectedInputTheme == nil && controller.rejectedTheme == nil)
+        let locations = try #require(controller.locations)
+        #expect(try Data(contentsOf: locations.themes.appendingPathComponent("current.json")) == valid)
+        #expect(try Data(contentsOf: locations.preservedDirectory
+                .appendingPathComponent("Themes/harbour.json")) == original)
+        #expect(try Data(contentsOf: inactive) == original)
         #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
-        #expect(try Data(contentsOf: file) == bytes)
+    }
+
+    @Test func olderUnpublishedPlanCannotDuplicateTheRejectedThemeStage() async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let file = try unsupportedTheme(in: fixture.old.appendingPathComponent("Themes", isDirectory: true))
+        let source = try InstallationPreferences(application: ["development": true], workspace: nil)
+        let installation = try InstallationMigration(
+            developmentDirectory: fixture.old,
+            developmentImportJournal: fixture.root.appendingPathComponent("OldImport", isDirectory: true),
+            currentDirectory: fixture.final.appendingPathComponent("State", isDirectory: true),
+            destinationDirectory: fixture.final, applicationDomain: fixture.app, workspaceDomain: fixture.workspace
+        )
+        // Reproduce a build 8 interruption after copying but before publication.
+        let previous = try await installation.prepare(sourcePreferences: source,
+                                                      currentPreferences: fixture.publisher.snapshot())
+        await installation.close()
+        let staged = previous.locations.themes.appendingPathComponent("harbour.json")
+        let bytes = try Data(contentsOf: file)
+        let files = FileManager.default
+        let before = try files.contentsOfDirectory(atPath: fixture.final.path)
+        #expect(before.filter { $0.hasPrefix("installation-stage-") }.count == 1)
+        let controller = fixture.controller { source }
+        for _ in 0 ..< 2 {
+            await controller.begin()
+            #expect(controller.phase == .blocked && controller.rejectedTheme == nil)
+            #expect(controller.rejectedInputTheme?.name == "harbour.json")
+            #expect(controller.rejectedInputTheme?.fromDevelopment == true)
+            let after = try files.contentsOfDirectory(atPath: fixture.final.path)
+            #expect(after.filter { $0.hasPrefix("installation-stage-") }.count == 1)
+            #expect(try Data(contentsOf: staged) == bytes)
+            #expect(try Data(contentsOf: file) == bytes)
+            #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
+        }
+        let saved = fixture.root.appendingPathComponent("saved.json")
+        try files.moveItem(at: file, to: saved)
+        await controller.begin()
+        #expect(controller.phase == .ready && controller.rejectedInputTheme == nil)
+        #expect(try Data(contentsOf: staged) == bytes)
+        #expect(try Data(contentsOf: saved) == bytes)
+        #expect(try fixture.publisher.snapshot().digests == source.digests)
     }
 
     @Test func missingThemesAreOptionalButLinkedOrOverfullDirectoriesBlockStartup() async throws {
@@ -227,5 +323,38 @@ extension InstallationStartupTests {
         try Data(#"{"id":"harbour","name":"Harbour"}"#.utf8).write(to: file)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
         return file
+    }
+}
+
+extension InstallationStartupTests {
+    @Test(arguments: ["directory", "capacity"])
+    func invalidCatalogDoesNotCreateAnUnusableStage(_ defect: String) async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let files = FileManager.default
+        let folder = fixture.old.appendingPathComponent("Themes", isDirectory: true)
+        try files.createDirectory(at: folder, withIntermediateDirectories: false,
+                                  attributes: [.posixPermissions: 0o700])
+        if defect == "directory" {
+            try files.createDirectory(at: folder.appendingPathComponent("folder.json", isDirectory: true),
+                                      withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        } else {
+            let valid = try ThemeFile(theme: BundledThemes.light).encoded()
+            for index in 0 ... ThemeCatalogSnapshot.maximumCustomThemes {
+                let name = String(format: "00000000-0000-4000-8000-%012x.json", index)
+                let file = folder.appendingPathComponent(name)
+                try valid.write(to: file)
+                try files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+            }
+        }
+        let before = try files.contentsOfDirectory(atPath: folder.path).sorted()
+        let source = try InstallationPreferences(application: nil, workspace: nil)
+        let controller = fixture.controller { source }
+        await controller.begin()
+        #expect(controller.phase == .blocked && controller.locations == nil && controller.rejectedTheme == nil)
+        #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
+        #expect(try files.contentsOfDirectory(atPath: folder.path).sorted() == before)
+        let entries = try files.contentsOfDirectory(atPath: fixture.final.path)
+        #expect(entries.filter { $0.hasPrefix("installation-stage-") || $0 == "installation-plan.json" }.isEmpty)
     }
 }

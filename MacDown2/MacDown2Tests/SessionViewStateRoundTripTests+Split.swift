@@ -95,6 +95,9 @@ extension SessionViewStateRoundTripTests {
     ) async throws {
         let minimum = opening.readsInPreview ? 77 : (paged ? 96 : 12)
         try await requireAlignedViewport(in: mounted, editor: editor, minimum: minimum)
+        if paged {
+            try await verifyRestyledViewport(in: mounted, editor: editor, minimum: minimum)
+        }
         if opening.readsInPreview {
             // Both panes can agree on the wrong section. The Preview
             // gesture selected section 80 before the editor was mounted.

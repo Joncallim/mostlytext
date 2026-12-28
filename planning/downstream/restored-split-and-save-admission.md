@@ -173,3 +173,97 @@ and the native scroll limit immediately afterwards. Retain the same
 source paragraph at that origin. Keep live scrolling, keyboard input,
 movement anywhere else, new content and detachment authoritative.
 Exercise both the ordinary display cycle and the earlier layout order.
+
+### A paragraph can move while the editor reports its position
+
+On [66edce57](https://github.com/Joncallim/mostlytext/commit/66edce5741d803899b10bd3b3728704c9610dcd2)
+the [first Apple silicon run to reach the app tests](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8147167402)
+put both panes at section 84 after the reader chose section 80 in
+Preview Only and Markdown parsed again. The same eleven openings passed
+on an isolated macOS 26.6.2 guest. Changing the interval between the
+two placement passes did not explain the failure.
+
+In that guest the hidden editor held the requested UTF-16 offset 1,520
+through the reparse. A controlled theme change during the handoff made
+the first report say zero. Asking TextKit to measure more paragraphs
+at the same boundary gave offset 1,558 and both panes settled at section
+82. Both layouts kept the same clip origin. The earlier correction
+required an exact initial match, so neither installed it. Measurements
+during the first report could also change the paragraph after the match,
+without another text view layout callback. These are measured ways to
+lose the chosen section. The hosted log lacks the callback order needed
+to identify which one ran there.
+
+Keep the existing editor and its single reading request responsible.
+
+* Resolve a displaced paragraph before reporting the restored location.
+  Bound the work to the mounted viewport and the requested fragment.
+  Preserve the horizontal position, paragraph inset and real scroll
+  limits. A pixel fallback gets no new source anchor.
+* Check once after the first handoff as well as on later layouts. Coalesce
+  these checks. A correction must not schedule another handoff.
+  Navigation, selection changes, composition, edits and detachment still
+  take precedence, including from inside a geometry read.
+* Exercise both orders in a mounted editor. Require the actual visible
+  paragraph, the reported position, exact source and selection. Recheck
+  page limits, theme changes, supersession and the original rendered
+  split openings. Keep timing controls and trace hooks out of the app.
+
+Two orders identified in review need explicit coverage. With an initial
+correction in place, a temporary native frame contraction at section 104
+still moved the clip from 3,906.6 to its limit of 3,798.6. Returning the
+frame to its full height left the first report at offset 1,919 instead
+of 1,976. A second presentation change during the corrective scroll
+could send zero at the same section.
+
+Let the existing paragraph follow the native constraint during the
+initial handoff as well. The active reading request owns the work until
+it reports, so a layout must not start a simultaneous deferred check.
+Allow one recalculation for the measurements that displaced the paragraph
+and one for invalidation during the corrective move. Inspect the result
+before keeping the paragraph. A real page limit must be respected even
+when the requested paragraph cannot reach the top. Keep the final
+visible position in that case, without continually scrolling the view.
+
+### When a saved pixel position shows a different paragraph
+
+On the [next full app run](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8153313527)
+the editor showed section 164 while Preview still showed 178. A saved
+pixel position has no chosen paragraph. Keep the editor where the reader
+left it and update Preview when the text at that position changes.
+
+In a mounted 640-heading window the initial scroll report said UTF-16
+offset 3,382. Preview accepted block 178. Repeating the highlighter's
+attribute-only notification after the first alignment moved the visible
+source to offset 3,133 in section 164. The editor clip stayed at 6,600
+points, so no bounds change reported the new text. Preview still held
+line 357 at 8,855.5 points. Measuring earlier fragments independently
+produced section 171 with the same stale Preview. The hosted log shows
+the first discrepancy but cannot tell us which layout caused it there.
+
+* Share the existing coalesced check after a restored editor lays out.
+  A saved source paragraph may need to move the clip. A pixel-only
+  restore can only report the new visible offset to the same listener.
+  Never restore a guessed paragraph, replay the saved pixels, or queue
+  another layout just to send the report.
+* Use the same clip, window, revision and selection checks before and
+  after measuring. Ignore unchanged offsets. Let user input, a new
+  restore, composition and teardown retire the observation. Keep it
+  local to the mounted editor, with no extra timer or document scan.
+* Retain the first alignment assertion. Repeat the attribute-only
+  notification after it, then require the actual rendered heading again.
+  Check that the editor stays put, with unchanged selection and source.
+  Exercise cancellation, source anchors and both build configurations.
+
+The first two uninstrumented guest regressions failed on the reported
+offset (3,399 versus 3,135) and the visible section (164 versus 178).
+The first repair passed both but still exposed a later pixel restore as
+a chosen paragraph in the navigation test. Only a requested source
+paragraph should be eligible to follow a shrinking frame. Keep the
+shared observation for the pixel case and give it no movement authority.
+
+All 24 focused Debug tests then passed on macOS 26.6.2. The editor
+stayed at the same pixel position while Preview brought heading 165
+back into view. The four supersession checks ran with both kinds of
+restore. This test uses an isolated host and does not qualify a signed
+distribution image.

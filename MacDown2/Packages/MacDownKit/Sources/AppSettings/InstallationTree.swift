@@ -51,6 +51,8 @@ struct InstallationTree {
     static let maximumFileBytes = 64 * 1024 * 1024
     static let maximumTotalBytes = 512 * 1024 * 1024
     let storage: MigrationJournalDirectory
+    var validateTheme: InstallationMigration.ThemeAdmission?
+    var fromDevelopment = false
 
     func snapshot(_ url: URL) throws -> InstallationTreeSnapshot {
         let descriptor = open(url.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
@@ -62,22 +64,23 @@ struct InstallationTree {
         }
         defer { Darwin.close(descriptor) }
         let before = try info(descriptor, kind: S_IFDIR)
-        var entries: [InstallationTreeEntry] = []
-        var total = 0
-        try scan(descriptor, prefix: "", entries: &entries, total: &total, depth: 0)
-        guard try info(descriptor, kind: S_IFDIR) == before else { throw LegacyMigrationFailure.changedStorage }
+        var result = try Scan(themes: themeDirectory(in: descriptor))
+        try scan(descriptor, prefix: "", into: &result, depth: 0)
+        guard result.themes == nil, try info(descriptor, kind: S_IFDIR) == before else {
+            throw LegacyMigrationFailure.changedStorage
+        }
         let named = open(url.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
         guard named >= 0 else { throw LegacyMigrationFailure.changedStorage }
         defer { Darwin.close(named) }
         guard try info(named, kind: S_IFDIR) == before else { throw LegacyMigrationFailure.changedStorage }
-        return InstallationTreeSnapshot(root: before, entries: entries)
+        return InstallationTreeSnapshot(root: before, entries: result.entries)
     }
 
-    private func scan(_ descriptor: Int32, prefix: String, entries: inout [InstallationTreeEntry],
-                      total: inout Int, depth: Int) throws {
+    private func scan(_ descriptor: Int32, prefix: String, into result: inout Scan, depth: Int,
+                      insideThemes: Bool = false) throws {
         guard depth <= 8 else { throw LegacyPreferenceSnapshotError.tooDeep }
-        for name in try names(descriptor) {
-            guard entries.count < Self.maximumEntries else { throw LegacyPreferenceSnapshotError.tooManyEntries }
+        for name in try checkedNames(descriptor, insideThemes: insideThemes) {
+            guard result.entries.count < Self.maximumEntries else { throw LegacyPreferenceSnapshotError.tooManyEntries }
             let path = prefix.isEmpty ? name : prefix + "/" + name
             guard path.utf8.count <= 1024 else { throw LegacyPreferenceSnapshotError.stringTooLong }
             let child = openat(descriptor, name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
@@ -87,16 +90,13 @@ struct InstallationTree {
             guard fstat(child, &raw) == 0 else { throw LegacyMigrationFailure.changedStorage }
             let isDirectory = raw.st_mode & S_IFMT == S_IFDIR
             let before = try info(child, kind: isDirectory ? S_IFDIR : S_IFREG)
+            let digest = isDirectory ? nil : try fileDigest(child, name: name, insideThemes: insideThemes,
+                                                            into: &result)
+            result.entries.append(InstallationTreeEntry(path: path, directory: isDirectory,
+                                                        identity: before, digest: digest))
             if isDirectory {
-                entries.append(InstallationTreeEntry(path: path, directory: true, identity: before, digest: nil))
-                try scan(child, prefix: path, entries: &entries, total: &total, depth: depth + 1)
-            } else {
-                let bytes = try read(child)
-                guard bytes.count <= Self.maximumTotalBytes - total
-                else { throw LegacyPreferenceSnapshotError.tooLarge }
-                total += bytes.count
-                entries.append(InstallationTreeEntry(path: path, directory: false, identity: before,
-                                                     digest: LegacyEditorJournalPlan.digest(bytes)))
+                let themes = try result.enterDirectory(before, name: name, insideThemes: insideThemes, depth: depth)
+                try scan(child, prefix: path, into: &result, depth: depth + 1, insideThemes: themes)
             }
             var named = stat()
             guard fstatat(descriptor, name, &named, AT_SYMLINK_NOFOLLOW) == 0,
@@ -283,5 +283,56 @@ struct InstallationTree {
             }
         }
         return paths
+    }
+}
+
+private extension InstallationTree {
+    struct Scan {
+        var entries: [InstallationTreeEntry] = []
+        var total = 0
+        var themes: InstallationFileIdentity?
+
+        mutating func enterDirectory(_ identity: InstallationFileIdentity, name: String, insideThemes: Bool,
+                                     depth: Int) throws -> Bool {
+            guard !insideThemes || !name.hasSuffix(".json") else { throw LegacyMigrationFailure.unsafeStorage }
+            guard depth == 0, let expected = themes, identity.device == expected.device,
+                  identity.inode == expected.inode else { return false }
+            // A changed or unvisited catalog must fail the snapshot, never silently skip admission.
+            guard identity == expected else { throw LegacyMigrationFailure.changedStorage }
+            themes = nil
+            return true
+        }
+    }
+
+    func checkedNames(_ descriptor: Int32, insideThemes: Bool) throws -> [String] {
+        let entries = try names(descriptor)
+        if insideThemes {
+            try validateTheme?(.catalog(names: entries))
+        }
+        return entries
+    }
+
+    func themeDirectory(in root: Int32) throws -> InstallationFileIdentity? {
+        guard validateTheme != nil else { return nil }
+        var named = stat()
+        guard fstatat(root, "Themes", &named, AT_SYMLINK_NOFOLLOW) == 0 else {
+            if errno == ENOENT {
+                return nil
+            }
+            throw LegacyMigrationFailure.changedStorage
+        }
+        guard named.st_mode & S_IFMT == S_IFDIR else { throw LegacyMigrationFailure.unsafeStorage }
+        return InstallationFileIdentity(named)
+    }
+
+    func fileDigest(_ child: Int32, name: String, insideThemes: Bool, into result: inout Scan) throws -> String {
+        let bytes = try read(child)
+        guard bytes.count <= Self.maximumTotalBytes - result.total
+        else { throw LegacyPreferenceSnapshotError.tooLarge }
+        result.total += bytes.count
+        if insideThemes, name.hasSuffix(".json") {
+            try validateTheme?(.file(name: name, bytes: bytes, fromDevelopment: fromDevelopment))
+        }
+        return LegacyEditorJournalPlan.digest(bytes)
     }
 }

@@ -311,28 +311,8 @@ record "bundle id: $BUNDLE_ID"
 # a Release build can leave the SwiftPM binary's four Sparkle helpers ad-hoc.
 # Sign that pinned layout inside out before checking every Mach-O.
 step "Sign Sparkle's embedded helpers"
-python3 -B - "$REPO/compliance/tools" "$APP" <<'PY'
-import os
-from pathlib import Path
-import sys
-
-sys.path.insert(0, sys.argv[1])
-from compliance import resolve_artifact_link
-
-app = Path(sys.argv[2]).resolve(strict=True)
-
-def unreadable(error):
-    raise error
-
-for root, dirs, files in os.walk(app, onerror=unreadable, followlinks=False):
-    for name in dirs + files:
-        path = Path(root) / name
-        if path.is_symlink():
-            try:
-                resolve_artifact_link(path, app)
-            except (OSError, ValueError) as error:
-                raise SystemExit(f"Unsafe staged app link before signing: {path.relative_to(app)}: {error}")
-PY
+STAGE_APP="$REPO/release/macos/stage_app.py"
+python3 -B "$STAGE_APP" check "$APP"
 sparkle="$APP/Contents/Frameworks/Sparkle.framework"
 sparkle_version="$sparkle/Versions/B"
 sparkle_helpers=(
@@ -360,6 +340,9 @@ codesign --force --sign "$IDENTITY" --timestamp --options runtime --preserve-met
 codesign --force --sign "$IDENTITY" --timestamp --options runtime \
   --preserve-metadata=identifier,entitlements "$APP"
 
+# The private build's mask can leave both executables and newly written
+# signatures accessible only to the installer. Keep that mask outside the app.
+python3 -B "$STAGE_APP" permissions "$APP"
 step "Check signatures"
 codesign --verify --deep --strict --verbose=2 "$APP" 2>&1 | tee "$EVIDENCE/codesign-verify-app.txt"
 codesign --verify --strict --verbose=2 "$CLI" 2>&1 | tee "$EVIDENCE/codesign-verify-cli.txt"
@@ -592,11 +575,13 @@ step "Build the DMG"
 STAGE="$OUT/dmg-stage"
 rm -rf "$STAGE" && mkdir -p "$STAGE"
 ditto "$APP" "$STAGE/$APP_NAME.app"
+python3 -B "$STAGE_APP" permissions "$STAGE/$APP_NAME.app"
+codesign --verify --deep --strict --all-architectures "$STAGE/$APP_NAME.app"
 check_licence "$REPO/LICENSE"
 check_licence "$STAGE/$APP_NAME.app/Contents/Resources/LICENSE"
 install -m 0644 "$EVIDENCE/LICENSE" "$STAGE/LICENSE.txt"
 check_licence "$STAGE/LICENSE.txt"
-ln -s /Applications "$STAGE/Applications"
+(umask 022; ln -s /Applications "$STAGE/Applications")
 hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
 codesign --force --timestamp --sign "$IDENTITY" "$DMG"
 step "Notarise the DMG"

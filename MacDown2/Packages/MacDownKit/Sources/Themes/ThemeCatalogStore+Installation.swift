@@ -21,6 +21,12 @@ public struct RejectedInstallationTheme: Error, Sendable {
 }
 
 public extension ThemeCatalogStore {
+    /// Use the same managed filenames and limit during pre-copy inspection and catalog discovery.
+    nonisolated static func validateInstallationCapacity(_ names: [String]) throws {
+        guard names.lazy.compactMap(ThemeDirectory.managedIdentifier).count <= ThemeCatalogSnapshot.maximumCustomThemes
+        else { throw ThemeCatalogError.catalogFull }
+    }
+
     enum InstallationContext: Sendable {
         case migration
         /// Both the completed installation and its managed paths have been acknowledged.
