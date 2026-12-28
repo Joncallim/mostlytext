@@ -282,14 +282,21 @@ public struct EditorLineIndex: Sendable, Equatable {
         while start < length {
             let count = min(chunkCapacity, length - start)
             text.getCharacters(&buffer, range: NSRange(location: start, length: count))
-            for index in 0 ..< count {
-                let unit = buffer[index]
-                if unit == 0x0A, followsCR {
-                    offsets[offsets.count - 1] = start + index + 1
-                } else if unit == 0x0A || unit == 0x0D {
-                    offsets.append(start + index + 1)
+            // Advancing a range iterator for each unit is costly in Debug builds.
+            // Borrow the fixed-size buffer only for this read. The final
+            // chunk may have filled fewer than chunkCapacity units.
+            buffer.withUnsafeBufferPointer { units in
+                var index = 0
+                while index < count {
+                    let unit = units[index]
+                    if unit == 0x0A, followsCR {
+                        offsets[offsets.count - 1] = start + index + 1
+                    } else if unit == 0x0A || unit == 0x0D {
+                        offsets.append(start + index + 1)
+                    }
+                    followsCR = unit == 0x0D
+                    index += 1
                 }
-                followsCR = unit == 0x0D
             }
             start += count
         }

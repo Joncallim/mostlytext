@@ -279,3 +279,51 @@ Check the storage, generation and visible rectangle again when validation
 returns. If a callback superseded this request, do not record a successful
 pass or send an attribute-edit notification for the previous viewport. This
 guard does not undo rendering attributes already applied inside Neon.
+
+### Preserve line indexing and test coverage on slower Macs
+
+The [Intel run of the build 8 repairs](https://github.com/Joncallim/mostlytext/actions/runs/52285146684/job/161694682581)
+took 339 ms to open the 1 MB editor fixture against 300 ms. The chunked
+reader on main at `cdfdc870` still had the same inner loop. On the identical
+1,000,038-byte source, changing just that loop reduced a local Debug line
+scan from 99.5 to 7.6 ms (seven-run medians). Both optimized scans were
+under a millisecond. This isolates a cost in Debug, without attributing
+the entire open time to it.
+
+Keep the bounded reads introduced for Undo. A cursor over the array
+reduced the Debug cost but added about 0.13 ms in Release. Borrow the
+fixed buffer for the loop to preserve the optimized path. The pointer
+never escapes. The cursor starts at zero and stops at the number of
+units read, which cannot exceed the buffer capacity. Keep CRLF handling
+across chunks and every incremental rescan unchanged. Check the line
+offsets, final partial buffer and read sizes. Keep the existing opening
+measurement through visible layout and its 300 ms limit.
+
+The same run exceeded the pre-edit probe's three minutes. Group the 12
+edits by their eight original 1 MiB documents. Each group may share only
+the immutable pre-edit root. Never mutate it or reuse a post-edit tree.
+Keep the six distinct fresh full parses, local parses, visible capture
+comparisons, six refusals and original three-minute limit. Compare all
+named results and input bytes against the ungrouped probe.
+
+The 10 MB parser separately exceeded 60 seconds, as in an
+[earlier Intel run](https://github.com/Joncallim/mostlytext/actions/runs/47855258422/job/146754383347).
+Keep that limit and the full package timeout. Record the first failure
+and comparison runs separately. None of these timings measures input
+through visible highlighting.
+
+In the final local comparison, 15 interleaved trials of the original
+and revised scans gave Apple silicon medians of 99.49 and 5.60 ms in
+Debug, 0.484 and 0.491 ms optimized. The same exercise using translated
+x86_64 code measured 224.57 and 5.46 ms in Debug, 0.490 and 0.482 ms
+optimized. Each configuration agreed with an independent offset scan
+on 1,541 cases including partial buffers and split terminators. These
+are component measurements. They do not establish native Intel timing
+or an improvement in the speed of the shipping app.
+
+All 35 line index, pre-edit and parser tests passed locally in each
+configuration with the committed lock. The probe took 38.370 seconds
+in Debug and 23.968 in Release. Its ungrouped Debug run took 48.823.
+The 12 pairs of original and edited bytes and all reported decisions
+and capture counts matched. The 10 MB test took 6.830 and 2.250 seconds
+respectively on Apple silicon. Its parser and time limit are unchanged.
