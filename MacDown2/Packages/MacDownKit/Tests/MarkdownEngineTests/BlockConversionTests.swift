@@ -90,9 +90,14 @@ struct BlockConversionTests {
     @Test func parsesTableWithColumnCount() async throws {
         let document = try await engine.parse(Fixtures.tableCorpus, revision: 1)
 
-        let table = document.blocks.first { $0.kind.isTable }
-        #expect(table != nil)
-        #expect(table?.kind == .table(columnCount: 3))
+        let table = try #require(document.blocks.first { $0.kind.isTable })
+        #expect(table.kind == .table(columnCount: 3))
+        #expect(table.lineRange == 1 ... 4)
+        #expect(table.children.isEmpty)
+        let facts = try #require(document.sourceFacts)
+        let source = Fixtures.tableCorpus as NSString
+        let cells = facts.inlineRegions.map { source.substring(with: NSRange($0)) }
+        #expect(cells == ["A", "B", "C", "1", "2", "3", "4", "5", "6"])
     }
 
     @Test func parsesThematicBreaks() async throws {

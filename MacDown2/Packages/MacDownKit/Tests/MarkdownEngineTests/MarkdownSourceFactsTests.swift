@@ -200,10 +200,11 @@ struct MarkdownSourceFactsTests {
     }
 
     @Test func sanitizedNULCoordinatesAreNotPresentedAsExactOriginalFacts() async throws {
-        let source = "before\u{0} $x$"
-        let document = try await ParseEngine().parse(source, revision: 1)
-        #expect(document.sourceFacts == nil)
-        #expect(document.body.utf8.elementsEqual(source.utf8))
+        for source in ["before\u{0} $x$", "\u{0}😀", "é\r\n漢\u{0}"] {
+            let document = try await ParseEngine().parse(source, revision: 1)
+            #expect(document.sourceFacts == nil)
+            #expect(document.body.utf8.elementsEqual(source.utf8))
+        }
     }
 
     @Test func veryDeepStructuresFailClosed() async throws {
