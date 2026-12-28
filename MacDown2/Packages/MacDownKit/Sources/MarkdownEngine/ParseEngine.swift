@@ -203,10 +203,12 @@ public actor ParseEngine: ParseExecuting {
 
     private nonisolated func parseYAML(_ raw: String) -> [String: FrontMatterValue]? {
         guard !Self.exceedsYAMLAliasBudget(raw) else { return nil }
+        // Composition can reuse a collection at every alias. Bound that work
+        // before the key check walks every occurrence of the collection.
         // Yams force-unwraps a mapping key's scalar construction, so a sequence/mapping/alias key
         // (`[ref]: x`, `? [a, b]`, `{a: b}: c`) traps the process. Only load documents whose keys are all scalars.
-        guard let tree = try? Yams.compose(yaml: raw), Self.hasOnlyScalarKeys(tree),
-              !Self.exceedsYAMLExpansionBudget(tree),
+        guard let tree = try? Yams.compose(yaml: raw), !Self.exceedsYAMLExpansionBudget(tree),
+              Self.hasOnlyScalarKeys(tree),
               let root = try? Yams.load(yaml: raw)
         else {
             return nil
