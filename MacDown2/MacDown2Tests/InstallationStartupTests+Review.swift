@@ -176,6 +176,13 @@ extension InstallationStartupTests {
             #expect(try Data(contentsOf: file) == bytes)
             #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
         }
+        let saved = fixture.root.appendingPathComponent("saved.json")
+        try files.moveItem(at: file, to: saved)
+        await controller.begin()
+        #expect(controller.phase == .ready && controller.rejectedInputThemeName == nil)
+        #expect(try Data(contentsOf: staged) == bytes)
+        #expect(try Data(contentsOf: saved) == bytes)
+        #expect(try fixture.publisher.snapshot().digests == source.digests)
     }
 
     @Test func missingThemesAreOptionalButLinkedOrOverfullDirectoriesBlockStartup() async throws {
@@ -313,5 +320,38 @@ extension InstallationStartupTests {
         try Data(#"{"id":"harbour","name":"Harbour"}"#.utf8).write(to: file)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
         return file
+    }
+}
+
+extension InstallationStartupTests {
+    @Test(arguments: ["directory", "capacity"])
+    func invalidCatalogDoesNotCreateAnUnusableStage(_ defect: String) async throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+        let files = FileManager.default
+        let folder = fixture.old.appendingPathComponent("Themes", isDirectory: true)
+        try files.createDirectory(at: folder, withIntermediateDirectories: false,
+                                  attributes: [.posixPermissions: 0o700])
+        if defect == "directory" {
+            try files.createDirectory(at: folder.appendingPathComponent("folder.json", isDirectory: true),
+                                      withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        } else {
+            let valid = try ThemeFile(theme: BundledThemes.light).encoded()
+            for index in 0 ... ThemeCatalogSnapshot.maximumCustomThemes {
+                let name = String(format: "00000000-0000-4000-8000-%012x.json", index)
+                let file = folder.appendingPathComponent(name)
+                try valid.write(to: file)
+                try files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+            }
+        }
+        let before = try files.contentsOfDirectory(atPath: folder.path).sorted()
+        let source = try InstallationPreferences(application: nil, workspace: nil)
+        let controller = fixture.controller { source }
+        await controller.begin()
+        #expect(controller.phase == .blocked && controller.locations == nil && controller.rejectedTheme == nil)
+        #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
+        #expect(try files.contentsOfDirectory(atPath: folder.path).sorted() == before)
+        let entries = try files.contentsOfDirectory(atPath: fixture.final.path)
+        #expect(entries.filter { $0.hasPrefix("installation-stage-") || $0 == "installation-plan.json" }.isEmpty)
     }
 }
