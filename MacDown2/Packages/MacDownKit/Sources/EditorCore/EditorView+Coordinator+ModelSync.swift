@@ -6,9 +6,33 @@ import SwiftUI
 /// publishes its own, now stale, text.
 struct EditorModelSyncState {
     var lastSyncedText: String?
+    var isUpdatingView = false
+    var pendingSelection: Task<Void, Never>?
 }
 
 extension EditorView.Coordinator {
+    /// AppKit can reset the selection synchronously inside updateNSView.
+    /// The status bar and outline write SwiftUI state, so let the view
+    /// update finish first. A later user selection still reports immediately.
+    @MainActor func publishSelection(in owner: EditorTextSystem) {
+        if let pending = sync.pendingSelection {
+            pending.cancel()
+            sync.pendingSelection = nil
+        }
+        guard sync.isUpdatingView else {
+            onSelectionChange?(owner.selectionSet.primaryRange)
+            return
+        }
+        guard onSelectionChange != nil else { return }
+        sync.pendingSelection = Task { @MainActor [weak self, weak owner] in
+            guard !Task.isCancelled, let self else { return }
+            sync.pendingSelection = nil
+            guard let owner, system === owner, owner.textView.delegate === self,
+                  !owner.isDetachedFromEditorView else { return }
+            onSelectionChange?(owner.selectionSet.primaryRange)
+        }
+    }
+
     @MainActor func noteSynced(_ text: String) {
         sync.lastSyncedText = text
         system?.lastExternalReplacementText = nil

@@ -15,6 +15,22 @@ import Workspace
 @MainActor
 @Suite("SnippetPicker")
 struct SnippetPickerTests {
+    @Test func skippedSnippetNoticeUsesTheActualNumberOfInvalidEntries() throws {
+        for (invalid, english, french) in [
+            (1, "1 entry in snippets.json was skipped.", "1 entrée de snippets.json a été ignorée."),
+            (2, "2 entries in snippets.json were skipped.", "2 entrées de snippets.json ont été ignorées."),
+        ] {
+            let entries = Array(repeating: "{}", count: invalid).joined(separator: ",")
+            let data = Data(#"{"version":1,"snippets":[\#(entries)]}"#.utf8)
+            let library = try JSONDecoder().decode(SnippetLibrary.self, from: data)
+            #expect(library.skippedCount == invalid)
+            for (language, expected) in [("en", english), ("fr", french)] {
+                let locale = Locale(identifier: language)
+                #expect(WindowCoordinator.snippetNotice(for: .loaded(library), locale: locale) == expected)
+            }
+        }
+    }
+
     private static let snippets = [
         Snippet(id: "a", name: "Alpha Block", body: "A"),
         Snippet(id: "b", name: "Beta Link", body: "B"),

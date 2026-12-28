@@ -124,7 +124,7 @@ struct OrdinaryExportSnapshotTests {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("ordinary-export-snapshot-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let store = OrdinaryExportSettingsStore()
+        let store = TestAppSettingsStore()
         let settings = AppSettingsModel(store: store)
         let themeController = ThemeController(preferenceStore: OrdinaryExportThemeStore())
         themeController.setAppearance(.light)
@@ -326,15 +326,6 @@ private struct OrdinaryExportThemeStore: ThemePreferenceStoring {
     }
 
     func saveAppearanceMode(_: ThemeAppearanceMode) {}
-}
-
-@MainActor
-private final class OrdinaryExportSettingsStore: AppSettingsStoring {
-    var general: GeneralSettings = .default
-    var editor: EditorSettings = .default
-    var markdown: MarkdownSettings = .default
-    var previewExport: PreviewExportSettings = .default
-    var formats: FormatSettings = .default
 }
 
 actor GatedExportParseExecutor: ParseExecuting {

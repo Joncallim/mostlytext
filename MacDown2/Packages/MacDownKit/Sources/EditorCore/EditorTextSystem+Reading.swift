@@ -6,9 +6,11 @@ import AppKit
 struct EditorReadingRequest: Equatable {
     private let id = UUID()
     let column: NSRange?
+    let restoresViewport: Bool
 
-    init(column: NSRange? = nil) {
+    init(column: NSRange? = nil, restoresViewport: Bool = true) {
         self.column = column
+        self.restoresViewport = restoresViewport
     }
 }
 
@@ -73,7 +75,9 @@ public extension EditorTextSystem {
             (isDetachedFromEditorView || textView.isHorizontallyResizable)
         guard pixelsOnly ? (snapshot.scrollOffset > 0 || column) : hasReadingAnchor(snapshot) else { return }
         cancelPendingExternalViewport()
-        readingRequest = EditorReadingRequest(column: column ? selection : nil)
+        readingRequest = EditorReadingRequest(
+            column: column ? selection : nil, restoresViewport: !pixelsOnly || snapshot.scrollOffset > 0
+        )
         pendingExternalViewport = snapshot
         pendingExternalViewportRevision = editRevision
         pendingScrollOffset = snapshot.scrollOffset
@@ -116,15 +120,23 @@ public extension EditorTextSystem {
     }
 
     internal func canSettleReadingPosition() -> Bool {
-        guard isRestoringReadingPosition else { return true }
-        guard textView.window != nil, let scrollView, !scrollView.contentView.bounds.isEmpty else {
-            waitingForReadingBounds = isRestoringReadingPosition
+        guard let request = readingRequest else { return true }
+        guard let window = textView.window, let scrollView, !scrollView.contentView.bounds.isEmpty else {
+            if readingRequest == request {
+                waitingForReadingBounds = true
+            }
             return false
         }
+        guard readingRequest == request else { return false }
         waitingForReadingBounds = false
-        guard isRestoringReadingPosition else { return false }
-        guard let snapshot = pendingExternalViewport, !textView.hasMarkedText(),
-              snapshot.selectedRange == selectedRange, pendingExternalViewportRevision == editRevision else {
+        // A changed font or wrap width can leave the view's layout behind
+        // TextKit's new fragment estimates. Resolve that layout before
+        // measuring the saved paragraph, while scroll reports are held.
+        if pendingReadingPosition?.topVisibleUTF16Offset != nil {
+            textView.layoutSubtreeIfNeeded()
+        }
+        guard !Task.isCancelled, readingRequest == request else { return false }
+        guard self.scrollView === scrollView, textView.window === window, pendingReadingPosition != nil else {
             cancelPendingExternalViewport()
             return false
         }
@@ -141,14 +153,67 @@ public extension EditorTextSystem {
         scheduleFrameHeightSync()
     }
 
-    internal func finishReadingPosition(_ request: EditorReadingRequest?) {
+    internal func finishReadingPosition(_ request: EditorReadingRequest?, anchor: EditorViewportSnapshot? = nil) {
         guard let request, readingRequest == request else { return }
+        if request.restoresViewport, let scroll = scrollView, let window = textView.window {
+            // Moving the clip can leave the viewport at its previous
+            // paragraphs. Measure the visible text before publishing the
+            // first line to Preview. Layout can itself deliver navigation.
+            let revision = editRevision
+            let selection = selectedRange
+            layoutManager.textViewportLayoutController.layoutViewport()
+            guard readingRequest == request else { return }
+            guard scrollView === scroll, textView.window === window, editRevision == revision,
+                  selectedRange == selection, !textView.hasMarkedText() else {
+                cancelPendingExternalViewport()
+                return
+            }
+        }
         if let selection = request.column {
             revealSavedColumn(selection, request: request)
+        }
+        if let anchor, let clip = scrollView?.contentView, let window = textView.window,
+           anchor.topVisibleUTF16Offset == topVisibleUTF16Offset {
+            let paragraph = RestoredParagraph(snapshot: anchor, clip: clip, window: window, revision: editRevision)
+            guard readingRequest == request else { return }
+            restoredParagraph = paragraph
         }
         guard readingRequest == request else { return }
         readingRequest = nil
         (textView.delegate as? EditorView.Coordinator)?.reportSettledReadingPosition(in: self)
+    }
+
+    /// Run outside AppKit's layout callback. Multiple layouts can share
+    /// this one observation. A newer reading request invalidates it.
+    internal func checkRestoredParagraph() {
+        guard let paragraph = restoredParagraph, paragraph.check == nil else { return }
+        paragraph.check = Task { @MainActor [weak self, weak paragraph] in
+            guard let self, let paragraph, restoredParagraph === paragraph else { return }
+            defer { paragraph.check = nil }
+            let attached = paragraph.stillVisible(in: self)
+            let top = attached ? topVisibleUTF16Offset : nil
+            let unchanged = attached && paragraph.stillVisible(in: self)
+            guard restoredParagraph === paragraph else { return }
+            guard unchanged, readingRequest == nil, pendingExternalViewport == nil, pendingScrollOffset == nil else {
+                restoredParagraph = nil
+                return
+            }
+            guard top != paragraph.snapshot.topVisibleUTF16Offset else { return }
+
+            // Consume before scrolling. The move can synchronously lay out
+            // the editor again. Only a successful placement can watch for
+            // a later layout, at the new origin and without a frame pass.
+            restoredParagraph = nil
+            let request = EditorReadingRequest()
+            readingRequest = request
+            pendingExternalViewport = paragraph.snapshot
+            pendingExternalViewportRevision = paragraph.revision
+            let placed = applyPendingExternalViewport(resolveLimit: true) { paragraph.stillVisible(in: self) }
+            guard readingRequest == request else { return }
+            pendingExternalViewport = nil
+            pendingExternalViewportRevision = nil
+            finishReadingPosition(request, anchor: placed ? paragraph.snapshot : nil)
+        }
     }
 
     /// The clip can report its own height inside the measurement setter.

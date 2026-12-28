@@ -163,6 +163,19 @@ struct PseudoLocalizationLayoutTests {
         #expect(result.nonBlank, "\(localeIdentifier) conflict notice banner rendered a uniformly blank image")
     }
 
+    @Test func indentationLabelsUseTheCorrectUnitAcrossTheStepperRange() throws {
+        for language in ["en", "fr"] {
+            let url = try #require(Bundle.main.url(forResource: language, withExtension: "lproj"))
+            let bundle = try #require(Bundle(url: url))
+            let locale = Locale(identifier: language)
+            for width in 1 ... 8 {
+                let label = String(localized: "Indent width: \(width) spaces", bundle: bundle, locale: locale)
+                let unit = language == "fr" ? "espace" : "space"
+                #expect(label.hasSuffix("\(width) \(unit)\(width == 1 ? "" : "s")"))
+            }
+        }
+    }
+
     /// The preview-budget diagnostic's plural forms:
     /// resolves the exact source key `PreviewContributionAdmission` uses,
     /// through each compiled `.lproj` bundle. `locale:` alone does not force
@@ -184,7 +197,10 @@ struct PseudoLocalizationLayoutTests {
         }
 
         let expectedForms: [(count: Int, phrase: String)] = switch localeIdentifier {
-        case "en": [(1, "valid placement"), (2, "valid placements")]
+        case "en": [
+                (1, "valid placement exceeded the preview budget and remains as authored source"),
+                (2, "valid placements exceeded the preview budget and remain as authored source"),
+            ]
         case "fr": [(0, "emplacement valide"), (1, "emplacement valide"), (2, "emplacements valides")]
         case "pl": [
                 (1, "prawidłowe umieszczenie"),

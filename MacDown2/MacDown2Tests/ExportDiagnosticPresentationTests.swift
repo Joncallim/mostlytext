@@ -11,6 +11,30 @@ struct ExportDiagnosticPresentationTests {
         return try #require(Bundle(url: url))
     }
 
+    @Test func packageWarningsAndUnlistedErrorsUseSingularAndPluralForms() throws {
+        let url = try #require(Self.catalogBundle.url(forResource: "MacDownKit_ExportService", withExtension: "bundle"))
+        let package = try #require(Bundle(url: url))
+        for (language, count, placement, fallback) in [
+            ("en", 1, "1 math or diagram fragment cannot be placed", "Its source text is exported instead."),
+            ("en", 2, "2 math or diagram fragments cannot be placed", "Their source text is exported instead."),
+            ("fr", 1, "1 fragment de formule ou de diagramme", "Son texte source est exporté à la place."),
+            ("fr", 2, "2 fragments de formules ou de diagrammes", "Leur texte source est exporté à la place."),
+        ] {
+            let path = try #require(package.url(forResource: language, withExtension: "lproj"))
+            let resource = try #require(Bundle(url: path))
+            let locale = Locale(identifier: language)
+            let message = String(localized: """
+            \(count) math or diagram fragment(s) sit inside a link, reference definition or HTML construct \
+            and cannot be placed there; they are exported as their source text
+            """, bundle: resource, locale: locale)
+            #expect(message.contains(placement))
+            #expect(message.hasSuffix(fallback))
+            let omitted = String(localized: "…and \(count) more.", bundle: resource, locale: locale)
+            let french = count == 1 ? "…et 1 autre." : "…et 2 autres."
+            #expect(omitted == (language == "fr" ? french : "…and \(count) more."))
+        }
+    }
+
     @Test(arguments: ["en", "fr", "ja", "pl"])
     func actualCompiledCatalogChoosesTitlePluralForms(_ language: String) throws {
         let counts = [0, 1, 2, 5, 12, 22]

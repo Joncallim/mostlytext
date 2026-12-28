@@ -367,3 +367,57 @@ in a module without a string catalog. Mark that accessibility-hidden decoration
 verbatim; heading labels were already literal authored text. Do not add a
 spurious translated bullet or suppress compiled-string coverage. Actual full
 app-test execution remains downstream of this failed gate, not established.
+
+
+## Counting a Preview error after an edit
+
+An invalid table of contents must withdraw its link and announce one
+Preview error. Correcting the text must remove the error and make the
+original action work again. The first [hosted failure on #5](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8120049078)
+still had the old 16 bytes when the wait expired. It did not test
+recovery. The log does not identify what held up publication.
+
+Keep the same five seconds for each transition, including the native
+inspection. Wait for the live parser to publish a newer revision with
+exactly the requested bytes before looking for its link. Leave the
+debounce, Preview and accessibility actions in production control.
+Require the mounted diagnostic badge to expose the localized singular
+error label. After correction, require a real link press and its editor
+selection as before. Run the same edits with wrapping on and off, using
+fresh settings independent of the preceding Find window.
+
+A failed lookup cannot prove a link is gone. Require a complete search
+of the focused window for the requested role. Missing focus, failed
+required reads, duplicates, truncation and late returns prevent acceptance.
+The same rule applies while marked text temporarily withdraws actions.
+Keep the native button control, main-thread execution and traversal
+bounds. The check does not establish VoiceOver speech or signed
+candidate behavior.
+
+The [first assigned Debug run on #497](https://github.com/Joncallim/mostlytext/actions/runs/52117830953/job/161155472088)
+failed five methods. A separate macOS 26.6.2 guest reproduced four of
+them. Two reads in the test client can block a search even after the
+right bytes appear. In the guest, the editor text area failed a request
+for its description. Reading names only for the requested role fixed the
+heading cases. The malformed document and two composition tests still
+failed. One trace followed the focused window's full-screen button
+through a group to element 14. Both its role and its children returned
+accessibility error -25211. This identifies a guest failure mechanism.
+The hosted log lacks that ancestry. It also does not explain the earlier
+16-byte publication delay.
+
+Read the role of every visited element. Read both names on a possible
+match and follow children even under a text area or ordinary button.
+Only the operating system's window-management controls below the
+focused window's own full-screen button are out of scope. Require a
+direct child, button role and equality with the window's native
+full-screen button reference. If identity is unavailable, search the
+branch normally. A matching title or a given queue position never
+excludes a branch. Keep badge and search diagnostics separate.
+
+To check the distinction, use the mounted split and Preview-only tests
+and both live composition cases. Compare the valid, malformed and
+corrected revisions in each wrapping mode. A complete miss must be
+distinguishable from a failed role, child or target-name read. Keep
+a real link below an ordinary button in the search, reject two distinct
+matches and never accept a window containing only the excluded button.

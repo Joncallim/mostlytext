@@ -116,6 +116,7 @@ public final class EditorTextSystem {
     }
 
     var waitingForReadingBounds = false
+    var restoredParagraph: RestoredParagraph?
     var pendingCaretJump: EditorCaretJump?
     weak var redrawAnchor: EditorRedrawAnchor?
     var sourceReveal: EditorSourceReveal?

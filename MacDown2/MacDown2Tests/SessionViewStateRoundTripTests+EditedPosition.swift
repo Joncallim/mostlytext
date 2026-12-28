@@ -273,8 +273,7 @@ extension SessionViewStateRoundTripTests {
         let owner = mounted.fixture.controller
         let editor = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))
         try #require(mounted.window.makeFirstResponder(editor.textView))
-        await owner.externalFileController.bindTask?.value
-        await coordinator.awaitScheduledSessionSaveForTesting()
+        try await settleInitialMonitoring(of: coordinator)
         try #require(editor.selectedRange == NSRange(location: 4, length: 0))
         let manager = editor.undoManager
         try deleteBeforeSave(in: mounted.window, editor: editor)
@@ -296,7 +295,16 @@ extension SessionViewStateRoundTripTests {
     ) async throws {
         let owner = mounted.fixture.controller
         let destination = try #require(newURL ?? snapshot.fileURL)
+        var phase = "queued"
+        let capture = owner.model.onSaveSnapshot
+        owner.model.onSaveSnapshot = { id in
+            phase = "captured"
+            capture?(id)
+        }
+        defer { owner.model.onSaveSnapshot = capture }
         let saving = Task { @MainActor in
+            phase = "started"
+            defer { phase += ", returned" }
             if let newURL {
                 await owner.model.saveAs(to: newURL, expecting: snapshot)
             } else {
@@ -305,7 +313,9 @@ extension SessionViewStateRoundTripTests {
         }
         if let gate {
             do {
-                try #require(await gate.waitUntilBlocked())
+                let blocked = await gate.waitUntilBlocked()
+                let unchanged = owner.model.activeDocument?.mutationGeneration == snapshot.mutationGeneration
+                try #require(blocked, "Save \(phase), error \(owner.model.lastError != nil), unchanged \(unchanged)")
                 try typeAfterSaveStarted(in: mounted.window, editor: editor)
             } catch {
                 gate.release()

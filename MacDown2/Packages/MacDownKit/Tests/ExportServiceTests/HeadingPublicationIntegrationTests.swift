@@ -201,7 +201,7 @@ struct HeadingPublicationIntegrationTests {
         let prepared = try await ExportService.prepare(request, target: target())
         #expect(prepared.bodyHTML.contains("title=\"REPLACE\""))
         #expect(prepared.bodyHTML.contains("<h1 id=\"target\">Target</h1>"))
-        #expect(prepared.diagnostics.contains { $0.message.contains("cannot be placed") })
+        #expect(prepared.diagnostics.contains(ExportTestSupport.sourceFallbackWarning(count: 1)))
         #expect(!prepared.bodyHTML.contains("E12INLINE"))
     }
 

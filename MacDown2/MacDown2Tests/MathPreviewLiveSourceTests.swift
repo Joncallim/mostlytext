@@ -121,7 +121,7 @@ extension MathPreviewLiveSourceTests {
         let next = try #require(await parser.parseNow(source))
         #expect(next.revision > before)
         try await HeadingNativeHarness.wait(in: mounted, stage: "stale actions retired during composition") {
-            await !HeadingNativeHarness.hasLink(label: "Current") && !Self.showsEquation(label, in: mounted)
+            HeadingNativeHarness.linkCount(label: "Current") == 0 && !Self.showsEquation(label, in: mounted)
         }
         try #require(view.hasMarkedText())
         view.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: marked)
@@ -299,7 +299,7 @@ extension MathPreviewLiveSourceTests {
         view.setMarkedText("に", selectedRange: NSRange(location: 1, length: 0), replacementRange: marked)
         host.rootView = shell.environment(\.locale, french)
         try await HeadingNativeHarness.wait(in: mounted, stage: "first language retired") {
-            await !HeadingNativeHarness.hasLink(label: "Current") && !Self.showsEquation(label, in: mounted)
+            HeadingNativeHarness.linkCount(label: "Current") == 0 && !Self.showsEquation(label, in: mounted)
         }
         try #require(view.hasMarkedText())
         view.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: marked)

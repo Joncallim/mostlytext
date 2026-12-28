@@ -24,6 +24,8 @@ public extension EditorView {
         (scrollView as? EditorAttachmentScrollView)?.onWindowChange = nil
         NotificationCenter.default.removeObserver(coordinator, name: .NSUndoManagerDidUndoChange, object: nil)
         NotificationCenter.default.removeObserver(coordinator, name: .NSUndoManagerDidRedoChange, object: nil)
+        coordinator.sync.pendingSelection?.cancel()
+        coordinator.sync.pendingSelection = nil
         coordinator.onSelectionChange = nil
         coordinator.onScrollChange = nil
         coordinator.onLayoutChange = nil

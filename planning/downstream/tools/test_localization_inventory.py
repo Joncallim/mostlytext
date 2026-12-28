@@ -159,6 +159,39 @@ class ProductLabelTests(unittest.TestCase):
                 self.assertEqual(len(set(labels)), len(actions))
                 self.assertFalse(set(actions).intersection(labels))
 
+    @staticmethod
+    def label(strings, key, locale):
+        translations = strings[key]["localizations"]
+        if locale == "en" and locale not in translations:
+            return key
+        return translations[locale]["stringUnit"]["value"]
+
+    def test_line_operations_use_their_menu_name_for_undo(self):
+        app = subject.load_catalog(self.repo / "MacDown2/MacDown2/Localizable.xcstrings")["strings"]
+        editor = self.repo / "MacDown2/Packages/MacDownKit/Sources/EditorCore"
+        undo = subject.load_catalog(editor / "Resources/Localizable.xcstrings")["strings"]
+        actions = (
+            "Duplicate Line", "Delete Line", "Move Line Up", "Move Line Down", "Join Lines",
+            "Sort Lines", "Remove Duplicate Lines", "Trim Trailing Whitespace", "Uppercase",
+            "Lowercase", "Capitalize", "Increase Indent", "Decrease Indent", "Toggle Comment",
+        )
+        for action in actions:
+            undo_key = "Dedupe Lines" if action == "Remove Duplicate Lines" else action
+            for locale in ("en", "fr", "ja", "pl"):
+                with self.subTest(action=action, locale=locale):
+                    self.assertEqual(self.label(undo, undo_key, locale), self.label(app, action, locale))
+
+    def test_recovery_warning_names_the_adjacent_save_as_button(self):
+        app = subject.load_catalog(self.repo / "MacDown2/MacDown2/Localizable.xcstrings")["strings"]
+        workspace = self.repo / "MacDown2/Packages/MacDownKit/Sources/Workspace"
+        warnings = subject.load_catalog(workspace / "Resources/Localizable.xcstrings")["strings"]
+        recovery = "Recovery needs attention. Keep this window open and retry, or use Save As."
+        for locale in ("en", "fr", "ja", "pl"):
+            with self.subTest(locale=locale):
+                title = self.label(app, "Save As…", locale).removesuffix("…").strip()
+                self.assertTrue(title)
+                self.assertIn(title, self.label(warnings, recovery, locale))
+
     def test_finder_descriptions_and_builtin_snippets_use_translated_copy(self):
         import verify_infoplist_type_labels as finder
 
@@ -188,6 +221,16 @@ class ProductPluralInventoryTests(unittest.TestCase):
     app_catalog = "MacDown2/MacDown2/Localizable.xcstrings"
     status_key = "%lld characters, %lld words"
     selected_key = "%lld selected"
+    preview_remainder = "and %lld more"
+    export_remainder = "…and %lld more."
+    spacing_key = "Indent width: %lld spaces"
+    snippets_key = "%lld entries in snippets.json were skipped."
+    example_key = "^[Added %lld Example Script](inflect: true)"
+    export_catalog = "MacDown2/Packages/MacDownKit/Sources/ExportService/Resources/Localizable.xcstrings"
+    export_key = (
+        "%lld math or diagram fragment(s) sit inside a link, reference definition or HTML construct "
+        "and cannot be placed there; they are exported as their source text"
+    )
     preview_budget_key = (
         "^[%lld valid placement](inflect: true) exceeded the preview budget "
         "and remain as authored source"
@@ -223,22 +266,27 @@ class ProductPluralInventoryTests(unittest.TestCase):
         return False
 
     def test_all_app_plural_keys_have_explicit_inventory_evidence(self):
+        inventory = subject.inventory(self.repo)["entries"]
         generated = {
             entry["key"]: entry
-            for entry in subject.inventory(self.repo)["entries"]
+            for entry in inventory
             if entry["catalog"] == self.app_catalog and any(entry["variants"].values())
         }
         expected_keys = set(self.single_count_keys) | self.double_count_keys | {
-            self.status_key, self.selected_key, self.preview_budget_key
+            self.status_key, self.selected_key, self.preview_budget_key,
+            self.spacing_key, self.snippets_key, self.example_key, self.preview_remainder,
         }
         self.assertEqual(set(generated), expected_keys)
         declared = {
             (path.relative_to(self.repo).as_posix(), key)
-            for path in self.repo.glob("MacDown2/**/*.xcstrings")
+            for path in subject.catalog_paths(self.repo)
             for key, entry in json.loads(path.read_text(encoding="utf-8"))["strings"].items()
             if self.contains_plural(entry)
         }
-        self.assertEqual(declared, {(self.app_catalog, key) for key in expected_keys})
+        expected_entries = {(self.app_catalog, key) for key in expected_keys}
+        expected_entries.add((self.export_catalog, self.export_key))
+        expected_entries.add((self.export_catalog, self.export_remainder))
+        self.assertEqual(declared, expected_entries)
 
         # Both counts select independently in every review locale. Draft
         # wording remains separate from this structural catalog assertion.
@@ -252,21 +300,37 @@ class ProductPluralInventoryTests(unittest.TestCase):
         expected_selected = {"en": {}}
         expected_selected.update({locale: {"value": self.categories[locale]} for locale in ("fr", "ja", "pl")})
         self.assertEqual(generated[self.selected_key]["variants"], expected_selected)
-        expected_budget = {locale: {"arg1": self.categories[locale]} for locale in ("fr", "ja", "pl")}
+        expected_budget = {locale: {"arg1": forms} for locale, forms in self.categories.items()}
         self.assertEqual(generated[self.preview_budget_key]["variants"], expected_budget)
+        english_french = {
+            "en": {"value": self.categories["en"]}, "fr": {"value": self.categories["fr"]},
+            "ja": {}, "pl": {},
+        }
+        for key in (self.spacing_key, self.snippets_key):
+            self.assertEqual(generated[key]["variants"], english_french, key)
+        french_only = {"en": {}, "fr": {"value": self.categories["fr"]}, "ja": {}, "pl": {}}
+        for key in (self.example_key, self.preview_remainder):
+            self.assertEqual(generated[key]["variants"], french_only, key)
         for key, substitution in self.single_count_keys.items():
             expected = {locale: {substitution: forms} for locale, forms in self.categories.items()}
             self.assertEqual(generated[key]["variants"], expected, key)
 
         tracked = json.loads((self.repo / "planning/downstream/mostlytext-localization-inventory.json")
                              .read_text(encoding="utf-8"))
-        tracked_entries = {entry["key"]: entry for entry in tracked["entries"]
-                           if entry["catalog"] == self.app_catalog and entry["key"] in expected_keys}
-        self.assertEqual(set(tracked_entries), expected_keys)
-        for key, entry in generated.items():
-            self.assertEqual(tracked_entries[key]["variants"], entry["variants"], key)
-            self.assertEqual(tracked_entries[key]["locale_states"], entry["locale_states"], key)
-            self.assertNotIn("unknown", entry["locale_states"].values(), key)
+
+        def by_key(entries):
+            return {(entry["catalog"], entry["key"]): entry for entry in entries if any(entry["variants"].values())}
+
+        actual = by_key(inventory)
+        tracked_entries = by_key(tracked["entries"])
+        self.assertEqual(set(actual), expected_entries)
+        self.assertEqual(set(tracked_entries), expected_entries)
+        self.assertEqual(actual[self.export_catalog, self.export_key]["variants"], english_french)
+        self.assertEqual(actual[self.export_catalog, self.export_remainder]["variants"], french_only)
+        for identity, entry in actual.items():
+            self.assertEqual(tracked_entries[identity]["variants"], entry["variants"], identity)
+            self.assertEqual(tracked_entries[identity]["locale_states"], entry["locale_states"], identity)
+            self.assertNotIn("unknown", entry["locale_states"].values(), identity)
 
 
 class TranslationResourceTests(unittest.TestCase):
