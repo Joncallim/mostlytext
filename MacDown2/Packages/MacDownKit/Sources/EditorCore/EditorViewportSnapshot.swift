@@ -3,7 +3,7 @@ import AppKit
 /// The editor state preserved across a clean external replacement.
 ///
 /// Both the selected range and all editor range APIs are UTF-16 based.
-public struct EditorViewportSnapshot: Equatable {
+public struct EditorViewportSnapshot: Equatable, Sendable {
     public let selectedRange: NSRange
     public let scrollOffset: CGFloat
     /// The source location at the top of the viewport when it was captured.

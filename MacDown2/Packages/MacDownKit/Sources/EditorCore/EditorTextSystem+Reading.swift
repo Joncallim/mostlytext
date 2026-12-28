@@ -3,7 +3,7 @@ import AppKit
 /// Only the original session can supply a column. Preview navigation and
 /// a replacement from disk carry the reader's vertical location alone.
 /// A remount gets a fresh identity even for an identical selection.
-struct EditorReadingRequest: Equatable {
+struct EditorReadingRequest: Equatable, Sendable {
     private let id = UUID()
     let column: NSRange?
     let restoresViewport: Bool
