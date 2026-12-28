@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 @testable import MacDown2
+import SwiftUI
 import Testing
 
 @MainActor
@@ -17,16 +18,53 @@ struct ComponentTestHostIconTests {
         #expect(bitmap.bitmapData?[4] == 0xFF)
     }
 
+    @Test func welcomeAndAboutUseTheInstalledBitmapWithoutNamedLookups() throws {
+        var installed: NSImage?
+        ComponentTestHostPresentation.installIconIfRequired(isTestHost: true, isUITesting: false) { installed = $0 }
+        let bitmap = try #require(installed)
+        var lookups = 0
+        let icon = ComponentTestHostPresentation.applicationIcon { _ in
+            lookups += 1
+            return nil
+        }
+        #expect(lookups == 0)
+        #expect(icon === bitmap)
+
+        let welcome = NSHostingView(rootView: FirstRunView(onStartWriting: {}, onOpenSample: {}))
+        let about = NSHostingView(rootView: AboutMostlyTextView())
+        #expect(welcome.fittingSize.height > 0)
+        #expect(about.fittingSize.height > 0)
+    }
+
     @Test func ordinaryAndNativeUITestLaunchesKeepTheirOwnIcon() {
         var installs = 0
         for (hosted, uiTesting) in [(false, false), (false, true), (true, true)] {
-            #expect(!ComponentTestHostPresentation.isRequired(isTestHost: hosted, isUITesting: uiTesting))
+            let component = ComponentTestHostPresentation.isRequired(isTestHost: hosted, isUITesting: uiTesting)
+            #expect(!component)
             ComponentTestHostPresentation.installIconIfRequired(isTestHost: hosted, isUITesting: uiTesting) { _ in
                 installs += 1
             }
+            let product = NSImage(size: NSSize(width: 32, height: 32))
+            var names: [NSImage.Name] = []
+            let icon = ComponentTestHostPresentation.applicationIcon(inComponentHost: component) { name in
+                names.append(name)
+                return product
+            }
+            #expect(names == [NSImage.applicationIconName])
+            #expect(icon === product)
         }
         #expect(installs == 0)
         #expect(ComponentTestHostPresentation.isRequired(isTestHost: true, isUITesting: false))
+    }
+
+    @Test func missingNamedApplicationIconStillProducesAnEmptyImage() {
+        var names: [NSImage.Name] = []
+        let icon = ComponentTestHostPresentation.applicationIcon(inComponentHost: false) { name in
+            names.append(name)
+            return nil
+        }
+        #expect(names == [NSImage.applicationIconName])
+        #expect(icon.representations.isEmpty)
     }
 
     @Test func actualComponentHostHasTheOwnedBitmapInstalled() throws {
