@@ -84,12 +84,27 @@ extension InstallationStartupTests {
         let bytes = try Data(contentsOf: file)
         let source = try InstallationPreferences(application: ["legacy": true], workspace: nil)
         let controller = fixture.controller { source }
+        var ready = 0
+        controller.didBecomeReady = { ready += 1 }
+        let files = FileManager.default
+        for _ in 0 ..< 2 {
+            await controller.begin()
+            #expect(controller.phase == .blocked && controller.canQuitWithoutSession && ready == 0)
+            #expect(controller.rejectedTheme == nil && controller.locations == nil)
+            #expect(controller.reviewDirectory == nil && controller.optionalImport == nil)
+            #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
+            #expect(try Data(contentsOf: file) == bytes)
+            let entries = try files.contentsOfDirectory(atPath: fixture.final.path)
+            #expect(entries.filter { $0.hasPrefix("installation-stage-") || $0.hasPrefix("retired-plan-")
+                    || $0 == "installation-plan.json" }.isEmpty)
+        }
+
+        let saved = fixture.root.appendingPathComponent("saved.json")
+        try files.moveItem(at: file, to: saved)
         await controller.begin()
-        #expect(controller.phase == .blocked && controller.canQuitWithoutSession)
-        #expect(controller.rejectedTheme == nil && controller.locations == nil)
-        #expect(controller.reviewDirectory == nil)
-        #expect(try fixture.publisher.snapshot().digests == ["absent", "absent"])
-        #expect(try Data(contentsOf: file) == bytes)
+        #expect(controller.phase == .ready && ready == 1 && controller.rejectedTheme == nil)
+        #expect(try Data(contentsOf: saved) == bytes)
+        #expect(try fixture.publisher.snapshot().digests == source.digests)
     }
 
     @Test func missingThemesAreOptionalButLinkedOrOverfullDirectoriesBlockStartup() async throws {
