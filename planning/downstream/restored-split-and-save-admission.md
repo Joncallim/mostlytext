@@ -173,3 +173,54 @@ and the native scroll limit immediately afterwards. Retain the same
 source paragraph at that origin. Keep live scrolling, keyboard input,
 movement anywhere else, new content and detachment authoritative.
 Exercise both the ordinary display cycle and the earlier layout order.
+
+### A paragraph can move while the editor reports its position
+
+On [66edce57](https://github.com/Joncallim/mostlytext/commit/66edce5741d803899b10bd3b3728704c9610dcd2)
+the [first Apple silicon run to reach the app tests](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8147167402)
+put both panes at section 84 after the reader chose section 80 in
+Preview Only and Markdown parsed again. The same eleven openings passed
+on an isolated macOS 26.6.2 guest. Changing the interval between the
+two placement passes did not explain the failure.
+
+In that guest the hidden editor held the requested UTF-16 offset 1,520
+through the reparse. A controlled theme change during the handoff made
+the first report say zero. Asking TextKit to measure more paragraphs
+at the same boundary gave offset 1,558 and both panes settled at section
+82. Both layouts kept the same clip origin. The earlier correction
+required an exact initial match, so neither installed it. Measurements
+during the first report could also change the paragraph after the match,
+without another text view layout callback. These are measured ways to
+lose the chosen section. The hosted log lacks the callback order needed
+to identify which one ran there.
+
+Keep the existing editor and its single reading request responsible.
+
+* Resolve a displaced paragraph before reporting the restored location.
+  Bound the work to the mounted viewport and the requested fragment.
+  Preserve the horizontal position, paragraph inset and real scroll
+  limits. A pixel fallback gets no new source anchor.
+* Check once after the first handoff as well as on later layouts. Coalesce
+  these checks. A correction must not schedule another handoff.
+  Navigation, selection changes, composition, edits and detachment still
+  take precedence, including from inside a geometry read.
+* Exercise both orders in a mounted editor. Require the actual visible
+  paragraph, the reported position, exact source and selection. Recheck
+  page limits, theme changes, supersession and the original rendered
+  split openings. Keep timing controls and trace hooks out of the app.
+
+Two orders identified in review need explicit coverage. With an initial
+correction in place, a temporary native frame contraction at section 104
+still moved the clip from 3,906.6 to its limit of 3,798.6. Returning the
+frame to its full height left the first report at offset 1,919 instead
+of 1,976. A second presentation change during the corrective scroll
+could send zero at the same section.
+
+Let the existing paragraph follow the native constraint during the
+initial handoff as well. The active reading request owns the work until
+it reports, so a layout must not start a simultaneous deferred check.
+Allow one recalculation for the measurements that displaced the paragraph
+and one for invalidation during the corrective move. Inspect the result
+before keeping the paragraph. A real page limit must be respected even
+when the requested paragraph cannot reach the top. Keep the final
+visible position in that case, without continually scrolling the view.
