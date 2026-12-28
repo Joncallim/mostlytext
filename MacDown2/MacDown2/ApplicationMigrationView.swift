@@ -36,14 +36,16 @@ struct ApplicationMigrationView: View {
                     LocalizedStringKey("Close older installations before retrying. "
                         + "Existing files, preferences and recovery copies are preserved.")
                 )
-                if let theme = startup.rejectedTheme {
+                if let name = startup.rejectedInputThemeName ?? startup.rejectedTheme?.url.lastPathComponent {
                     Text("The theme file is invalid or uses unsupported settings.")
-                    Text(verbatim: theme.url.lastPathComponent)
+                    Text(verbatim: name)
                         .lineLimit(2).truncationMode(.middle).textSelection(.enabled)
                     Text("Move this file out of the Themes folder, then retry.")
-                    Button("Reveal in Finder") {
-                        if let url = theme.currentURL {
-                            NSWorkspace.shared.activateFileViewerSelecting([url])
+                    if let theme = startup.rejectedTheme {
+                        Button("Reveal in Finder") {
+                            if let url = theme.currentURL {
+                                NSWorkspace.shared.activateFileViewerSelecting([url])
+                            }
                         }
                     }
                 } else {

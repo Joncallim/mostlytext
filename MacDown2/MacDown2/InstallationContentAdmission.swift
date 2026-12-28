@@ -8,6 +8,18 @@ import Workspace
 
 @MainActor
 enum InstallationContentAdmission {
+    struct RejectedInputTheme: Error {
+        let name: String
+    }
+
+    nonisolated static func validateInputTheme(name: String, bytes: Data) throws {
+        do {
+            _ = try ThemeFile.decode(bytes)
+        } catch is ThemeFileError {
+            throw RejectedInputTheme(name: name)
+        }
+    }
+
     static func recovery(for locations: ApplicationStorageLocations) async throws -> SessionRecovery {
         let admission = WorkspaceSessionStore(fileURL: locations.session).inspectSession()
         guard admission.permitsPublication else { throw LegacyMigrationFailure.invalidRecord }

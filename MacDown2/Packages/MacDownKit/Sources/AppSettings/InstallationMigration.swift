@@ -48,13 +48,16 @@ public actor InstallationMigration {
         return try prepare(sourcePreferences: empty, currentPreferences: empty)
     }
 
-    public func prepare(sourcePreferences: InstallationPreferences,
-                        currentPreferences: InstallationPreferences) throws -> PreparedInstallationMigration {
+    /// A read-only check of the selected migration input. Never pass a path to a source or stage.
+    public typealias ThemeAdmission = @Sendable (_ name: String, _ bytes: Data) throws -> Void
+
+    public func prepare(sourcePreferences: InstallationPreferences, currentPreferences: InstallationPreferences,
+                        validateTheme: ThemeAdmission? = nil) throws -> PreparedInstallationMigration {
         try storage.verify()
         let tree = InstallationTree(storage: storage)
-        let record = try loadOrCreateRecord(
+        let (record, resuming) = try loadOrCreateRecord(
             sourcePreferences: sourcePreferences,
-            currentPreferences: currentPreferences
+            currentPreferences: currentPreferences, validateTheme: validateTheme
         )
         pending = record
         let ack = try storage.read("installation-preferences.json")
@@ -77,7 +80,8 @@ public actor InstallationMigration {
               try currentPreferences.digests == record.beforePreferenceDigests else {
             throw LegacyMigrationFailure.transactionExists
         }
-        try verifySources(record)
+        // Older plans may predate theme admission. Check them before making another copy.
+        try verifySources(record, validateTheme: resuming ? validateTheme : nil)
         let stage = "installation-stage-" + UUID().uuidString
         guard mkdirat(storage.directory, stage, 0o700) == 0 else { throw LegacyMigrationFailure.unavailable(errno) }
         let descriptor = try tree.openParent(storage.directory, components: [stage]); defer { Darwin.close(descriptor) }
@@ -146,9 +150,10 @@ public actor InstallationMigration {
         return pending
     }
 
-    func verifySources(_ record: InstallationMigrationRecord) throws {
-        let tree = InstallationTree(storage: storage)
-        for (source, captured) in zip(sources, record.trees) {
+    func verifySources(_ record: InstallationMigrationRecord, validateTheme: ThemeAdmission? = nil) throws {
+        let selected = record.adoptsDevelopment ? 0 : 2
+        for (index, (source, captured)) in zip(sources, record.trees).enumerated() {
+            let tree = InstallationTree(storage: storage, validateTheme: index == selected ? validateTheme : nil)
             guard try tree.snapshot(source).encoded() == captured.encoded()
             else { throw LegacyMigrationFailure.changedStorage }
         }
