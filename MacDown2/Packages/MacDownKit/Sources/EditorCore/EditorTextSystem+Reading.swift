@@ -153,21 +153,13 @@ public extension EditorTextSystem {
         scheduleFrameHeightSync()
     }
 
-    internal func finishReadingPosition(_ request: EditorReadingRequest?, anchor: EditorViewportSnapshot? = nil) {
+    internal func finishReadingPosition(
+        _ request: EditorReadingRequest?, anchor: EditorViewportSnapshot? = nil, correcting: Bool = false
+    ) {
         guard let request, readingRequest == request else { return }
-        if request.restoresViewport, let scroll = scrollView, let window = textView.window {
-            // Moving the clip can leave the viewport at its previous
-            // paragraphs. Measure the visible text before publishing the
-            // first line to Preview. Layout can itself deliver navigation.
-            let revision = editRevision
-            let selection = selectedRange
-            layoutManager.textViewportLayoutController.layoutViewport()
+        if request.restoresViewport {
+            layoutReadingViewport(for: request, anchor: anchor)
             guard readingRequest == request else { return }
-            guard scrollView === scroll, textView.window === window, editRevision == revision,
-                  selectedRange == selection, !textView.hasMarkedText() else {
-                cancelPendingExternalViewport()
-                return
-            }
         }
         if let selection = request.column {
             revealSavedColumn(selection, request: request)
@@ -181,12 +173,69 @@ public extension EditorTextSystem {
         guard readingRequest == request else { return }
         readingRequest = nil
         (textView.delegate as? EditorView.Coordinator)?.reportSettledReadingPosition(in: self)
+        // The consumer can measure other paragraphs without another
+        // text view layout. Check once after the initial handoff.
+        if !correcting {
+            checkRestoredParagraph()
+        }
+    }
+
+    /// Resolve TextKit's visible paragraphs while this request still
+    /// owns the report. A layout callback can itself deliver navigation.
+    private func layoutReadingViewport(for request: EditorReadingRequest, anchor: EditorViewportSnapshot?) {
+        guard let scroll = scrollView, let window = textView.window else { return }
+        let revision = editRevision
+        let selection = selectedRange
+        // One correction for changed estimates, one if that scroll itself
+        // invalidated layout. The last pass measures the actual result,
+        // including a paragraph which cannot scroll past the page limit.
+        for pass in 0 ... 2 {
+            let placement = anchor.map {
+                RestoredParagraph(snapshot: $0, clip: scroll.contentView, window: window, revision: revision)
+            }
+            guard readingRequest == request else { return }
+            // Let the frame setter recognise a native clamp even before
+            // the first report. No delayed check runs during the request.
+            restoredParagraph = placement
+            layoutManager.textViewportLayoutController.layoutViewport()
+            guard pass < 2, let placement, readingRequest == request,
+                  placement.snapshot.topVisibleUTF16Offset != topVisibleUTF16Offset,
+                  resolveDisplacedParagraph(placement, for: request) else { break }
+        }
+        guard readingRequest == request else { return }
+        restoredParagraph = nil
+        if scrollView !== scroll || textView.window !== window || editRevision != revision ||
+            selectedRange != selection || textView.hasMarkedText() {
+            cancelPendingExternalViewport()
+        }
+    }
+
+    /// Restyling can invalidate the view and then replace the paragraph
+    /// estimates as the viewport lays out. Settle both before measuring
+    /// the target again.
+    private func resolveDisplacedParagraph(_ placement: RestoredParagraph, for request: EditorReadingRequest) -> Bool {
+        guard placement.stillVisible(in: self), readingRequest == request else { return false }
+        textView.layoutSubtreeIfNeeded()
+        guard placement.stillVisible(in: self), readingRequest == request else { return false }
+        layoutManager.textViewportLayoutController.layoutViewport()
+        return reapply(placement, for: request)
+    }
+
+    private func reapply(_ paragraph: RestoredParagraph, for request: EditorReadingRequest) -> Bool {
+        guard paragraph.stillVisible(in: self), readingRequest == request else { return false }
+        pendingExternalViewport = paragraph.snapshot
+        pendingExternalViewportRevision = paragraph.revision
+        let placed = applyPendingExternalViewport(resolveLimit: true) { paragraph.stillVisible(in: self) }
+        guard readingRequest == request else { return false }
+        pendingExternalViewport = nil
+        pendingExternalViewportRevision = nil
+        return placed
     }
 
     /// Run outside AppKit's layout callback. Multiple layouts can share
     /// this one observation. A newer reading request invalidates it.
     internal func checkRestoredParagraph() {
-        guard let paragraph = restoredParagraph, paragraph.check == nil else { return }
+        guard readingRequest == nil, let paragraph = restoredParagraph, paragraph.check == nil else { return }
         paragraph.check = Task { @MainActor [weak self, weak paragraph] in
             guard let self, let paragraph, restoredParagraph === paragraph else { return }
             defer { paragraph.check = nil }
@@ -206,13 +255,8 @@ public extension EditorTextSystem {
             restoredParagraph = nil
             let request = EditorReadingRequest()
             readingRequest = request
-            pendingExternalViewport = paragraph.snapshot
-            pendingExternalViewportRevision = paragraph.revision
-            let placed = applyPendingExternalViewport(resolveLimit: true) { paragraph.stillVisible(in: self) }
-            guard readingRequest == request else { return }
-            pendingExternalViewport = nil
-            pendingExternalViewportRevision = nil
-            finishReadingPosition(request, anchor: placed ? paragraph.snapshot : nil)
+            let placed = reapply(paragraph, for: request)
+            finishReadingPosition(request, anchor: placed ? paragraph.snapshot : nil, correcting: true)
         }
     }
 
