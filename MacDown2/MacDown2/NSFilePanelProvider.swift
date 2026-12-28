@@ -38,10 +38,7 @@ struct PreviewResourceFolderSelection {
     #endif
 }
 
-/// AppKit implementation of `FilePanelProviding` for the MostlyText app target.
-///
-/// Application commands may use the key window or a modal panel. A command
-/// captured from a document window may use only that window.
+/// Application commands may use a key window or modal panel. Document commands stay on their captured window.
 @MainActor
 final class NSFilePanelProvider: FilePanelProviding {
     @MainActor
@@ -91,19 +88,22 @@ final class NSFilePanelProvider: FilePanelProviding {
     }
 
     private let origin: Origin
+    private let panels: NativeFilePanels
 
     init() {
         origin = .applicationInitiated
+        panels = NativeFilePanels()
     }
 
-    init(window: NSWindow?) {
+    init(window: NSWindow?, panels: NativeFilePanels = NativeFilePanels()) {
         origin = .explicit(WeakOrigin(window))
+        self.panels = panels
     }
 
-    /// Captures a normal Open command's application window at dispatch. A
-    /// later key-window change cannot silently retarget the panel or document.
+    /// Capture Open at dispatch so a focus change cannot retarget the panel or document.
     init(applicationWindow: NSWindow?) {
         origin = .capturedApplication(WeakOrigin(applicationWindow))
+        panels = NativeFilePanels()
     }
 
     var scopedOpenWindow: NSWindow? {
@@ -157,7 +157,8 @@ final class NSFilePanelProvider: FilePanelProviding {
     /// the panel becoming key. Other file pickers keep the same panel behavior.
     func chooseFile(trace: OpenPanelTrace?) async -> URL? {
         trace?.markConstructionStart()
-        let panel = NSOpenPanel()
+        defer { trace?.markFinished() }
+        guard let panel = panels.makeOpenPanel() else { return nil }
         trace?.markConstructed()
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
@@ -172,7 +173,7 @@ final class NSFilePanelProvider: FilePanelProviding {
     }
 
     func chooseFolder() async -> URL? {
-        let panel = NSOpenPanel()
+        guard let panel = panels.makeOpenPanel() else { return nil }
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
@@ -190,7 +191,7 @@ final class NSFilePanelProvider: FilePanelProviding {
         guard documentURL.isFileURL,
               case .sheet = presentation(keyWindow: nil)
         else { return nil }
-        let panel = NSOpenPanel()
+        guard let panel = panels.makeOpenPanel() else { return nil }
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
@@ -209,7 +210,7 @@ final class NSFilePanelProvider: FilePanelProviding {
     }
 
     func chooseSaveLocation(defaultName: String, format: FileFormat) async -> URL? {
-        let panel = NSSavePanel()
+        guard let panel = panels.makeSavePanel() else { return nil }
         Self.configureSavePanel(panel, defaultName: defaultName, format: format)
         return await present(panel)
     }
@@ -218,7 +219,7 @@ final class NSFilePanelProvider: FilePanelProviding {
         defaultName: String,
         format: FileFormat
     ) async -> Result<SaveAsDestination, FileStoreError>? {
-        let panel = NSSavePanel()
+        guard let panel = panels.makeSavePanel() else { return nil }
         Self.configureSavePanel(panel, defaultName: defaultName, format: format)
         var choice: Result<SaveAsDestination, FileStoreError>?
         let url = await present(panel, onSelection: { choice = SaveAsDestination.capture($0) })
@@ -364,7 +365,6 @@ private final class PanelReadinessObserver {
             NotificationCenter.default.removeObserver(observer)
             self.observer = nil
         }
-        trace?.markFinished()
     }
 }
 

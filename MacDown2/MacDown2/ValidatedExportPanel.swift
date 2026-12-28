@@ -10,9 +10,10 @@ import SwiftUI
 enum ValidatedExportPanel {
     static func chooseTarget(
         in window: NSWindow, defaultName: String, directory: URL?,
+        panels: NativeFilePanels = NativeFilePanels(),
         afterPresentation: (@MainActor (NSSavePanel) -> Void)? = nil
     ) async -> ExportTarget? {
-        let panel = NSSavePanel()
+        guard let panel = panels.makeSavePanel() else { return nil }
         panel.canCreateDirectories = true
         panel.prompt = String(localized: "Export")
         panel.message = String(localized: "Choose where to export this document.")
