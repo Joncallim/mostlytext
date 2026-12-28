@@ -39,16 +39,33 @@ public struct EditorViewportSnapshot: Equatable {
     }
 }
 
-/// A delayed render can move a paragraph after a successful
-/// restore. Follow that paragraph until the reader moves the clip.
+/// A delayed render can move a paragraph after restoration. Follow a
+/// chosen paragraph, or report the text now visible at a saved pixel.
 @MainActor
-final class RestoredParagraph {
+final class RestoredViewport {
     weak var clip: NSClipView?
     weak var window: NSWindow?
     private var origin: NSPoint
     let revision: UInt64
     let snapshot: EditorViewportSnapshot
     var check: Task<Void, Never>?
+    private weak var reporter: EditorView.Coordinator?
+    private var reportedOffset: Int?
+
+    func recordReport(_ offset: Int, from coordinator: EditorView.Coordinator) {
+        guard snapshot.topVisibleUTF16Offset == nil else { return }
+        reporter = coordinator
+        reportedOffset = offset
+    }
+
+    /// A pixel restore never chose a source location. Keep the clip in place
+    /// and let Preview and Outline follow the newly measured paragraph.
+    func reportIfChanged(_ offset: Int, in editor: EditorTextSystem) {
+        guard let reporter, reporter.system === editor, editor.textView.delegate === reporter,
+              let reportedOffset, offset != reportedOffset else { return }
+        self.reportedOffset = offset
+        reporter.onScrollChange?(offset)
+    }
 
     init(snapshot: EditorViewportSnapshot, clip: NSClipView, window: NSWindow, revision: UInt64) {
         self.snapshot = snapshot
@@ -87,5 +104,13 @@ final class RestoredParagraph {
             editor.textView.window === window && editor.scrollView === scroll && !editor.isDetachedFromEditorView &&
             !editor.textView.hasMarkedText() && snapshot.selectedRange == editor.selectedRange &&
             revision == editor.editRevision
+    }
+}
+
+extension EditorTextSystem {
+    /// Only a requested source paragraph can follow a temporary frame
+    /// contraction. A saved pixel offset never authorizes another move.
+    var restoredParagraph: RestoredViewport? {
+        restoredViewport?.snapshot.topVisibleUTF16Offset == nil ? nil : restoredViewport
     }
 }

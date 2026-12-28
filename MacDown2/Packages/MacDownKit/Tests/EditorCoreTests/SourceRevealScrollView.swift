@@ -90,6 +90,13 @@ extension EditorSourceRevealTests {
             scroll.layoutSubtreeIfNeeded()
             #expect(reported == system.topVisibleUTF16Offset)
             #expect(reported / row.utf16.count > 96)
+            let position = scroll.contentView.bounds.origin
+            try Self.invalidateStyles(#require(system.textView.textStorage))
+            system.textView.needsLayout = true
+            system.textView.layoutSubtreeIfNeeded()
+            await system.restoredViewport?.check?.value
+            #expect(scroll.contentView.bounds.origin == position)
+            #expect(reports.last == system.topVisibleUTF16Offset)
             #expect(system.selectedRange == selection)
         }
     }
@@ -175,8 +182,8 @@ extension EditorSourceRevealTests {
         case restore, selection, replacement, detach
     }
 
-    @Test("A queued paragraph check yields to newer input or a different pane", arguments: LaterAction.allCases)
-    func supersedeAfterRestoring(_ action: LaterAction) async throws {
+    @Test("New input or a different pane supersedes a viewport check", arguments: LaterAction.allCases, [true, false])
+    func supersedeAfterRestoring(_ action: LaterAction, pixels: Bool) async throws {
         let row = "## Section 0000\r\n\r\n"
         try await withWindow(line: row, repetitions: 120) { system, scroll, _ in
             let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
@@ -184,13 +191,17 @@ extension EditorSourceRevealTests {
             system.selectedRange = selection
             system.restoreReadingPosition(EditorViewportSnapshot(
                 selectedRange: selection, scrollOffset: 1500,
-                topVisibleUTF16Offset: 80 * row.utf16.count, topVisibleFragmentOffset: 0
+                topVisibleUTF16Offset: pixels ? nil : 80 * row.utf16.count, topVisibleFragmentOffset: pixels ? nil : 0
             ))
             await system.frameSyncTask?.value
             try #require(!system.isRestoringReadingPosition)
-            try #require(system.topVisibleUTF16Offset == 80 * row.utf16.count)
+            if pixels {
+                try #require(system.scrollOffset == 1500)
+            } else {
+                try #require(system.topVisibleUTF16Offset == 80 * row.utf16.count)
+            }
             system.checkRestoredParagraph()
-            let queued = try #require(system.restoredParagraph?.check)
+            let queued = try #require(system.restoredViewport?.check)
             let later = EditorViewportSnapshot(selectedRange: selection, scrollOffset: 320)
             switch action {
             case .restore:
@@ -204,7 +215,7 @@ extension EditorSourceRevealTests {
             }
 
             await queued.value
-            #expect(system.restoredParagraph == nil)
+            #expect(system.restoredViewport == nil)
             #expect(!system.isRestoringReadingPosition || action == .restore)
             if action == .restore {
                 #expect(scroll.onNextRead == nil)

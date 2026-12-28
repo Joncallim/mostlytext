@@ -224,3 +224,46 @@ and one for invalidation during the corrective move. Inspect the result
 before keeping the paragraph. A real page limit must be respected even
 when the requested paragraph cannot reach the top. Keep the final
 visible position in that case, without continually scrolling the view.
+
+### When a saved pixel position shows a different paragraph
+
+On the [next full app run](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8153313527)
+the editor showed section 164 while Preview still showed 178. A saved
+pixel position has no chosen paragraph. Keep the editor where the reader
+left it and update Preview when the text at that position changes.
+
+In a mounted 640-heading window the initial scroll report said UTF-16
+offset 3,382. Preview accepted block 178. Repeating the highlighter's
+attribute-only notification after the first alignment moved the visible
+source to offset 3,133 in section 164. The editor clip stayed at 6,600
+points, so no bounds change reported the new text. Preview still held
+line 357 at 8,855.5 points. Measuring earlier fragments independently
+produced section 171 with the same stale Preview. The hosted log shows
+the first discrepancy but cannot tell us which layout caused it there.
+
+* Share the existing coalesced check after a restored editor lays out.
+  A saved source paragraph may need to move the clip. A pixel-only
+  restore can only report the new visible offset to the same listener.
+  Never restore a guessed paragraph, replay the saved pixels, or queue
+  another layout just to send the report.
+* Use the same clip, window, revision and selection checks before and
+  after measuring. Ignore unchanged offsets. Let user input, a new
+  restore, composition and teardown retire the observation. Keep it
+  local to the mounted editor, with no extra timer or document scan.
+* Retain the first alignment assertion. Repeat the attribute-only
+  notification after it, then require the actual rendered heading again.
+  Check that the editor stays put, with unchanged selection and source.
+  Exercise cancellation, source anchors and both build configurations.
+
+The first two uninstrumented guest regressions failed on the reported
+offset (3,399 versus 3,135) and the visible section (164 versus 178).
+The first repair passed both but still exposed a later pixel restore as
+a chosen paragraph in the navigation test. Only a requested source
+paragraph should be eligible to follow a shrinking frame. Keep the
+shared observation for the pixel case and give it no movement authority.
+
+All 24 focused Debug tests then passed on macOS 26.6.2. The editor
+stayed at the same pixel position while Preview brought heading 165
+back into view. The four supersession checks ran with both kinds of
+restore. This test uses an isolated host and does not qualify a signed
+distribution image.

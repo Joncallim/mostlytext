@@ -18,9 +18,12 @@ extension EditorView.Coordinator {
 
     @MainActor func reportSettledReadingPosition(in owner: EditorTextSystem) {
         guard let scroll = owner.scrollView, owner.textView.delegate === self else { return }
+        let position = owner.restoredViewport
         let offset = owner.topVisibleUTF16Offset
         guard owner === system, owner.scrollView === scroll, owner.textView.delegate === self,
-              owner.textView.window != nil, !owner.isRestoringReadingPosition else { return }
+              owner.textView.window != nil, !owner.isRestoringReadingPosition,
+              owner.restoredViewport === position else { return }
+        position?.recordReport(offset, from: self)
         onScrollChange?(offset)
         if owner === system, owner.scrollView === scroll, owner.textView.delegate === self {
             onLayoutChange?()
