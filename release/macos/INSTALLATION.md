@@ -78,18 +78,26 @@ checks while only the installer can launch it. This happened in
 [private build 8](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-8143001042).
 
 The release script checks the staged tree before signing. After signing,
-it gives every real app directory and each executable in the release
-inventory mode `0755`. Other regular files get `0644`. It does this on both
-the staged app and the disk image copy, leaving the surrounding build and
-evidence directories private. It rejects shared files and links outside the
-app. On failure, preserve the logs and rebuild from a fresh output directory.
+it sets mode `0755` on directories, inventoried executables and the links
+inside the app. Other regular files get `0644`. macOS checks the links
+themselves when reading a signature. With a private creation mask, a second
+user could read all the files but could not verify Sparkle.
+
+The script checks both the staged app and the disk image copy. It rejects
+shared files, shared link inodes and links that leave the app. It sets link
+permissions without following the target. The Applications shortcut gets its
+own creation mask. The surrounding build and evidence stay private.
+On failure, preserve the logs and rebuild from a fresh output directory.
 Do not change permissions on an installed candidate to qualify it.
 
 After Finder installation and again after a Sparkle update, check from
 a different unprivileged identity in the disposable guest. Require access
 to the app and every real subdirectory, read access to resources, execute
-access to all nine inventoried binaries and no write access. Retain the
-failed paths if any. This is a separate check from the inventory below.
+access to all nine inventoried binaries and no write access. Read every
+link with `readlink` and compare each destination against the signed app.
+Run `codesign --verify --deep --strict --all-architectures /Applications/MostlyText.app`
+as that second user. Retain any failed paths. This is a separate check from
+the inventory below.
 Keep actual launch and CLI tests in the protected test session.
 
 ## Back on the release Mac

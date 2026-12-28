@@ -34,11 +34,20 @@ def prepare(app, apply_modes):
             relative = path.relative_to(app)
             info = os.stat(name, dir_fd=directory, follow_symlinks=False)
             if stat.S_ISLNK(info.st_mode):
+                if info.st_nlink != 1:
+                    raise SystemExit(f"Expected an unshared staged app link: {relative}")
                 try:
                     resolve_artifact_link(path, app)
                 except (OSError, ValueError) as error:
                     phase = "during packaging" if apply_modes else "before signing"
                     raise SystemExit(f"Unsafe staged app link {phase}: {relative}: {error}")
+                # macOS checks read permission on a link itself during
+                # signature verification, even when its target is readable.
+                if apply_modes and sys.platform == "darwin":
+                    os.chmod(name, 0o755, dir_fd=directory, follow_symlinks=False)
+                    after = os.stat(name, dir_fd=directory, follow_symlinks=False)
+                    if not os.path.samestat(info, after) or after.st_nlink != 1 or stat.S_IMODE(after.st_mode) != 0o755:
+                        raise SystemExit(f"Unexpected staged app link permissions: {relative}")
             elif not stat.S_ISDIR(info.st_mode):
                 if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
                     raise SystemExit(f"Expected an unshared staged app file: {relative}")

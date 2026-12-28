@@ -581,7 +581,7 @@ check_licence "$REPO/LICENSE"
 check_licence "$STAGE/$APP_NAME.app/Contents/Resources/LICENSE"
 install -m 0644 "$EVIDENCE/LICENSE" "$STAGE/LICENSE.txt"
 check_licence "$STAGE/LICENSE.txt"
-ln -s /Applications "$STAGE/Applications"
+(umask 022; ln -s /Applications "$STAGE/Applications")
 hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
 codesign --force --timestamp --sign "$IDENTITY" "$DMG"
 step "Notarise the DMG"

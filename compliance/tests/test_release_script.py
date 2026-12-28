@@ -182,7 +182,8 @@ STUBS = {
           cp "$(dirname "$project")/../LICENSE" "$contents/Resources/LICENSE"
           if [ "${WRONG_PACKAGED_LICENSE:-}" = yes ]; then echo changed > "$contents/Resources/LICENSE"; fi
           touch "$version/Sparkle" "$version/Autoupdate"
-          ln -s Versions/B/Sparkle "$sparkle/Sparkle"
+          ln -s B "$sparkle/Versions/Current"
+          ln -s Versions/Current/Sparkle "$sparkle/Sparkle"
           if [ "${ESCAPING_SPARKLE_VERSIONS:-0}" = 1 ]; then
             mv "$sparkle/Versions" "$dd/outside-sparkle-versions"
             ln -s "$dd/outside-sparkle-versions" "$sparkle/Versions"
@@ -308,11 +309,18 @@ class ReleaseScriptModeTests(unittest.TestCase):
             app = parent / "MostlyText.app"
             for path in [app, *app.rglob("*")]:
                 if path.is_symlink():
+                    with self.subTest(copy=parent.name, link=path.name):
+                        self.assertEqual(stat.S_IMODE(path.lstat().st_mode) & 0o555, 0o555)
                     continue
                 relative = path.relative_to(app).as_posix()
                 expected = 0o755 if path.is_dir() or relative in programs else 0o644
                 self.assertEqual(stat.S_IMODE(path.stat().st_mode), expected, str(path))
-            self.assertEqual(os.readlink(app / "Contents/Frameworks/Sparkle.framework/Sparkle"), "Versions/B/Sparkle")
+            framework = app / "Contents/Frameworks/Sparkle.framework"
+            self.assertEqual(os.readlink(framework / "Sparkle"), "Versions/Current/Sparkle")
+            self.assertEqual(os.readlink(framework / "Versions/Current"), "B")
+        shortcut = self.out / "dmg-stage/Applications"
+        self.assertEqual(os.readlink(shortcut), "/Applications")
+        self.assertEqual(stat.S_IMODE(shortcut.lstat().st_mode) & 0o555, 0o555)
         for path in [self.out, self.out / "evidence", self.out / "evidence/summary.txt"]:
             self.assertEqual(path.stat().st_mode & 0o077, 0, str(path))
 
@@ -334,6 +342,24 @@ class ReleaseScriptModeTests(unittest.TestCase):
                 self.assertIn("staged app", result.stderr)
                 self.assertEqual(stat.S_IMODE(outside.stat().st_mode), 0o600)
                 member.unlink()
+
+        # A link can resolve inside the app but share its own inode with
+        # another directory. Updating its mode would change the other copy.
+        (app / "data").write_text("public")
+        member.symlink_to("data")
+        other = self.out / "other-link"
+        os.link(member, other, follow_symlinks=False)
+        self.assertTrue(os.path.samestat(member.lstat(), other.lstat()))
+        original = other.lstat().st_mode
+        for phase in ("check", "permissions"):
+            with self.subTest(phase=phase):
+                result = subprocess.run(
+                    [sys.executable, "-B", str(SCRIPT.with_name("stage_app.py")), phase, str(app)],
+                    capture_output=True, text=True, timeout=20,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("unshared staged app link", result.stderr)
+                self.assertEqual(other.lstat().st_mode, original)
 
     def test_explicit_candidate_version_names_the_signed_package(self) -> None:
         result = self.run_script("--closed-beta", MOSTLYTEXT_RELEASE_VERSION="1.2.3", MOSTLYTEXT_BUILD_NUMBER="43")
