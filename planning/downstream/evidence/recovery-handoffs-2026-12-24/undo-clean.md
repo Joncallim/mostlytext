@@ -50,3 +50,15 @@ that requires changing conflict policy, history grouping, file formats,
 disk authority or the session schema. No new settings, permissions,
 display strings or release artefacts are required. Repeat the installed
 paths on the next signed candidate.
+
+## Save in progress
+
+A bounded attempt held the writer after baseline verification. Editing and
+reverting to the submitted text published a newer recovery copy. Releasing
+the writer installed version 3 over version 4, kept the old recovery and
+refused the first new edit. All four assertions failed in
+`undoToInFlightSnapshotRetiresRecoveryWithoutRollingBackItsVersion` on
+`4474cb75` with the new test. The existing in-place Save path must use the
+same monotonically increasing version as Save As when later edits return
+to the submitted bytes. Keep the guarded comparison against the accepted
+revision, latest save and exact text. No new disk read or write is needed.

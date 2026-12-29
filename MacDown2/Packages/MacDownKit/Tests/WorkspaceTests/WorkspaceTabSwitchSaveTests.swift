@@ -9,6 +9,44 @@ import Testing
 /// write and was reported as an external-change conflict, and was never written.
 @MainActor
 struct WorkspaceTabSwitchSaveTests {
+    @Test func undoToInFlightSnapshotRetiresRecoveryWithoutRollingBackItsVersion() async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let url = directory.appendingPathComponent("return.md")
+        _ = try FileStore().write("before", to: url)
+        let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        let barrier = SavePublicationBarrier()
+        defer { barrier.cancelAndAllowPublication() }
+        let writer = FileStore(afterBaselineVerification: { _ in barrier.arriveAndWait() })
+        let document = try FileDocument(fileURL: url, fileStore: writer, recoveryBuffer: recovery)
+            .load().edited(text: "submitted")
+        let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: recovery)
+        store.newTab(document: document)
+        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore())
+        let save = Task { await model.save() }
+        try #require(await waitForSignal(
+            timeout: .seconds(30), wait: { await barrier.waitForFirstPublication() },
+            onTimeout: { barrier.cancelWaiters() }
+        ))
+        // The editor keeps both edits dirty while the Save is in flight.
+        store.updateActiveDocument { $0.edited(text: "typing") }
+        store.updateActiveDocument { $0.edited(text: "submitted") }
+        let returned = try #require(model.activeDocument)
+        try #require(await returned.persistRecovery())
+        barrier.allowPublication()
+        await save.value
+
+        let saved = try #require(model.activeDocument)
+        #expect(try Data(contentsOf: url) == Data("submitted".utf8))
+        #expect(saved.state == .clean)
+        #expect(saved.mutationGeneration > returned.mutationGeneration)
+        #expect(try await recovery.load(for: saved.id, epoch: saved.recoveryEpoch) == nil)
+        store.updateActiveDocument { $0.edited(text: "next revision") }
+        let next = try #require(model.activeDocument)
+        #expect(await next.persistRecovery())
+        #expect(try await recovery.load(for: next.id, epoch: next.recoveryEpoch) == "next revision")
+    }
+
     @Test func aSaveCompletedWhileAnotherTabIsActiveIsAppliedToItsOwnTab() async throws {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }

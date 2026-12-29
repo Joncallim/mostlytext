@@ -247,9 +247,7 @@ extension SessionViewStateRoundTripTests {
         #expect(draft.document.recoveryEpoch == second.model.activeDocument?.recoveryEpoch)
         #expect(draft.cursorPosition == 5)
     }
-}
 
-extension SessionViewStateRoundTripTests {
     @Test(arguments: [false, true], [false, true])
     func undoCanReturnToTheSavedDeletion(saveAs: Bool, whileWriting: Bool) async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
