@@ -74,4 +74,48 @@ struct SelectedPhraseTests {
         let full = try TextSearchEngine.matches(in: words, query: "cat cat", options: opts)
         #expect(full.map(\.range) == [NSRange(location: 0, length: 7)])
     }
+
+    @Test func ambiguousCountsDoNotLeakIntoLaterSearches() async {
+        let model = EditorFindModel(query: "aa")
+        let middle = NSRange(location: 1, length: 2)
+        await model.updateMatches(in: "aaaa", selection: middle, preferringLocationNear: 1)
+        #expect(model.matches.map(\.range) == [middle])
+        #expect(model.replaceAllTransaction(with: "R")?.replacements.map(\.range) == [middle])
+        await model.updateMatches(in: "aaaaX", preferringLocationNear: 1)
+        #expect(model.matches.map(\.range.location) == [0, 2])
+        await model.updateMatches(in: "aaaa", preferringLocationNear: 1)
+        #expect(model.matches.map(\.range.location) == [0, 2])
+        await model.updateMatches(in: "aaaa", selection: middle, preferringLocationNear: 0)
+        #expect(model.matches.map(\.range.location) == [0, 2])
+    }
+
+    @Test func ineligiblePreferredMatchesDoNotSuppressEarlierHits() async {
+        let model = EditorFindModel(query: "cat cat", options: SearchOptions(isWholeWord: true))
+        let second = NSRange(location: 4, length: 7)
+        await model.updateMatches(in: words + "s", selection: second, preferringLocationNear: 4)
+        #expect(model.matches.map(\.range.location) == [0])
+        model.options.isWholeWord = false
+        await model.updateMatches(in: "cat cat cow", selection: second, preferringLocationNear: 4)
+        #expect(model.matches.map(\.range.location) == [0])
+        model.options.isRegex = true
+        await model.updateMatches(in: words, selection: second, preferringLocationNear: 4)
+        #expect(model.matches.map(\.range.location) == [0])
+    }
+
+    @Test(arguments: [false, true])
+    func emptyOrUnusableDomainCannotWidenTheReplacement(regex: Bool) async {
+        let options = SearchOptions(isRegex: regex, searchesSelectionOnly: true)
+        let model = EditorFindModel(query: "cat", options: options)
+        let far = NSRange(location: Int.max, length: Int.max)
+        await model.updateMatches(in: words, selection: far)
+        #expect(model.matches.isEmpty)
+        let last = NSRange(location: 8, length: 3)
+        await model.updateMatches(in: words, selection: last)
+        #expect(model.matches.map(\.range) == [last])
+        model.noteTextChange(.untracked)
+        await model.updateMatches(in: words)
+        #expect(model.searchDomainLost)
+        #expect(model.matches.isEmpty)
+        #expect(model.replaceAllTransaction(with: "R") == nil)
+    }
 }
