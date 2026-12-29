@@ -158,11 +158,11 @@ extension WorkspaceModel {
         return action
     }
 
-    /// Save As already owns this source. Publication may be refused, so
-    /// do not consume the reservation or try to install its successor in
-    /// a tab that has adopted the destination.
+    /// A refused destination draft still needs the source key to find
+    /// its tab. After adoption it needs the same key to finish publication.
+    /// Do not replace it on either side of the handoff.
     func deferredToSaveAs(_ pending: PendingRecoveryCleanupAction) -> Bool {
-        pending.kind == .reserveClose && retainedDestination(pending) == nil &&
+        pending.kind == .reserveClose &&
             pendingSaveAsRecoveryContinuations.values.contains { handoff in
                 handoff.source.recoveryBuffer === pending.recoveryBuffer &&
                     handoff.source.recoveryEpoch == pending.epoch &&

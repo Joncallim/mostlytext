@@ -230,3 +230,12 @@ Three further controls at `7d3bbf37` exposed separate retry problems.
 These controls use a disposable profile and injected store failures.
 Repeat the actual missing-file close and first Save As journeys in the
 next signed app before considering it for distribution.
+
+The destination can also refuse its first draft **before** its tab is
+adopted. At `78894159`, Retry replaced the source key while a separate
+draft owned the destination. After that owner released the file, Save As
+could no longer locate the original tab. Defer the close reservation on
+both sides of adoption while that exact Save As remains pending. Keep
+the failure visible. A refused write is not evidence of durable edits.
+The control checks the other owner's bytes, edits again, releases the
+destination and verifies recovery from a fresh store after Retry.
