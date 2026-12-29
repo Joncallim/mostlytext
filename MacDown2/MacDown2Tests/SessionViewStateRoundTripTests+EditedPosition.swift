@@ -340,6 +340,7 @@ extension SessionViewStateRoundTripTests {
         let manager = editor.undoManager
         let typed = "## cHeading\r\n"
         try #require(model.activeDocument?.text == typed)
+        #expect(model.activeDocument?.state == .dirty)
         try #require(editor.text == typed)
         // undo() finishes a single open event group before replaying it.
         try #require(manager.groupingLevel <= 1)
@@ -347,19 +348,23 @@ extension SessionViewStateRoundTripTests {
         try #require(manager.groupingLevel == 0)
         #expect(editor.text == saved)
         #expect(model.activeDocument?.text == saved)
+        #expect(model.activeDocument?.state == .clean)
         #expect(editor.selectedRange == NSRange(location: 3, length: 0))
         try #require(manager.canUndo)
         manager.undo()
         #expect(editor.text == original)
         #expect(model.activeDocument?.text == original)
+        #expect(model.activeDocument?.state == .dirty)
         #expect(!manager.canUndo)
         manager.redo()
         #expect(editor.text == saved)
         #expect(model.activeDocument?.text == saved)
+        #expect(model.activeDocument?.state == .clean)
         try #require(manager.canRedo)
         manager.redo()
         #expect(editor.text == typed)
         #expect(model.activeDocument?.text == typed)
+        #expect(model.activeDocument?.state == .dirty)
         #expect(editor.selectedRange == NSRange(location: 4, length: 0))
     }
 
