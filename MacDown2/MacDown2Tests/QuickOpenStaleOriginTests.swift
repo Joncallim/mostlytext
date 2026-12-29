@@ -198,7 +198,8 @@ extension QuickOpenStaleOriginTests {
         (0 ..< 60).map { "\($0.isMultiple(of: 2) ? "Item" : "Match") \($0)" }
     }
 
-    @Test func quickOpenShowsTheReturnTargetAfterFilteringAScrolledList() async throws {
+    @Test(arguments: [false, true])
+    func quickOpenShowsTheReturnTargetAfterFilteringAScrolledList(clearImmediately: Bool) async throws {
         let paths = Self.pickerTitles.map { IndexedPath(relativePath: $0, basename: $0) }
         let model = QuickOpenModel { query in
             let results = paths.filter { query.isEmpty || $0.basename.hasPrefix(query) }
@@ -207,8 +208,16 @@ extension QuickOpenStaleOriginTests {
         defer { model.close() }
         let submission = QuickOpenSubmission(model: model, onOpen: { _ in false }, onDismiss: {})
         let view = QuickOpenView(model: model, submission: submission, onDismiss: {})
-        try await checkScroll(view) { model.query = "Match" }
-        #expect(model.selectedResult?.path.basename == "Match 1")
+        try await checkScroll(view, resultCount: clearImmediately ? 60 : 30) {
+            model.query = "Match"
+            if clearImmediately {
+                // Supersede the queued lookup on the same actor before it can publish.
+                model.query = ""
+            }
+            #expect(model.selectedResult == nil)
+            await model.pendingQueryForTesting?.value
+        }
+        #expect(model.selectedResult?.path.basename == (clearImmediately ? "Item 0" : "Match 1"))
     }
 
     @Test func snippetsShowTheReturnTargetAfterFilteringAScrolledList() async throws {
@@ -235,7 +244,7 @@ extension QuickOpenStaleOriginTests {
         #expect(model.rows.first?.title == "Match 1")
     }
 
-    private func checkScroll(_ view: some View, filter: () -> Void) async throws {
+    private func checkScroll(_ view: some View, resultCount: Int = 30, filter: () async -> Void) async throws {
         let host = NSHostingView(rootView: view)
         let window = NSWindow(
             contentRect: NSRect(x: 100, y: 100, width: 480, height: 360),
@@ -249,8 +258,8 @@ extension QuickOpenStaleOriginTests {
         table.scrollRowToVisible(20)
         table.layoutSubtreeIfNeeded()
         try #require(!table.visibleRect.intersects(table.rect(ofRow: 0)))
-        filter()
-        _ = try await waitForRows(30, in: host, showing: 0)
+        await filter()
+        _ = try await waitForRows(resultCount, in: host, showing: 0)
     }
 
     private func waitForRows(_ count: Int, in host: NSView, showing index: Int? = nil) async throws -> NSTableView {
