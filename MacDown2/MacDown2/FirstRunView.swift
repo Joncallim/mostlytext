@@ -6,6 +6,9 @@ import SwiftUI
 struct FirstRunView: View {
     let onStartWriting: () -> Void
     let onOpenSample: () -> Void
+    var heading = Text("Welcome to MostlyText")
+    var explanation =
+        Text("A fast, native Markdown editor for Mac, with live preview, math, and diagrams built right in.")
 
     var body: some View {
         VStack(spacing: 28) {
@@ -15,13 +18,16 @@ struct FirstRunView: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 8) {
-                Text("Welcome to MostlyText")
+                heading
                     .font(.largeTitle.bold())
-                Text("A fast, native Markdown editor for Mac, with live preview, math, and diagrams built right in.")
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                explanation
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 380)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             VStack(spacing: 12) {
@@ -35,7 +41,8 @@ struct FirstRunView: View {
                     .accessibilityIdentifier("firstRunStartWritingButton")
             }
         }
-        .padding(40)
+        .padding(.horizontal, 40)
+        .padding(.vertical, 24)
         .frame(minWidth: 480, minHeight: 380)
         // Without `.contain`, SwiftUI propagates this identifier onto every
         // descendant instead of creating a container, overwriting the two
