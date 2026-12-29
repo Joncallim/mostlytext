@@ -7,6 +7,27 @@ service while retaining real windows, native tab ordering and all assertions.
 Ordinary launches and the separate native UI-test application retain the real
 product icon/proxy and still require genuine icon/Finder/appearance acceptance.
 
+## Welcome and About during component tests · 28 December 2026
+
+The [cold Intel launch on 3f34bbf7](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8161290666)
+stopped before Xcode connected to the app. The two main-thread samples show
+Welcome asking for the named application icon. AppKit then waited for a reply
+from IconServices. Installing an icon on the application did not intercept
+that separate lookup. About uses the same lookup but was absent from the samples.
+
+Keep the real launch sequence and both views. The existing presentation owner
+will give both views the same in-memory bitmap it installs for the component
+test host. Check the host type before asking for any named image. Ordinary and
+UI-test launches keep the existing named application icon and empty-image
+fallback. No new launch argument, environment setting, resource, account
+state or deadline is needed.
+
+Count lookup requests in tests, including a missing named image. Check the
+actual host bitmap and exercise both views. Run the original cold Intel host
+selection with the same owner checks and retain the first failed run. Verify
+the ordinary Release app separately. A successful connection here cannot
+explain the earlier unsampled timeouts or qualify the UI automation driver.
+
 ## Evidence and baseline
 
 Master is 87d8d48b; the reviewed baseline is a84924bb. Bounded full-app diagnostic

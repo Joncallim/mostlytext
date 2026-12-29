@@ -53,9 +53,8 @@ struct ValidatedExportOperationTests {
             let url = folder.appendingPathComponent(name)
             let source = "# \(name)\n\n[TOC]\n"
             try source.write(to: url, atomically: true, encoding: .utf8)
-            let document = FileDocument(
-                fileURL: url, text: source, recoveryBuffer: coordinator.recoveryBuffer
-            )
+            // Load the disk revision before the window starts monitoring the draft.
+            let document = try FileDocument(fileURL: url, recoveryBuffer: coordinator.recoveryBuffer).load()
             model.tabStore.newTab(document: document)
             return WindowController(
                 model: model, coordinator: coordinator,
@@ -240,12 +239,19 @@ struct ValidatedExportOperationTests {
             item.second.close()
             try? FileManager.default.removeItem(at: item.folder)
         }
-        let pending = coordinator.beginValidatedSVGExportUsingPanel(from: first) { _ in
-            guard let window = first.window else { return }
+        let window = try #require(first.window)
+        let document = try #require(first.model.activeDocument)
+        var attachedToOrigin = false
+        let pending = coordinator.beginValidatedSVGExportUsingPanel(from: first) { panel in
+            #expect(first.window === window)
+            #expect(first.model.activeDocument?.recoveryEpoch == document.recoveryEpoch)
+            guard panel.sheetParent === window else { return panel.cancel(nil) }
+            attachedToOrigin = true
             NotificationCenter.default.post(name: NSWindow.willCloseNotification, object: window)
         }
         let task = try #require(pending)
         let result = try await task.value
+        #expect(attachedToOrigin)
         #expect(result == nil)
         #expect(!coordinator.isExporting(first.model))
     }
@@ -304,5 +310,90 @@ extension ValidatedExportOperationTests {
             #expect(!presented)
             #expect(!coordinator.isExporting(first.model))
         }
+    }
+}
+
+/// Keep the actual Objective-C initialization boundary in this regression.
+/// Returning nil from a Swift closure would skip the compiler's nonnull assumption.
+extension ValidatedExportOperationTests {
+    @Test func aMissingSystemPanelCancelsWithoutChangingTheDocument() async throws {
+        let item = try fixture()
+        let first = item.first
+        let model = first.model
+        defer {
+            model.tabStore.updateActiveDocument { $0.markClean() }
+            first.close()
+            item.second.close()
+            try? FileManager.default.removeItem(at: item.folder)
+        }
+
+        let window = try #require(first.window)
+        let original = try #require(model.activeDocument)
+        let url = try #require(original.fileURL)
+        let saved = try Data(contentsOf: url)
+        let revision = try original.fileStore.readSnapshot(from: url).revision
+        try #require(original.state == .clean && original.pendingExternalRevision == nil)
+        try #require(original.lastKnownRevision == revision)
+        model.tabStore.updateActiveDocument { $0.updatingText("# Draft 🐋\r\n") }
+        let document = try #require(model.activeDocument)
+        try #require(document.state == .dirty && document.pendingExternalRevision == nil)
+        let type = try #require(NSClassFromString("MostlyTextUnavailablePanel") as? NSOpenPanel.Type)
+        let panels = NativeFilePanels(openType: type, saveType: type)
+        let start = try #require(type.value(forKey: "constructionCount") as? Int)
+        let provider = NSFilePanelProvider(window: window, panels: panels)
+        #expect(await provider.chooseFile(trace: OpenPanelTrace()) == nil)
+        #expect(await provider.chooseFolder() == nil)
+        let grant = await provider.choosePreviewResourceFolder(near: url) { _ in
+            Issue.record("An unavailable folder panel reported a presentation")
+        }
+        #expect(grant == nil)
+        #expect(await provider.chooseSaveLocation(defaultName: "Copy", format: document.format) == nil)
+        #expect(await provider.chooseSaveDestination(defaultName: "Copy", format: document.format) == nil)
+        #expect(type.value(forKey: "constructionCount") as? Int == start + 5)
+
+        try await verifyExportCancellation(item, window: window, panels: panels)
+        #expect(type.value(forKey: "constructionCount") as? Int == start + 8)
+        #expect(window.attachedSheet == nil)
+        let current = try #require(model.activeDocument)
+        #expect(current.id == document.id)
+        #expect(current.recoveryEpoch == document.recoveryEpoch)
+        #expect(current.fileURL == url)
+        #expect(current.text.utf8.elementsEqual(document.text.utf8))
+        #expect(current.state == .dirty)
+        #expect(current.lastKnownRevision == revision)
+        #expect(current.pendingExternalRevision == nil)
+        #expect(try Data(contentsOf: url) == saved)
+        let filenames = try FileManager.default.contentsOfDirectory(atPath: item.folder.path)
+        #expect(filenames.sorted() == ["first.md", "second.md"])
+    }
+
+    private func verifyExportCancellation(
+        _ item: Fixture, window: NSWindow, panels: NativeFilePanels
+    ) async throws {
+        let coordinator = item.coordinator
+        let model = item.first.model
+        let ordinary = ExportCoordinator(
+            coordinator: coordinator, themeController: coordinator.themeController,
+            appSettings: coordinator.appSettings, panels: panels
+        )
+        for _ in 0 ..< 2 {
+            let pending = ordinary.beginExportActiveDocument(keyWindow: window, mainWindow: item.second.window)
+            let task = try #require(pending)
+            #expect(coordinator.isExporting(model))
+            await task.value
+            #expect(!coordinator.isExporting(model))
+            #expect(coordinator.exportTasks[ObjectIdentifier(model)] == nil)
+            #expect(coordinator.exportLeases[ObjectIdentifier(model)] == nil)
+        }
+        let pending = coordinator.beginValidatedSVGExport(from: item.first) { origin in
+            await ValidatedExportPanel
+                .chooseTarget(in: origin, defaultName: "Copy", directory: nil, panels: panels) { _ in
+                    Issue.record("An unavailable export panel reported a presentation")
+                }
+        }
+        let task = try #require(pending)
+        let result = try await task.value
+        #expect(result == nil)
+        #expect(!coordinator.isExporting(model))
     }
 }

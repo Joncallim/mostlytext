@@ -28,6 +28,7 @@ struct YAMLAliasBombTests {
         let document = try await ParseEngine().parse(text, revision: 1)
 
         #expect(document.frontMatter?.values?["name"] == .string("Hello"))
+        #expect(document.frontMatter?.values?["use"] == .dictionary(["x": .int(1)]))
     }
 
     @Test func anchorNamesThatDoNotStartWithALetterCountTowardTheBudget() {
@@ -69,6 +70,12 @@ struct YAMLAliasBombTests {
         #expect(document.frontMatter?.values == nil)
         #expect(document.headings.count == 1)
         #expect(ContinuousClock.now - start < .seconds(5))
+        let frontMatter = try #require(document.frontMatter)
+        #expect(frontMatter.raw == lines.joined(separator: "\n"))
+        #expect(frontMatter.lineRange == 1 ... 11)
+        #expect(document.body == "# Title\n")
+        #expect(document.headings.first?.lineRange == 12 ... 12)
+        #expect(document.isBound(to: text))
     }
 
     @Test func modestAnchorReuseStillParses() async throws {

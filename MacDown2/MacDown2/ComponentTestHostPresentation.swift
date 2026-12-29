@@ -15,6 +15,22 @@ enum ComponentTestHostPresentation {
 
     static func installIconIfRequired(isTestHost: Bool, isUITesting: Bool, install: (NSImage) -> Void) {
         guard isRequired(isTestHost: isTestHost, isUITesting: isUITesting) else { return }
+        install(componentIcon)
+    }
+
+    /// The named application image can still contact IconServices after
+    /// applicationIconImage has been set. Welcome needs this before tests connect.
+    static func applicationIcon(
+        inComponentHost: Bool = isCurrentComponentHost,
+        named: (NSImage.Name) -> NSImage? = { NSImage(named: $0) }
+    ) -> NSImage {
+        if inComponentHost {
+            return componentIcon
+        }
+        return named(NSImage.applicationIconName) ?? NSImage()
+    }
+
+    private static let componentIcon: NSImage = {
         guard let bitmap = NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: 16, pixelsHigh: 16,
             bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
@@ -35,6 +51,6 @@ enum ComponentTestHostPresentation {
         // color-space normalization, so readback proves the actual fixture.
         let image = NSImage(size: NSSize(width: 16, height: 16))
         image.addRepresentation(bitmap)
-        install(image)
-    }
+        return image
+    }()
 }

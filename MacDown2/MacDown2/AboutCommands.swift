@@ -20,7 +20,7 @@ struct AboutMostlyTextView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Image(nsImage: NSImage(named: NSImage.applicationIconName) ?? NSImage())
+            Image(nsImage: ComponentTestHostPresentation.applicationIcon())
                 .resizable()
                 .frame(width: 80, height: 80)
                 .accessibilityHidden(true)

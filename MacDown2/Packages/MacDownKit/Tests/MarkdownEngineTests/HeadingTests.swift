@@ -41,6 +41,33 @@ struct HeadingTests {
         #expect(document.headings[0].title == "List heading")
     }
 
+    @Test func nestedHeadingsKeepOriginalOrderAndLines() async throws {
+        let text = [
+            "---", "name: sample", "---", "# One", "",
+            "> ## *Deux*", "", "- ### 三", "- Plain item", "", "# Four",
+        ].joined(separator: "\r\n")
+        let document = try await engine.parse(text, revision: 1)
+
+        #expect(document.headings == [
+            HeadingItem(level: 1, title: "One", lineRange: 4 ... 4),
+            HeadingItem(level: 2, title: "Deux", lineRange: 6 ... 6),
+            HeadingItem(level: 3, title: "三", lineRange: 8 ... 8),
+            HeadingItem(level: 1, title: "Four", lineRange: 11 ... 11),
+        ])
+        for heading in document.headings {
+            let container = try #require(document.block(atLine: heading.lineRange.lowerBound))
+            let block: MarkdownBlock
+            if heading.lineRange.lowerBound == 8 {
+                #expect(container.kind == .listItem(taskState: nil))
+                block = try #require(container.children.first)
+            } else {
+                block = container
+            }
+            #expect(block.kind == .heading(level: heading.level))
+            #expect(block.lineRange == heading.lineRange)
+        }
+    }
+
     @Test func codeBlockDoesNotProduceHeadings() async throws {
         let text = """
         ```

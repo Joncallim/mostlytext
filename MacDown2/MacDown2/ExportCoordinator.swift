@@ -30,6 +30,7 @@ struct ExportCoordinator {
     private let coordinator: WindowCoordinator
     private let themeController: ThemeController
     private let appSettings: AppSettingsModel
+    private let panels: NativeFilePanels
 
     var recoveryLocation: ExportRecoveryLocation? {
         coordinator.exportRecoveryLocation
@@ -51,10 +52,14 @@ struct ExportCoordinator {
         }
     }
 
-    init(coordinator: WindowCoordinator, themeController: ThemeController, appSettings: AppSettingsModel) {
+    init(
+        coordinator: WindowCoordinator, themeController: ThemeController, appSettings: AppSettingsModel,
+        panels: NativeFilePanels = NativeFilePanels()
+    ) {
         self.coordinator = coordinator
         self.themeController = themeController
         self.appSettings = appSettings
+        self.panels = panels
     }
 
     /// Whether the selected document is exportable Markdown and
@@ -69,18 +74,13 @@ struct ExportCoordinator {
         return !coordinator.isExporting(model)
     }
 
-    /// Presents the export panel and performs the requested export.
-    ///
-    /// Re-entrancy guard: two ⌘⇧E while a save panel or a slow PDF render is
-    /// still in flight must not start two exports of the same document
-    /// racing the same destination file. Scoped to `model` (one per window),
-    /// set for the whole call including panel presentation — cancelling the
-    /// panel already exits through the same `defer`.
+    /// Keep one export per window from panel construction through publication.
+    /// A failed or cancelled panel releases the same guard as a finished export.
     @discardableResult
-    func beginExportActiveDocument() -> Task<Void, Never>? {
-        let controller = coordinator.currentCommandController(
-            keyWindow: NSApp.keyWindow, mainWindow: NSApp.mainWindow
-        )
+    func beginExportActiveDocument(
+        keyWindow: NSWindow? = NSApp.keyWindow, mainWindow: NSWindow? = NSApp.mainWindow
+    ) -> Task<Void, Never>? {
+        let controller = coordinator.currentCommandController(keyWindow: keyWindow, mainWindow: mainWindow)
         guard let controller, let window = controller.window, window.isVisible,
               let origin = OrdinaryExportOrigin.capture(controller: controller)
         else { return nil }
@@ -154,7 +154,7 @@ struct ExportCoordinator {
         defaultName: String,
         directory: URL?
     ) async -> OrdinaryExportPanelSession.Reply? {
-        let panel = NSSavePanel()
+        guard let panel = panels.makeSavePanel() else { return nil }
         panel.canCreateDirectories = true
         panel.prompt = String(localized: "Export")
         panel.message = String(localized: "Choose where to export this document.")

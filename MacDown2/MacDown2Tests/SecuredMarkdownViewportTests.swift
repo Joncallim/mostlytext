@@ -143,27 +143,15 @@ struct SecuredMarkdownViewportTests {
 
     private func visibleMarkerFrame(_ marker: String, in scroll: NSScrollView, host: NSView) async throws -> CGRect {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-        var stableFrame: CGRect?
-        var stableCount = 0
+        var readings = HeadingNativeHarness.MarkerReadings(marker)
         while ContinuousClock.now < deadline {
             host.layoutSubtreeIfNeeded()
             host.window?.displayIfNeeded()
-            if let observed = markerFrame(marker, in: scroll, host: host) {
-                let frame = observed.frame
-                stableCount = stableFrame.map { abs($0.midY - frame.midY) < 3 } == true ? stableCount + 1 : 1
-                stableFrame = frame
-                // Vision reads a complete clipped bitmap and costs much more
-                // than one AX lookup; require repeated agreement within the
-                // same deadline without demanding twelve OCR passes.
-                if stableCount >= (observed.bitmap ? 3 : 12) {
-                    if observed.bitmap {
-                        print("Preview rendered marker \(marker) at \(frame)")
-                    }
-                    return frame
-                }
-            } else {
-                stableFrame = nil
-                stableCount = 0
+            if let frame = readings.sample(scroll, native: {
+                nativeMarkerFrame(marker, in: scroll, host: host)
+            }, until: deadline), ContinuousClock.now < deadline {
+                print("Preview rendered marker \(marker) at \(frame) with \(readings.streak) observations")
+                return frame
             }
             try await Task.sleep(for: .milliseconds(25))
         }
@@ -266,8 +254,7 @@ struct SecuredMarkdownViewportTests {
 }
 
 extension SecuredMarkdownViewportTests {
-    private func markerFrame(_ marker: String, in scroll: NSScrollView, host: NSView)
-        -> (frame: CGRect, bitmap: Bool)? {
+    private func nativeMarkerFrame(_ marker: String, in scroll: NSScrollView, host: NSView) -> CGRect? {
         guard let window = scroll.window else { return nil }
         let clipInWindow = scroll.contentView.convert(scroll.contentView.bounds, to: nil)
         let clipOnScreen = window.convertToScreen(clipInWindow)
@@ -283,18 +270,15 @@ extension SecuredMarkdownViewportTests {
             if role == "AXStaticText" || role == "AXHeading",
                frame.height > 0, frame.height < min(100, clipOnScreen.height / 2),
                frame.intersects(clipOnScreen) {
-                return (frame, false)
+                return frame
             }
         }
-        // A rendered heading can precede its SwiftUI accessibility node on
-        // this hosted window. The clipped bitmap locates the rendered row.
-        guard let frame = HeadingNativeHarness.renderedViewportTextFrame(marker, in: scroll) else { return nil }
-        return (frame, true)
+        return nil
     }
 
     private func reportMissingMarker(_ marker: String, scroll: NSScrollView, host: NSView) {
         let candidates = markerCandidates(marker, in: host)
-        print("No visible heading \(marker): \(candidates); " +
+        print("Insufficient stable observations for \(marker): \(candidates); " +
             "offset=\(scroll.contentView.bounds.origin.y)")
         HeadingNativeHarness.captureVisiblePreview(scroll, name: "missing-\(marker)")
         _ = HeadingNativeHarness.renderedViewportTextFrame(marker, in: scroll, diagnostic: true)

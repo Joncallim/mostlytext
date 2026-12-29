@@ -153,7 +153,7 @@ public actor ParseEngine: ParseExecuting {
     private nonisolated func sourceFacts(
         _ document: Document, original: String, sourceMap: SourceMap, bodyLineOffset: Int, fingerprint: String
     ) -> MarkdownSourceFacts? {
-        guard !original.utf8.contains(0), let references = document.parserReferenceDefinitions else { return nil }
+        guard !containsNUL(original), let references = document.parserReferenceDefinitions else { return nil }
         let definitions = references.map { reference in
             MarkdownSourceReferenceDefinition(source: reference.source, useRanges: reference.useRanges.map { range in
                 MarkdownSourcePoint(line: range.lowerBound.line + bodyLineOffset, column: range.lowerBound.column) ..<
@@ -166,6 +166,14 @@ public actor ParseEngine: ParseExecuting {
             reversedChildren: { $0.children.reversed() },
             describe: { sourceNode($0, bodyLineOffset: bodyLineOffset) }
         )
+    }
+
+    /// cmark replaces NUL. Scan the original UTF-8 bytes before trusting any source positions.
+    private nonisolated func containsNUL(_ text: String) -> Bool {
+        text.utf8.withContiguousStorageIfAvailable { bytes in
+            guard let start = bytes.baseAddress else { return false }
+            return memchr(start, 0, bytes.count) != nil
+        } ?? text.utf8.contains(0)
     }
 
     private nonisolated func sourceNode(_ node: any Markup, bodyLineOffset: Int) -> MarkdownSourceNode {
@@ -203,10 +211,12 @@ public actor ParseEngine: ParseExecuting {
 
     private nonisolated func parseYAML(_ raw: String) -> [String: FrontMatterValue]? {
         guard !Self.exceedsYAMLAliasBudget(raw) else { return nil }
+        // Composition can reuse a collection at every alias. Bound that work
+        // before the key check walks every occurrence of the collection.
         // Yams force-unwraps a mapping key's scalar construction, so a sequence/mapping/alias key
         // (`[ref]: x`, `? [a, b]`, `{a: b}: c`) traps the process. Only load documents whose keys are all scalars.
-        guard let tree = try? Yams.compose(yaml: raw), Self.hasOnlyScalarKeys(tree),
-              !Self.exceedsYAMLExpansionBudget(tree),
+        guard let tree = try? Yams.compose(yaml: raw), !Self.exceedsYAMLExpansionBudget(tree),
+              Self.hasOnlyScalarKeys(tree),
               let root = try? Yams.load(yaml: raw)
         else {
             return nil
@@ -230,54 +240,67 @@ private struct BlockConverter {
     let bodyLineOffset: Int
 
     func convert(_ document: Document, parentRange: ClosedRange<Int>) -> MarkdownConversionResult {
-        var blocks: [MarkdownBlock] = []
+        // Append in document order without allocating a heading list per child.
         var headings: [HeadingItem] = []
-        let children = document.children.compactMap { $0 as? BlockMarkup }
-        blocks.reserveCapacity(children.count)
-        // The document's own first line is the first line of the BODY, which sits
-        // after any front matter.
         let bodyRange = min(parentRange.upperBound, bodyLineOffset + 1) ... parentRange.upperBound
-        let ranges = resolvedRanges(of: children, within: bodyRange)
-        for (block, range) in zip(children, ranges) {
-            let result = convert(block, range: range, depth: 0)
-            blocks.append(result.block)
-            headings.append(contentsOf: result.headings)
-        }
+        let blocks = convertChildren(of: document, within: bodyRange, depth: 0, headings: &headings)
         return MarkdownConversionResult(blocks: blocks, headings: headings)
     }
 
-    func convert(
-        _ node: BlockMarkup,
-        range: ClosedRange<Int>,
-        depth: Int
-    ) -> (block: MarkdownBlock, headings: [HeadingItem]) {
-        var childBlocks: [MarkdownBlock] = []
-        var headings: [HeadingItem] = []
-        let blockKind = kind(for: node)
-
-        if let heading = node as? Heading {
-            headings.append(HeadingItem(
-                level: heading.level,
-                title: heading.plainText,
-                lineRange: range
-            ))
+    private func convertChildren(
+        of parent: any Markup, within range: ClosedRange<Int>, depth: Int, headings: inout [HeadingItem]
+    ) -> [MarkdownBlock] {
+        // A single, ranged block has no sibling overlap to repair. A nested
+        // fence can still extend past its parent. Tables need header repair.
+        if parent.childCount == 1, let block = parent.child(at: 0) as? BlockMarkup,
+           !(block is Table), let reported = originalLineRange(for: block) {
+            let end = depth > 0 ? min(range.upperBound, reported.upperBound) : reported.upperBound
+            let bounds = reported.lowerBound ... max(reported.lowerBound, end)
+            return [convert(block, range: bounds, depth: depth, headings: &headings)]
         }
-
-        // Paragraphs and headings contain inline elements only.
-        if depth < Self.maxDepth, !node.isEmpty, blockKind != .paragraph, !(node is Heading) {
-            let children = node.children.compactMap { $0 as? BlockMarkup }
-            let ranges = resolvedRanges(of: children, within: range, clampsToParent: true)
-            for (child, childRange) in zip(children, ranges) {
-                let result = convert(child, range: childRange, depth: depth + 1)
-                childBlocks.append(result.block)
-                headings.append(contentsOf: result.headings)
+        var children: [BlockMarkup] = []
+        children.reserveCapacity(parent.childCount)
+        for child in parent.children {
+            if let block = child as? BlockMarkup {
+                children.append(block)
             }
         }
-        let code = (node as? CodeBlock)?.code
-        return (
-            block: MarkdownBlock(kind: blockKind, lineRange: range, children: childBlocks, codeContent: code),
-            headings: headings
-        )
+        let ranges = resolvedRanges(of: children, within: range, clampsToParent: depth > 0)
+        var blocks: [MarkdownBlock] = []
+        blocks.reserveCapacity(children.count)
+        for index in children.indices {
+            blocks.append(convert(children[index], range: ranges[index], depth: depth, headings: &headings))
+        }
+        return blocks
+    }
+
+    private func convert(
+        _ node: BlockMarkup,
+        range: ClosedRange<Int>,
+        depth: Int,
+        headings: inout [HeadingItem]
+    ) -> MarkdownBlock {
+        if node is Paragraph {
+            return MarkdownBlock(kind: .paragraph, lineRange: range)
+        }
+        if let heading = node as? Heading {
+            let level = heading.level
+            headings.append(HeadingItem(level: level, title: heading.plainText, lineRange: range))
+            return MarkdownBlock(kind: .heading(level: level), lineRange: range)
+        }
+        if let code = node as? CodeBlock {
+            let language = code.language.flatMap { languageToken(from: $0) }
+            return MarkdownBlock(kind: .codeBlock(language: language), lineRange: range, codeContent: code.code)
+        }
+        // The table head and body are not BlockMarkup. The independent
+        // source-fact walk still visits every cell for Preview and Export.
+        if let table = node as? Table {
+            return MarkdownBlock(kind: .table(columnCount: table.maxColumnCount), lineRange: range)
+        }
+        let children = depth < Self.maxDepth && !node.isEmpty
+            ? convertChildren(of: node, within: range, depth: depth + 1, headings: &headings)
+            : []
+        return MarkdownBlock(kind: remainingKind(for: node), lineRange: range, children: children)
     }
 
     /// Line ranges for sibling blocks, repaired where swift-markdown 0.8 reports
@@ -290,7 +313,7 @@ private struct BlockConverter {
     private func resolvedRanges(
         of children: [BlockMarkup],
         within parent: ClosedRange<Int>,
-        clampsToParent: Bool = false
+        clampsToParent: Bool
     ) -> [ClosedRange<Int>] {
         guard !children.isEmpty else { return [] }
         // Record each sibling's reported bounds and the next known start in
@@ -333,33 +356,7 @@ private struct BlockConverter {
         return resolved
     }
 
-    private func kind(for node: BlockMarkup) -> BlockKind {
-        if let listKind = listKind(for: node) {
-            return listKind
-        }
-
-        switch node {
-        case let heading as Heading:
-            return .heading(level: heading.level)
-        case is Paragraph:
-            return .paragraph
-        case let codeBlock as CodeBlock:
-            let language = codeBlock.language.flatMap { languageToken(from: $0) }
-            return .codeBlock(language: language)
-        case is BlockQuote:
-            return .blockQuote
-        case let table as Table:
-            return .table(columnCount: table.maxColumnCount)
-        case is ThematicBreak:
-            return .thematicBreak
-        case is HTMLBlock:
-            return .htmlBlock
-        default:
-            return .custom(String(describing: type(of: node)))
-        }
-    }
-
-    private func listKind(for node: BlockMarkup) -> BlockKind? {
+    private func remainingKind(for node: BlockMarkup) -> BlockKind {
         switch node {
         case let orderedList as OrderedList:
             return .orderedList(startIndex: Int(orderedList.startIndex))
@@ -370,8 +367,14 @@ private struct BlockConverter {
                 $0 == .checked ? .checked : .unchecked
             }
             return .listItem(taskState: taskState)
+        case is BlockQuote:
+            return .blockQuote
+        case is ThematicBreak:
+            return .thematicBreak
+        case is HTMLBlock:
+            return .htmlBlock
         default:
-            return nil
+            return .custom(String(describing: type(of: node)))
         }
     }
 

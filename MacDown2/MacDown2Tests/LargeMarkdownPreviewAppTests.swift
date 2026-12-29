@@ -336,6 +336,14 @@ private extension LargeMarkdownPreviewAppTests {
         #expect(system.text.utf8.elementsEqual(mounted.source.utf8))
     }
 
+    /// Read the heading and edit from one successful capture. A failed
+    /// second recognition must never count as proof that Undo removed text.
+    static func farLineMatches(in preview: NSScrollView, edited: Bool) -> Bool {
+        HeadingNativeHarness.renderedViewportTextFrame("Section 10000", in: preview) { lines in
+            lines.contains { $0.contains("Test") } == edited
+        } != nil
+    }
+
     func editAndUndoAtFarLine(
         in mounted: HeadingNativeHarness.Mounted, system: EditorTextSystem, preview: NSScrollView
     ) async throws {
@@ -348,8 +356,7 @@ private extension LargeMarkdownPreviewAppTests {
         try #require(system.text.utf8.elementsEqual(edited.utf8))
         try await wait(upTo: 15, in: mounted, stage: "far-edit") {
             !parse.isParsing && parse.publishedText == edited && Self.caretIsVisible(in: system) &&
-                Self.hasRenderedViewportText("Test", in: preview) &&
-                Self.hasRenderedViewportText("Section 10000", in: preview)
+                Self.farLineMatches(in: preview, edited: true)
         }
         HeadingNativeHarness.captureVisiblePreview(preview, name: "far-edit")
         let undo = try #require(system.textView.undoManager)
@@ -358,8 +365,7 @@ private extension LargeMarkdownPreviewAppTests {
         try #require(system.text.utf8.elementsEqual(mounted.source.utf8))
         try await wait(upTo: 15, in: mounted, stage: "far-undo") {
             !parse.isParsing && parse.publishedText == mounted.source && Self.caretIsVisible(in: system) &&
-                Self.hasRenderedViewportText("Section 10000", in: preview) &&
-                !Self.hasRenderedViewportText("Test", in: preview)
+                Self.farLineMatches(in: preview, edited: false)
         }
         HeadingNativeHarness.captureVisiblePreview(preview, name: "far-undo")
         #expect(system.selectedRange == insertion)

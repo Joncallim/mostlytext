@@ -40,9 +40,10 @@ extension ParseEngine {
 
     static let maximumYAMLExpandedNodes = 50000
 
-    /// The alias COUNT budget alone still allows doubling chains (`a1: [*a0, *a0]` … `a8: [*a7, *a7]`: 16 aliases,
-    /// 256x), so a ~20 KB front matter expanded to 324 MB and several seconds on every parse. This sizes the
-    /// expanded tree from the composed (unexpanded) one, memoising each anchor, and stops at the first overflow.
+    /// Sixteen references can still double a collection eight times. Yams 6.2.2
+    /// composes an alias as another occurrence of the referenced node. Count
+    /// every occurrence and stop when the expanded tree exceeds the limit.
+    /// An explicit alias node uses the size recorded for its anchor.
     static func exceedsYAMLExpansionBudget(_ root: Node) -> Bool {
         var sizes: [Anchor: Int] = [:]
         var overflow = false

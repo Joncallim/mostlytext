@@ -9,7 +9,7 @@ struct FirstRunView: View {
 
     var body: some View {
         VStack(spacing: 28) {
-            Image(nsImage: NSImage(named: NSImage.applicationIconName) ?? NSImage())
+            Image(nsImage: ComponentTestHostPresentation.applicationIcon())
                 .resizable()
                 .frame(width: 52, height: 52)
                 .accessibilityHidden(true)
