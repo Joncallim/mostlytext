@@ -78,17 +78,18 @@ extension EditorTextSystem {
         guard rect.maxY > origin.y else { return false }
         let top = CGPoint(x: 0, y: max(0, rect.minY - origin.y))
         let bottom = CGPoint(x: 0, y: rect.maxY - origin.y)
-        // The first visible paragraph is already resolved. A long row
-        // can exceed the bounded walk to EOF when the lower edge lies in
-        // blank space. Never expand that walk to find the active column.
-        if let first = layoutManager.textLayoutFragment(for: top) {
-            let start = contentStorage.documentRange.location
-            let lower = contentStorage.offset(from: start, to: first.rangeInElement.location)
-            let upper = contentStorage.offset(from: start, to: first.rangeInElement.endLocation)
-            if lower >= 0, lower <= offset,
-               offset < upper || offset == upper && offset == textView.textStorage?.length {
-                return true
-            }
+        // The bottom edge can be below EOF and a single unwrapped
+        // row can exceed the paragraph walk's UTF-16 budget. Consult
+        // existing layout first. A stale viewport alone cannot justify
+        // movement. Require both a measured row and a visible caret.
+        if let viewport = layoutManager.textViewportLayoutController.viewportRange,
+           let point = contentStorage.location(contentStorage.documentRange.location, offsetBy: offset),
+           point.compare(viewport.location) != .orderedAscending,
+           point.compare(viewport.endLocation) != .orderedDescending,
+           let row = layoutManager.textLayoutFragment(for: point),
+           row.state == .layoutAvailable,
+           row.layoutFragmentFrame.minY < bottom.y, row.layoutFragmentFrame.maxY > top.y {
+            return true
         }
         guard let visible = visibleParagraphs(from: top, to: bottom) else { return false }
         return visible.location <= offset && offset <= NSMaxRange(visible)

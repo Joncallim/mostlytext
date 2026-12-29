@@ -47,3 +47,27 @@ wide Unicode controls and saved positions 4, 34, 54 and 60. Check the
 large document and ordinary app paths. If this regresses reading,
 composition or typing, hold the change. Reverting needs no data repair.
 Keep signed acceptance open until the installed build includes the fix.
+
+## Implementation and checks
+
+The text view records one synchronous keyboard action. Shared column
+geometry now follows the moving end or the restored start, subject to
+the current window, selection and revision. Replacement, composition
+and newer navigation can revoke that authority even without a visible
+change in position. Only measured rows in the last viewport can take
+the fast path. The actual insertion still has to be vertically visible.
+Other inputs retain the bounded paragraph lookup. No change to the
+65,536-unit limit used for highlighting and reading.
+
+The mounted reproduction measured hidden glyphs independently of
+AppKit's empty input rectangles. Extra controls caught superseding
+input and a second visible 65,537-unit row beyond the paragraph walk,
+including after a long first row. The word extension keeps its exact
+upper endpoint while accepting either native lower anchor. A direct
+selection transition checks the opposite-anchor case independently.
+
+Keep the wider Debug run's first missed Preview stabilization on the
+Split → Preview Only → Split path in the record. The last position was
+in range. It does not prove the required stable interval. Check both
+the unchanged executable and the final branch separately. See the
+pull request for configuration-specific results.
