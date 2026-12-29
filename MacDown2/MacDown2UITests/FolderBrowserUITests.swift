@@ -75,6 +75,48 @@ final class FolderBrowserUITests: XCTestCase {
         XCTAssertTrue(app.menuItems["Open Another Folder…"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.menuItems["New File"].exists)
         XCTAssertTrue(app.menuItems["New Folder"].exists)
+
+        // The second new document is still open. Drag the actual renamed
+        // row, then make sure Save follows it instead of recreating B.md.
+        app.menuItems["New Folder"].click()
+        try checkMoveOfRenamedDocument(app, in: folder)
+    }
+
+    private func checkMoveOfRenamedDocument(_ app: XCUIApplication, in folder: URL) throws {
+        let rename = app.textFields["fileTreeRenameField"]
+        XCTAssertTrue(rename.waitForExistence(timeout: 8))
+        rename.click()
+        rename.typeKey("a", modifierFlags: .command)
+        rename.typeText("Archive")
+        app.typeKey(.return, modifierFlags: [])
+
+        let elements = app.descendants(matching: .any)
+        let destination = elements.matching(identifier: "fileRow-Archive").firstMatch
+        let source = elements.matching(identifier: "fileRow-B.md").firstMatch
+        XCTAssertTrue(destination.waitForExistence(timeout: 8))
+        XCTAssertTrue(source.waitForExistence(timeout: 8))
+        source.click(forDuration: 0.2, thenDragTo: destination)
+
+        let old = folder.appendingPathComponent("B.md")
+        let moved = folder.appendingPathComponent("Archive/B.md")
+        let move = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            FileManager.default.fileExists(atPath: moved.path) && !FileManager.default.fileExists(atPath: old.path)
+        }, object: nil)
+        guard XCTWaiter().wait(for: [move], timeout: 8) == .completed else {
+            return XCTFail("Dragging the renamed row did not move B.md into Archive")
+        }
+        XCTAssertEqual(try Data(contentsOf: moved), Data())
+        let editor = app.textViews.firstMatch
+        editor.click()
+        editor.typeText("Moved")
+        app.typeKey("s", modifierFlags: .command)
+        let saved = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (try? Data(contentsOf: moved)) == Data("Moved".utf8)
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [saved], timeout: 8), .completed)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: old.path))
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent("A.md")), Data())
+        XCTAssertFalse(app.alerts["Folder Operation Failed"].exists)
     }
 
     func testSidebarOffersFinderRevealWithoutInAppTrash() throws {
