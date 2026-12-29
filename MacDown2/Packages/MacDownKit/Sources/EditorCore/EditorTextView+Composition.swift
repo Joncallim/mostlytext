@@ -8,7 +8,9 @@ public extension EditorTextView {
         guard event.keyCode == 51, hasMarkedText(),
               event.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift, .function]),
               markedBackspace == nil, let system = owningSystem else {
+            let movement = KeyboardColumnMove(self)
             super.keyDown(with: event)
+            movement?.reveal(in: self)
             return
         }
         // AppKit can commit the accent, then delete it with no mark.
