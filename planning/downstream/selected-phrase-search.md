@@ -1,4 +1,4 @@
-# Keep Find on the phrase the user selected
+# Keep Find and line commands on the chosen selections
 
 When a phrase occurs twice with shared letters, an earlier hit can hide
 the text the user chose. Find should still locate that phrase inside
@@ -70,3 +70,29 @@ selected hosted checks. Keep failed controls and any installed repeat
 separate. Reverting these edits restores the earlier matching policy and
 requires no data migration. Check the exact final signed application
 before declaring the release path complete.
+
+## Preserve multiple ranges during line history
+
+The live [F12 check](https://github.com/Joncallim/mostlytext/issues/17)
+exercises the same ownership rule after a command. Select the first two
+lines in `a\na\nx\nb` and Option-click before the final letter. Removing
+duplicates moves that second caret from 6 to 4. Undo and Redo on build 9
+restore the text, but the next keystroke goes to offset 1 alone. Sorting
+`zz\naa` with a separate caret inside the fourth line fails similarly.
+The pure transaction computes both positions. AppKit only knows the
+ranges it replaced, so it cannot restore the untouched caret on replay.
+
+Use the editor's existing line-move history owner for Sort Lines and
+Remove Duplicate Lines. Keep the command's actual primary and the full
+ordered ranges on each side of the native edits. Maintain one native
+history step, automatic or explicit grouping, marked-text, read-only and
+pending replacement checks, and discard old ranges on a model change.
+Do not write editor selections to disk or change session restore. F23
+requires preserving the true primary through relaunch. It does not
+define a new file format for persisting secondary selections.
+
+Test in a real mounted editor before and after, including two changed
+blocks separated by an untouched caret, shrinking text, repeated replay,
+a lower primary, subsequent typing, no-op commands and replacement. Keep
+the signed failure distinct from the repaired development runs. Rollback
+uses the previous command routing. No saved data needs conversion.

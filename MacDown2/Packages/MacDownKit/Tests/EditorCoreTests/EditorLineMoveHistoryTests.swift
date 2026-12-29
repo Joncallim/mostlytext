@@ -300,3 +300,41 @@ private final class LineMoveUndoBoundary: NSObject {
         try #require(manager.groupingLevel == 0)
     }
 }
+
+extension EditorLineMoveHistoryTests {
+    @Test(arguments: [false, true])
+    func groupTransformsKeepTheUntouchedCaretOnUndoAndRedo(dedupe: Bool) throws {
+        let original = dedupe ? "a\na\nx\nb" : "zz\naa\nmm\nxx\nkk\nyy\nbb"
+        let result = dedupe ? "a\nx\nb" : "aa\nzz\nmm\nxx\nkk\nbb\nyy"
+        let mounted = Self.mount(original)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        try #require(mounted.window.makeFirstResponder(system.textView))
+        let before = EditorSelectionSet(ranges: dedupe ? [
+            NSRange(location: 0, length: 3), NSRange(location: 6, length: 0),
+        ] : [
+            NSRange(location: 0, length: 5), NSRange(location: 10, length: 0), NSRange(location: 15, length: 5),
+        ], primaryIndex: dedupe ? 0 : 1)
+        let after = EditorSelectionSet(ranges: (dedupe ? [0, 4] : [0, 10, 15]).map {
+            NSRange(location: $0, length: 0)
+        }, primaryIndex: dedupe ? 0 : 1)
+        system.selectionSet = before
+        let manager = system.undoManager
+        let applied = dedupe ? system.dedupeLines() : system.sortLines()
+        try #require(applied && system.text == result && mounted.document.text == result)
+        try #require(system.selectionSet == after)
+        for _ in 0 ..< 2 {
+            manager.undo()
+            #expect(system.text == original && mounted.document.text == original)
+            #expect(system.selectionSet == before)
+            #expect(!manager.canUndo)
+            manager.redo()
+            #expect(system.text == result && mounted.document.text == result)
+            #expect(system.selectionSet == after)
+            #expect(!manager.canRedo)
+        }
+        system.textView.insertText("v", replacementRange: NSRange(location: NSNotFound, length: 0))
+        let typed = dedupe ? "va\nx\nvb" : "vaa\nzz\nmm\nxvx\nkk\nvbb\nyy"
+        #expect(system.text == typed && mounted.document.text == typed)
+    }
+}
