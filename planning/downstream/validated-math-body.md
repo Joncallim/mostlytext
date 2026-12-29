@@ -263,3 +263,44 @@ configured alignment within it. The Preview keeps its leading alignment.
 The same local resize sequence measured 28, 204 and 28 points after the
 repair. The full-app case also checks the actual display image frame against
 its inline counterpart before recording the two screenshots.
+
+## Typed Unicode in an equation
+
+[Build 9 lost typed letters and relation signs](https://github.com/Joncallim/mostlytext/issues/9#issuecomment-8184437686).
+The renderer could accept a script after discarding its base. The resulting
+image looked valid even though it described a different expression. The
+failure reached Preview, Quick Look and published output. A successful
+parse and a nonempty image are insufficient to prove text fidelity.
+
+Follow the same typed-body path. Keep the source, delimiter handling,
+UTF-16 offsets, limits, cancellation, colour and geometry owned by their
+existing components. The [parser repair](https://github.com/Joncallim/swiftui-math/pull/2)
+keeps a grapheme together. Single Greek variables and familiar relation
+and operator signs enter their math classes. Other ordinary characters
+can use the system font fallback. A caller that needs monochrome output
+can reject unsupported colour glyphs before the rasterizer drops them.
+The shared evaluation makes that request so the existing visible source
+and warning are used for the affected equation only. No text is rewritten
+on disk. Font coverage varies across machines. A change to a limit, cache
+identity, admission of invisible syntax or loss of another authored
+character requires a new review.
+
+[Textual](https://github.com/Joncallim/textual/pull/4) and the direct app
+and package dependencies select the same parser. Only the two manifests
+in the Textual fork changed. Its bundled Prism payload, MIT text, layout
+sources and attachment logic stayed identical. The parser fork retains
+the same font files and notices. The attachment comparison still admits
+only the recorded independent parser revision against its historical
+baseline.
+
+With the old package lock the two new app-package tests reported ten
+failures. Inline and display images differed for equivalent raw and TeX
+forms, a single capital disappeared, and a colour-only glyph passed
+without a warning. Compare actual PNGs in the same process for each
+supported pair. Also require painted pixels in the base of `日^2` and
+check the diagnostic offset, fallback source and unchanged neighbouring
+expressions when a glyph is unsupported. The two app-package tests
+exercise a different boundary from the parser's 257 Debug and 257 Release
+passes and Textual's five optimized attachment checks. The private
+signed build still contains the old parser. Recheck both presentations,
+Quick Look and exports on its signed successor.

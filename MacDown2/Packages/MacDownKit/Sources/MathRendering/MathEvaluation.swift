@@ -31,7 +31,8 @@ public struct MathEvaluation: Sendable {
             try Task.checkCancellation()
             let outcome: Outcome = switch try SwiftUIMath.Math.validateBody(
                 equation.rendererExpression,
-                limits: limits
+                limits: limits,
+                requiresMonochrome: true
             ) {
             case let .valid(body): .accepted(body)
             case let .invalid(problem):

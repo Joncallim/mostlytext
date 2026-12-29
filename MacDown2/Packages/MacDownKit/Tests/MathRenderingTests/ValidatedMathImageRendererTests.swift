@@ -43,6 +43,33 @@ struct ValidatedMathImageRendererTests {
         }
     }
 
+    @Test(arguments: [MathDelimiterStyle.inline, .display])
+    func unicodeSymbolsRetainTheirPixels(_ style: MathDelimiterStyle) throws {
+        func render(_ expression: String) throws -> RenderedMathImage {
+            try MathImageRenderer.render(body: body(expression), style: style, context: context)
+        }
+        let equivalents = [
+            ("α^2", #"\alpha^2"#), ("β+γ=δ", #"\beta+\gamma=\delta"#),
+            ("1≤2", #"1\leq2"#), ("Ω", #"\Omega"#),
+        ]
+        for (raw, command) in equivalents {
+            let typed = try render(raw)
+            let escaped = try render(command)
+            #expect(typed.pngData == escaped.pngData)
+        }
+        let literal = try render("日^2")
+        let script = try render("^2")
+        #expect(literal.logicalWidth > script.logicalWidth)
+        // Advancing by the width of an invisible base moves the exponent too.
+        let bitmap = try #require(NSBitmapImageRep(data: literal.pngData))
+        let hasBaseInk = (0 ..< bitmap.pixelsWide / 2).contains { column in
+            (0 ..< bitmap.pixelsHigh).contains { row in
+                (bitmap.colorAt(x: column, y: row)?.alphaComponent ?? 0) > 0
+            }
+        }
+        #expect(hasBaseInk)
+    }
+
     @Test func tightGeometryAndPNGCeilingsRejectTheActualRenderer() throws {
         let validated = try body("x+y")
         let geometry = MathImageBudget(

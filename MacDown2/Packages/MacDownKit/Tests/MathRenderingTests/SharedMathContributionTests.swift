@@ -16,6 +16,28 @@ struct SharedMathContributionTests {
         }
     }
 
+    @Test func colourOnlyGlyphFallsBackWithoutChangingItsNeighbours() async throws {
+        let source = "Préface $α^2$ or $🔴^2$ then $日^2$."
+        let document = try await ParseEngine().parse(source, revision: 1)
+        let calls = Calls()
+        let producer = SharedMathContribution(context: context) { body, _, _ in
+            await calls.record(body.source)
+            return Self.image
+        }
+        let results = try await producer.run(document: document, sourceText: source, sourceGeneration: 7)
+        try #require(results.count == 3)
+        #expect(await calls.bodies == [Data("α^2".utf8), Data("日^2".utf8)])
+        #expect(results[0].diagnostics.isEmpty && results[2].diagnostics.isEmpty)
+        let problem = try #require(results[1].diagnostics.first)
+        #expect(problem.code == "math.unsupportedCharacter")
+        #expect(problem.sourceOffset == (source as NSString).range(of: "🔴").location)
+        #expect(problem.sourceRange == results[1].content?.sourceRange)
+        #expect(problem.severity == .warning && !problem.preventsPublication)
+        let fallback = try html(results[1])
+        #expect(fallback.contains("$🔴^2$"))
+        #expect(!fallback.contains("<img"))
+    }
+
     private var context: ExportMathRenderContext {
         .init(foregroundRed: 0, foregroundGreen: 0, foregroundBlue: 0, pixelScale: 2)
     }
