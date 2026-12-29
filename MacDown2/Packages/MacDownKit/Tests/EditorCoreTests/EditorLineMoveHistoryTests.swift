@@ -338,3 +338,33 @@ extension EditorLineMoveHistoryTests {
         #expect(system.text == typed && mounted.document.text == typed)
     }
 }
+
+extension EditorLineMoveHistoryTests {
+    @Test(arguments: [false, true])
+    func lineGroupsDeclineStaleOrUnavailableEdits(dedupe: Bool) throws {
+        let mounted = Self.mount("b\na\na\nc")
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        try #require(mounted.window.makeFirstResponder(system.textView))
+        let manager = system.undoManager
+        func transform() -> Bool {
+            dedupe ? system.dedupeLines() : system.sortLines()
+        }
+        system.selectedRange = NSRange(location: 2, length: 0)
+        #expect(!transform())
+        #expect(!manager.canUndo)
+        system.selectedRange = NSRange(location: 0, length: 5)
+        system.textView.isEditable = false
+        #expect(!transform())
+        #expect(!manager.canUndo)
+        system.textView.isEditable = true
+        system.preEditObserver = { [weak system] _, _, _ in
+            system?.preEditObserver = nil
+            mounted.document.text = "replacement"
+        }
+        defer { system.preEditObserver = nil }
+        #expect(!transform())
+        #expect(system.text == "replacement" && mounted.document.text == "replacement")
+        #expect(!manager.canUndo && !manager.canRedo)
+    }
+}
