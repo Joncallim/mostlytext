@@ -159,3 +159,17 @@ save, erase a newer error or make an ordinary dismissed notice return.
 Completing recovery removes that fallback. Reuse the existing UI and
 localized message. Test actual encoded bytes, a counted picker, refusal,
 cancellation, supersession and both error orders.
+
+### Results for the first Save As and the close notice
+
+Two regression tests at `b0bb06c8` reproduced five failed assertions.
+After another window released the document, the first Save As silently
+skipped the picker. Either dismissing a later encoding failure or making
+a successful in-place save could also leave the window blocked without
+a Retry. With the handoff and notice changes, all seven cases passed in
+Debug. A ready save wrote the expected bytes, cancellation left no new
+file, and edits, another tab and a refused handoff stopped the command.
+Both ways of clearing the encoding failure restored Retry until cleanup
+succeeded. The same 61 localized messages still use their existing paths.
+These tests use a controlled destination picker and recovery publisher.
+They do not establish acceptance of an installed app.

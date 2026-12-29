@@ -6,7 +6,14 @@ extension WorkspaceModel {
     /// Replays only the exact lifetime whose post-publication cleanup failed.
     /// It can never retire a later Save As descendant by pathname alone.
     public func retryRecoveryCleanup() async {
-        guard !isReplayingRecovery else { return }
+        _ = await retryRecoveryCleanup(trackingCloseOf: nil)
+    }
+
+    /// Only a completed reservation for this exact document can hand a
+    /// picker its successor. A later active tab is never evidence of one.
+    func retryRecoveryCleanup(trackingCloseOf document: FileDocument?) async -> UUID? {
+        guard !isReplayingRecovery else { return nil }
+        var replacement: UUID?
         isReplayingRecovery = true
         defer { isReplayingRecovery = false }
         let revision = errorRevision
@@ -24,7 +31,11 @@ extension WorkspaceModel {
                 if let continuation = pendingSaveAsRecoveryContinuations[current] {
                     try await advanceSaveAsRecoveryRetry(current, continuation: continuation, revision: revision)
                 } else {
-                    try await replayRecoveryAction(current)
+                    if let epoch = try await replayRecoveryAction(current), let document,
+                       current.epoch == document.recoveryEpoch, current.recoveryBuffer === document.recoveryBuffer,
+                       current.documentID.utf8.elementsEqual(document.id.utf8) {
+                        replacement = epoch
+                    }
                     completePendingRecovery(current)
                 }
             } catch {
@@ -38,6 +49,7 @@ extension WorkspaceModel {
         if pendingRecoveryCleanupActions.isEmpty {
             clearLastError(ifUnchangedSince: revision)
         }
+        return replacement
     }
 
     func advanceSaveAsRecoveryRetry(
@@ -79,7 +91,8 @@ extension WorkspaceModel {
         _ = await retireFormerSaveAsSource(continuation.source, replacing: replacement, retryRevision: revision)
     }
 
-    private func replayRecoveryAction(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {
+    @discardableResult
+    private func replayRecoveryAction(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) -> UUID? {
         switch pending.kind {
         case .remove, .retire:
             let outcome = if pending.kind == .remove {
@@ -95,7 +108,7 @@ extension WorkspaceModel {
         case .persist:
             try await replayPersistence(pending)
         case .reserveClose:
-            try await retryCloseReservation(pending)
+            return try await retryCloseReservation(pending)
         case .renewedClose:
             try await finishRenewedClose(pending)
         case .migrate, .acknowledgeMigration:
@@ -103,6 +116,7 @@ extension WorkspaceModel {
         case .publishSession:
             guard await publishSaveAsSession() else { throw .recoveryCleanupRequired(nil) }
         }
+        return nil
     }
 
     private func replayPersistence(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {

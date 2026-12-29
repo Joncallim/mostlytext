@@ -20,7 +20,7 @@
     "MacDown2/MacDown2/ValidatedExportPanel.swift": "7002022bc2cba4b18f7940e474f962d5d5317a762ff08f446956092f85a8060f",
     "MacDown2/MacDown2/WindowController+Close.swift": "c4bd6b5c15bd4e4063645ce7dadde863950b55f21f8a40797d2c682881f1e47a",
     "MacDown2/MacDown2/WindowController+Encoding.swift": "264e9afbb0b3ab4e1402f8e42cf5409aad0d83130e1e3f60ae0f806d6935979d",
-    "MacDown2/MacDown2/WindowController.swift": "d2cd90ae0aa1965fe41d185f16cca32fa7ae31491896b9193e771d7b30ddac3a",
+    "MacDown2/MacDown2/WindowController.swift": "d52f6192ae1d6134a49c2c03e0cea9a21af506b5b691776de26a9931009bd90f",
     "MacDown2/MacDown2/WindowCoordinator+FileTree.swift": "144204c97b5aa3844b1923b9b8243b8558b7d6138f14e00641f3c21ba4b252d9",
     "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift": "1db1f5d1f44842ec3a3b5031b8f41dc1f9ffe9c4b0071a107e9f268600affdf1",
     "MacDown2/MacDown2/WindowCoordinator+OpenWithEncoding.swift": "032de76f1322ca9c960d8376e063ed54ed20e3064d3015f4865af445ee3e1331",
@@ -28,7 +28,7 @@
     "MacDown2/MacDown2/WindowCoordinator+ValidatedExport.swift": "e486575e272df847e56eddf87dd0f5213eef608dba8552517505c1a791fc1539",
     "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorGutterView.swift": "c5643e093f3e71beefcf2c6ce8c8b545161138d7f221b8cd8763628d30b5f8ef",
     "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift": "735a0ba6832bb5ed021d3d225ba102923f50e89fae8cbbf391469b7157a53638",
-    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift": "415b5630926a922c7c4291fa0b1e424399d6552b8414ff2e401525a24d1ca567"
+    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift": "2b3440948d89a29007b74f77c295e539b7ce4bc7a9947ab44513e4da9a976179"
   },
   "sites": [
     {

@@ -110,11 +110,12 @@ extension WorkspaceModel {
         return action
     }
 
-    func retryCloseReservation(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {
+    func retryCloseReservation(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) -> UUID {
         guard let live = retainedDestination(pending),
               let action = await retainRenewedTab(live, pending: pending) else { throw .recoveryCleanupRequired(nil) }
         try await finishRenewedClose(action)
         completePendingRecovery(action)
+        return action.epoch
     }
 
     /// Reuse the same publisher as Save As. A native window's temporary

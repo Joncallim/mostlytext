@@ -11,13 +11,13 @@ public extension WorkspaceModel {
         }
         guard let admission = reserveSaveAs(for: document) else { return }
         defer { finishSaveAs(admission) }
-        guard await prepareSaveAsPicker(for: document, admission: admission) else { return }
+        guard let picker = await prepareSaveAsPicker(for: document, admission: admission) else { return }
         guard let choice = await panel.chooseSaveDestination(
-            defaultName: Self.defaultSaveAsName(for: document),
-            format: document.format
+            defaultName: Self.defaultSaveAsName(for: picker.document),
+            format: picker.document.format
         )
         else { return }
-        await saveAs(to: choice, expecting: document, admission: admission)
+        await saveAs(to: choice, expecting: picker.document, admission: picker.admission)
     }
 
     /// Saves `expected` — the document the caller began Save As *for*,
@@ -76,12 +76,22 @@ public extension WorkspaceModel {
     /// A retained tab must publish its renewed identity before starting
     /// another handoff. Keep Retry visible on refusal and never ask for a
     /// destination the workspace already knows it cannot use.
-    func prepareSaveAsPicker(for document: FileDocument, admission: SaveAsAdmission) async -> Bool {
-        guard isAdmittedSaveAsCurrent(admission, for: document) else { return false }
-        if awaitsCloseRenewal(document) {
-            await retryRecoveryCleanup()
-        }
-        return isAdmittedSaveAsCurrent(admission, for: document) && !awaitsCloseRenewal(document)
+    func prepareSaveAsPicker(
+        for document: FileDocument, admission: SaveAsAdmission
+    ) async -> (document: FileDocument, admission: SaveAsAdmission)? {
+        guard isAdmittedSaveAsCurrent(admission, for: document),
+              let tab = tabStore.activeTabID else { return nil }
+        guard awaitsCloseRenewal(document) else { return (document, admission) }
+
+        let successor = await retryRecoveryCleanup(trackingCloseOf: document)
+        let expected = successor.map { document.withReplacementRecoveryLifetime($0) } ?? document
+        guard tabStore.activeTabID == tab, let live = activeDocument,
+              live.recoveryBuffer === document.recoveryBuffer, live.id.utf8.elementsEqual(document.id.utf8),
+              sameSaveAsSnapshot(live, expected), !awaitsCloseRenewal(live),
+              includeSaveAsLifetime(live, in: admission) else { return nil }
+        // The original reservation releases both keys. Only the new key
+        // can authorize a write after the picker has been presented.
+        return (live, SaveAsAdmission(lifetime: SavingDocumentLifetime(live), id: admission.id))
     }
 
     /// Opaque admission for one document's Save As panel and publication.

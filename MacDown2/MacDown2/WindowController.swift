@@ -299,20 +299,15 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         guard let admission = reservedAdmission ?? model.reserveSaveAs(for: document) else { return }
         defer { model.finishSaveAs(admission) }
         await externalFileController.drainRecovery()
-        guard await model.prepareSaveAsPicker(for: document, admission: admission) else { return }
+        guard let picker = await model.prepareSaveAsPicker(for: document, admission: admission) else { return }
         let provider = NSFilePanelProvider(window: window)
         guard let choice = await provider.chooseSaveDestination(
-            defaultName: WorkspaceModel.defaultSaveAsName(for: document),
-            format: document.format
+            defaultName: WorkspaceModel.defaultSaveAsName(for: picker.document),
+            format: picker.document.format
         ) else { return }
-        // `expecting: document` — the one this Save As was started for,
-        // captured above before the panel. The panel stays open as long as
-        // the user takes to answer it, and an external-change reload or a
-        // tab activation can replace this window's active document while
-        // it is up (a sheet blocks neither); without this the save would
-        // write whichever document is active *now* to the name the user
-        // chose for that one.
-        await model.saveAs(to: choice, expecting: document, admission: admission)
+        // Save only the exact revision that owned the panel, including
+        // a verified close renewal completed before it opened.
+        await model.saveAs(to: choice, expecting: picker.document, admission: picker.admission)
     }
 
     func saveDocumentAs() async {
