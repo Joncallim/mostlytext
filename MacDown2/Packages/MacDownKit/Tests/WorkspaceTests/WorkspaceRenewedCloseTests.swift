@@ -226,7 +226,8 @@ extension WorkspaceRenewedCloseTests {
         try Data("prior".utf8).write(to: url)
         let barrier = SavePublicationBarrier()
         defer { barrier.cancelAndAllowPublication() }
-        let (model, peer, tab) = try await waitingTabs(url, barrier: barrier, fails: fails)
+        let (model, peer) = try await waitingTabs(url, barrier: barrier, fails: fails)
+        let tab = try #require(model.activeDocument)
         let buffer = tab.recoveryBuffer
         model.tabStore.updateActiveDocument { $0.edited(text: "café") }
         let chosen = FileEncodingMetadata(encoding: .utf8, bom: .utf8)
@@ -271,7 +272,7 @@ extension WorkspaceRenewedCloseTests {
 
     private func waitingTabs(
         _ url: URL, barrier: SavePublicationBarrier, fails: Bool
-    ) async throws -> (WorkspaceModel, FileDocument, FileDocument) {
+    ) async throws -> (WorkspaceModel, FileDocument) {
         let directory = url.deletingLastPathComponent()
         let writer = FileStore(afterBaselineVerification: { _ in
             barrier.arriveAndWait()
@@ -286,7 +287,8 @@ extension WorkspaceRenewedCloseTests {
         let tab = try await first.withReplacementRecoveryLifetime(buffer.mintRecoveryEpoch())
         let model = try await retainedTab(tab, directory: directory)
         model.setSaveAsSessionPublisher { true }
-        return (model, peer, tab)
+        try #require(model.activeDocument?.recoveryEpoch == tab.recoveryEpoch)
+        return (model, peer)
     }
 
     @Test func savingNewTextKeepsThePendingCloseNoticeUntilRetrySucceeds() async throws {

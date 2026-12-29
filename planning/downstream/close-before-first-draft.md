@@ -48,9 +48,12 @@ marker or removal error must stay visible without reopening the retired
 lifetime. Keep legacy identifiers, staged redirects, adopted sessions,
 selection, monitor timing and session format unchanged. No directory scan
 or sweep of existing drafts. Recovery material may still be needed.
-No new disk writes, UI, permissions, export, dependency or language changes.
-If the controls fail, hold the candidate and revert the isolated ledger
-change. No on-disk conversion is required.
+The common retirement still writes the existing ledger and diagnostic.
+The failed-close path below may also write a recovery redirect and
+verify the updated session. Keep UI strings, permissions, export and
+dependency versions unchanged. If the controls fail, hold the candidate.
+A rollback must preserve every pending redirect and recovery file.
+No on-disk conversion is required.
 
 ## Native close and failure handling
 
@@ -111,3 +114,26 @@ Inspect exact and legacy reads, the physical file, the renewed writer
 and final cleanup. Include the existing migration, session, marker bound
 and close tests, then repeat the deletion and Save As path in the VM.
 Keep development builds distinct from the signed candidate.
+
+## Competing tabs and a Save during Retry
+
+When another lifetime owns an unsaved draft, retain the pending
+reservation. A clean, older owner from a prior launch is different.
+Require the older generation, no live writer, no incoming or outgoing
+redirect, no pending mutation and a verified absent file. Opening the
+same filename must never authorize deletion of someone else's draft.
+
+An in-place Save can finish with either a removal or a persist still
+pending. Let the paired handoff settle that exact debt only after the
+latest text is safe. Guard each side of the asynchronous reservation
+against an active writer for that tab, including a tab in the background.
+Cancel only the unpublished reservation if the tab or writer changes.
+Keep the close Retry visible after a successful Save.
+
+The held-writer regression at `c0961e2d` failed nine checks. Retry
+changed keys before the write finished. A successful write lost its BOM
+choice in the model and the next Save saw its own bytes as an external
+conflict. A refused write lost its error. A separate successful save
+hid the outstanding close Retry. Check the actual disk bytes after
+both saves, the error on refusal, intervening edits, draft and session
+after retry. The test uses a publication barrier, without a sleep.
