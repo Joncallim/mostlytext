@@ -105,11 +105,14 @@ struct WorkspaceRenewedCloseTests {
         #expect(try await buffer.load(for: live.id, epoch: live.recoveryEpoch) == "first")
     }
 
-    @Test func reservationRefusalStaysRetryableUntilThePreviousOwnerLetsGo() async throws {
+    @Test(arguments: ["none", "typing", "further edit"])
+    func reservationRefusalStaysRetryableUntilThePreviousOwnerLetsGo(_ overlap: String) async throws {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }
         let buffer = RecoveryBuffer(recoveryDirectory: directory)
-        let original = try await FileDocument.create(recoveryBuffer: buffer)
+        let file = directory.appendingPathComponent("Shared.md")
+        try Data("saved".utf8).write(to: file)
+        let original = try await FileDocument.create(fileURL: file, recoveryBuffer: buffer).load()
         let other = original.edited(text: "do not replace")
         try #require(await other.persistRecovery())
         let document = try await original.withReplacementRecoveryLifetime(buffer.mintRecoveryEpoch())
@@ -119,7 +122,15 @@ struct WorkspaceRenewedCloseTests {
         #expect(model.hasPendingRecoveryCleanup)
         #expect(await other.persistRecovery())
         let latest = "second tab 日本語\r\n"
-        model.tabStore.updateActiveDocument { $0.edited(text: latest) }
+        if overlap != "none" {
+            let merged = document.edited(text: overlap == "typing" ? latest : "typing during Save")
+            model.tabStore.updateActiveDocument { _ in merged }
+            try #require(await !merged.persistRecovery())
+            model.registerPendingRecovery(.persist(for: merged))
+        }
+        if overlap != "typing" {
+            model.tabStore.updateActiveDocument { $0.edited(text: latest) }
+        }
         await model.retryRecoveryCleanup()
         #expect(model.hasPendingRecoveryCleanup)
         #expect(try await buffer.load(for: other.id, epoch: other.recoveryEpoch) == other.text)
@@ -129,6 +140,7 @@ struct WorkspaceRenewedCloseTests {
         let renewed = try #require(model.activeDocument)
         #expect(renewed.recoveryEpoch != document.recoveryEpoch && renewed.text == latest)
         #expect(await renewed.persistRecovery())
+        #expect(try Data(contentsOf: file) == Data("saved".utf8))
     }
 
     @Test(arguments: ["removal", "same persist", "later persist"])
