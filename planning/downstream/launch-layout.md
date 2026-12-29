@@ -42,3 +42,18 @@ and effect on preferences after declining checks. Try a separate
 Keep artificial duplication of system menus and framework strings
 distinct from the real French controls. Repeat on the signed candidate.
 The existing updater policy, library and translations stay in place.
+
+## Where the compiler finds the welcome text
+
+[The first hosted Release build](https://github.com/Joncallim/mostlytext/actions/runs/52580165362/job/162694719536)
+refused a string location in AboutCommands.swift. With the welcome labels
+as stored Text defaults, a local whole-module compile of both views attached
+both keys to line 48 of that 47-line file. Neither key appeared in
+FirstRunView.stringsdata. The same compilation without the welcome file
+emitted only the seven expected About entries.
+
+Keep the optional test labels, and construct the two localised defaults
+inside the view body. Check that the normal Release extraction attributes
+both keys to their real lines in FirstRunView.swift, that the rest of the
+catalogue still passes, and that both real and expanded labels fit. Keep
+source location validation strict.

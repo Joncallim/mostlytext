@@ -6,9 +6,10 @@ import SwiftUI
 struct FirstRunView: View {
     let onStartWriting: () -> Void
     let onOpenSample: () -> Void
-    var heading = Text("Welcome to MostlyText")
-    var explanation =
-        Text("A fast, native Markdown editor for Mac, with live preview, math, and diagrams built right in.")
+    // Keep localised literals in the view. With stored Text defaults,
+    // whole-module extraction assigns both keys to another source file.
+    var heading: Text?
+    var explanation: Text?
 
     var body: some View {
         VStack(spacing: 28) {
@@ -18,16 +19,18 @@ struct FirstRunView: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 8) {
-                heading
+                (heading ?? Text("Welcome to MostlyText"))
                     .font(.largeTitle.bold())
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                explanation
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 380)
-                    .fixedSize(horizontal: false, vertical: true)
+                (explanation ?? Text(
+                    "A fast, native Markdown editor for Mac, with live preview, math, and diagrams built right in."
+                ))
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 380)
+                .fixedSize(horizontal: false, vertical: true)
             }
 
             VStack(spacing: 12) {
