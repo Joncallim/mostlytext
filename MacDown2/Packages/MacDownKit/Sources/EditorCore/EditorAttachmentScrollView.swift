@@ -164,10 +164,15 @@ final class EditorAttachmentScrollView: NSScrollView {
     /// A match with trailing text can occupy exactly the same visual row
     /// as the final insertion. Never lay out a distant paragraph here.
     private func isOnFinalRow(_ primary: NSRange, in system: EditorTextSystem) -> Bool {
-        guard let length = system.textView.textStorage?.length, length > 0 else { return false }
+        guard let length = system.textView.textStorage?.length, length > 0,
+              primary.location >= 0, primary.location <= length,
+              primary.length >= 0, primary.length <= length - primary.location else { return false }
         if primary.location == length {
-            return primary.length == 0
+            return true
         }
+        // A restored phrase may begin on the preceding line. Its exclusive
+        // upper bound can also point one line past the selected characters.
+        let edge = primary.length == 0 ? primary.location : primary.upperBound - 1
         let storage = system.contentStorage
         let layout = system.layoutManager
         guard let visible = layout.textViewportLayoutController.viewportRange,
@@ -176,7 +181,7 @@ final class EditorAttachmentScrollView: NSScrollView {
               let fragment = layout.textLayoutFragment(for: location), fragment.state == .layoutAvailable,
               let row = fragment.textLineFragments.last?.characterRange else { return false }
         let start = storage.offset(from: storage.documentRange.location, to: fragment.rangeInElement.location)
-        return start >= 0 && start <= primary.location && row.upperBound == length - start &&
-            NSLocationInRange(primary.location - start, row)
+        return start >= 0 && start <= edge && row.upperBound == length - start &&
+            NSLocationInRange(edge - start, row)
     }
 }
