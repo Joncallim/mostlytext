@@ -93,6 +93,51 @@ struct EditorOccurrenceHistoryTests {
         #expect(system.text.utf8.elementsEqual(expected.utf8))
     }
 
+    @Test func replacementAndHistoryKeepTheLowerPrimaryOnItsWrappedRow() async throws {
+        let run = String(repeating: "abcdefghijklmnop", count: 624)
+        let original = (0 ..< 100).map { "cell-" + String(format: "%03d", $0) + " " + run + " qwert\n" }.joined()
+        try #require(original.utf8.count == 1_000_000)
+        let mounted = EditorViewRealMountSupport.mount(
+            initialText: original,
+            contentRect: NSRect(x: 0, y: 0, width: 375, height: 491)
+        )
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        try #require(mounted.window.makeFirstResponder(system.textView))
+        let scroll = try #require(system.scrollView)
+        let originalRow = NSRange(location: 590_000, length: 4)
+        let typedRow = NSRange(location: 589_824, length: 0)
+
+        func isVisible(_ expected: NSRange) async throws -> Bool {
+            try await Task.sleep(for: .milliseconds(100))
+            system.textView.layoutSubtreeIfNeeded()
+            let primary = system.selectionSet.primaryRange
+            let caret = try #require(system.insertionRect(primary, in: scroll))
+            let visible = scroll.contentView.bounds
+            print("Primary after reflow \(primary) caret=\(caret) clip=\(visible)")
+            return primary == expected && caret.minY >= visible.minY - 0.5 && caret.maxY <= visible.maxY + 0.5
+        }
+
+        system.revealSelection(utf16Range: NSRange(location: originalRow.location, length: 0), flash: false)
+        system.selectedRange = originalRow
+        try #require(system.selectAllOccurrences())
+        let before = system.selectionSet
+        try #require(before.primaryIndex == 59 && before.count == 100)
+        let initial = try await isVisible(originalRow)
+        try #require(initial)
+        type("X", in: system)
+        let edited = try await isVisible(typedRow)
+        #expect(edited)
+        system.undoManager.undo()
+        let undid = try await isVisible(originalRow)
+        #expect(undid)
+        #expect(system.selectionSet == before)
+        system.undoManager.redo()
+        let redid = try await isVisible(typedRow)
+        #expect(redid)
+        #expect(system.text.utf8.elementsEqual(original.replacingOccurrences(of: "cell", with: "X").utf8))
+    }
+
     private func firstLineVisible(_ system: EditorTextSystem) async throws -> Bool {
         try await Task.sleep(for: .milliseconds(100))
         system.layoutManager.textViewportLayoutController.layoutViewport()
