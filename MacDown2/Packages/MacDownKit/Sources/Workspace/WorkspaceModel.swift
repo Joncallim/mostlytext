@@ -248,6 +248,10 @@ public final class WorkspaceModel {
     /// save that took a moment looked identical to the app not responding.
     public var isSavingActiveDocument: Bool {
         guard let document = tabStore.activeDocument else { return false }
+        return isSaving(document)
+    }
+
+    func isSaving(_ document: FileDocument) -> Bool {
         let lifetime = SavingDocumentLifetime(document)
         return activeSaveOperations.values.contains { $0.contains(lifetime) }
     }

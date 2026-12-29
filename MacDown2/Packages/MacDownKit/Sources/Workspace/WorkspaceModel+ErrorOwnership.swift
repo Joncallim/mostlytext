@@ -38,6 +38,12 @@ extension WorkspaceModel {
     /// Clears `lastError` unless it changed since `revision` was captured.
     func clearLastError(ifUnchangedSince revision: UInt64) {
         guard errorRevision == revision else { return }
+        // An ordinary Save can finish before the retained tab's new
+        // recovery key is published. Keep the existing Retry reachable.
+        if case .recoveryCleanupRequired = lastError,
+           pendingRecoveryCleanupActions.contains(where: { $0.kind == .renewedClose || $0.kind == .reserveClose }) {
+            return
+        }
         lastError = nil
     }
 

@@ -226,17 +226,8 @@ extension WorkspaceRenewedCloseTests {
         try Data("prior".utf8).write(to: url)
         let barrier = SavePublicationBarrier()
         defer { barrier.cancelAndAllowPublication() }
-        let writer = FileStore(afterBaselineVerification: { _ in
-            barrier.arriveAndWait()
-            if fails { throw CocoaError(.fileWriteNoPermission) }
-        })
-        let buffer = RecoveryBuffer(recoveryDirectory: directory)
-        let first = try await FileDocument.create(fileURL: url, fileStore: writer, recoveryBuffer: buffer).load()
-        let peer = first.edited(text: "other tab")
-        try #require(await peer.persistRecovery())
-        let tab = try await first.withReplacementRecoveryLifetime(buffer.mintRecoveryEpoch())
-        let model = try await retainedTab(tab, directory: directory)
-        model.setSaveAsSessionPublisher { true }
+        let (model, peer, tab) = try await waitingTabs(url, barrier: barrier, fails: fails)
+        let buffer = tab.recoveryBuffer
         model.tabStore.updateActiveDocument { $0.edited(text: "café") }
         let chosen = FileEncodingMetadata(encoding: .utf8, bom: .utf8)
         let save = Task { await model.saveWithoutDestinationPrompt(encoding: chosen) }
@@ -276,6 +267,26 @@ extension WorkspaceRenewedCloseTests {
             #expect(model.activeDocument?.state == .clean)
             #expect(try Data(contentsOf: url) == Data([0xEF, 0xBB, 0xBF]) + Data(renewed.text.utf8))
         }
+    }
+
+    private func waitingTabs(
+        _ url: URL, barrier: SavePublicationBarrier, fails: Bool
+    ) async throws -> (WorkspaceModel, FileDocument, FileDocument) {
+        let directory = url.deletingLastPathComponent()
+        let writer = FileStore(afterBaselineVerification: { _ in
+            barrier.arriveAndWait()
+            if fails {
+                throw CocoaError(.fileWriteNoPermission)
+            }
+        })
+        let buffer = RecoveryBuffer(recoveryDirectory: directory)
+        let first = try await FileDocument.create(fileURL: url, fileStore: writer, recoveryBuffer: buffer).load()
+        let peer = first.edited(text: "other tab")
+        try #require(await peer.persistRecovery())
+        let tab = try await first.withReplacementRecoveryLifetime(buffer.mintRecoveryEpoch())
+        let model = try await retainedTab(tab, directory: directory)
+        model.setSaveAsSessionPublisher { true }
+        return (model, peer, tab)
     }
 
     @Test func savingNewTextKeepsThePendingCloseNoticeUntilRetrySucceeds() async throws {

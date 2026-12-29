@@ -16,6 +16,15 @@ extension RecoveryBuffer {
         return next
     }
 
+    /// A writer or tab switch can invalidate the handoff while the actor
+    /// mints a successor. Only an unpublished reservation may be withdrawn.
+    package func cancelCloseReservation(_ epoch: UUID, for source: FileDocument) {
+        let key = epoch.uuidString.lowercased()
+        let previous = RecoveryLifetime(documentID: source.id, epoch: source.recoveryEpoch.uuidString.lowercased())
+        guard source.recoveryBuffer === self, liveEpochs[key] == .renewed(previous) else { return }
+        liveEpochs.removeValue(forKey: key)
+    }
+
     /// Only the first draft needs a redirect from the last published key.
     /// A refusal leaves the reservation in place. A file by itself is not
     /// proof that the old session can reach the draft.

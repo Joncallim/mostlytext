@@ -88,11 +88,17 @@ extension WorkspaceModel {
     private func retainRenewedTab(
         _ document: FileDocument, pending: PendingRecoveryCleanupAction
     ) async -> PendingRecoveryCleanupAction? {
-        guard let tabID = tabRetainingLifetime(of: document)?.id,
-              let epoch = try? await document.recoveryBuffer.reserveCloseSuccessor(of: document),
-              let live = tabStore.tabs.first(where: { $0.id == tabID })?.document,
+        // An in-flight writer still owns this exact lifetime, even on a
+        // background tab. Let it adopt its baseline or report its failure
+        // before moving the latest edits to a different recovery key.
+        guard let tabID = tabRetainingLifetime(of: document)?.id, !isSaving(document),
+              let epoch = try? await document.recoveryBuffer.reserveCloseSuccessor(of: document) else { return nil }
+        guard let live = tabStore.tabs.first(where: { $0.id == tabID })?.document,
               isSameDocumentLifetime(live, document), live.recoveryBuffer === document.recoveryBuffer,
-              pendingRecoveryCleanupActions.contains(pending) else { return nil }
+              pendingRecoveryCleanupActions.contains(pending), !isSaving(live) else {
+            await document.recoveryBuffer.cancelCloseReservation(epoch, for: document)
+            return nil
+        }
         let replacement = live.withReplacementRecoveryLifetime(epoch)
         let action = PendingRecoveryCleanupAction.renewedClose(source: document, destination: replacement)
         completePendingRecovery(pending)
