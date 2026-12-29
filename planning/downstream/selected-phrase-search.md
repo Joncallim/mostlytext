@@ -151,3 +151,23 @@ This does not change the highlighter's limits. A very long paragraph can
 still include many carets. The check verifies that all 100 targets stay in
 the edit, while none of the preceding 99 paragraphs is a drawing candidate
 for the last row. Check the active row and all bytes through Undo and Redo.
+
+## Undo while the status bar counts
+
+The first drawing repair kept the edit and Redo visible. Undo could
+still clip the selected word. A whole-window trace in the development
+app showed the word fully visible when the transaction ended. The editor
+then grew from 489 to 506 points while counts were pending. It shrank to
+489 without returning the bottom 17 points to view.
+
+Use the existing end-of-document resize handling when the primary of an
+editor-owned multi-selection ends at the bottom of the text. AppKit can
+report the first of the matches instead. Require the live selection to
+still match. Keep the existing checks for focus, composition, revision,
+active navigation and a reader who has scrolled away. Do not schedule
+a later reveal or move the selection.
+
+The mounted control uses two matches and the same 17-point difference.
+Before the fix, the bottom of the word after Undo was 1421.6 and the
+visible edge was 1419. The same cycle with the reader above the bottom
+must leave that reading position alone.

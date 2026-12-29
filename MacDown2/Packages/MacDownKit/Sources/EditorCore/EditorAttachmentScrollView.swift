@@ -39,7 +39,7 @@ final class EditorAttachmentScrollView: NSScrollView {
     func selectionDidChange(in view: NSTextView) {
         // AppKit can repeat an unchanged selection while the clip tiles.
         // Explicit navigation already cancels even at the same coordinates.
-        if !isEndInsertion(view) {
+        if !hasActiveEnd(view) {
             cancelResizeCorrection()
         }
     }
@@ -54,7 +54,7 @@ final class EditorAttachmentScrollView: NSScrollView {
 
     /// While the document counts are pending, a two-row status bar can
     /// temporarily fit on one row. AppKit clamps the top on expansion and
-    /// leaves it there on contraction, clipping a focused last insertion.
+    /// leaves it there on contraction, clipping the active end of the text.
     override func setFrameSize(_ newSize: NSSize) {
         let oldSize = frame.size
         guard newSize != oldSize else {
@@ -66,7 +66,7 @@ final class EditorAttachmentScrollView: NSScrollView {
         let generation = resizeGeneration
         guard newSize.width == oldSize.width, newSize.height > 0, oldSize.height > 0,
               let view = documentView as? EditorTextView, let system = view.owningSystem,
-              ownsEndInsertion(view, system)
+              ownsActiveEnd(view, system)
         else {
             super.setFrameSize(newSize)
             return
@@ -77,11 +77,11 @@ final class EditorAttachmentScrollView: NSScrollView {
         let end = view.frame.maxY
         super.setFrameSize(newSize)
 
-        // Tiling and constraining the clip can synchronously navigate, even
-        // to the same coordinates, or replace the document entirely.
+        /// Tiling and constraining the clip can synchronously navigate, even
+        /// to the same coordinates, or replace the document entirely.
         func isCurrent() -> Bool {
             frame.size == newSize && contentView === clip && documentView === view &&
-                ownsEndInsertion(view, system) && system.editRevision == revision &&
+                ownsActiveEnd(view, system) && system.editRevision == revision &&
                 generation == resizeGeneration
         }
 
@@ -130,17 +130,26 @@ final class EditorAttachmentScrollView: NSScrollView {
         return edge - current.height
     }
 
-    private func ownsEndInsertion(_ view: EditorTextView, _ system: EditorTextSystem) -> Bool {
+    private func ownsActiveEnd(_ view: EditorTextView, _ system: EditorTextSystem) -> Bool {
         guard window?.firstResponder === view, view.owningSystem === system, system.scrollView === self,
               system.canApplyCommandEdit, !system.isApplyingMultiRangeTransaction,
               !system.isRestoringReadingPosition, system.pendingExternalViewport == nil,
               system.pendingScrollOffset == nil, system.sourceReveal == nil, system.pendingCaretJump == nil,
               system.redrawAnchor == nil else { return false }
-        return isEndInsertion(view)
+        return hasActiveEnd(view)
     }
 
-    private func isEndInsertion(_ view: NSTextView) -> Bool {
-        guard view.selectedRanges.count == 1, let length = view.textStorage?.length, length > 0 else { return false }
-        return view.selectedRange() == NSRange(location: length, length: 0)
+    private func hasActiveEnd(_ view: NSTextView) -> Bool {
+        guard let length = view.textStorage?.length, length > 0 else { return false }
+        if view.selectedRanges.count == 1, view.selectedRange() == NSRange(location: length, length: 0) {
+            return true
+        }
+        // Undo can restore several words with the last one as primary.
+        // AppKit reports the first native range. Use the editor's primary
+        // only while the live selection still represents those matches.
+        guard let system = (view as? EditorTextView)?.owningSystem,
+              let saved = system.storedSelectionSet, saved.isMultiple,
+              saved.primaryRange.upperBound == length else { return false }
+        return system.selectionSet == saved
     }
 }
