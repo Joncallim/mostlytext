@@ -21,6 +21,30 @@ extension EditorSourceRevealTests {
         }
     }
 
+    @Test("Resigning focus during the mount read cancels a history reveal before relocation")
+    func leaveAnInactiveEditorAlone() async throws {
+        try await withWindow { system, scroll, tail in
+            let window = try #require(system.textView.window)
+            try #require(window.makeFirstResponder(system.textView))
+            let first = NSRange(location: 0, length: 5)
+            let selection = EditorSelectionSet(ranges: [first, tail], primaryIndex: 1)
+            system.selectionSet = selection
+            system.scrollOffset = 0
+            var retained: Bool?
+            scroll.onNextRead = {
+                _ = window.makeFirstResponder(nil)
+                if let request = system.sourceReveal {
+                    retained = system.ownsReveal(request)
+                }
+            }
+            system.revealSource(tail, restoring: selection)
+            try #require(scroll.onNextRead == nil && window.firstResponder !== system.textView)
+            #expect(retained == false)
+            #expect(system.scrollOffset < 100)
+            #expect(system.sourceReveal == nil)
+        }
+    }
+
     enum Intervention: CaseIterable { case selection, scroll, focus }
 
     @Test("New input while recovering a wrapped primary wins", arguments: Intervention.allCases)
