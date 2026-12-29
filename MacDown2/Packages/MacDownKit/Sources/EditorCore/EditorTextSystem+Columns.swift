@@ -78,21 +78,32 @@ extension EditorTextSystem {
         guard rect.maxY > origin.y else { return false }
         let top = CGPoint(x: 0, y: max(0, rect.minY - origin.y))
         let bottom = CGPoint(x: 0, y: rect.maxY - origin.y)
-        // The bottom edge can be below EOF and a single unwrapped
-        // row can exceed the paragraph walk's UTF-16 budget. Consult
-        // existing layout first. A stale viewport alone cannot justify
-        // movement. Require both a measured row and a visible caret.
-        if let viewport = layoutManager.textViewportLayoutController.viewportRange,
-           let point = contentStorage.location(contentStorage.documentRange.location, offsetBy: offset),
-           point.compare(viewport.location) != .orderedAscending,
-           point.compare(viewport.endLocation) != .orderedDescending,
-           let row = layoutManager.textLayoutFragment(for: point),
-           row.state == .layoutAvailable,
-           row.layoutFragmentFrame.minY < bottom.y, row.layoutFragmentFrame.maxY > top.y {
-            return true
+        if let visible = visibleParagraphs(from: top, to: bottom) {
+            return visible.location <= offset && offset <= NSMaxRange(visible)
         }
-        guard let visible = visibleParagraphs(from: top, to: bottom) else { return false }
-        return visible.location <= offset && offset <= NSMaxRange(visible)
+        // A single long row can exceed the paragraph walk's UTF-16
+        // budget when the clip ends below EOF. TextKit may still report
+        // an empty viewport after measuring these rows. Inspect only
+        // existing fragments and stop at the requested row or clip edge.
+        guard let first = layoutManager.textLayoutFragment(for: top) else { return false }
+        let start = contentStorage.documentRange.location
+        var count = 0
+        var found = false
+        layoutManager.enumerateTextLayoutFragments(from: first.rangeInElement.location, options: []) { fragment in
+            count += 1
+            guard fragment.state == .layoutAvailable else { return false }
+            let frame = fragment.layoutFragmentFrame
+            guard frame.height > 0, frame.minY < bottom.y else { return false }
+            let lower = contentStorage.offset(from: start, to: fragment.rangeInElement.location)
+            let upper = contentStorage.offset(from: start, to: fragment.rangeInElement.endLocation)
+            guard lower >= 0, lower <= offset else { return false }
+            if offset < upper || offset == upper && upper == textView.textStorage?.length {
+                found = frame.maxY > top.y
+                return false
+            }
+            return count < 512 && frame.maxY < bottom.y
+        }
+        return found
     }
 
     /// A saved selection may be on a different page from the reader.

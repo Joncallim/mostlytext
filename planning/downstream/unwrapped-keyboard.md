@@ -54,10 +54,17 @@ The text view records one synchronous keyboard action. Shared column
 geometry now follows the moving end or the restored start, subject to
 the current window, selection and revision. Replacement, composition
 and newer navigation can revoke that authority even without a visible
-change in position. Only measured rows in the last viewport can take
-the fast path. The actual insertion still has to be vertically visible.
-Other inputs retain the bounded paragraph lookup. No change to the
-65,536-unit limit used for highlighting and reading.
+change in position. The bounded paragraph lookup remains
+the first check. When it cannot establish the last row, inspect only
+existing layout within the clip, stopping at the requested row or 512
+fragments. The insertion still has to be vertically visible. No change
+to the 65,536-unit limit used for highlighting and reading.
+
+The first attempt to use the reported viewport failed all three long
+row controls. At key time, TextKit reported the empty range 0 to 0.
+The first and second rows already had layout at y = 0 and y = 19.2.
+The fallback uses those measured fragments without requesting layout
+of additional paragraphs.
 
 The mounted reproduction measured hidden glyphs independently of
 AppKit's empty input rectangles. Extra controls caught superseding
