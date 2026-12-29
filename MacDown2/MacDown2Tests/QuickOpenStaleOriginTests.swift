@@ -208,7 +208,15 @@ extension QuickOpenStaleOriginTests {
         defer { model.close() }
         let submission = QuickOpenSubmission(model: model, onOpen: { _ in false }, onDismiss: {})
         let view = QuickOpenView(model: model, submission: submission, onDismiss: {})
-        try await checkScroll(view, resultCount: clearImmediately ? 60 : 30) {
+        try await checkScroll(view, resultCount: clearImmediately ? 60 : 30) { table in
+            // A background index update with the same selection is not a filter edit.
+            let before = model.displayedEditGeneration
+            model.refresh()
+            await model.pendingQueryForTesting?.value
+            table.layoutSubtreeIfNeeded()
+            #expect(model.displayedEditGeneration == before)
+            #expect(!table.visibleRect.intersects(table.rect(ofRow: 0)))
+
             model.query = "Match"
             if clearImmediately {
                 // Supersede the queued lookup on the same actor before it can publish.
@@ -223,7 +231,7 @@ extension QuickOpenStaleOriginTests {
     @Test func snippetsShowTheReturnTargetAfterFilteringAScrolledList() async throws {
         let model = SnippetPickerModel(snippets: Self.pickerTitles.map { Snippet(id: $0, name: $0, body: "X") })
         let view = SnippetPickerView(model: model, onInsert: { _ in false }, onDismiss: {})
-        try await checkScroll(view) { model.query = "Match" }
+        try await checkScroll(view) { _ in model.query = "Match" }
         #expect(model.selectedSnippet?.name == "Match 1")
     }
 
@@ -239,12 +247,16 @@ extension QuickOpenStaleOriginTests {
             originController: controller,
             onDismiss: {}
         )
-        try await checkScroll(view) { model.query = "Match" }
+        try await checkScroll(view) { _ in model.query = "Match" }
         #expect(model.selectedIndex == 0)
         #expect(model.rows.first?.title == "Match 1")
     }
 
-    private func checkScroll(_ view: some View, resultCount: Int = 30, filter: () async -> Void) async throws {
+    private func checkScroll(
+        _ view: some View,
+        resultCount: Int = 30,
+        filter: (NSTableView) async -> Void
+    ) async throws {
         let host = NSHostingView(rootView: view)
         let window = NSWindow(
             contentRect: NSRect(x: 100, y: 100, width: 480, height: 360),
@@ -258,7 +270,7 @@ extension QuickOpenStaleOriginTests {
         table.scrollRowToVisible(20)
         table.layoutSubtreeIfNeeded()
         try #require(!table.visibleRect.intersects(table.rect(ofRow: 0)))
-        await filter()
+        await filter(table)
         _ = try await waitForRows(resultCount, in: host, showing: 0)
     }
 
