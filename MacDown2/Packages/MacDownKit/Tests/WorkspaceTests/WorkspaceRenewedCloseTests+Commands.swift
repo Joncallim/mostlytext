@@ -4,6 +4,73 @@ import Testing
 @testable import Workspace
 
 extension WorkspaceRenewedCloseTests {
+    @Test(arguments: [false, true])
+    func aSaveAsAlreadyInFlightReleasesOnlyItsOwnCloseReservation(refuse: Bool) async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let file = directory.appendingPathComponent("Source.md")
+        let target = directory.appendingPathComponent("Target.md")
+        let bytes = Data("while saving e\u{301}\r\n".utf8)
+        try bytes.write(to: file)
+        let buffer = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        let source = try await FileDocument.create(fileURL: file, recoveryBuffer: buffer).load()
+        let canonical = WorkspaceSessionStore(fileURL: directory.appendingPathComponent("session.json"))
+        let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
+        store.newTab(document: source)
+        try #require(canonical.saveSessionVerified(store.currentSession()))
+        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore())
+        model.setSaveAsSessionPublisher { !refuse && canonical.saveSessionVerified(store.currentSession()) }
+        model.onSaveAsRecoveryFinalized = { [weak model] in
+            #expect(await buffer.retireWithOutcome(for: source.id, epoch: source.recoveryEpoch).isAbsent)
+            await model?.renewRecoveryLifetime(retiredFrom: source)
+            #expect(model?.awaitsCloseRenewal(source) == true)
+        }
+        await model.saveAs(to: target, expecting: source)
+        let successor = try #require(model.activeDocument)
+        try #require(successor.fileURL == target)
+        if refuse {
+            #expect(model.awaitsCloseRenewal(source))
+            #expect(canonical.loadSession()?.tabs.first?.documentRecoveryEpoch == source.recoveryEpoch)
+            model.setSaveAsSessionPublisher { canonical.saveSessionVerified(store.currentSession()) }
+            await model.retryRecoveryCleanup()
+        }
+        #expect(!model.hasPendingRecoveryCleanup)
+        #expect(!model.saveRequiresWindow)
+        #expect(canonical.loadSession()?.tabs.first?.documentRecoveryEpoch == successor.recoveryEpoch)
+        #expect(try Data(contentsOf: target) == bytes)
+        #expect(try Data(contentsOf: file) == bytes)
+        #expect(try await buffer.pendingMigrations().isEmpty)
+    }
+
+    @Test func aSecondRetirementCannotReplaceTheReservationBeingInstalled() async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let buffer = RecoveryBuffer(recoveryDirectory: directory)
+        let first = try await FileDocument.create(recoveryBuffer: buffer).edited(text: "first")
+        let later = first.edited(text: "later e\u{301}\r\n")
+        let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
+        store.newTab(document: later)
+        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore())
+        try #require(await buffer.retireWithOutcome(for: first.id, epoch: first.recoveryEpoch).isAbsent)
+        // The first call is suspended between placing the reservation
+        // and receiving the new key. The second sees a more recent edit.
+        let held = PendingRecoveryCleanupAction.reserveClose(for: first)
+        model.registerPendingRecovery(held)
+        model.isReplayingRecovery = true
+        await model.renewRecoveryLifetime(retiredFrom: later)
+        model.isReplayingRecovery = false
+        let pending = try #require(model.pendingRecoveryCleanupActions.first)
+        #expect(pending == held && pending.hasSamePayload(as: held))
+        #expect(model.pendingRecoveryCleanupActions.count == 1)
+        model.setSaveAsSessionPublisher { true }
+        await model.retryRecoveryCleanup()
+        let live = try #require(model.activeDocument)
+        #expect(live.recoveryEpoch != first.recoveryEpoch)
+        #expect(!model.hasPendingRecoveryCleanup)
+        #expect(try await buffer.load(for: live.id, epoch: live.recoveryEpoch)?.utf8
+            .elementsEqual(later.text.utf8) == true)
+    }
+
     @Test(arguments: ["ready", "cancel", "changed", "other tab", "refuse"])
     func oneSaveAsCanFinishThePendingCloseReservation(_ outcome: String) async throws {
         let directory = temporaryDirectory()

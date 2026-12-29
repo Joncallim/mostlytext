@@ -68,7 +68,8 @@ struct ExternalFileControllerCloseRecoveryTests {
         #expect(try await relaunched.load(for: current.id, epoch: current.recoveryEpoch) == "later edit")
     }
 
-    @Test func failedFreshLifetimePersistenceRetainsRetryAndRestoresEditedText() async throws {
+    @Test(arguments: ["no edit", "later edit", "session secured"])
+    func failedFreshLifetimePersistenceRetainsRetryAndRestoresEditedText(_ change: String) async throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -112,6 +113,7 @@ struct ExternalFileControllerCloseRecoveryTests {
         #expect(fresh.text == edited.text)
         #expect(fresh.recoveryEpoch != document.recoveryEpoch)
         #expect(controller.externalFileController.recoveryRetryKind == .persist)
+        let expected = try await furtherEdit(change, original: fresh, store: store)
 
         controller.externalFileController.retryRecoveryCleanup()
         await controller.externalFileController.drainRecovery()
@@ -124,7 +126,19 @@ struct ExternalFileControllerCloseRecoveryTests {
         let restored = TabStore(sessionStore: session, recoveryBuffer: relaunched)
         await restored.restoreSessionIfNeeded()
         #expect(restored.activeDocument?.recoveryEpoch == fresh.recoveryEpoch)
-        #expect(restored.activeDocument?.text == edited.text)
+        #expect(restored.activeDocument?.text.utf8.elementsEqual(expected.text.utf8) == true)
+    }
+
+    private func furtherEdit(_ change: String, original fresh: FileDocument,
+                             store: TabStore) async throws -> FileDocument {
+        let expected = change == "no edit" ? fresh : fresh.edited(text: "after refusal e\u{301} 🍎\r\n")
+        if change != "no edit" {
+            store.updateActiveDocument { _ in expected }
+        }
+        if change == "session secured" {
+            try #require(await store.saveSession())
+        }
+        return expected
     }
 
     /// Issue #168. The window's debounced session save writes the same dirty
