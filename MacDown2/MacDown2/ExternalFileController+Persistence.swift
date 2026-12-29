@@ -212,7 +212,7 @@ extension ExternalFileController {
         }
     }
 
-    private func performRecoveryPersist(
+    func performRecoveryPersist(
         _ document: FileDocument,
         generation: UInt,
         action: RecoveryAction
@@ -237,6 +237,8 @@ extension ExternalFileController {
             }
             if moveRollback?.owner == document.recoveryEpoch, let model, !isPreparingObservedMove {
                 await finishMoveRollback(in: model)
+            } else {
+                await model?.retryClosePublication(for: document)
             }
         }
     }

@@ -3,21 +3,63 @@ import Foundation
 
 @MainActor
 extension WorkspaceModel {
-    /// A close path retired `document`'s recovery lifetime, but the document was edited during the retire and stays
-    /// open. That lifetime now rejects every recovery write, so move the live document to a fresh one. The renewal is
-    /// rebased onto the LIVE document in its original tab and published before it is persisted: text typed during
-    /// either await is kept, and switching tabs cannot leave that document on a retired recovery lifetime.
-    public func renewRecoveryLifetime(retiredFrom document: FileDocument) async {
-        guard let tabID = tabRetainingLifetime(of: document)?.id,
-              let epoch = try? await document.recoveryBuffer.mintRecoveryEpoch(),
-              let live = tabStore.tabs.first(where: { $0.id == tabID })?.document,
-              live.id == document.id, live.recoveryEpoch == document.recoveryEpoch else { return }
-        let replacement = live.withReplacementRecoveryLifetime(epoch)
-        tabStore.updateDocument(inTab: tabID) { _ in replacement }
-        // A clean document has nothing to recover; a record for it would never be removed and a relaunch after the
-        // file changed would restore it as a false conflict.
-        if replacement.state != .clean {
-            _ = await replacement.persistRecovery()
+    /// An edit or an active composition kept the window open after a
+    /// successful retirement. Keep the last session's key usable until a
+    /// verified session includes its successor, just as on a failed close.
+    public func renewRecoveryLifetime(
+        retiredFrom document: FileDocument, onInstall: @MainActor (FileDocument) async -> Void = { _ in }
+    ) async {
+        guard tabRetainingLifetime(of: document) != nil else { return }
+        guard await document.recoveryBuffer.isRetired(for: document.id, epoch: document.recoveryEpoch) else {
+            await preserveOpenDocumentAfterFailedCloseRetirement(document)
+            return
+        }
+        guard tabRetainingLifetime(of: document) != nil else { return }
+        let reservation = PendingRecoveryCleanupAction.reserveClose(for: document)
+        registerPendingRecovery(reservation)
+        let revision = errorRevision
+        guard !isReplayingRecovery else {
+            lastError = .recoveryCleanupRequired(nil)
+            return
+        }
+        isReplayingRecovery = true
+        defer { isReplayingRecovery = false }
+        guard let action = await retainRenewedTab(document, pending: reservation, persist: false),
+              let replacement = retainedDestination(action) else {
+            if errorRevision == revision {
+                lastError = .recoveryCleanupRequired(nil)
+            }
+            return
+        }
+        // The watcher retains ownership of its first-write retry. The
+        // session must independently secure the latest live revision.
+        await onInstall(replacement)
+        await publishCloseSuccessor(action, since: revision)
+    }
+
+    /// A delayed watcher retry may have finally made a refused draft
+    /// durable. Never consume another window's or operation's cleanup.
+    public func retryClosePublication(for document: FileDocument) async {
+        guard !isReplayingRecovery, let action = pendingRecoveryCleanupActions.first(where: {
+            $0.kind == .renewedClose && $0.epoch == document.recoveryEpoch &&
+                $0.recoveryBuffer === document.recoveryBuffer && $0.documentID.utf8.elementsEqual(document.id.utf8)
+        }) else { return }
+        isReplayingRecovery = true
+        defer { isReplayingRecovery = false }
+        await publishCloseSuccessor(action, since: errorRevision)
+    }
+
+    private func publishCloseSuccessor(_ action: PendingRecoveryCleanupAction, since revision: UInt64) async {
+        do {
+            try await finishRenewedClose(action)
+            completePendingRecovery(action)
+            if pendingRecoveryCleanupActions.isEmpty, case .recoveryCleanupRequired = lastError {
+                clearLastError(ifUnchangedSince: revision)
+            }
+        } catch {
+            if errorRevision == revision {
+                lastError = error
+            }
         }
     }
 
@@ -86,7 +128,7 @@ extension WorkspaceModel {
     /// This path owns the old cleanup while the live editor owns the new
     /// key. Do not let a later edit change the identity targeted by Retry.
     private func retainRenewedTab(
-        _ document: FileDocument, pending: PendingRecoveryCleanupAction
+        _ document: FileDocument, pending: PendingRecoveryCleanupAction, persist: Bool = true
     ) async -> PendingRecoveryCleanupAction? {
         // An in-flight writer still owns this exact lifetime, even on a
         // background tab. Let it adopt its baseline or report its failure
@@ -104,7 +146,7 @@ extension WorkspaceModel {
         completePendingRecovery(pending)
         registerPendingRecovery(action)
         tabStore.updateDocument(inTab: tabID) { _ in replacement }
-        if replacement.state != .clean {
+        if persist, replacement.state != .clean {
             _ = await replacement.persistRecovery()
         }
         return action
