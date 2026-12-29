@@ -53,9 +53,8 @@ struct ValidatedExportOperationTests {
             let url = folder.appendingPathComponent(name)
             let source = "# \(name)\n\n[TOC]\n"
             try source.write(to: url, atomically: true, encoding: .utf8)
-            let document = FileDocument(
-                fileURL: url, text: source, recoveryBuffer: coordinator.recoveryBuffer
-            )
+            // Load the disk revision before the window starts monitoring the draft.
+            let document = try FileDocument(fileURL: url, recoveryBuffer: coordinator.recoveryBuffer).load()
             model.tabStore.newTab(document: document)
             return WindowController(
                 model: model, coordinator: coordinator,
@@ -240,12 +239,19 @@ struct ValidatedExportOperationTests {
             item.second.close()
             try? FileManager.default.removeItem(at: item.folder)
         }
-        let pending = coordinator.beginValidatedSVGExportUsingPanel(from: first) { _ in
-            guard let window = first.window else { return }
+        let window = try #require(first.window)
+        let document = try #require(first.model.activeDocument)
+        var attachedToOrigin = false
+        let pending = coordinator.beginValidatedSVGExportUsingPanel(from: first) { panel in
+            #expect(first.window === window)
+            #expect(first.model.activeDocument?.recoveryEpoch == document.recoveryEpoch)
+            guard panel.sheetParent === window else { return panel.cancel(nil) }
+            attachedToOrigin = true
             NotificationCenter.default.post(name: NSWindow.willCloseNotification, object: window)
         }
         let task = try #require(pending)
         let result = try await task.value
+        #expect(attachedToOrigin)
         #expect(result == nil)
         #expect(!coordinator.isExporting(first.model))
     }
@@ -322,11 +328,15 @@ extension ValidatedExportOperationTests {
         }
 
         let window = try #require(first.window)
+        let original = try #require(model.activeDocument)
+        let url = try #require(original.fileURL)
+        let saved = try Data(contentsOf: url)
+        let revision = try original.fileStore.readSnapshot(from: url).revision
+        try #require(original.state == .clean && original.pendingExternalRevision == nil)
+        try #require(original.lastKnownRevision == revision)
         model.tabStore.updateActiveDocument { $0.updatingText("# Draft 🐋\r\n") }
         let document = try #require(model.activeDocument)
-        let url = try #require(document.fileURL)
-        let saved = try Data(contentsOf: url)
-        try #require(document.state == .dirty)
+        try #require(document.state == .dirty && document.pendingExternalRevision == nil)
         let type = try #require(NSClassFromString("MostlyTextUnavailablePanel") as? NSOpenPanel.Type)
         let panels = NativeFilePanels(openType: type, saveType: type)
         let start = try #require(type.value(forKey: "constructionCount") as? Int)
@@ -350,6 +360,8 @@ extension ValidatedExportOperationTests {
         #expect(current.fileURL == url)
         #expect(current.text.utf8.elementsEqual(document.text.utf8))
         #expect(current.state == .dirty)
+        #expect(current.lastKnownRevision == revision)
+        #expect(current.pendingExternalRevision == nil)
         #expect(try Data(contentsOf: url) == saved)
         let filenames = try FileManager.default.contentsOfDirectory(atPath: item.folder.path)
         #expect(filenames.sorted() == ["first.md", "second.md"])
