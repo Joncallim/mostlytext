@@ -87,7 +87,9 @@ extension EditorTextSystem {
         guard reveal.scroll.documentView === textView,
               scrollView === reveal.scroll, !isDetachedFromEditorView, textView.window != nil,
               !textView.hasMarkedText() else { return false }
-        if let restored = reveal.restoredSelection, !ownsPrimary(restored) { return false }
+        if let restored = reveal.restoredSelection, !ownsPrimary(restored) {
+            return false
+        }
         return editRevision == reveal.revision && sourceReveal === reveal
     }
 

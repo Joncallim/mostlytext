@@ -266,11 +266,14 @@ extension HeadingNativeHarness {
     }
 
     private static func recognize(
-        _ text: String, in image: ViewportImage, diagnostic: Bool = false,
+        _ text: String, in image: ViewportImage, diagnostic: Bool = false, followedBy nextRow: String? = nil,
         matching: ([String]) -> Bool = { _ in true }
     ) -> CGRect? {
         let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
+        // The fixed ASCII rows have an exact neighbouring label. Use
+        // both real labels for the fast path. Free-form headings still
+        // require the original accurate recognition and caller predicate.
+        request.recognitionLevel = nextRow == nil ? .accurate : .fast
         request.usesLanguageCorrection = false
         do {
             try VNImageRequestHandler(data: image.png).perform([request])
@@ -285,12 +288,28 @@ extension HeadingNativeHarness {
         if diagnostic {
             print("Preview rendered viewport text candidates for \(text): \(lines.prefix(12).map(\.text))")
         }
-        guard let box = lines.first(where: { $0.text.contains(text) })?.box,
-              matching(lines.map(\.text)) else { return nil }
+        let labels = lines.map(\.text)
+        guard matching(labels) else { return nil }
+        let box: CGRect
+        if let nextRow {
+            guard let index = markerIndex(text, followedBy: nextRow, in: labels),
+                  lines[index].box.midY > lines[index + 1].box.midY else { return nil }
+            box = lines[index].box
+        } else {
+            guard let line = lines.first(where: { $0.text.contains(text) }) else { return nil }
+            box = line.box
+        }
         let screen = image.screen
         return CGRect(x: screen.minX + box.minX * screen.width,
                       y: screen.minY + box.minY * screen.height,
                       width: box.width * screen.width, height: box.height * screen.height)
+    }
+
+    static func markerIndex(_ text: String, followedBy next: String, in labels: [String]) -> Int? {
+        guard let index = labels.firstIndex(of: text),
+              labels.lastIndex(of: text) == index,
+              labels.indices.contains(index + 1), labels[index + 1] == next else { return nil }
+        return index
     }
 
     /// Local to one marker wait. Always redraw the clip. Only an identical
@@ -298,12 +317,14 @@ extension HeadingNativeHarness {
     @MainActor
     struct MarkerReadings {
         let marker: String
+        let nextRow: String
         private(set) var streak = 0
         private var previousFrame: CGRect?
         private var previousImage: ViewportImage?
 
-        init(_ marker: String) {
+        init(_ marker: String, followedBy nextRow: String) {
             self.marker = marker
+            self.nextRow = nextRow
         }
 
         mutating func sample(_ scroll: NSScrollView, native: () -> CGRect?,
@@ -320,7 +341,7 @@ extension HeadingNativeHarness {
                 return record(nil, image: nil, inTime: false)
             }
             let reuse = previousImage == image
-            let frame = reuse ? previousFrame : recognize(marker, in: image)
+            let frame = reuse ? previousFrame : recognize(marker, in: image, followedBy: nextRow)
             let current = image.stillMatches(scroll)
             let end = ContinuousClock.now
             let match = record(frame, image: image, inTime: current && end < deadline)

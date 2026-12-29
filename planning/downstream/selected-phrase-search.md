@@ -205,3 +205,22 @@ left the middle failure. Measuring before layout settled was also
 insufficient. Exercise the two operations together in both hosts.
 Ordinary typing, source-map jumps and the highlighter keep their
 existing budgets and routes.
+
+## Observing the rendered Preview during replacement
+
+The hosted test at `abc00580` obtained only two stable reads during
+setup. A separate optimized VM run at `316f076b` took 10.095 seconds
+to recognize a draw that took 0.023 seconds. Both later diagnostics
+showed the intended marker. A separate run with the same optimized
+executable completed the case. This isolates an observed cost of the
+test's image reader. It does not establish the cause of the first
+hosted failure or measure display latency.
+
+The fixed ASCII row test can use Vision's fast recognition on the
+entire freshly drawn clip. Require the exact marker once, immediately
+followed by the next expected label below it. Reject a substring, a
+duplicate, the old version of the row or another part of the source.
+Keep the independent five-second deadlines, fresh viewport draws, image
+and geometry comparison, three stable image observations or twelve
+native observations, focus and scroll checks. Free-form headings retain
+the accurate reader. No app code uses the image reader.
