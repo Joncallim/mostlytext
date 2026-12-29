@@ -58,16 +58,7 @@ extension EditorTextView {
             .map(\.element.location)
         guard !secondaryOffsets.isEmpty, let window else { return }
 
-        // Match the missing-word pass's text container coordinates.
-        // Include partial rows, the trailing insertion and both sides of
-        // a paragraph boundary. If layout is unknown, keep the native
-        // lookup instead of hiding a potentially visible caret.
-        let origin = textContainerOrigin
-        let rect = visibleRect.offsetBy(dx: -origin.x, dy: -origin.y)
-        let span = owningSystem.visibleParagraphs(
-            from: CGPoint(x: 0, y: max(0, rect.minY)),
-            to: CGPoint(x: 0, y: max(0, rect.maxY))
-        )
+        let span = caretParagraphs(in: owningSystem)
         let color = insertionPointColor ?? .labelColor
         for offset in secondaryOffsets {
             if let span, offset < span.location || offset > span.upperBound {
@@ -84,6 +75,19 @@ extension EditorTextView {
             color.setFill()
             NSBezierPath(rect: viewRect).fill()
         }
+    }
+
+    func caretParagraphs(in system: EditorTextSystem) -> NSRange? {
+        // Match the missing-word pass's text container coordinates.
+        // Include partial rows, the trailing insertion and both sides of
+        // a paragraph boundary. If layout is unknown, keep the native
+        // lookup instead of hiding a potentially visible caret.
+        let origin = textContainerOrigin
+        let rect = visibleRect.offsetBy(dx: -origin.x, dy: -origin.y)
+        return system.visibleParagraphs(
+            from: CGPoint(x: 0, y: max(0, rect.minY)),
+            to: CGPoint(x: 0, y: max(0, rect.maxY))
+        )
     }
 
     /// AppKit can show just the primary when a search selects both

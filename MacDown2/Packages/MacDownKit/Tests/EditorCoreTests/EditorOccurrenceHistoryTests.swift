@@ -127,11 +127,7 @@ struct EditorOccurrenceHistoryTests {
         }
 
         if atEnd {
-            system.textView.moveToEndOfDocument(nil)
-            try await Task.sleep(for: .milliseconds(100))
-            for _ in 0 ..< 4 {
-                system.textView.moveLeftAndModifySelection(nil)
-            }
+            try await selectEndOfDocument(system)
         } else {
             system.revealSelection(utf16Range: NSRange(location: originalRow.location, length: 0), flash: false)
             system.selectedRange = originalRow
@@ -144,6 +140,9 @@ struct EditorOccurrenceHistoryTests {
         type("X", in: system)
         let edited = try await isVisible(typedRow)
         #expect(edited)
+        if atEnd {
+            try checkFinalParagraph(system, primary: typedRow)
+        }
         system.undoManager.undo()
         let undid = try await isVisible(originalRow)
         #expect(undid)
@@ -152,6 +151,26 @@ struct EditorOccurrenceHistoryTests {
         let redid = try await isVisible(typedRow)
         #expect(redid)
         #expect(system.text.utf8.elementsEqual(original.replacingOccurrences(of: "cell", with: "X").utf8))
+    }
+
+    private func selectEndOfDocument(_ system: EditorTextSystem) async throws {
+        // Finish the first window layout before sending navigation.
+        try await Task.sleep(for: .milliseconds(300))
+        system.textView.moveToEndOfDocument(nil)
+        try await Task.sleep(for: .milliseconds(100))
+        for _ in 0 ..< 4 {
+            system.textView.moveLeftAndModifySelection(nil)
+        }
+    }
+
+    /// Blank space below the last row cannot make all the earlier
+    /// paragraphs candidates for firstRect during drawing.
+    private func checkFinalParagraph(_ system: EditorTextSystem, primary: NSRange) throws {
+        let view = try #require(system.textView as? EditorTextView)
+        let span = try #require(view.caretParagraphs(in: system))
+        #expect(span.upperBound == primary.location)
+        #expect(span.location == 889_911)
+        #expect(system.selectionSet.ranges.dropLast().allSatisfy { $0.location < span.location })
     }
 
     private func firstLineVisible(_ system: EditorTextSystem) async throws -> Bool {
