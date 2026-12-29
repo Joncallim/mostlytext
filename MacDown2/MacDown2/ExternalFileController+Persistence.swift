@@ -218,13 +218,14 @@ extension ExternalFileController {
         action: RecoveryAction
     ) async {
         guard await recoveryExecutor.persist(document) else {
-            guard isRetainedRecoveryPersist(document, generation: generation)
-            else { return }
+            let buffer = document.recoveryBuffer
+            let location = await buffer.recoveryLocation(for: document.id, epoch: document.recoveryEpoch)
+            // A delayed missing-file observation can arrive after retirement
+            // but before the live tab has been renewed. The old write cannot
+            // succeed and must not replace the document's Save As notice.
+            guard await !buffer.isRetired(for: document.id, epoch: document.recoveryEpoch),
+                  isRetainedRecoveryPersist(document, generation: generation) else { return }
             recoveryRetryAction = action
-            let location = await document.recoveryBuffer.recoveryLocation(
-                for: document.id,
-                epoch: document.recoveryEpoch
-            )
             notice = .recoveryCleanup(location)
             return
         }
@@ -297,11 +298,16 @@ extension ExternalFileController {
         context: RecoveryActionContext
     ) async -> RecoveryCleanupResult {
         let outcome = await recoveryExecutor.retire(buffer, id: context.id, epoch: context.epoch)
+        let committed = outcome.isAbsent ? true : await buffer.isRetired(for: context.id, epoch: context.epoch)
         guard isCurrentRecoveryAction(id: context.id, epoch: context.epoch, generation: context.generation) else {
             return outcome
         }
-        if outcome.isAbsent {
+        if committed {
             clearRecoveryRetryIfCurrent(id: context.id, epoch: context.epoch, generation: context.generation)
+            if !outcome.isAbsent, let model, let document = model.activeDocument {
+                pendingClose = nil
+                await model.keepOpenAfterFailedRetirement(document, outcome: outcome)
+            }
         } else {
             recoveryRetryAction = context.action
             await surfaceRecoveryCleanup(outcome, buffer: buffer, id: context.id, epoch: context.epoch)
@@ -332,8 +338,9 @@ extension ExternalFileController {
         let outcome = await performRecoveryRetirement(document.recoveryBuffer, context: context)
         if outcome.isAbsent {
             pendingClose = nil
-        } else if resumeCloseOnSuccess {
-            pendingClose = PendingClose(document: document, lifecycleGeneration: lifecycleGeneration)
+        } else if resumeCloseOnSuccess, recoveryRetryKind == .retire,
+                  isCurrentRecoveryAction(id: context.id, epoch: context.epoch, generation: context.generation) {
+            pendingClose = PendingClose(document: document, lifecycleGeneration: context.generation)
         }
         return outcome
     }

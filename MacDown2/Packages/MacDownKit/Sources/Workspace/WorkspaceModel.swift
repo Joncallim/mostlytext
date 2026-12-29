@@ -362,9 +362,7 @@ public final class WorkspaceModel {
                 epoch: closingDocument.recoveryEpoch
             )
             guard cleanup.isAbsent else {
-                registerPendingRecovery(.retire(for: closingDocument))
-                await preserveOpenDocumentAfterFailedCloseRetirement(closingDocument)
-                lastError = recoveryCleanupError(cleanup)
+                await keepOpenAfterFailedRetirement(closingDocument, outcome: cleanup)
                 return
             }
         }

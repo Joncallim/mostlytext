@@ -224,6 +224,14 @@ extension RecoveryBuffer {
         recoveryDirectory.appendingPathComponent("recovery-fences.json")
     }
 
+    /// Ask after a write or cleanup failed. A committed retirement rejects
+    /// all later writes even if the diagnostic marker or file removal failed.
+    /// If loading the ledger itself failed we cannot infer retirement.
+    public func isRetired(for documentID: String, epoch: UUID) -> Bool {
+        guard hasLoadedFenceLedger else { return false }
+        return isRetired(RecoveryLifetime(documentID: documentID, epoch: epoch.uuidString.lowercased()))
+    }
+
     func isRetired(_ lifetime: RecoveryLifetime) -> Bool {
         if let generation = RecoveryLifetimeEpoch.generation(for: lifetime.epoch) {
             let documentKey = documentDigest(lifetime.documentID)

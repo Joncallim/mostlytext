@@ -80,7 +80,9 @@ extension WorkspaceModel {
             let outcome = if pending.kind == .remove {
                 await tabStore.recoveryBuffer.removeWithOutcome(for: pending.documentID, epoch: pending.epoch)
             } else {
-                await tabStore.recoveryBuffer.retireWithOutcome(for: pending.documentID, epoch: pending.epoch)
+                await (pending.recoveryBuffer ?? tabStore.recoveryBuffer).retireWithOutcome(
+                    for: pending.documentID, epoch: pending.epoch
+                )
             }
             if !outcome.isAbsent {
                 throw recoveryCleanupError(outcome)

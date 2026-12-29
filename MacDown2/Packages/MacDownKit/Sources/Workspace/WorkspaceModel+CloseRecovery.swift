@@ -37,6 +37,15 @@ extension WorkspaceModel {
         }
     }
 
+    /// Keep cleanup for the original key separate from edits on the tab
+    /// that had to remain open. Retry must never discard those newer edits.
+    public func keepOpenAfterFailedRetirement(_ document: FileDocument, outcome: RecoveryCleanupResult) async {
+        guard !outcome.isAbsent else { return }
+        registerPendingRecovery(.retire(for: document))
+        lastError = recoveryCleanupError(outcome)
+        await preserveOpenDocumentAfterFailedCloseRetirement(document)
+    }
+
     /// A failed retirement may have written the durable stale-write fence before its cleanup marker failed. Keep the
     /// tab open on a new managed lifetime so future edits and relaunch recovery never depend on that ambiguous one.
     /// Like `renewRecoveryLifetime`, the new lifetime is rebased onto the LIVE document and published before it is
