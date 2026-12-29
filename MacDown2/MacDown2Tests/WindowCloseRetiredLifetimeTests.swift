@@ -280,3 +280,80 @@ struct WindowCloseRetiredLifetimeTests {
         }
     }
 }
+
+extension WindowCloseRetiredLifetimeTests {
+    @Test(arguments: [false, true])
+    func retiredCloseStillReachesLateEditsFromTheLastPublishedSession(retry: Bool) async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        _ = try fixture.openDraft("other", clean: true)
+        let model = try fixture.openDraft("late", clean: true)
+        let buffer = fixture.coordinator.recoveryBuffer
+        let epoch = try await buffer.mintRecoveryEpoch()
+        model.tabStore.updateActiveDocument { $0.withReplacementRecoveryLifetime(epoch) }
+        let old = try #require(model.activeDocument)
+        fixture.sessions.acceptsWrites = true
+        try #require(await fixture.coordinator.saveSessionResult().persisted)
+        let frozen = try #require(fixture.sessions.loadSession())
+        try #require(frozen.tabs.contains { $0.documentRecoveryEpoch == epoch })
+        fixture.sessions.acceptsWrites = false
+
+        let owner = try #require(fixture.coordinator.controllers.first { $0.model === model })
+        let window = try #require(owner.window)
+        let probe = CloseRequestProbe()
+        window.delegate = probe
+        defer { window.delegate = owner }
+        let executor = ScriptedRecoveryExecutor()
+        let observer = ExternalFileController(
+            model: model, editorStore: EditorTextSystemStore(), identity: nil, recoveryExecutor: executor
+        )
+        defer { observer.dispose() }
+        if retry {
+            await executor.failNext(.retire)
+        }
+        let outcome = await observer.retireRecovery(for: old, resumeCloseOnSuccess: true)
+        try #require(outcome.isAbsent != retry)
+        model.tabStore.updateActiveDocument { $0.edited(text: "while closing") }
+        if retry {
+            observer.retryRecoveryCleanup()
+            await observer.drainRecovery()
+        } else {
+            await owner.closeAfterRetire(of: old)
+        }
+        observer.dispose()
+        let text = "later e\u{301} 🍎\r\n"
+        model.tabStore.updateActiveDocument { $0.edited(text: text) }
+        let renewed = try #require(model.activeDocument)
+        try #require(renewed.recoveryEpoch != epoch)
+        try #require(await renewed.persistRecovery())
+        try FileManager.default.removeItem(at: fixture.url("late"))
+        try await verifyFrozenSession(fixture, old: old, text: text)
+        #expect(model.hasPendingRecoveryCleanup)
+        fixture.sessions.acceptsWrites = true
+        await model.retryRecoveryCleanup()
+        #expect(!model.hasPendingRecoveryCleanup)
+        #expect(fixture.sessions.loadSession()?.tabs
+            .contains { $0.documentRecoveryEpoch == renewed.recoveryEpoch } == true)
+        #expect(try await buffer.pendingMigrations().isEmpty)
+    }
+
+    private func verifyFrozenSession(
+        _ fixture: WindowSessionFixture, old: FileDocument, text: String
+    ) async throws {
+        let snapshot = try #require(fixture.sessions.loadSession())
+        try #require(snapshot.tabs.contains { $0.documentRecoveryEpoch == old.recoveryEpoch })
+        // Restoring must not acknowledge anything in the still running editor.
+        let copy = fixture.directory.appendingPathComponent("Frozen")
+        try FileManager.default.copyItem(at: fixture.directory.appendingPathComponent("Recovery"), to: copy)
+        let frozen = ToggleSessionStore()
+        frozen.acceptsWrites = true
+        frozen.saveSession(snapshot)
+        let fresh = RecoveryBuffer(recoveryDirectory: copy)
+        let recovered = try await fresh.load(for: old.id, epoch: old.recoveryEpoch)
+        #expect(recovered?.utf8.elementsEqual(text.utf8) == true)
+        let restored = TabStore(sessionStore: frozen, recoveryBuffer: fresh)
+        await restored.restoreSessionIfNeeded()
+        #expect(restored.tabs.count == 2)
+        #expect(restored.tabs.contains { $0.document.text.utf8.elementsEqual(text.utf8) })
+    }
+}
