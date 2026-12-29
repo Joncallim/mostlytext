@@ -31,13 +31,14 @@ extension EditorLargeScrollGeometryTests {
         #expect(system.textView.selectedRange().location == source.utf16.count + 2)
     }
 
-    @Test("The status count cannot hide the last selected word after Undo")
-    func undoAtVisibleEnd() async throws {
-        let source = "cell\n" + String(repeating: "next\n", count: 60) + "cell"
+    @Test("The status count cannot hide a selected word on the last row after Undo",
+          arguments: ["", " ", " and some text"])
+    func undoAtVisibleEnd(suffix: String) async throws {
+        let source = "cell\n" + String(repeating: "next\n", count: 60) + "cell" + suffix
         let mounted = try mountEnd(source)
         defer { EditorViewRealMountSupport.close(mounted) }
         let (system, scroll) = try await prepareEnd(mounted, style: .overlay, settled: true)
-        let last = NSRange(location: source.utf16.count - 4, length: 4)
+        let last = NSRange(location: source.utf16.count - 4 - suffix.utf16.count, length: 4)
         system.selectedRange = last
         try #require(system.selectAllOccurrences())
         let matches = system.selectionSet
@@ -50,7 +51,8 @@ extension EditorLargeScrollGeometryTests {
         let clip = scroll.contentView
         try #require(word.maxY <= clip.bounds.maxY && word.minY >= clip.bounds.minY)
         try cycleStatusHeight(in: scroll)
-        #expect(word.maxY <= clip.bounds.maxY)
+        let restored = try #require(system.insertionRect(last, in: scroll))
+        #expect(restored.maxY <= clip.bounds.maxY)
         #expect(system.selectionSet == matches)
 
         // A new reader position belongs to the reader, even with the
