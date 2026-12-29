@@ -299,7 +299,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         guard let admission = reservedAdmission ?? model.reserveSaveAs(for: document) else { return }
         defer { model.finishSaveAs(admission) }
         await externalFileController.drainRecovery()
-        guard model.isAdmittedSaveAsCurrent(admission, for: document) else { return }
+        guard await model.prepareSaveAsPicker(for: document, admission: admission) else { return }
         let provider = NSFilePanelProvider(window: window)
         guard let choice = await provider.chooseSaveDestination(
             defaultName: WorkspaceModel.defaultSaveAsName(for: document),

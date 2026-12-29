@@ -11,6 +11,7 @@ public extension WorkspaceModel {
         }
         guard let admission = reserveSaveAs(for: document) else { return }
         defer { finishSaveAs(admission) }
+        guard await prepareSaveAsPicker(for: document, admission: admission) else { return }
         guard let choice = await panel.chooseSaveDestination(
             defaultName: Self.defaultSaveAsName(for: document),
             format: document.format
@@ -70,6 +71,17 @@ public extension WorkspaceModel {
     static func defaultSaveAsName(for document: FileDocument) -> String {
         let stem = String(localized: "Untitled", bundle: .module)
         return document.fileURL?.lastPathComponent ?? "\(stem).\(document.format.extensions.first ?? "md")"
+    }
+
+    /// A retained tab must publish its renewed identity before starting
+    /// another handoff. Keep Retry visible on refusal and never ask for a
+    /// destination the workspace already knows it cannot use.
+    func prepareSaveAsPicker(for document: FileDocument, admission: SaveAsAdmission) async -> Bool {
+        guard isAdmittedSaveAsCurrent(admission, for: document) else { return false }
+        if awaitsCloseRenewal(document) {
+            await retryRecoveryCleanup()
+        }
+        return isAdmittedSaveAsCurrent(admission, for: document) && !awaitsCloseRenewal(document)
     }
 
     /// Opaque admission for one document's Save As panel and publication.

@@ -6,6 +6,11 @@ public extension WorkspaceModel {
     var awaitsPublicationOfLiveDestination: Bool {
         guard tabStore.tabs.count == 1, let activeDocument, hasPendingRecoveryCleanup else { return false }
         return pendingRecoveryCleanupActions.allSatisfy { action in
+            if action.kind == .renewedClose {
+                return activeDocument.recoveryEpoch == action.epoch
+                    && activeDocument.recoveryBuffer === action.recoveryBuffer
+                    && activeDocument.id.utf8.elementsEqual(action.documentID.utf8)
+            }
             guard action.kind == .publishSession,
                   let handoff = pendingSaveAsRecoveryContinuations[action],
                   handoff.phase != .retireSource else { return false }
@@ -48,8 +53,10 @@ public extension WorkspaceModel {
         return pendingPublication(for: document) == nil && isCurrent(document)
     }
 
-    private func awaitsCloseRenewal(_ document: FileDocument) -> Bool {
-        pendingRecoveryCleanupActions.contains { $0.kind == .renewedClose && $0.epoch == document.recoveryEpoch }
+    internal func awaitsCloseRenewal(_ document: FileDocument) -> Bool {
+        pendingRecoveryCleanupActions.contains {
+            ($0.kind == .renewedClose || $0.kind == .reserveClose) && $0.epoch == document.recoveryEpoch
+        }
     }
 
     private func pendingPublication(

@@ -72,7 +72,8 @@ struct WorkspaceRenewedCloseTests {
         let document = try await FileDocument.create(recoveryBuffer: buffer)
         let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
         store.newTab(document: document)
-        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore())
+        let panel = FakeFilePanelProvider()
+        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore(), panel: panel)
         let old = await buffer.recoveryLocation(for: document.id, epoch: document.recoveryEpoch)
         let marker = old.deletingPathExtension().deletingPathExtension().appendingPathExtension("retired")
         try FileManager.default.createDirectory(at: marker, withIntermediateDirectories: true)
@@ -82,7 +83,12 @@ struct WorkspaceRenewedCloseTests {
         let live = try #require(model.activeDocument)
         try #require(live.recoveryEpoch != document.recoveryEpoch)
         #expect(!model.canChangeFileIdentity)
-        #expect(model.reserveSaveAs(for: live) == nil)
+        let cannotUse = directory.appendingPathComponent("NeverAsked.md")
+        panel.nextSaveURL = cannotUse
+        model.setSaveAsSessionPublisher { false }
+        await model.saveAs()
+        #expect(panel.nextSaveURL == cannotUse && model.hasPendingRecoveryCleanup)
+        #expect(!FileManager.default.fileExists(atPath: cannotUse.path))
         #expect(await !model.finishPriorPublication(for: live))
         #expect(try await buffer.load(for: document.id) == nil)
         try FileManager.default.removeItem(at: marker)

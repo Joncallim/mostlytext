@@ -21,7 +21,8 @@ public extension RecoveryBuffer {
         let destination = RecoveryLifetime(documentID: newID, epoch: destinationEpoch.uuidString.lowercased())
         let result = finishMigration(source, destination: destination)
         if result.isAbsent, oldID.utf8.elementsEqual(newID.utf8),
-           case let .renewed(original) = liveEpochs[destination.epoch], original == source {
+           case let .renewed(original) = liveEpochs[destination.epoch],
+           original.documentID.utf8.elementsEqual(oldID.utf8), original.epoch == source.epoch {
             // The published tab can now make its first edit independently.
             liveEpochs[destination.epoch] = .minted
         }

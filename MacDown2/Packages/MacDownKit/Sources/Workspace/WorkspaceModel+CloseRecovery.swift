@@ -44,8 +44,14 @@ extension WorkspaceModel {
         let pending = PendingRecoveryCleanupAction.retire(for: document)
         registerPendingRecovery(pending)
         lastError = recoveryCleanupError(outcome)
-        if await document.recoveryBuffer.isRetired(for: document.id, epoch: document.recoveryEpoch) {
-            await retainRenewedTab(document, pending: pending)
+        if await document.recoveryBuffer.isRetired(for: document.id, epoch: document.recoveryEpoch),
+           tabRetainingLifetime(of: document) != nil {
+            // A competing owner may delay registration of the successor.
+            // A plain cleanup must not leave this tab on a fenced lifetime.
+            let reservation = PendingRecoveryCleanupAction.reserveClose(for: document)
+            completePendingRecovery(pending)
+            registerPendingRecovery(reservation)
+            _ = await retainRenewedTab(document, pending: reservation)
         } else {
             await preserveOpenDocumentAfterFailedCloseRetirement(document)
         }
@@ -79,18 +85,30 @@ extension WorkspaceModel {
 
     /// This path owns the old cleanup while the live editor owns the new
     /// key. Do not let a later edit change the identity targeted by Retry.
-    private func retainRenewedTab(_ document: FileDocument, pending: PendingRecoveryCleanupAction) async {
+    private func retainRenewedTab(
+        _ document: FileDocument, pending: PendingRecoveryCleanupAction
+    ) async -> PendingRecoveryCleanupAction? {
         guard let tabID = tabRetainingLifetime(of: document)?.id,
               let epoch = try? await document.recoveryBuffer.reserveCloseSuccessor(of: document),
               let live = tabStore.tabs.first(where: { $0.id == tabID })?.document,
-              isSameDocumentLifetime(live, document) else { return }
+              isSameDocumentLifetime(live, document), live.recoveryBuffer === document.recoveryBuffer,
+              pendingRecoveryCleanupActions.contains(pending) else { return nil }
         let replacement = live.withReplacementRecoveryLifetime(epoch)
+        let action = PendingRecoveryCleanupAction.renewedClose(source: document, destination: replacement)
         completePendingRecovery(pending)
-        registerPendingRecovery(.renewedClose(source: document, destination: replacement))
+        registerPendingRecovery(action)
         tabStore.updateDocument(inTab: tabID) { _ in replacement }
         if replacement.state != .clean {
             _ = await replacement.persistRecovery()
         }
+        return action
+    }
+
+    func retryCloseReservation(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {
+        guard let live = retainedDestination(pending),
+              let action = await retainRenewedTab(live, pending: pending) else { throw .recoveryCleanupRequired(nil) }
+        try await finishRenewedClose(action)
+        completePendingRecovery(action)
     }
 
     /// Reuse the same publisher as Save As. A native window's temporary
@@ -102,6 +120,7 @@ extension WorkspaceModel {
         if document.state != .clean, await !document.persistRecovery() {
             throw .recoveryCleanupRequired(nil)
         }
+        try await settleOverlappingRemoval(for: document)
         let published = if let saveAsSessionPublisher {
             await saveAsSessionPublisher()
         } else {
@@ -111,6 +130,25 @@ extension WorkspaceModel {
         let cleanup = await buffer.retireWithOutcome(for: pending.documentID, epoch: old)
         guard cleanup.isAbsent else { throw recoveryCleanupError(cleanup) }
         try await replayMigration(pending)
+    }
+
+    /// A Save followed by another edit can leave two obligations for this
+    /// key. Never rotate the key out from under the verified session. A
+    /// later durable edit supersedes an older removal for that exact key.
+    private func settleOverlappingRemoval(for document: FileDocument) async throws(WorkspaceError) {
+        guard let action = pendingRecoveryCleanupActions.first(where: {
+            $0.kind == .remove && $0.epoch == document.recoveryEpoch && $0.recoveryBuffer === document.recoveryBuffer
+                && $0.documentID.utf8.elementsEqual(document.id.utf8)
+        }) else { return }
+        if document.state == .clean, document.mutationGeneration >= action.mutationGeneration {
+            let result = await document.recoveryBuffer.removeWithOutcome(
+                for: document.id, version: document.mutationGeneration, epoch: document.recoveryEpoch
+            )
+            guard result.isAbsent else { throw recoveryCleanupError(result) }
+        } else if document.mutationGeneration <= action.mutationGeneration {
+            throw .recoveryCleanupRequired(nil)
+        }
+        completePendingRecovery(action)
     }
 
     private func retainedDestination(_ pending: PendingRecoveryCleanupAction) -> FileDocument? {
