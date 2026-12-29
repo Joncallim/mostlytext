@@ -120,7 +120,7 @@ extension WorkspaceModel {
         if document.state != .clean, await !document.persistRecovery() {
             throw .recoveryCleanupRequired(nil)
         }
-        try await settleOverlappingSave(for: document)
+        try await settleOverlappingSave(for: document, renewal: pending)
         let published = if let saveAsSessionPublisher {
             await saveAsSessionPublisher()
         } else {
@@ -139,12 +139,10 @@ extension WorkspaceModel {
     /// A save followed by typing can leave either a failed removal or a
     /// failed persist for this same key. By now a dirty live revision is
     /// durable, so do not replay an older write or rotate the published key.
-    private func settleOverlappingSave(for document: FileDocument) async throws(WorkspaceError) {
-        let actions = pendingRecoveryCleanupActions.filter {
-            isInPlaceSaveRetry($0) && $0.epoch == document.recoveryEpoch && $0.recoveryBuffer === document
-                .recoveryBuffer
-                && $0.documentID.utf8.elementsEqual(document.id.utf8)
-        }
+    private func settleOverlappingSave(
+        for document: FileDocument, renewal: PendingRecoveryCleanupAction
+    ) async throws(WorkspaceError) {
+        let actions = pendingRecoveryCleanupActions.filter { isInPlaceSaveRetry($0) && renewal.ownsSaveRetry($0) }
         guard !actions.isEmpty else { return }
         guard actions.allSatisfy({ action in
             action.mutationGeneration < document.mutationGeneration || (action.matches(document)

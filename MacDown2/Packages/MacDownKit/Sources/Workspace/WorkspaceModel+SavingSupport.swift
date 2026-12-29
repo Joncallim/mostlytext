@@ -317,6 +317,14 @@ struct PendingRecoveryCleanupAction: Sendable, Hashable {
         Self(kind: .publishSession, document: document)
     }
 
+    /// Until publication, a close renewal owns the in-place save work
+    /// that failed on either side of the original-to-live handoff.
+    func ownsSaveRetry(_ action: Self) -> Bool {
+        (kind == .reserveClose || kind == .renewedClose)
+            && (epoch == action.epoch || sourceEpoch == action.epoch)
+            && documentID.utf8.elementsEqual(action.documentID.utf8) && recoveryBuffer === action.recoveryBuffer
+    }
+
     func matches(_ document: FileDocument) -> Bool {
         document.id == documentID && document.recoveryEpoch == epoch
             && document.mutationGeneration == mutationGeneration && document.text.isExactlyEqual(to: text) && document
