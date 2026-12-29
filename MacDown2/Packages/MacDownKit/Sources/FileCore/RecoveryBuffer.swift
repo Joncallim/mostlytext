@@ -195,13 +195,23 @@ public actor RecoveryBuffer {
             try FileManager.default.createDirectory(at: recoveryDirectory, withIntermediateDirectories: true)
             if !isRetired(lifetime) {
                 var candidate = fenceLedger
-                retainLegacyRetirement(of: lifetime.epoch, documentID: lifetime.documentID, in: &candidate)
+                // A clean tab can close before its first save ever claimed
+                // ownership. Fence late writes without superseding another
+                // live writer or changing this document's authorized owner.
+                if let generation = RecoveryLifetimeEpoch.generation(for: lifetime.epoch) {
+                    candidate.globalHighestGeneration = max(candidate.globalHighestGeneration, generation)
+                } else {
+                    retainLegacyRetirement(of: lifetime.epoch, documentID: lifetime.documentID, in: &candidate)
+                }
                 if candidate.currentByDocument[documentDigest(lifetime.documentID)] == lifetime.epoch {
                     candidate.currentByDocument.removeValue(forKey: documentDigest(lifetime.documentID))
                 }
                 // The ledger is the durable authority. Do not publish either
                 // in-memory state or a diagnostic marker until it is on disk.
                 try publishFenceLedger(candidate)
+                // A diagnostic marker failure still leaves the retirement
+                // committed. The closed writer must now obey the global floor.
+                liveEpochs.removeValue(forKey: lifetime.epoch)
                 try hooks?.beforeMarkerWrite?(retiredURL(for: lifetime))
                 try Data().write(to: retiredURL(for: lifetime), options: .atomic)
                 retiredLifetimes.insert(lifetime)

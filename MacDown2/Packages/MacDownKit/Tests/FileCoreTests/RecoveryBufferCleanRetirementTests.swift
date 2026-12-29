@@ -66,4 +66,20 @@ struct RecoveryBufferCleanRetirementTests {
         #expect(try await reader.load(for: id, epoch: current) == "b")
         #expect(try await reader.load(for: "other", epoch: other) == "c")
     }
+
+    @Test(arguments: [false, true])
+    func aStillLiveFirstEditOutlivesAnotherUnusedEpochOfTheSameFile(restored: Bool) async throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let buffer = RecoveryBuffer(recoveryDirectory: directory)
+        let live = try await buffer.mintRecoveryEpoch()
+        let closed = try await buffer.mintRecoveryEpoch()
+        try #require(await buffer.retireWithOutcome(for: id, epoch: closed).isAbsent)
+        let writer = restored ? RecoveryBuffer(recoveryDirectory: directory) : buffer
+        if restored {
+            await writer.adoptRecoveryEpoch(live)
+        }
+        #expect(try await writer.saveCurrentLifetime(content: "first edit", for: id, version: 1, epoch: live))
+        #expect(try await !writer.saveCurrentLifetime(content: "late", for: id, version: 1, epoch: closed))
+        #expect(try await writer.load(for: id, epoch: live) == "first edit")
+    }
 }
