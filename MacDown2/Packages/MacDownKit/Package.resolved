@@ -1,5 +1,5 @@
 {
-  "originHash" : "a46b7c34613059984b30ca4f2c644eb81535e3ae5649471972ace3732eab5f01",
+  "originHash" : "9c1a1f74e2890f84250bfdf04b96251ab70108ec80430995ca4373abdc3f9fe3",
   "pins" : [
     {
       "identity" : "neon",
@@ -82,7 +82,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Joncallim/swiftui-math",
       "state" : {
-        "revision" : "a54c917bf4592e665110559c984ddaae2a8a3eb8"
+        "revision" : "b0c9b5f9da12078d3be397575a8c9a2f86cc9584"
       }
     },
     {
@@ -90,7 +90,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Joncallim/textual",
       "state" : {
-        "revision" : "d50e97cdba4024f881ae7d33268ba2d16253c1ad"
+        "revision" : "4eff8944fba8c766d65758ffa85aeb5c410f9ebd"
       }
     },
     {

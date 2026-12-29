@@ -60,7 +60,7 @@ REVIEWED_INDEPENDENT_PIN_UPDATES = {
     "sparkle": ("https://github.com/sparkle-project/Sparkle",
                 None, "ab7d71291238df6e0492143b120c9b696a35f603"),
     "swiftui-math": ("https://github.com/Joncallim/swiftui-math",
-                    "2a89c2b41482988711909572d116374e47a52164", "a54c917bf4592e665110559c984ddaae2a8a3eb8"),
+                    "2a89c2b41482988711909572d116374e47a52164", "b0c9b5f9da12078d3be397575a8c9a2f86cc9584"),
 }
 
 
