@@ -84,6 +84,7 @@ extension SidebarView {
                     model: fileTreeModel,
                     isRenaming: fileTreeModel.renamingURL == row.entry.url,
                     opensOnSingleClick: fileTreeModel.preferences.opensOnSingleClick,
+                    select: selectFileTreeRow,
                     activate: activateFileTreeURL,
                     didCreate: createdItem
                 )

@@ -11,6 +11,7 @@ struct FileTreeRowView: View {
     let model: FileTreeModel
     let isRenaming: Bool
     let opensOnSingleClick: Bool
+    let select: (URL) -> Void
     let activate: (URL) -> Void
     @Environment(\.windowCoordinator) private var coordinator
     let didCreate: (URL, Bool, FileTreeOperationContext) -> Void
@@ -66,11 +67,23 @@ struct FileTreeRowView: View {
         .padding(.leading, CGFloat(row.depth) * 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+        // The drag provider owns the filename's hit area. Forward a
+        // completed click to the same list selection as the row margin.
+        // Starting a drag must leave the current editor alone.
         .simultaneousGesture(
-            TapGesture(count: opensOnSingleClick ? 1 : 2).onEnded {
-                if !row.entry.isDirectory || row.entry.isPackage {
+            TapGesture().onEnded {
+                guard !isRenaming else { return }
+                if opensOnSingleClick, !row.entry.isDirectory || row.entry.isPackage {
                     activate(row.entry.url)
+                } else {
+                    select(row.entry.url)
                 }
+            }
+        )
+        .simultaneousGesture(
+            TapGesture(count: 2).onEnded {
+                guard !isRenaming, !opensOnSingleClick, !row.entry.isDirectory || row.entry.isPackage else { return }
+                activate(row.entry.url)
             }
         )
         // With a row tap gesture in a selectable List, draggable never
