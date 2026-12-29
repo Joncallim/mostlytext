@@ -1,4 +1,4 @@
-import FileCore
+@testable import FileCore
 import Foundation
 import Testing
 @testable import Workspace
@@ -214,5 +214,87 @@ struct WorkspaceRenewedCloseTests {
         #expect(!model.hasPendingRecoveryCleanup)
         #expect(try await !buffer.saveCurrentLifetime(content: "stale", for: id, version: 3, epoch: old))
         #expect(try await buffer.load(for: id, epoch: edit.recoveryEpoch) == edit.text)
+    }
+}
+
+extension WorkspaceRenewedCloseTests {
+    @Test(arguments: [false, true])
+    func retryWaitsForTheRealSaveToReportItsResult(fails: Bool) async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let url = directory.appendingPathComponent("Shared.md")
+        try Data("prior".utf8).write(to: url)
+        let barrier = SavePublicationBarrier()
+        defer { barrier.cancelAndAllowPublication() }
+        let writer = FileStore(afterBaselineVerification: { _ in
+            barrier.arriveAndWait()
+            if fails { throw CocoaError(.fileWriteNoPermission) }
+        })
+        let buffer = RecoveryBuffer(recoveryDirectory: directory)
+        let first = try await FileDocument.create(fileURL: url, fileStore: writer, recoveryBuffer: buffer).load()
+        let peer = first.edited(text: "other tab")
+        try #require(await peer.persistRecovery())
+        let tab = try await first.withReplacementRecoveryLifetime(buffer.mintRecoveryEpoch())
+        let model = try await retainedTab(tab, directory: directory)
+        model.setSaveAsSessionPublisher { true }
+        model.tabStore.updateActiveDocument { $0.edited(text: "café") }
+        let chosen = FileEncodingMetadata(encoding: .utf8, bom: .utf8)
+        let save = Task { await model.saveWithoutDestinationPrompt(encoding: chosen) }
+        guard await waitForSignal(
+            timeout: .seconds(30), wait: { await barrier.waitForFirstPublication() },
+            onTimeout: { barrier.cancelWaiters() }
+        ) else {
+            Issue.record("The real save never reached publication")
+            return
+        }
+        model.tabStore.updateActiveDocument { $0.edited(text: "café more\r\n") }
+        try #require(await buffer.retireWithOutcome(for: peer.id, epoch: peer.recoveryEpoch).isAbsent)
+        await model.retryRecoveryCleanup()
+        #expect(model.isSavingActiveDocument && model.hasPendingRecoveryCleanup)
+        #expect(model.activeDocument?.recoveryEpoch == tab.recoveryEpoch)
+        barrier.allowPublication()
+        _ = await save.value
+        let saved = try #require(model.activeDocument)
+        #expect(saved.text == "café more\r\n")
+        if fails {
+            #expect(try Data(contentsOf: url) == Data("prior".utf8))
+            guard case .saveFailed = model.lastError else {
+                Issue.record("The writer's refusal disappeared")
+                return
+            }
+        } else {
+            #expect(try Data(contentsOf: url) == Data([0xEF, 0xBB, 0xBF]) + Data("café".utf8))
+            #expect(saved.encoding == chosen)
+        }
+        await model.retryRecoveryCleanup()
+        #expect(!model.hasPendingRecoveryCleanup && !model.isSavingActiveDocument)
+        let renewed = try #require(model.activeDocument)
+        #expect(renewed.recoveryEpoch != tab.recoveryEpoch)
+        #expect(try await buffer.load(for: renewed.id, epoch: renewed.recoveryEpoch) == renewed.text)
+        if !fails {
+            await model.save()
+            #expect(model.activeDocument?.state == .clean)
+            #expect(try Data(contentsOf: url) == Data([0xEF, 0xBB, 0xBF]) + Data(renewed.text.utf8))
+        }
+    }
+
+    @Test func savingNewTextKeepsThePendingCloseNoticeUntilRetrySucceeds() async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let url = directory.appendingPathComponent("Source.md")
+        try Data("before".utf8).write(to: url)
+        let buffer = RecoveryBuffer(recoveryDirectory: directory)
+        let document = try await FileDocument.create(fileURL: url, recoveryBuffer: buffer).load()
+        let model = try await retainedTab(document, directory: directory)
+        model.setSaveAsSessionPublisher { true }
+        model.tabStore.updateActiveDocument { $0.edited(text: "after") }
+        await model.save()
+        #expect(try Data(contentsOf: url) == Data("after".utf8))
+        #expect(model.activeDocument?.state == .clean && model.hasPendingRecoveryCleanup)
+        if case .recoveryCleanupRequired = model.lastError {} else {
+            Issue.record("Save hid the close retry")
+        }
+        await model.retryRecoveryCleanup()
+        #expect(!model.hasPendingRecoveryCleanup && model.lastError == nil)
     }
 }
