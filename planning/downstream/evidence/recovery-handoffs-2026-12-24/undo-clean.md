@@ -62,3 +62,8 @@ refused the first new edit. All four assertions failed in
 same monotonically increasing version as Save As when later edits return
 to the submitted bytes. Keep the guarded comparison against the accepted
 revision, latest save and exact text. No new disk read or write is needed.
+
+The same test also delays the intermediate draft until after one failed
+removal and a successful retry. The unversioned retry let the old edit
+recreate a discarded draft. The retry now uses the buffer, version and
+lifetime captured by the initial cleanup. The later edit must still write.
