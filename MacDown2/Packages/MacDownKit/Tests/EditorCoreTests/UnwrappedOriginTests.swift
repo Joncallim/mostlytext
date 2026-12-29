@@ -190,5 +190,25 @@ struct UnwrappedOriginTests {
         #expect(actual.minX >= bounds.minX + clip.contentInsets.left)
         #expect(actual.minX < bounds.maxX - clip.contentInsets.right)
         #expect(bounds.minY <= actual.midY && actual.midY < bounds.maxY)
+
+        // AppKit returns .zero for a clipped input rect. Also check
+        // the actual glyph position in the retained line fragment, so a
+        // missing input rect cannot masquerade as a horizontal failure.
+        let storage = system.contentStorage
+        let start = storage.documentRange.location
+        let position = try #require(storage.location(start, offsetBy: offset))
+        let fragment = try #require(system.layoutManager.textLayoutFragment(for: position))
+        let line = try #require(fragment.textLineFragments.first)
+        let base = storage.offset(from: start, to: fragment.rangeInElement.location)
+        let index = offset - base
+        try #require(NSLocationInRange(index, line.characterRange))
+        let point = line.locationForCharacter(at: index)
+        let origin = view.textContainerOrigin
+        let rect = fragment.layoutFragmentFrame
+        let glyph = NSPoint(x: origin.x + rect.minX + point.x, y: origin.y + rect.midY)
+        let screen = window.convertPoint(toScreen: view.convert(glyph, to: nil))
+        #expect(bounds.minY <= screen.y && screen.y < bounds.maxY)
+        #expect(screen.x >= bounds.minX + clip.contentInsets.left)
+        #expect(screen.x < bounds.maxX - clip.contentInsets.right)
     }
 }
