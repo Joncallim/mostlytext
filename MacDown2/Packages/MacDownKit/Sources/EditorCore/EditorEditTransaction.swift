@@ -208,6 +208,10 @@ public extension EditorTextSystem {
             }
             return
         }
+        // For example, replacing every line start with an empty string
+        // must not splice the intervening text or discard the Redo stack.
+        guard transaction.replacements.contains(where: { $0.range.length > 0 || !$0.replacementText.isEmpty })
+        else { return }
         let ordered = transaction.replacements.sorted { EditorEditTransaction.isAscending($1, $0) }
 
         // The combined edit covers all gaps between changes. Native Undo
