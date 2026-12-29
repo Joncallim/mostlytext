@@ -2,6 +2,7 @@ import AppKit
 @testable import EditorCore
 import Foundation
 import Testing
+import TextSearch
 
 @MainActor
 @Suite(.serialized)
@@ -68,8 +69,10 @@ struct EditorOccurrenceHistoryTests {
         try #require(before.count == 100 && before.primaryIndex == 0)
         let initialVisible = try await firstLineVisible(system)
         try #require(initialVisible)
-
+        let started = ContinuousClock.now
         type("X", in: system)
+        let elapsed = started.duration(to: .now)
+        print("Wrapped 100-occurrence replacement in the mounted editor: \(elapsed)")
         let after = system.selectionSet
         try #require(after.count == 100 && after.primaryIndex == 0)
         let editedVisible = try await firstLineVisible(system)
@@ -77,6 +80,12 @@ struct EditorOccurrenceHistoryTests {
         system.undoManager.undo()
         let restoredVisible = try await firstLineVisible(system)
         #expect(restoredVisible)
+        #expect(system.selectionSet == before)
+        system.undoManager.redo()
+        let redoneVisible = try await firstLineVisible(system)
+        #expect(redoneVisible)
+        #expect(system.selectionSet == after)
+        system.undoManager.undo()
         #expect(system.selectionSet == before)
         type("Q", in: system)
         let expected = original.replacingOccurrences(of: "cell", with: "Q")
@@ -88,5 +97,55 @@ struct EditorOccurrenceHistoryTests {
         try await Task.sleep(for: .milliseconds(100))
         system.layoutManager.textViewportLayoutController.layoutViewport()
         return system.textView.visibleRect.minY < 24
+    }
+}
+
+extension EditorOccurrenceHistoryTests {
+    @Test(arguments: [2, 65])
+    func emptyMatchesCannotReplaceTheRedoStack(count: Int) async throws {
+        let original = (0 ..< count).map(String.init).joined(separator: "\n")
+        let mounted = Self.mounted(original)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        try #require(mounted.window.makeFirstResponder(system.textView))
+        let model = EditorFindModel(query: "(?m)^", options: SearchOptions(isRegex: true))
+        await model.updateMatches(in: original)
+        let empty = try #require(model.replaceAllTransaction(with: ""))
+        try #require(empty.replacements.count == count)
+        system.selectedRange = NSRange(location: 1, length: 0)
+        type("z", in: system)
+        system.undoManager.undo()
+        try #require(!system.undoManager.canUndo && system.undoManager.canRedo)
+        let before = system.selectionSet
+        let revision = system.contentRevision
+        system.apply(empty)
+        #expect(system.text == original && system.contentRevision == revision)
+        #expect(system.selectionSet == before)
+        #expect(!system.undoManager.canUndo && system.undoManager.canRedo)
+    }
+
+    @Test(arguments: [2, 65])
+    func replayingAnInsertionAndDeletionKeepsAllBareCarets(count: Int) throws {
+        let original = String(repeating: "ø\r\n", count: count)
+        let mounted = Self.mounted(original)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        try #require(mounted.window.makeFirstResponder(system.textView))
+        let before = EditorSelectionSet(
+            ranges: (0 ..< count).map { NSRange(location: $0 * 3, length: 0) }, primaryIndex: 1
+        )
+        system.selectionSet = before
+        type("z", in: system)
+        let after = system.selectionSet
+        try #require(after.count == count && after.primaryIndex == 1)
+        system.undoManager.undo()
+        #expect(system.selectionSet == before)
+        system.undoManager.redo()
+        try #require(system.selectionSet == after)
+        system.textView.deleteBackward(nil)
+        #expect(system.selectionSet == before && system.text == original)
+        system.undoManager.undo()
+        #expect(system.text == String(repeating: "zø\r\n", count: count))
+        #expect(system.selectionSet == after)
     }
 }
