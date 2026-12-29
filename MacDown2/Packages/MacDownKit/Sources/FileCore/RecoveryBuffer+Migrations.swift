@@ -24,6 +24,7 @@ public extension RecoveryBuffer {
            case let .renewed(original) = liveEpochs[destination.epoch],
            original.documentID.utf8.elementsEqual(oldID.utf8), original.epoch == source.epoch {
             // The published tab can now make its first edit independently.
+            guard canRenew(original) else { return .failed(.verificationFailed(recoveryFenceURL)) }
             liveEpochs[destination.epoch] = .minted
         }
         if result.isAbsent, unpublishedSource(for: destination) == source {

@@ -12,9 +12,9 @@ extension WorkspaceModel {
         let revision = errorRevision
         let pendingActions = pendingRecoveryCleanupActions
         for pending in pendingActions {
-            // The renewal owns an overlapping removal until its edit has
-            // been secured. Set iteration must not decide which write wins.
-            if pending.kind == .remove, pendingActions.contains(where: {
+            // The renewal owns the in-place save's retry until its edit
+            // has been secured. Set order must not decide which write wins.
+            if isInPlaceSaveRetry(pending), pendingActions.contains(where: {
                 $0.kind == .renewedClose && $0.epoch == pending.epoch && $0.recoveryBuffer === pending.recoveryBuffer
                     && $0.documentID.utf8.elementsEqual(pending.documentID.utf8)
             }) {

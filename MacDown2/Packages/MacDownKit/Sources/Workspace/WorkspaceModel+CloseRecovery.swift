@@ -120,7 +120,7 @@ extension WorkspaceModel {
         if document.state != .clean, await !document.persistRecovery() {
             throw .recoveryCleanupRequired(nil)
         }
-        try await settleOverlappingRemoval(for: document)
+        try await settleOverlappingSave(for: document)
         let published = if let saveAsSessionPublisher {
             await saveAsSessionPublisher()
         } else {
@@ -132,23 +132,33 @@ extension WorkspaceModel {
         try await replayMigration(pending)
     }
 
-    /// A Save followed by another edit can leave two obligations for this
-    /// key. Never rotate the key out from under the verified session. A
-    /// later durable edit supersedes an older removal for that exact key.
-    private func settleOverlappingRemoval(for document: FileDocument) async throws(WorkspaceError) {
-        guard let action = pendingRecoveryCleanupActions.first(where: {
-            $0.kind == .remove && $0.epoch == document.recoveryEpoch && $0.recoveryBuffer === document.recoveryBuffer
+    func isInPlaceSaveRetry(_ action: PendingRecoveryCleanupAction) -> Bool {
+        (action.kind == .remove || action.kind == .persist) && pendingSaveAsRecoveryContinuations[action] == nil
+    }
+
+    /// A save followed by typing can leave either a failed removal or a
+    /// failed persist for this same key. By now a dirty live revision is
+    /// durable, so do not replay an older write or rotate the published key.
+    private func settleOverlappingSave(for document: FileDocument) async throws(WorkspaceError) {
+        let actions = pendingRecoveryCleanupActions.filter {
+            isInPlaceSaveRetry($0) && $0.epoch == document.recoveryEpoch && $0.recoveryBuffer === document
+                .recoveryBuffer
                 && $0.documentID.utf8.elementsEqual(document.id.utf8)
-        }) else { return }
-        if document.state == .clean, document.mutationGeneration >= action.mutationGeneration {
-            let result = await document.recoveryBuffer.removeWithOutcome(
+        }
+        guard !actions.isEmpty else { return }
+        guard actions.allSatisfy({ action in
+            action.mutationGeneration < document.mutationGeneration || (action.matches(document)
+                && (action.kind == .persist) == (document.state != .clean))
+        }) else { throw .recoveryCleanupRequired(nil) }
+        if document.state == .clean {
+            let outcome = await document.recoveryBuffer.removeWithOutcome(
                 for: document.id, version: document.mutationGeneration, epoch: document.recoveryEpoch
             )
-            guard result.isAbsent else { throw recoveryCleanupError(result) }
-        } else if document.mutationGeneration <= action.mutationGeneration {
-            throw .recoveryCleanupRequired(nil)
+            guard outcome.isAbsent else { throw recoveryCleanupError(outcome) }
         }
-        completePendingRecovery(action)
+        for action in actions {
+            completePendingRecovery(action)
+        }
     }
 
     private func retainedDestination(_ pending: PendingRecoveryCleanupAction) -> FileDocument? {

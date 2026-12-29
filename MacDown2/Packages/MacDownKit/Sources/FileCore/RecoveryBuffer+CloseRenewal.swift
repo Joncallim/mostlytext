@@ -30,7 +30,7 @@ extension RecoveryBuffer {
         let url = recoveryURL(for: id, epoch: epoch)
         try DurableFileWriter.write(Data(content.utf8), to: url)
         guard try Self.readExactUTF8(at: url).isExactlyEqual(to: content),
-              try authorizeLifetime(id, epoch: epoch, maySupersede: false, preceding: previous)
+              try authorizeLifetime(id, epoch: epoch, maySupersede: true, preceding: previous)
         else { return false }
         liveEpochs[epoch] = .minted
         record(version, kind: .persist, for: id, epoch: epoch)
@@ -38,9 +38,21 @@ extension RecoveryBuffer {
         return true
     }
 
-    private func canRenew(_ previous: RecoveryLifetime) -> Bool {
-        isRetired(previous)
-            && fenceLedger.currentByDocument[documentDigest(previous.documentID)] == nil
-            && fenceLedger.migrations[previous.fenceKey] == nil
+    func canRenew(_ previous: RecoveryLifetime) -> Bool {
+        guard isRetired(previous), fenceLedger.migrations[previous.fenceKey] == nil else { return false }
+        let id = previous.documentID
+        guard let owner = fenceLedger.currentByDocument[documentDigest(id)] else { return true }
+        // A prior launch may have saved this file, removed its clean
+        // draft and retained the ledger owner. Finder can then open it
+        // under a fresh epoch. Never overwrite a draft or a redirect.
+        let old = RecoveryLifetime(documentID: id, epoch: owner)
+        guard let oldGeneration = RecoveryLifetimeEpoch.generation(for: owner),
+              let closedGeneration = RecoveryLifetimeEpoch.generation(for: previous.epoch),
+              oldGeneration < closedGeneration, activeLifetimes[id] == nil,
+              liveEpochs[owner] == nil || liveEpochs[owner] == .restored,
+              latestMutations[old] == nil, fenceLedger.migrations[old.fenceKey] == nil,
+              !fenceLedger.migrations.values.contains(where: { $0.destinationEpoch == owner })
+        else { return false }
+        return (try? Self.recoveryItemExists(recoveryURL(for: id, epoch: owner))) == false
     }
 }
