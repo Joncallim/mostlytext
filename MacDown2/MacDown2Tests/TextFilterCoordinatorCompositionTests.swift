@@ -119,3 +119,45 @@ extension TextFilterCoordinatorTests {
         #expect(textSystem.textView.hasMarkedText(), "the composition must still be active")
     }
 }
+
+extension SessionViewStateRoundTripTests {
+    @Test func filterHistoryRetiresOnlyTheMatchingDraftAndCanRecoverTheNextEdit() async throws {
+        let directory = try TextFilterCoordinatorTests.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("filter.txt")
+        let original = "one two\r\n"
+        try Data(original.utf8).write(to: url)
+        let recovery = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        let coordinator = makeCoordinator(sessions: MemorySessionStore(), recovery: recovery)
+        let tab = try WorkspaceTab(
+            document: FileDocument(fileURL: url, recoveryBuffer: recovery).load(),
+            cursorPosition: 0, selectionLength: 0, previewLayout: .editorOnly
+        )
+        let mounted = try present(tab, in: coordinator)
+        defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
+        let owner = mounted.fixture.controller
+        let editor = try #require(owner.editorStore.existingSystem(for: tab.id.uuidString))
+        try #require(mounted.window.makeFirstResponder(editor.textView))
+        try await settleInitialMonitoring(of: coordinator)
+        let command = try TextFilterCoordinatorTests.makeCommand("#!/bin/sh\ntr 'a-z' 'A-Z'\n", in: directory)
+        let target = try TextFilterCoordinatorTests.target(controller: owner, tabID: tab.id)
+        await coordinator.textFilterCoordinator.run(command, against: target)
+        let filtered = try #require(owner.model.activeDocument)
+        try #require(filtered.state == .dirty && filtered.text == "ONE TWO\r\n")
+        try #require(await filtered.persistRecovery())
+        owner.externalFileController.applyHistory(original, from: ObjectIdentifier(mounted.window))
+        try #require(owner.model.activeDocument?.text == filtered.text)
+        editor.undoManager.undo()
+        #expect(editor.text == original)
+        #expect(owner.model.activeDocument?.state == .clean)
+        await owner.externalFileController.drainRecovery()
+        #expect(try await recovery.load(for: filtered.id, epoch: filtered.recoveryEpoch) == nil)
+        editor.undoManager.redo()
+        let next = try #require(owner.model.activeDocument)
+        #expect(next.state == .dirty)
+        #expect(next.text == filtered.text)
+        #expect(await next.persistRecovery())
+        #expect(try await recovery.load(for: filtered.id, epoch: filtered.recoveryEpoch) == filtered.text)
+        #expect(try Data(contentsOf: url) == Data(original.utf8))
+    }
+}

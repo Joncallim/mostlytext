@@ -78,7 +78,11 @@ extension WorkspaceModel {
         switch pending.kind {
         case .remove, .retire:
             let outcome = if pending.kind == .remove {
-                await tabStore.recoveryBuffer.removeWithOutcome(for: pending.documentID, epoch: pending.epoch)
+                // Retry the same versioned removal. A late autosave from
+                // before this save must not recreate the retired draft.
+                await (pending.recoveryBuffer ?? tabStore.recoveryBuffer).removeWithOutcome(
+                    for: pending.documentID, version: pending.mutationGeneration, epoch: pending.epoch
+                )
             } else {
                 await tabStore.recoveryBuffer.retireWithOutcome(for: pending.documentID, epoch: pending.epoch)
             }

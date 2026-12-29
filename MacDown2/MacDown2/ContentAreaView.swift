@@ -52,8 +52,12 @@ struct ContentAreaView: View {
     private var textBinding: Binding<String> {
         Binding(
             get: { model.activeDocument?.text ?? "" },
-            set: { newText in
-                model.tabStore.updateActiveDocument { $0.edited(text: newText) }
+            set: { newText, transaction in
+                if let source = transaction[EditorHistorySource.self] {
+                    externalFileController.applyHistory(newText, from: source)
+                } else {
+                    model.tabStore.updateActiveDocument { $0.edited(text: newText) }
+                }
             }
         )
     }

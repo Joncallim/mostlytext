@@ -6,11 +6,16 @@ final class SavePublicationBarrier: @unchecked Sendable {
     private var arrived = false
     private var didEnterWriterLane = false
     private var shouldWait = true
+    private var expired = false
     private var shouldHoldSecond = false
     private let continuation = DispatchSemaphore(value: 0)
     private let secondContinuation = DispatchSemaphore(value: 0)
     private var arrivalContinuation: CheckedContinuation<Bool, Never>?
     private var secondSaveContinuation: CheckedContinuation<Bool, Never>?
+
+    var publicationTimedOut: Bool {
+        lock.withLock { expired }
+    }
 
     var hasArrived: Bool {
         lock.lock()
@@ -28,7 +33,9 @@ final class SavePublicationBarrier: @unchecked Sendable {
         lock.unlock()
         arrivalContinuation?.resume(returning: true)
         guard waits else { return }
-        _ = continuation.wait(timeout: .now() + 3)
+        if continuation.wait(timeout: .now() + 3) == .timedOut {
+            lock.withLock { expired = true }
+        }
     }
 
     func allowPublication() {

@@ -304,8 +304,11 @@ public extension WorkspaceModel {
               )
         else { return }
         if current.text.isExactlyEqual(to: saved.text), isLatestSave(context) {
-            tabStore.updateDocument(inTab: tabID) { _ in saved }
-            await retireRecoveryAfterCleanSave(saved, context: context)
+            // Undo can return to the submitted bytes with a newer recovery
+            // version. Retire the live version and keep the next edit writable.
+            let replacement = current.rebindingSavedDestination(from: saved)
+            tabStore.updateDocument(inTab: tabID) { _ in replacement }
+            await retireRecoveryAfterCleanSave(replacement, context: context)
             return
         }
         let merged = current.adoptingSavedBaseline(from: saved)

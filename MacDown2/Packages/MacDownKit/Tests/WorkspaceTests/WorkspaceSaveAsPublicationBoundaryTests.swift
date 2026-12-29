@@ -16,34 +16,29 @@ private struct SameFileSaveAs {
     let failMarker = OSAllocatedUnfairLock(initialState: false)
     let failRemoval = OSAllocatedUnfairLock(initialState: false)
 
-    init(directory: URL) async throws {
+    init(directory: URL, holdAutosave: Bool = false) async throws {
         url = directory.appendingPathComponent("source.md")
         recoveryDirectory = directory.appendingPathComponent("Recovery")
         try "disk".write(to: url, atomically: true, encoding: .utf8)
-        let failMarker = failMarker
-        let recovery = RecoveryBuffer(
-            recoveryDirectory: recoveryDirectory,
-            hooks: .init(beforeRecoveryRemoval: { [failRemoval] _ in
-                try failRemoval.withLock { armed in
-                    guard armed else { return }
-                    armed = false
-                    throw POSIXError(.EACCES)
-                }
-            }, beforeMarkerWrite: { _ in
-                try failMarker.withLock { armed in
-                    guard armed else { return }
-                    armed = false
-                    throw POSIXError(.EACCES)
-                }
-            })
-        )
-        let barrier = barrier
-        let fileStore = FileStore(afterBaselineVerification: { _ in barrier.arriveAndWait() })
+        @Sendable func consume(_ fault: OSAllocatedUnfairLock<Bool>) throws {
+            try fault.withLock { armed in
+                guard armed else { return }
+                armed = false
+                throw POSIXError(.EACCES)
+            }
+        }
+        let recovery = RecoveryBuffer(recoveryDirectory: recoveryDirectory, hooks: .init(
+            beforeRecoveryRemoval: { [failRemoval] _ in try consume(failRemoval) },
+            beforeMarkerWrite: { [failMarker] _ in try consume(failMarker) }
+        ))
+        let fileStore = FileStore(afterBaselineVerification: { [barrier] _ in barrier.arriveAndWait() })
         let initial = try await FileDocument.create(fileURL: url, fileStore: fileStore, recoveryBuffer: recovery)
-        let source = try initial.load().updatingText("published")
-        self.source = source
+        source = try initial.load().updatingText("published")
         try #require(await source.persistRecovery())
         let store = TabStore(sessionStore: NonPublishingSessionStore(), recoveryBuffer: recovery)
+        if holdAutosave {
+            store.saveTask = Task {}
+        }
         store.newTab(document: source)
         canonical.saveSession(store.currentSession())
         let panel = FakeFilePanelProvider()
@@ -65,6 +60,24 @@ private struct SameFileSaveAs {
         }
         barrier.allowPublication()
         await saveAs.value
+        try #require(!barrier.publicationTimedOut)
+    }
+
+    func refuseAgain(autosave: Bool) async throws {
+        model.tabStore.updateActiveDocument { $0.updatingText("second draft") }
+        if autosave {
+            try #require(await model.tabStore.saveSession())
+        }
+        failMarker.withLock { $0 = true }
+        await model.retryRecoveryCleanup()
+        try #require(model.hasPendingRecoveryCleanup)
+        #expect(model.activeDocument?.text == "second draft")
+        let fresh = RecoveryBuffer(recoveryDirectory: recoveryDirectory)
+        let draft = try await fresh.load(for: source.id, epoch: source.recoveryEpoch)
+        // A separate autosave can advance the old epoch even while ownership is held.
+        let expected = autosave ? "second draft" : "published"
+        #expect(draft == expected)
+        #expect(try FileStore().read(from: url).content == "published")
     }
 
     func setPublication(allowed: Bool) {
@@ -136,11 +149,11 @@ func savingAsTheSamePathPreservesANewerDraftAcrossRestart(failSession: Bool) asy
 }
 
 @MainActor
-@Test(arguments: ["no interruption", "ownership", "repeated ownership", "removal"])
+@Test(arguments: ["no interruption", "ownership", "repeated ownership", "autosaved ownership", "removal"])
 func revertingToThePublishedBytesRetiresOnlyTheInterveningDraft(failure: String) async throws {
     let directory = temporaryDirectory()
     defer { cleanup(directory) }
-    let fixture = try await SameFileSaveAs(directory: directory)
+    let fixture = try await SameFileSaveAs(directory: directory, holdAutosave: true)
     let model = fixture.model
     if failure.hasSuffix("ownership") {
         fixture.failMarker.withLock { $0 = true }
@@ -155,15 +168,8 @@ func revertingToThePublishedBytesRetiresOnlyTheInterveningDraft(failure: String)
     try await fixture.save(lateEdit: false, allowSession: true)
     if failure != "no interruption" {
         try #require(model.hasPendingRecoveryCleanup)
-        if failure == "repeated ownership" {
-            model.tabStore.updateActiveDocument { $0.updatingText("second draft") }
-            fixture.failMarker.withLock { $0 = true }
-            await model.retryRecoveryCleanup()
-            try #require(model.hasPendingRecoveryCleanup)
-            #expect(model.activeDocument?.text == "second draft")
-            let fresh = RecoveryBuffer(recoveryDirectory: fixture.recoveryDirectory)
-            #expect(try await fresh.load(for: fixture.source.id, epoch: fixture.source.recoveryEpoch) == "published")
-            #expect(try FileStore().read(from: fixture.url).content == "published")
+        if failure == "repeated ownership" || failure == "autosaved ownership" {
+            try await fixture.refuseAgain(autosave: failure == "autosaved ownership")
         }
         if failure.hasSuffix("ownership") {
             model.tabStore.updateActiveDocument { $0.updatingText("published") }
