@@ -60,6 +60,7 @@ private struct SameFileSaveAs {
         }
         barrier.allowPublication()
         await saveAs.value
+        try #require(!barrier.publicationTimedOut)
     }
 
     func refuseAgain(autosave: Bool) async throws {

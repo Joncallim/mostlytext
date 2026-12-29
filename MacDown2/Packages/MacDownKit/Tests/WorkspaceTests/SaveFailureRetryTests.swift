@@ -319,6 +319,7 @@ extension SaveFailureRetryTests {
         }
         barrier.allowPublication()
         await save.value
+        try #require(!barrier.publicationTimedOut)
 
         if retry {
             try #require(model.hasPendingRecoveryCleanup)

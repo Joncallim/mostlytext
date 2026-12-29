@@ -67,3 +67,32 @@ The same test also delays the intermediate draft until after one failed
 removal and a successful retry. The unversioned retry let the old edit
 recreate a discarded draft. The retry now uses the buffer, version and
 lifetime captured by the initial cleanup. The later edit must still write.
+
+## Development results on macOS 26.6.2
+
+An isolated guest ran the same mounted editor case before and after the
+change. The Debug baseline at `6c39e0d0` returned the right text and was
+dirty at both clean checkpoints for every combination of Save or Save As
+and typing during or after the write. That is eight failed assertions.
+At `cc2b3be6` the four combinations and the new filter replay and recovery
+case passed. The optimized app tests at `78a9d7e2` passed all 62 tests
+selected for the affected paths, including both mounted tests, text
+filters, piped input, Save As and external source fidelity. The guest
+entry point brings up the app's test environment. These results do not
+qualify a new signed installation.
+
+An earlier wider run failed one of 80 tests on a repeated refusal of
+same-path Save As. One serial rerun did not reproduce it. Forcing autosave
+before the refusal produced a new draft in the old lifetime, while
+holding autosave preserved the original draft. The first failure did
+not record the readback, so the link to that run remains an inference.
+The fixture now drives each order, requires its exact expected bytes,
+and checks the resulting clean session and recovery after restart.
+The held-save cases also fail explicitly if the writer barrier expires.
+All 80 tests passed serially and again in parallel.
+
+Independent review led to checking the window owner before accepting a
+replay, preserving the version across an in-flight save, and checking
+stale recovery delivery after retry. A follow-up found no outstanding
+defect in those paths. The ordinary installed menu journey still needs
+the corrected signed candidate.
