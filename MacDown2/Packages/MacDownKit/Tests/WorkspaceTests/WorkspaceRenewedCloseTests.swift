@@ -64,4 +64,37 @@ struct WorkspaceRenewedCloseTests {
         #expect(store.activeDocument?.state == .dirty)
         #expect(store.activeDocument?.text.utf8.elementsEqual(live.text.utf8) == true)
     }
+
+    @Test func cleanRetryPublishesBeforeTheFirstEditWithoutCreatingARedirect() async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let buffer = RecoveryBuffer(recoveryDirectory: directory)
+        let document = try await FileDocument.create(recoveryBuffer: buffer)
+        let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
+        store.newTab(document: document)
+        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore())
+        let old = await buffer.recoveryLocation(for: document.id, epoch: document.recoveryEpoch)
+        let marker = old.deletingPathExtension().deletingPathExtension().appendingPathExtension("retired")
+        try FileManager.default.createDirectory(at: marker, withIntermediateDirectories: true)
+        let failure = await buffer.retireWithOutcome(for: document.id, epoch: document.recoveryEpoch)
+        try #require(!failure.isAbsent)
+        await model.keepOpenAfterFailedRetirement(document, outcome: failure)
+        let live = try #require(model.activeDocument)
+        try #require(live.recoveryEpoch != document.recoveryEpoch)
+        #expect(!model.canChangeFileIdentity)
+        #expect(await !model.finishPriorPublication(for: live))
+        #expect(try await buffer.load(for: document.id) == nil)
+        try FileManager.default.removeItem(at: marker)
+        let canonical = WorkspaceSessionStore(fileURL: directory.appendingPathComponent("canonical.json"))
+        model.setSaveAsSessionPublisher { canonical.saveSessionVerified(store.currentSession()) }
+        await model.retryRecoveryCleanup()
+        #expect(!model.hasPendingRecoveryCleanup && model.canChangeFileIdentity)
+        #expect(canonical.loadSession()?.tabs.first?.documentRecoveryEpoch == live.recoveryEpoch)
+        #expect(try await buffer.load(for: document.id) == nil)
+        let first = live.edited(text: "first")
+        #expect(await first.persistRecovery())
+        #expect(try await buffer.pendingMigrations().isEmpty)
+        #expect(try await buffer.load(for: document.id, epoch: document.recoveryEpoch) == nil)
+        #expect(try await buffer.load(for: live.id, epoch: live.recoveryEpoch) == "first")
+    }
 }

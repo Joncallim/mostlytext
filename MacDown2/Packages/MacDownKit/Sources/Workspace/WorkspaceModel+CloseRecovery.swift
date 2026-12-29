@@ -41,9 +41,14 @@ extension WorkspaceModel {
     /// that had to remain open. Retry must never discard those newer edits.
     public func keepOpenAfterFailedRetirement(_ document: FileDocument, outcome: RecoveryCleanupResult) async {
         guard !outcome.isAbsent else { return }
-        registerPendingRecovery(.retire(for: document))
+        let pending = PendingRecoveryCleanupAction.retire(for: document)
+        registerPendingRecovery(pending)
         lastError = recoveryCleanupError(outcome)
-        await preserveOpenDocumentAfterFailedCloseRetirement(document)
+        if await document.recoveryBuffer.isRetired(for: document.id, epoch: document.recoveryEpoch) {
+            await retainRenewedTab(document, pending: pending)
+        } else {
+            await preserveOpenDocumentAfterFailedCloseRetirement(document)
+        }
     }
 
     /// A failed retirement may have written the durable stale-write fence before its cleanup marker failed. Keep the
@@ -70,5 +75,48 @@ extension WorkspaceModel {
         tabStore.tabs.first {
             $0.document.id == document.id && $0.document.recoveryEpoch == document.recoveryEpoch
         }
+    }
+
+    /// This path owns the old cleanup while the live editor owns the new
+    /// key. Do not let a later edit change the identity targeted by Retry.
+    private func retainRenewedTab(_ document: FileDocument, pending: PendingRecoveryCleanupAction) async {
+        guard let tabID = tabRetainingLifetime(of: document)?.id,
+              let epoch = try? await document.recoveryBuffer.reserveCloseSuccessor(of: document),
+              let live = tabStore.tabs.first(where: { $0.id == tabID })?.document,
+              isSameDocumentLifetime(live, document) else { return }
+        let replacement = live.withReplacementRecoveryLifetime(epoch)
+        completePendingRecovery(pending)
+        registerPendingRecovery(.renewedClose(source: document, destination: replacement))
+        tabStore.updateDocument(inTab: tabID) { _ in replacement }
+        if replacement.state != .clean {
+            _ = await replacement.persistRecovery()
+        }
+    }
+
+    /// Reuse the same publisher as Save As. A native window's temporary
+    /// tab store cannot acknowledge a change to the coordinator's session.
+    func finishRenewedClose(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {
+        guard let old = pending.sourceEpoch, let buffer = pending.recoveryBuffer,
+              pending.sourceDocumentID?.utf8.elementsEqual(pending.documentID.utf8) == true,
+              let document = retainedDestination(pending) else { throw .recoveryCleanupRequired(nil) }
+        if document.state != .clean, await !document.persistRecovery() {
+            throw .recoveryCleanupRequired(nil)
+        }
+        let published = if let saveAsSessionPublisher {
+            await saveAsSessionPublisher()
+        } else {
+            await tabStore.saveSession(verifyingPublication: true)
+        }
+        guard published, retainedDestination(pending) != nil else { throw .recoveryCleanupRequired(nil) }
+        let cleanup = await buffer.retireWithOutcome(for: pending.documentID, epoch: old)
+        guard cleanup.isAbsent else { throw recoveryCleanupError(cleanup) }
+        try await replayMigration(pending)
+    }
+
+    private func retainedDestination(_ pending: PendingRecoveryCleanupAction) -> FileDocument? {
+        tabStore.tabs.first {
+            $0.document.recoveryEpoch == pending.epoch && $0.document.recoveryBuffer === pending.recoveryBuffer
+                && $0.document.id.utf8.elementsEqual(pending.documentID.utf8)
+        }?.document
     }
 }

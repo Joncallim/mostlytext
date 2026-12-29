@@ -89,6 +89,8 @@ extension WorkspaceModel {
             }
         case .persist:
             try await replayPersistence(pending)
+        case .renewedClose:
+            try await finishRenewedClose(pending)
         case .migrate, .acknowledgeMigration:
             try await replayMigration(pending)
         case .publishSession:
@@ -116,7 +118,7 @@ extension WorkspaceModel {
         }
     }
 
-    private func replayMigration(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {
+    func replayMigration(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) {
         guard let sourceDocumentID = pending.sourceDocumentID,
               let sourceEpoch = pending.sourceEpoch,
               let recoveryBuffer = pending.recoveryBuffer else { throw .recoveryCleanupRequired(nil) }

@@ -134,6 +134,9 @@ struct WindowCloseRetiredLifetimeTests {
         model.tabStore.updateActiveDocument { _ in edited }
         #expect(await edited.persistRecovery())
         if let marker {
+            let restarted = RecoveryBuffer(recoveryDirectory: directory)
+            let draft = try await restarted.load(for: original.id, epoch: original.recoveryEpoch)
+            #expect(draft?.utf8.elementsEqual(edited.text.utf8) == true)
             try FileManager.default.removeItem(at: marker)
             await model.retryRecoveryCleanup()
             #expect(!model.hasPendingRecoveryCleanup)

@@ -249,6 +249,9 @@ extension RecoveryBuffer {
         let components = name.split(separator: ".", maxSplits: 1)
         guard components.count == 2 else { return false }
         let epoch = String(components[1])
+        if case .renewed = liveEpochs[epoch] {
+            return true
+        }
         if case .recovered = liveEpochs[epoch] {
             return true
         }

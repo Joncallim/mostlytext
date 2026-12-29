@@ -82,4 +82,43 @@ struct RecoveryBufferCleanRetirementTests {
         #expect(try await !writer.saveCurrentLifetime(content: "late", for: id, version: 1, epoch: closed))
         #expect(try await writer.load(for: id, epoch: live) == "first edit")
     }
+
+    @Test func reservedTabRejectsAnotherKeyAndSurvivesRefusedLedgerWrite() async throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let writer = RecoveryBuffer(recoveryDirectory: directory)
+        let original = try await FileDocument.create(recoveryBuffer: writer, documentID: "cafe\u{301}")
+        try #require(await writer.retireWithOutcome(for: original.id, epoch: original.recoveryEpoch).isAbsent)
+        let epoch = try await writer.reserveCloseSuccessor(of: original)
+        #expect(try await !writer.saveCurrentLifetime(content: "wrong", for: "café", version: 1, epoch: epoch))
+        try await writer.save(content: "late", for: original.id, version: 2, epoch: epoch)
+        #expect(try await writer.load(for: original.id) == nil)
+        let ledger = directory.appendingPathComponent("recovery-fences.json")
+        let before = try Data(contentsOf: ledger)
+        try FileManager.default.removeItem(at: ledger)
+        try FileManager.default.createDirectory(at: ledger, withIntermediateDirectories: false)
+        let fresh = original.withReplacementRecoveryLifetime(epoch).edited(text: "edited after refusal\r\n")
+        #expect(await !fresh.persistRecovery())
+        #expect(try await writer.load(for: original.id) == nil)
+        #expect(try await writer.pendingMigrations().isEmpty)
+        try FileManager.default.removeItem(at: ledger)
+        try before.write(to: ledger)
+        #expect(await fresh.persistRecovery())
+        #expect(await fresh.persistRecovery())
+        let reader = RecoveryBuffer(recoveryDirectory: directory)
+        #expect(try await reader.load(for: original.id, epoch: original.recoveryEpoch) == fresh.text)
+        #expect(try await reader.pendingMigrations().count == 1)
+    }
+
+    @Test func aReservedTabCannotReplaceACompetingOwner() async throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let writer = RecoveryBuffer(recoveryDirectory: directory)
+        let original = try await FileDocument.create(recoveryBuffer: writer, documentID: id)
+        try #require(await writer.retireWithOutcome(for: id, epoch: original.recoveryEpoch).isAbsent)
+        let epoch = try await writer.reserveCloseSuccessor(of: original)
+        let other = try await writer.mintRecoveryEpoch()
+        try #require(try await writer.saveCurrentLifetime(content: "live", for: id, version: 1, epoch: other))
+        #expect(try await !writer.saveCurrentLifetime(content: "wrong", for: id, version: 2, epoch: epoch))
+        #expect(try await writer.load(for: id, epoch: other) == "live")
+        #expect(try await writer.pendingMigrations().isEmpty)
+    }
 }

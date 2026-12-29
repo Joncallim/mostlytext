@@ -151,6 +151,11 @@ extension WorkspaceModel {
     }
 
     private func secureEditedDocument(for pending: PendingRecoveryCleanupAction) async -> Bool {
+        // The renewed tab already has its own key. Retry persists the
+        // current draft before publishing and cleaning up the old key.
+        if pending.kind == .renewedClose {
+            return true
+        }
         // Publishing the same path retires the previous epoch only. The
         // active successor can keep edits and its existing redirect.
         if let continuation = pendingSaveAsRecoveryContinuations[pending],
@@ -259,7 +264,7 @@ struct SaveContext: Sendable {
 
 struct PendingRecoveryCleanupAction: Sendable, Hashable {
     enum Kind: Sendable, Hashable {
-        case remove, retire, persist, migrate, acknowledgeMigration, publishSession
+        case remove, retire, persist, migrate, acknowledgeMigration, publishSession, renewedClose
     }
 
     let kind: Kind
@@ -282,6 +287,10 @@ struct PendingRecoveryCleanupAction: Sendable, Hashable {
 
     static func persist(for document: FileDocument) -> Self {
         Self(kind: .persist, document: document)
+    }
+
+    static func renewedClose(source: FileDocument, destination: FileDocument) -> Self {
+        Self(kind: .renewedClose, document: destination, source: source)
     }
 
     static func migrate(source: FileDocument, destination: FileDocument) -> Self {

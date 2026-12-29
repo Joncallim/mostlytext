@@ -77,36 +77,6 @@ public actor RecoveryBuffer {
         )
     }
 
-    func save(
-        content: String,
-        for documentID: String,
-        version: UInt?,
-        epoch: String?,
-        replacingActiveLifetime: Bool
-    ) throws -> Bool {
-        if let epoch, case let .unpublished(id, source) = liveEpochs[epoch] {
-            guard replacingActiveLifetime, let version, id.utf8.elementsEqual(documentID.utf8) else { return false }
-            try saveFirstDraft(content, version: version, at: RecoveryLifetime(documentID: id, epoch: epoch),
-                               from: source)
-            return true
-        }
-        if let epoch, case let .recovered(reservation) = liveEpochs[epoch] {
-            guard replacingActiveLifetime, let version,
-                  reservation.documentID.utf8.elementsEqual(documentID.utf8)
-            else { return false }
-            return try saveRecoveredDraft(content, version: version, epoch: epoch, reservation: reservation)
-        }
-        guard canApply(version, kind: .persist, for: documentID, epoch: epoch),
-              try authorizeLifetime(documentID, epoch: epoch, maySupersede: replacingActiveLifetime)
-        else { return false }
-        try FileManager.default.createDirectory(at: recoveryDirectory, withIntermediateDirectories: true)
-        try content.write(to: recoveryURL(for: documentID, epoch: epoch), atomically: true, encoding: .utf8)
-        record(version, kind: .persist, for: documentID, epoch: epoch)
-        activateLifetime(documentID, epoch: epoch)
-        try promoteConsumedLegacyIfSafe(for: documentID, epoch: epoch)
-        return true
-    }
-
     /// New session-aware callers provide `epoch`; legacy callers receive the
     /// newest UUID record, falling back to the old pre-lifetime filename.
     public func load(for documentID: String, epoch: UUID? = nil) throws -> String? {
@@ -307,5 +277,41 @@ public actor RecoveryBuffer {
             destinationID: newID,
             destinationEpoch: destinationEpoch
         )
+    }
+}
+
+extension RecoveryBuffer {
+    func save(
+        content: String,
+        for documentID: String,
+        version: UInt?,
+        epoch: String?,
+        replacingActiveLifetime: Bool
+    ) throws -> Bool {
+        if let epoch, case let .unpublished(id, source) = liveEpochs[epoch] {
+            guard replacingActiveLifetime, let version, id.utf8.elementsEqual(documentID.utf8) else { return false }
+            try saveFirstDraft(content, version: version, at: RecoveryLifetime(documentID: id, epoch: epoch),
+                               from: source)
+            return true
+        }
+        if let epoch, case let .renewed(previous) = liveEpochs[epoch] {
+            guard replacingActiveLifetime, let version else { return false }
+            return try saveRenewedDraft(content, id: documentID, version: version, epoch: epoch, from: previous)
+        }
+        if let epoch, case let .recovered(reservation) = liveEpochs[epoch] {
+            guard replacingActiveLifetime, let version,
+                  reservation.documentID.utf8.elementsEqual(documentID.utf8)
+            else { return false }
+            return try saveRecoveredDraft(content, version: version, epoch: epoch, reservation: reservation)
+        }
+        guard canApply(version, kind: .persist, for: documentID, epoch: epoch),
+              try authorizeLifetime(documentID, epoch: epoch, maySupersede: replacingActiveLifetime)
+        else { return false }
+        try FileManager.default.createDirectory(at: recoveryDirectory, withIntermediateDirectories: true)
+        try content.write(to: recoveryURL(for: documentID, epoch: epoch), atomically: true, encoding: .utf8)
+        record(version, kind: .persist, for: documentID, epoch: epoch)
+        activateLifetime(documentID, epoch: epoch)
+        try promoteConsumedLegacyIfSafe(for: documentID, epoch: epoch)
+        return true
     }
 }

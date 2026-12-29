@@ -17,7 +17,7 @@ public extension WorkspaceModel {
     /// Save As can switch the live tab before its publication result
     /// has arrived. Do not let a move steal that tab in the meantime.
     var canChangeFileIdentity: Bool {
-        guard let activeDocument else { return false }
+        guard let activeDocument, !awaitsCloseRenewal(activeDocument) else { return false }
         return !isReplayingRecovery && pendingPublication(for: activeDocument) == nil
             && !(isSavingActiveDocument && saveAsAdmissions[SavingDocumentLifetime(activeDocument)] != nil)
     }
@@ -26,7 +26,7 @@ public extension WorkspaceModel {
     /// owner. A normal cleanup retry can rotate a changed draft's epoch.
     /// Here the next operation already owns that epoch and must keep it.
     func finishPriorPublication(for document: FileDocument) async -> Bool {
-        guard !isReplayingRecovery, isCurrent(document) else { return false }
+        guard !isReplayingRecovery, isCurrent(document), !awaitsCloseRenewal(document) else { return false }
         guard let (action, handoff) = pendingPublication(for: document) else { return true }
         guard action.kind == .publishSession, isSameDocumentLifetime(document, handoff.replacement),
               stillOwnsRetry(action, handoff) else { return false }
@@ -46,6 +46,10 @@ public extension WorkspaceModel {
             clearLastError(ifUnchangedSince: revision)
         }
         return pendingPublication(for: document) == nil && isCurrent(document)
+    }
+
+    private func awaitsCloseRenewal(_ document: FileDocument) -> Bool {
+        pendingRecoveryCleanupActions.contains { $0.kind == .renewedClose && $0.epoch == document.recoveryEpoch }
     }
 
     private func pendingPublication(
