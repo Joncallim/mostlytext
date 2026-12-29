@@ -96,3 +96,28 @@ blocks separated by an untouched caret, shrinking text, repeated replay,
 a lower primary, subsequent typing, no-op commands and replacement. Keep
 the signed failure distinct from the repaired development runs. Rollback
 uses the previous command routing. No saved data needs conversion.
+
+## Keeping the gaps between matches through Undo
+
+[The signed 100-match case](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8195231096)
+exposes a second way the native edit can lose the chosen ranges. Above
+64 edits, one native replacement contains every gap between the matches.
+Undo restores all bytes but selects that one span. Typing then replaces
+even the parts the author never selected. Smaller groups have individual
+native edits and can also lose their original ranges and primary.
+
+Use the same per-document selection history around validated transactions.
+Keep their existing native text operations, grouping, coalescing boundaries,
+line indexing and document notifications. Preserve both endpoints when
+the original selection has multiple ranges or a single native replacement
+would cover the gaps between disjoint edits. Single-range native typing
+stays native. The selection metadata must never run alone for a rejected
+edit or cross a replaced document. Composition stays with AppKit.
+
+The primary on the first visible row should remain visible when the
+combined replacement ends many pages away. Correct only the displacement
+caused by the edit or replay. Do not leave a delayed scroll that overrides
+later user navigation. Check the per-range and combined paths, repeated
+Undo and Redo, subsequent typing, a lower primary, Unicode and CRLF,
+the million-byte wrapped file, unchanged document admission, the 100-caret
+insertion budget and the original signed steps in the repaired app.
