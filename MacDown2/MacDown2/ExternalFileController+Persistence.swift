@@ -141,12 +141,15 @@ extension ExternalFileController {
         let previous = recoveryTail
         let move = resumeMoveWhenComplete && matchesPendingMoveRetry(action) ? pendingMove : nil
         recoveryTail = Task { [weak self] in
-            if let previous {
-                _ = await previous.result
-            }
+            _ = await previous?.result
             guard let self else { return }
             if let move {
                 await retryMove(move)
+                return
+            }
+            if resumeCloseWhenComplete, case let .persist(original, generation) = action,
+               moveRollback?.owner != original.recoveryEpoch {
+                await retryRetainedDraft(original, generation: generation)
                 return
             }
             await performRecovery(action)

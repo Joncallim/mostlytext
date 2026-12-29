@@ -193,3 +193,40 @@ It still confirmed that explicitly retrying the cleanup unblocked Close
 and left the exact decomposed Unicode and CRLF bytes intact. The view now
 uses the existing cleanup notice as its fallback when a close is pending.
 The model still reports its original conflict to other consumers.
+
+## Closing during an edit, Retry or Save As
+
+A successful retirement alone does not mean the window closed. If
+the user edits while closing, both a direct close and a retried one
+must keep the live draft reachable from the session on disk until the
+coordinator verifies its new identity. Test with another window present
+and session writes refused. Edit twice, remove the original and restore
+a copy of the frozen session in a fresh recovery store. Only after the
+session accepts its new identity can the redirect be released.
+
+The first mounted control at `ccd1d89f` lost one of two tabs in both
+orders. The former key could not find the later Unicode and CRLF bytes.
+At `94479838` both orders passed along with the other 53 tests in that
+run. The external monitor still owns a refused draft write. Session
+publication independently secures the current draft before acknowledging
+the old key.
+
+Three further controls at `7d3bbf37` exposed separate retry problems.
+
+- Typing after a failed write left Retry targeting an older revision.
+  Resolve the latest dirty text only on an explicit retry after earlier
+  work drains. Match the exact buffer, document bytes, epoch and monitor
+  binding. Keep move rollback on its own path.
+- A second close could replace a reservation that the first was still
+  installing. Do not replace the held request. Recheck its ownership and
+  payload before publishing a replacement from the live tab.
+- An in-flight Save As can adopt a new file while close waits for the
+  writer. A verified Save As owns that handoff. Defer the old reservation
+  while the session or redirect awaits confirmation. After both succeed
+  the old tab no longer needs a successor. A failed final retirement keeps
+  its own retry. Check both immediate acceptance and a refusal followed by
+  Retry, including the saved bytes in both files.
+
+These controls use a disposable profile and injected store failures.
+Repeat the actual missing-file close and first Save As journeys in the
+next signed app before considering it for distribution.

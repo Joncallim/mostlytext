@@ -21,7 +21,8 @@ extension WorkspaceModel {
         for pending in pendingActions {
             // The renewal owns the in-place save's retry until its edit
             // has been secured. Set order must not decide which write wins.
-            if isInPlaceSaveRetry(pending), pendingActions.contains(where: { $0.ownsSaveRetry(pending) }) {
+            if deferredToSaveAs(pending) || (isInPlaceSaveRetry(pending) &&
+                pendingActions.contains(where: { $0.ownsSaveRetry(pending) })) {
                 continue
             }
             guard await preserveEditedCleanupDocument(for: pending, since: revision) else { continue }

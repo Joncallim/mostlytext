@@ -16,6 +16,9 @@ extension WorkspaceModel {
         }
         guard tabRetainingLifetime(of: document) != nil else { return }
         let reservation = PendingRecoveryCleanupAction.reserveClose(for: document)
+        // A second close can arrive with a later edit while the first
+        // reservation is suspended. Only its original owner may consume it.
+        guard !pendingRecoveryCleanupActions.contains(reservation) else { return }
         registerPendingRecovery(reservation)
         let revision = errorRevision
         guard !isReplayingRecovery else {
@@ -92,6 +95,7 @@ extension WorkspaceModel {
             // A plain cleanup must not leave this tab on a fenced lifetime.
             let reservation = PendingRecoveryCleanupAction.reserveClose(for: document)
             completePendingRecovery(pending)
+            guard !pendingRecoveryCleanupActions.contains(reservation) else { return }
             registerPendingRecovery(reservation)
             _ = await retainRenewedTab(document, pending: reservation)
         } else {
@@ -137,7 +141,9 @@ extension WorkspaceModel {
               let epoch = try? await document.recoveryBuffer.reserveCloseSuccessor(of: document) else { return nil }
         guard let live = tabStore.tabs.first(where: { $0.id == tabID })?.document,
               isSameDocumentLifetime(live, document), live.recoveryBuffer === document.recoveryBuffer,
-              pendingRecoveryCleanupActions.contains(pending), !isSaving(live) else {
+              pendingRecoveryCleanupActions.contains(where: {
+                  $0 == pending && $0.recoveryBuffer === live.recoveryBuffer && $0.hasSamePayload(as: pending)
+              }), !isSaving(live) else {
             await document.recoveryBuffer.cancelCloseReservation(epoch, for: document)
             return nil
         }
@@ -150,6 +156,28 @@ extension WorkspaceModel {
             _ = await replacement.persistRecovery()
         }
         return action
+    }
+
+    /// Save As already owns this source. Publication may be refused, so
+    /// do not consume the reservation or try to install its successor in
+    /// a tab that has adopted the destination.
+    func deferredToSaveAs(_ pending: PendingRecoveryCleanupAction) -> Bool {
+        pending.kind == .reserveClose && retainedDestination(pending) == nil &&
+            pendingSaveAsRecoveryContinuations.values.contains { handoff in
+                handoff.source.recoveryBuffer === pending.recoveryBuffer &&
+                    handoff.source.recoveryEpoch == pending.epoch &&
+                    handoff.source.id.utf8.elementsEqual(pending.documentID.utf8)
+            }
+    }
+
+    /// Called only after the destination session and migration have been
+    /// acknowledged. The exact source can now only need retirement.
+    func releaseDisplacedReservation(for source: FileDocument) {
+        let pending = PendingRecoveryCleanupAction.reserveClose(for: source)
+        guard let held = pendingRecoveryCleanupActions.first(where: { $0 == pending }),
+              held.recoveryBuffer === source.recoveryBuffer, held.documentID.utf8.elementsEqual(source.id.utf8),
+              retainedDestination(held) == nil else { return }
+        completePendingRecovery(held)
     }
 
     func retryCloseReservation(_ pending: PendingRecoveryCleanupAction) async throws(WorkspaceError) -> UUID {

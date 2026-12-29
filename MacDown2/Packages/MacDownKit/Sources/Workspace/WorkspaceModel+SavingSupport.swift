@@ -101,6 +101,8 @@ extension WorkspaceModel {
         guard source.id != destination.id || source.recoveryEpoch != destination.recoveryEpoch else { return true }
         let pending = PendingRecoveryCleanupAction.retire(for: source)
         let outcome = await source.recoveryBuffer.retireWithOutcome(for: source.id, epoch: source.recoveryEpoch)
+        // A refused retirement below owns its own exact Retry.
+        releaseDisplacedReservation(for: source)
         guard outcome.isAbsent else {
             registerPendingRecovery(pending)
             if retryRevision == nil || errorRevision == retryRevision {
