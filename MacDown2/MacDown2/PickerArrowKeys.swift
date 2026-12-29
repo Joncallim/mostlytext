@@ -4,8 +4,8 @@ import SwiftUI
 /// A wheel scroll can move the keyboard choice offscreen. Publishing a different
 /// filter must reveal that choice even when the numeric index stays the same.
 /// Only observe a completed filter so a pending lookup cannot target stale rows.
-struct PickerScrollPosition: Equatable {
-    let query: String?
+struct PickerScrollPosition<Query: Equatable>: Equatable {
+    let query: Query
     let index: Int?
 }
 

@@ -112,7 +112,7 @@ struct QuickOpenView: View {
                     .listStyle(.plain)
                     .frame(maxHeight: 280)
                     .onChange(of: PickerScrollPosition(
-                        query: model.displayedQuery,
+                        query: model.displayedEditGeneration,
                         index: model.selectedIndex
                     )) { _, position in
                         guard let index = position.index, let row = model.rows[safe: index] else { return }

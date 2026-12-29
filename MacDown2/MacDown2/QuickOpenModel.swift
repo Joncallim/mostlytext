@@ -40,6 +40,7 @@ final class QuickOpenModel {
             // SwiftUI may write the field's unchanged value again while
             // submitting. That must not invalidate the selected row token.
             if query != oldValue {
+                editGeneration &+= 1
                 scheduleQuery()
             }
         }
@@ -49,8 +50,12 @@ final class QuickOpenModel {
     // current query in a delayed view action.
     private(set) var rows: [PresentedResult] = []
     private(set) var selectedIndex: Int? = 0
-    /// The list belongs to the last completed query, including while another read is pending.
-    private(set) var displayedQuery: String?
+    private var displayedQuery: String?
+
+    // Editing and clearing before publication can produce the previous query again.
+    // A passive reindex, unlike an edit, must not undo a user's wheel scroll.
+    @ObservationIgnored private var editGeneration = 0
+    private(set) var displayedEditGeneration = 0
 
     var results: [IndexedPath] {
         rows.map(\.path)
@@ -150,6 +155,7 @@ final class QuickOpenModel {
             }
             isIndexUnavailable = read.isUnavailable
             isSearching = false
+            displayedEditGeneration = editGeneration
         }
     }
 
