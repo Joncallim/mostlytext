@@ -49,7 +49,8 @@ final class QuickOpenModel {
     // current query in a delayed view action.
     private(set) var rows: [PresentedResult] = []
     private(set) var selectedIndex: Int? = 0
-    private var displayedQuery: String?
+    /// The list belongs to the last completed query, including while another read is pending.
+    private(set) var displayedQuery: String?
 
     var results: [IndexedPath] {
         rows.map(\.path)
