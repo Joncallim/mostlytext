@@ -7280,9 +7280,9 @@
           "value": "exact"
         }
       ],
-      "purl": "pkg:github/joncallim/neon@e0d2f7fb506e07d55133a319b04ee3e79ee013a8",
+      "purl": "pkg:github/joncallim/neon@7d4b09b85c22f353d2abfa05504cd0b88a8e9144",
       "type": "library",
-      "version": "e0d2f7fb"
+      "version": "7d4b09b8"
     },
     {
       "bom-ref": "nvim-treesitter-markdown-queries",
@@ -7788,9 +7788,9 @@
           "value": "exact"
         }
       ],
-      "purl": "pkg:github/joncallim/swifttreesitter@7cf83c59f1d7b6fdbd6ae3b0e212c9824fbf103d",
+      "purl": "pkg:github/joncallim/swifttreesitter@20472eedac08e56edc53a214a3789963d1bd84a0",
       "type": "library",
-      "version": "7cf83c59"
+      "version": "20472eed"
     },
     {
       "bom-ref": "swiftui-math",
@@ -8472,7 +8472,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "38aa3421d31957111ef2cacd23b0ced088ffa144019e977f69291cc4f91f76b4"
+          "content": "ee26d62cc852691152474c446954f85659d8495d8874ba8234912ac6dfb2db17"
         }
       ],
       "licenses": [
@@ -9180,7 +9180,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:ef6f3ad3-14d9-5674-85cc-154f12c0dd12",
+  "serialNumber": "urn:uuid:e04d326f-38aa-550b-a5ac-77c0997197b8",
   "specVersion": "1.5",
   "version": 1
 }
