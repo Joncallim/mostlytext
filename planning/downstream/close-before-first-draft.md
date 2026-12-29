@@ -72,6 +72,34 @@ Recheck the tab after awaits. A real write failure on the live key still
 needs its own retry. Preserve existing successful-close and stale-operation
 checks for edits, composition, Save As, folder moves and window changes.
 
+## Crash recovery before Retry
+
+At `a48dd3a9` both native cases failed with eight assertions. They passed
+after `4adc3748`, but reopening by the **new** identifier missed a second
+problem. The stored session still has the old key. An independent check
+from that actual session after deleting the file failed 22 assertions
+across the missing document and subsequently edited document. A fresh
+process dropped the tab before Retry, after refused publication and after
+a retry that had only removed the old key.
+
+For a committed failed close, register the exact renewed tab with its
+previous identity. A clean tab has no draft. Reserve that edge in memory
+when minting the successor. Its first write checks the old retirement,
+exact identity, newer generation and absence of any other owner or
+redirect. Write and read back the new bytes, then atomically establish
+the owner and redirect using the existing migration ledger. Keep the
+reservation on failure. The previous session now resolves the successor.
+Keep normal Save As, restore and ordinary first-write admission separate.
+
+Workspace Retry must securely publish the live destination through the
+existing session owner before releasing the exact source and confirming
+that edge. Refusal retains the route and blocks close. If no draft was
+needed, disarm the reservation after the same verified publication so a
+later edit cannot recreate it. The new work is confined to exceptional
+cleanup and the first draft of a retained tab, with one existing-format
+redirect at most per such handoff. There is no scanning for similar
+names or for the newest unreferenced draft.
+
 ## Verification
 
 The original locked Debug tests at the baseline plus the new cases
