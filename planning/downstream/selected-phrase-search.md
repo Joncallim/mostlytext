@@ -121,3 +121,18 @@ later user navigation. Check the per-range and combined paths, repeated
 Undo and Redo, subsequent typing, a lower primary, Unicode and CRLF,
 the million-byte wrapped file, unchanged document admission, the 100-caret
 insertion budget and the original signed steps in the repaired app.
+
+## Drawing the other carets after the document wraps
+
+With line 60 primary among 100 selections, typing and Redo kept the right
+characters but the insertion ended up about 19,800 points above the view.
+Repeating the scroll inside the command still failed. A paired mounted
+check kept the same edit, frame and native insertion lookup. Resolving all
+99 secondary positions during drawing moved the primary after the scroll.
+Asking for positions only in visible paragraphs kept it on its row.
+
+Use the existing paragraph lookup with the text container origin removed,
+including partially visible rows and the insertion at the end. An unknown
+visible range still uses the native lookup. Restrict only the drawing work.
+The full selection and its primary continue to own typing, Undo and Redo.
+Do not schedule another scroll or change the history and session formats.

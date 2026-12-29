@@ -42,16 +42,10 @@ extension EditorTextView {
     /// geometry math this codebase has already been burned by once
     /// (§6.8/§6.9's own invisibles coordinate-space bug).
     ///
-    /// Not viewport-pre-filtered before calling `firstRect` for each
-    /// secondary caret, unlike `drawInvisibles`'s bounded fragment walk:
-    /// `EditorTextViewSecondaryCaretTests`'s 100-caret stress test measures
-    /// this directly against the §11 performance budget rather than
-    /// pre-emptively adding an unverified viewport heuristic: this method
-    /// is called once per real display pass (not once per keystroke on an
-    /// otherwise-unrelated part of the document), and it costs one call to
-    /// an already-fast, layout-caching API per caret. If a future, much
-    /// larger cursor count is found to actually violate the budget, add
-    /// the filter then, informed by a real measurement rather than a guess.
+    /// Looking up a distant insertion rectangle can lay out its whole
+    /// paragraph. Across a large replacement those measurements can move
+    /// the primary by many screens during drawing, after it was revealed.
+    /// Leave the edit targets alone and only resolve visible paragraphs.
     func drawSecondaryCarets(in dirtyRect: NSRect) {
         guard let owningSystem else { return }
         let selection = owningSystem.selectionSet
@@ -64,8 +58,21 @@ extension EditorTextView {
             .map(\.element.location)
         guard !secondaryOffsets.isEmpty, let window else { return }
 
+        // Match the missing-word pass's text container coordinates.
+        // Include partial rows, the trailing insertion and both sides of
+        // a paragraph boundary. If layout is unknown, keep the native
+        // lookup instead of hiding a potentially visible caret.
+        let origin = textContainerOrigin
+        let rect = visibleRect.offsetBy(dx: -origin.x, dy: -origin.y)
+        let span = owningSystem.visibleParagraphs(
+            from: CGPoint(x: 0, y: max(0, rect.minY)),
+            to: CGPoint(x: 0, y: max(0, rect.maxY))
+        )
         let color = insertionPointColor ?? .labelColor
         for offset in secondaryOffsets {
+            if let span, offset < span.location || offset > span.upperBound {
+                continue
+            }
             var actualRange = NSRange(location: NSNotFound, length: 0)
             let screenRect = firstRect(
                 forCharacterRange: NSRange(location: offset, length: 0),

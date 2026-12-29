@@ -253,13 +253,28 @@ struct EditorSecondaryCaretTests {
         #expect(countRedDominantPixels(in: bitmap) > 0)
     }
 
+    @Test func secondaryCaretStaysPaintedOnAPartlyVisibleFirstRow() throws {
+        let mounted = try mount(text: "first" + String(repeating: "\nnext", count: 24))
+        defer { mounted.window.orderOut(nil) }
+        let view = mounted.textView
+        view.frame.size.height = 640
+        let clip = try #require(view.enclosingScrollView?.contentView)
+        let upper = NSRange(location: 2, length: 0)
+        let lower = NSRange(location: 10, length: 0)
+        mounted.system.selectionSet = EditorSelectionSet(ranges: [upper, lower], primaryIndex: 1)
+        let frame = view.convert(mounted.window.convertFromScreen(
+            view.firstRect(forCharacterRange: upper, actualRange: nil)
+        ), from: nil)
+        try #require(frame.height > 6)
+        clip.scroll(to: NSPoint(x: 0, y: frame.maxY - 5))
+        try #require(view.visibleRect.minY > frame.minY && view.visibleRect.minY < frame.maxY)
+        let canvas = NSRect(x: 0, y: 0, width: 200, height: 80)
+        let bitmap = try render(view, dirtyRect: view.visibleRect, canvas: canvas)
+        #expect(countRedDominantPixels(in: bitmap) > 0)
+    }
+
     @Test func aHundredSecondaryCaretsStayWithinAReasonableDrawBudget() throws {
-        // §11/§15's "100+ simultaneous cursors" stress case, applied to
-        // this pass specifically: `drawSecondaryCarets()` calls
-        // `firstRect(forCharacterRange:actualRange:)` once per secondary
-        // caret rather than pre-filtering to the viewport (§6.10's own
-        // documented, measured-not-guessed decision) -- this confirms that
-        // choice is actually fine at this scale rather than assuming it.
+        // Start with 100 targets and only measure the visible ones.
         let lines = (1 ... 200).map { "line \($0)" }
         let text = lines.joined(separator: "\n")
         let mounted = try mount(text: text, frame: NSRect(x: 0, y: 0, width: 300, height: 400))
