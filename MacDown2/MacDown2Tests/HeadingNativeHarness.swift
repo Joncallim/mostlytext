@@ -206,7 +206,9 @@ enum HeadingNativeHarness {
             print("Preview visible capture failed: \(error)")
         }
     }
+}
 
+extension HeadingNativeHarness {
     /// Ask AppKit to draw the clipped viewport when SwiftUI has not published
     /// the lazy child's accessibility node. This is rendered-view evidence,
     /// not a timestamp for pixels presented by the display compositor.
@@ -214,6 +216,28 @@ enum HeadingNativeHarness {
         _ text: String, in scroll: NSScrollView, diagnostic: Bool = false,
         matching: ([String]) -> Bool = { _ in true }
     ) -> CGRect? {
+        guard let image = drawViewport(scroll, diagnostic: diagnostic) else { return nil }
+        return recognize(text, in: image, diagnostic: diagnostic, matching: matching)
+    }
+
+    /// Equal pixels alone are insufficient. A different scroll offset or
+    /// window can put identical content at a different position.
+    struct ViewportImage: Equatable {
+        let png: Data
+        let window: ObjectIdentifier
+        let clip: ObjectIdentifier
+        let bounds: CGRect
+        let screen: CGRect
+
+        @MainActor func stillMatches(_ scroll: NSScrollView) -> Bool {
+            guard let owner = scroll.window, ObjectIdentifier(owner) == window,
+                  ObjectIdentifier(scroll.contentView) == clip, scroll.contentView.bounds == bounds
+            else { return false }
+            return owner.convertToScreen(scroll.contentView.convert(bounds, to: nil)) == screen
+        }
+    }
+
+    private static func drawViewport(_ scroll: NSScrollView, diagnostic: Bool) -> ViewportImage? {
         guard let window = scroll.window else {
             if diagnostic {
                 print("Preview text recognition unavailable: detached window")
@@ -221,24 +245,35 @@ enum HeadingNativeHarness {
             return nil
         }
         let clip = scroll.contentView
-        guard let bitmap = clip.bitmapImageRepForCachingDisplay(in: clip.bounds) else {
+        let bounds = clip.bounds
+        let screen = window.convertToScreen(clip.convert(bounds, to: nil))
+        guard let bitmap = clip.bitmapImageRepForCachingDisplay(in: bounds) else {
             if diagnostic {
                 print("Preview text recognition unavailable: bitmap allocation")
             }
             return nil
         }
-        clip.cacheDisplay(in: clip.bounds, to: bitmap)
+        clip.cacheDisplay(in: bounds, to: bitmap)
         guard let data = bitmap.representation(using: .png, properties: [:]) else {
             if diagnostic {
                 print("Preview text recognition unavailable: PNG encoding")
             }
             return nil
         }
+        let image = ViewportImage(png: data, window: ObjectIdentifier(window), clip: ObjectIdentifier(clip),
+                                  bounds: bounds, screen: screen)
+        return image.stillMatches(scroll) ? image : nil
+    }
+
+    private static func recognize(
+        _ text: String, in image: ViewportImage, diagnostic: Bool = false,
+        matching: ([String]) -> Bool = { _ in true }
+    ) -> CGRect? {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = false
         do {
-            try VNImageRequestHandler(data: data).perform([request])
+            try VNImageRequestHandler(data: image.png).perform([request])
         } catch {
             print("Preview visible text recognition failed: \(error)")
             return nil
@@ -252,10 +287,61 @@ enum HeadingNativeHarness {
         }
         guard let box = lines.first(where: { $0.text.contains(text) })?.box,
               matching(lines.map(\.text)) else { return nil }
-        let clipInWindow = clip.convert(clip.bounds, to: nil)
-        let screen = window.convertToScreen(clipInWindow)
+        let screen = image.screen
         return CGRect(x: screen.minX + box.minX * screen.width,
                       y: screen.minY + box.minY * screen.height,
                       width: box.width * screen.width, height: box.height * screen.height)
+    }
+
+    /// Local to one marker wait. Always redraw the clip. Only an identical
+    /// new drawing can reuse the last positive recognition for this marker.
+    @MainActor
+    struct MarkerReadings {
+        let marker: String
+        private(set) var streak = 0
+        private var previousFrame: CGRect?
+        private var previousImage: ViewportImage?
+
+        init(_ marker: String) {
+            self.marker = marker
+        }
+
+        mutating func sample(_ scroll: NSScrollView, native: () -> CGRect?,
+                             until deadline: ContinuousClock.Instant) -> CGRect? {
+            if previousImage == nil, let frame = native() {
+                return record(frame, image: nil, inTime: ContinuousClock.now < deadline)
+            }
+            let start = ContinuousClock.now
+            guard start < deadline, let image = drawViewport(scroll, diagnostic: false) else {
+                return record(nil, image: nil, inTime: false)
+            }
+            let drawn = ContinuousClock.now
+            guard drawn < deadline else {
+                return record(nil, image: nil, inTime: false)
+            }
+            let reuse = previousImage == image
+            let frame = reuse ? previousFrame : recognize(marker, in: image)
+            let current = image.stillMatches(scroll)
+            let end = ContinuousClock.now
+            let match = record(frame, image: image, inTime: current && end < deadline)
+            print("Preview marker \(marker) draw=\(drawn - start) reuse=\(reuse) read=\(end - drawn) " +
+                "remaining=\(deadline - end) offset=\(image.bounds.minY) streak=\(streak)")
+            return match
+        }
+
+        private mutating func record(_ frame: CGRect?, image: ViewportImage?, inTime: Bool) -> CGRect? {
+            guard inTime, let frame else {
+                streak = 0
+                previousFrame = nil
+                previousImage = nil
+                return nil
+            }
+            let sameRoute = (previousImage == nil) == (image == nil)
+            let stable = previousFrame.map { abs($0.midY - frame.midY) < 3 } == true
+            streak = sameRoute && stable ? streak + 1 : 1
+            previousFrame = frame
+            previousImage = image
+            return streak >= (image == nil ? 12 : 3) ? frame : nil
+        }
     }
 }
