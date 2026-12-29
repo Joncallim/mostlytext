@@ -32,13 +32,15 @@ extension EditorLargeScrollGeometryTests {
     }
 
     @Test("The status count cannot hide a selected word on the last row after Undo",
-          arguments: ["", " ", " and some text"])
-    func undoAtVisibleEnd(suffix: String) async throws {
-        let source = "cell\n" + String(repeating: "next\n", count: 60) + "cell" + suffix
+          arguments: ["cell", "same\ncell"], ["", " ", " and some text"])
+    func undoAtVisibleEnd(phrase: String, suffix: String) async throws {
+        let source = phrase + "\n" + String(repeating: "next\n", count: 60) + phrase + suffix
         let mounted = try mountEnd(source)
         defer { EditorViewRealMountSupport.close(mounted) }
         let (system, scroll) = try await prepareEnd(mounted, style: .overlay, settled: true)
-        let last = NSRange(location: source.utf16.count - 4 - suffix.utf16.count, length: 4)
+        let edge = source.utf16.count - suffix.utf16.count
+        let last = NSRange(location: edge - phrase.utf16.count, length: phrase.utf16.count)
+        let finalCharacter = NSRange(location: edge - 1, length: 0)
         system.selectedRange = last
         try #require(system.selectAllOccurrences())
         let matches = system.selectionSet
@@ -47,11 +49,11 @@ extension EditorLargeScrollGeometryTests {
         system.undoManager.undo()
         try #require(system.selectionSet == matches && system.text == source)
 
-        let word = try #require(system.insertionRect(last, in: scroll))
+        let word = try #require(system.insertionRect(finalCharacter, in: scroll))
         let clip = scroll.contentView
         try #require(word.maxY <= clip.bounds.maxY && word.minY >= clip.bounds.minY)
         try cycleStatusHeight(in: scroll)
-        let restored = try #require(system.insertionRect(last, in: scroll))
+        let restored = try #require(system.insertionRect(finalCharacter, in: scroll))
         #expect(restored.maxY <= clip.bounds.maxY)
         #expect(system.selectionSet == matches)
 
