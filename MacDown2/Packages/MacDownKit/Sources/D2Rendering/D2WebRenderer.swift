@@ -130,7 +130,25 @@ public actor D2WebRenderer: D2DiagramRendering {
             return .rendererUnavailable
         }
         // Layout/runtime failures may occur for syntactically valid source.
-        return phase == "compile" ? .invalidSyntax(message) : .rendererUnavailable
+        return phase == "compile" ? .invalidSyntax(compilerMessage(message)) : .rendererUnavailable
+    }
+
+    /// The bundled compiler serializes syntax diagnostics. Keep all
+    /// messages in source order. Preserve unfamiliar reports verbatim
+    /// so a partial decode never hides a second error.
+    private static func compilerMessage(_ message: String) -> String {
+        guard message.first == "[",
+              let entries = try? JSONDecoder().decode([[String: String]].self, from: Data(message.utf8)),
+              !entries.isEmpty else { return message }
+        var diagnostics: [String] = []
+        for entry in entries {
+            guard entry.count == 2,
+                  let range = entry["range"], !range.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  let text = entry["errmsg"], !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            else { return message }
+            diagnostics.append(text)
+        }
+        return diagnostics.joined(separator: "\n")
     }
 
     /// Maps the shared pool's generic errors to this language's own
