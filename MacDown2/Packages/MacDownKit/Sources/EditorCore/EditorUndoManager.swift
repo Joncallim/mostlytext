@@ -6,7 +6,7 @@ import AppKit
 final class EditorUndoManager: UndoManager {
     weak var system: EditorTextSystem?
     private var resetAfterReplay = false
-    private var lastLineEditRevision: UInt64?
+    private var lastSelectionEditRevision: UInt64?
     private(set) var replacementGeneration: UInt64 = 0
 
     override func undo() {
@@ -22,22 +22,22 @@ final class EditorUndoManager: UndoManager {
     }
 
     /// Native history restores the text of each replacement. The selection
-    /// may cover part of a swap or include carets in untouched lines. Bracket
+    /// can include separate matches or carets on untouched lines. Bracket
     /// the text actions so the original ranges run last on Undo and the new
     /// ones last on Redo, even if another edit shares the group.
-    func recordLineSelection(_ selection: EditorSelectionSet, onUndo: Bool) {
+    func recordSelection(_ selection: EditorSelectionSet, onUndo: Bool) {
         guard isUndoRegistrationEnabled, !resetAfterReplay,
               let view = system?.textView, view.allowsUndo, view.undoManager === self else { return }
         if !onUndo, !isUndoing, !isRedoing {
-            lastLineEditRevision = system?.editRevision
+            lastSelectionEditRevision = system?.editRevision
         }
         registerUndo(withTarget: self) { history in
             guard let system = history.system, !history.resetAfterReplay else { return }
-            history.recordLineSelection(selection, onUndo: onUndo)
+            history.recordSelection(selection, onUndo: onUndo)
             guard history.isUndoing == onUndo,
                   let length = system.textView.textStorage?.length,
                   selection.ranges.allSatisfy({ NSMaxRange($0) <= length }) else { return }
-            system.selectionSet = selection
+            system.restoreTransactionSelection(selection)
         }
     }
 
@@ -46,17 +46,17 @@ final class EditorUndoManager: UndoManager {
     /// endpoint of that edit too. Navigation alone must not change it.
     override func endUndoGrouping() {
         if groupingLevel == 1 {
-            if let lastLineEditRevision, let system, system.editRevision != lastLineEditRevision,
+            if let lastSelectionEditRevision, let system, system.editRevision != lastSelectionEditRevision,
                !isUndoing, !isRedoing, canUndo {
-                recordLineSelection(system.selectionSet, onUndo: false)
+                recordSelection(system.selectionSet, onUndo: false)
             }
-            lastLineEditRevision = nil
+            lastSelectionEditRevision = nil
         }
         super.endUndoGrouping()
     }
 
     override func removeAllActions() {
-        lastLineEditRevision = nil
+        lastSelectionEditRevision = nil
         super.removeAllActions()
     }
 

@@ -98,6 +98,17 @@ public extension EditorTextSystem {
         }
     }
 
+    /// A native replacement spanning many matches can reveal its far
+    /// endpoint. Keep the active editor on the authored primary. The
+    /// guarded reveal runs in this command and leaves no queued scroll.
+    internal func restoreTransactionSelection(_ selection: EditorSelectionSet) {
+        selectionSet = selection
+        guard selection.isMultiple, textView.window?.firstResponder === textView,
+              !isDetachedFromEditorView, !textView.hasMarkedText(),
+              selectionSet == selection else { return }
+        scrollToVisible(utf16Range: selection.primaryRange)
+    }
+
     /// A single selection is deliberate even if AppKit was already
     /// displaying just the primary of a larger set. Navigation callers
     /// still own the reveal and must not cancel it through a public setter.

@@ -62,15 +62,7 @@ public extension EditorTextSystem {
         let generation = history.replacementGeneration
         let before = selectionSet
         guard let transaction = transform(text, lineIndex, before) else { return false }
-        if preservingSelection {
-            history.recordLineSelection(before, onUndo: true)
-            guard history.replacementGeneration == generation else { return false }
-        }
-        apply(transaction)
-        guard history.replacementGeneration == generation else { return false }
-        if preservingSelection {
-            history.recordLineSelection(selectionSet, onUndo: false)
-        }
-        return true
+        apply(transaction, reportsInvalidAsAssertionFailure: true, preservingSelection: preservingSelection)
+        return history.replacementGeneration == generation
     }
 }
