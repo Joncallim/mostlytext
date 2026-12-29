@@ -4,6 +4,52 @@ import Testing
 @testable import Workspace
 
 extension WorkspaceRenewedCloseTests {
+    @Test func closeWaitsForTheSaveAsDraftBeforeAdoptingItsFile() async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let file = directory.appendingPathComponent("Before.md")
+        let target = directory.appendingPathComponent("Contended.md")
+        let bytes = Data("initial text\r\n".utf8)
+        try bytes.write(to: file)
+        try Data("target".utf8).write(to: target)
+        let storage = directory.appendingPathComponent("Recovery")
+        let buffer = RecoveryBuffer(recoveryDirectory: storage)
+        let source = try await FileDocument.create(fileURL: file, recoveryBuffer: buffer).load()
+        let peer = try await FileDocument.create(fileURL: target, recoveryBuffer: buffer).load().edited(text: "peer")
+        try #require(await peer.persistRecovery())
+        let canonical = WorkspaceSessionStore(fileURL: directory.appendingPathComponent("session.json"))
+        let store = TabStore(sessionStore: canonical, recoveryBuffer: buffer)
+        store.newTab(document: source)
+        try #require(canonical.saveSessionVerified(store.currentSession()))
+        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore())
+        let latest = "a later edit e\u{301} 🪟\r\n"
+        model.onSaveAsRecoveryFinalized = { [weak model] in
+            #expect(await buffer.retireWithOutcome(for: source.id, epoch: source.recoveryEpoch).isAbsent)
+            await model?.renewRecoveryLifetime(retiredFrom: source)
+            store.updateActiveDocument { $0.edited(text: "first edit") }
+        }
+        await model.saveAs(to: target, expecting: source)
+        try #require(model.awaitsCloseRenewal(source))
+        try #require(model.activeDocument?.fileURL == file)
+        try #require(!model.pendingSaveAsRecoveryContinuations.isEmpty)
+        await model.retryRecoveryCleanup()
+        #expect(model.activeDocument?.recoveryEpoch == source.recoveryEpoch)
+        #expect(model.hasPendingRecoveryCleanup)
+        #expect(model.lastError != nil)
+        #expect(try await buffer.load(for: peer.id, epoch: peer.recoveryEpoch) == peer.text)
+        store.updateActiveDocument { $0.edited(text: latest) }
+        try #require(await buffer.retireWithOutcome(for: peer.id, epoch: peer.recoveryEpoch).isAbsent)
+        await model.retryRecoveryCleanup()
+        #expect(!model.saveRequiresWindow)
+        #expect(model.activeDocument?.fileURL == target)
+        #expect(try Data(contentsOf: target) == bytes)
+        #expect(try Data(contentsOf: file) == bytes)
+        let restored = TabStore(sessionStore: canonical, recoveryBuffer: RecoveryBuffer(recoveryDirectory: storage))
+        await restored.restoreSessionIfNeeded()
+        #expect(restored.activeDocument?.fileURL == target)
+        #expect(restored.activeDocument?.text.utf8.elementsEqual(latest.utf8) == true)
+    }
+
     @Test(arguments: [false, true])
     func aSaveAsAlreadyInFlightReleasesOnlyItsOwnCloseReservation(refuse: Bool) async throws {
         let directory = temporaryDirectory()
