@@ -150,14 +150,20 @@ final class FolderBrowserUITests: XCTestCase {
         guard XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: seedLoaded, object: editor)],
                                timeout: 8) == .completed else { return XCTFail("Seed did not open") }
         editor.click()
-        row.click()
+        let name = row.staticTexts.firstMatch
+        guard name.waitForExistence(timeout: 5) else { return XCTFail("Missing filename") }
+        name.click()
         XCTAssertEqual(editor.value as? String, "seed")
         app.typeKey(.return, modifierFlags: [])
         let opened = NSPredicate(format: "value == %@", "delete me")
         XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: opened, object: editor)],
                                         timeout: 8), .completed)
+        app.typeKey("w", modifierFlags: .command)
+        let returned = XCTNSPredicateExpectation(predicate: seedLoaded, object: editor)
+        XCTAssertEqual(XCTWaiter().wait(for: [returned], timeout: 8), .completed)
         XCTAssertEqual(try Data(contentsOf: seed), Data("seed".utf8))
 
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
         row.rightClick()
         let reveal = app.menuItems["fileTreeRevealInFinderAction"]
         XCTAssertTrue(reveal.waitForExistence(timeout: 5))
