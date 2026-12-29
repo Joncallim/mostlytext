@@ -90,4 +90,105 @@ struct UnwrappedOriginTests {
         #expect(system.text.utf8.elementsEqual(source.utf8))
         #expect(mounted.document.text.utf8.elementsEqual(source.utf8))
     }
+
+    @Test(arguments: [NSScroller.Style.legacy, .overlay])
+    func keyboardInputKeepsTheMovingEndOfALongRowVisible(style: NSScroller.Style) async throws {
+        let (system, mounted) = mountLongLines(style: style)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let source = mounted.document.text
+        let view = system.textView
+        let start = 12 * 170 + 93
+        let clip = try #require(view.enclosingScrollView?.contentView)
+        let initialY = clip.bounds.minY
+        system.selectedRange = NSRange(location: start, length: 0)
+        try press(view, key: 124, text: "\u{F703}", modifiers: [.function, .numericPad])
+        try #require(system.selectedRange == NSRange(location: start + 1, length: 0))
+        try checkInsertion(at: start + 1, system: system)
+        try press(view, key: 124, text: "\u{F703}", modifiers: [.shift, .function, .numericPad])
+        try #require(system.selectedRange == NSRange(location: start + 1, length: 1))
+        try checkInsertion(at: start + 2, system: system)
+        try press(view, key: 11, text: "b")
+        let expected = (source as NSString).replacingCharacters(in: NSRange(location: start + 1, length: 1), with: "b")
+        try #require(system.selectedRange == NSRange(location: start + 2, length: 0))
+        #expect(mounted.document.text.utf8.elementsEqual(expected.utf8))
+        try checkInsertion(at: start + 2, system: system)
+        #expect(abs(clip.bounds.minY - initialY) < 1)
+        system.undoManager.undo()
+        #expect(system.text.utf8.elementsEqual(source.utf8))
+
+        // A queued reveal would pull the user back on the next layout.
+        clip.scroll(to: NSPoint(x: 0, y: initialY))
+        let afterScroll = clip.bounds.minX
+        try await Task.sleep(for: .milliseconds(100))
+        mounted.window.displayIfNeeded()
+        #expect(clip.bounds.minX == afterScroll)
+    }
+
+    @Test(arguments: [NSScroller.Style.legacy, .overlay])
+    func restoringOneSelectedCharacterRevealsItsVisibleRow(style: NSScroller.Style) async throws {
+        let range = NSRange(location: 2208, length: 1)
+        let (system, mounted) = mountLongLines(style: style, saved: range)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let source = mounted.document.text
+        let deadline = ContinuousClock.now + .seconds(4)
+        while system.isRestoringReadingPosition, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        mounted.window.displayIfNeeded()
+        try #require(!system.isRestoringReadingPosition && system.selectedRange == range)
+        try checkInsertion(at: range.location, system: system)
+        #expect(!system.undoManager.canUndo)
+        #expect(mounted.document.text.utf8.elementsEqual(source.utf8))
+    }
+
+    private func mountLongLines(
+        style: NSScroller.Style, saved: NSRange? = nil
+    ) -> (EditorTextSystem, EditorViewRealMountSupport.Mounted) {
+        let letters = String(repeating: "abcdefghijklmnopqrstuvwxyz", count: 6)
+        let source = (0 ..< 35).map { String(format: "Line %02d ", $0) + letters + " last\n" }.joined()
+        let store = EditorTextSystemStore()
+        var config = EditorConfiguration.default
+        config.wrapsLines = false
+        config.scrollsPastEnd = false
+        let system = store.system(for: "row", initialText: source, configuration: config)
+        if let saved {
+            system.selectedRange = saved
+            system.restoreReadingPosition(EditorViewportSnapshot(selectedRange: saved, scrollOffset: 0))
+        }
+        let mounted = EditorViewRealMountSupport.mount(
+            initialText: source, store: store, identity: "row",
+            contentRect: NSRect(x: 0, y: 0, width: 376, height: 489), configuration: config
+        )
+        system.textView.enclosingScrollView?.scrollerStyle = style
+        system.apply(config)
+        mounted.hostingView.layoutSubtreeIfNeeded()
+        mounted.window.displayIfNeeded()
+        #expect(mounted.window.makeFirstResponder(system.textView))
+        return (system, mounted)
+    }
+
+    private func press(
+        _ view: NSTextView, key: UInt16, text: String, modifiers: NSEvent.ModifierFlags = []
+    ) throws {
+        let window = try #require(view.window)
+        let event = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0,
+            windowNumber: window.windowNumber, context: nil,
+            characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: key
+        ))
+        view.keyDown(with: event)
+        window.displayIfNeeded()
+    }
+
+    private func checkInsertion(at offset: Int, system: EditorTextSystem) throws {
+        let view = system.textView
+        let window = try #require(view.window)
+        let clip = try #require(view.enclosingScrollView?.contentView)
+        let bounds = window.convertToScreen(clip.convert(clip.bounds, to: nil))
+        let actual = view.firstRect(forCharacterRange: NSRange(location: offset, length: 0), actualRange: nil)
+        #expect(actual.height > 0)
+        #expect(actual.minX >= bounds.minX + clip.contentInsets.left)
+        #expect(actual.minX < bounds.maxX - clip.contentInsets.right)
+        #expect(bounds.minY <= actual.midY && actual.midY < bounds.maxY)
+    }
 }
