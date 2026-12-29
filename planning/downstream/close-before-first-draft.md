@@ -1,0 +1,65 @@
+# Close before the first recovery write
+
+This amends [E18](../epics/EPIC-18-external-file-changes.md) for
+[#12](https://github.com/Joncallim/mostlytext/issues/12) at
+[main c7e2e0fc](https://github.com/Joncallim/mostlytext/commit/c7e2e0fc679329d14e3c3d7aeb831d617a87282f).
+[Release hardening §12](../RELEASE_HARDENING.md#12-test-evidence-and-flakiness-policy)
+applies. This is a data retention failure. Keep signed acceptance open.
+
+## What a user sees
+
+Open a clean file in Split, delete it externally and request Close as the
+change arrives. If the document becomes unavailable during close, keep
+the live text and offer the normal choices. Cancel and save elsewhere.
+The saved file must contain the original text. Closing the earlier clean
+copy must not leave a draft that can later take over recovery.
+
+In the private build 9 VM the request to close followed deletion within
+175 ms. This bounds input, not the monitor's internal phase. The save
+sheet appeared. Both Cancel and Save As worked. All 5,600 bytes matched.
+The original selection at UTF-16 offset 2,384, length 3, and row 150 were
+restored after restart. However, the old lifetime's empty retirement
+marker had modification time 1798549142.993424, followed by a draft for
+that **same** lifetime at 1798549143.416234, then the renewed lifetime's
+draft at 1798549143.506782. The first draft survived both Save As and
+restart. There was no observed loss of text.
+
+## Ownership and design
+
+The controller drains pending work before retirement. A change can still
+arrive during the await. The workspace renews the open tab against its
+live contents. The file owner must enforce retirement independently of
+those callback timings. A clean tab can retire before ever claiming its
+first recovery file. The earlier interleaving test wrote a different,
+newer file first, incidentally moving the global limit past the old key.
+
+Keep ordering within the FileCore recovery actor. When marking a managed
+lifetime retired, advance the existing global generation floor to at least
+that generation in the same atomic ledger write. Drop the live exemption
+only after publication and before the fallible diagnostic marker. This
+blocks the delayed writer even after restart or marker removal. The
+current owner still wins. Only an authorized owner may set the document
+floor. Raising it for an unused key could reject an earlier, still live
+first edit. A restored session explicitly adopts a live tab. A delayed
+callback cannot grant itself that authority.
+
+A ledger error must leave an uncommitted retirement retryable. A later
+marker or removal error must stay visible without reopening the retired
+lifetime. Keep legacy identifiers, staged redirects, adopted sessions,
+selection, monitor timing and session format unchanged. No directory scan
+or sweep of existing drafts. Recovery material may still be needed.
+No new disk writes, UI, permissions, export, dependency or language changes.
+If the controls fail, hold the candidate and revert the isolated ledger
+change. No on-disk conversion is required.
+
+## Verification
+
+The original locked Debug tests at the baseline plus the new cases
+failed with 17 assertions across three tests. They deliver the first
+save after retirement, with and without restart or a physical marker,
+inject failure on each side of ledger publication and protect a different
+current owner and independent document. A refused save alone is insufficient.
+Inspect exact and legacy reads, the physical file, the renewed writer
+and final cleanup. Include the existing migration, session, marker bound
+and close tests, then repeat the deletion and Save As path in the VM.
+Keep development builds distinct from the signed candidate.
