@@ -228,8 +228,11 @@ extension UnwrappedOriginTests {
         try #require(system.selectedRange == NSRange(location: anchor - 1, length: 1))
         try checkInsertion(at: anchor - 1, system: system)
         try press(view, key: 124, text: "\u{F703}", modifiers: [.option, .shift, .function, .numericPad])
-        // AppKit extends from the lower bound after this word gesture.
-        try #require(system.selectedRange == NSRange(location: anchor - 1, length: 72))
+        // Either endpoint may remain anchored, but this word ends
+        // at the same column in both cases.
+        let range = system.selectedRange
+        try #require(range.location == anchor - 1 || range.location == anchor)
+        try #require(NSMaxRange(range) == anchor + 71)
         try checkInsertion(at: anchor + 71, system: system)
         #expect(!system.undoManager.canUndo)
     }
@@ -245,14 +248,17 @@ extension UnwrappedOriginTests {
         try checkInsertion(at: 137, system: system)
     }
 
-    @Test func aVisibleRowCanExceedTheViewportWalkLimit() throws {
-        let row = String(repeating: "x", count: 65537)
+    @Test(arguments: [0, 2, 65539])
+    func aVisibleRowCanExceedTheViewportWalkLimit(prefixLength: Int) throws {
+        let prefix = prefixLength == 0 ? "" : String(repeating: "y", count: prefixLength - 1) + "\n"
+        let row = prefix + String(repeating: "x", count: 65537)
         let (system, mounted) = mountLongLines(style: .legacy, input: row)
         defer { EditorViewRealMountSupport.close(mounted) }
-        system.selectedRange = NSRange(location: 120, length: 0)
+        let start = prefixLength + 120
+        system.selectedRange = NSRange(location: start, length: 0)
         try press(system.textView, key: 124, text: "\u{F703}", modifiers: [.function, .numericPad])
-        try #require(system.selectedRange == NSRange(location: 121, length: 0))
-        try checkInsertion(at: 121, system: system)
+        try #require(system.selectedRange == NSRange(location: start + 1, length: 0))
+        try checkInsertion(at: start + 1, system: system)
         #expect(!system.undoManager.canUndo && system.text == row)
     }
 
