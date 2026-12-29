@@ -154,6 +154,12 @@ struct WindowCloseRetiredLifetimeTests {
         let fixture = try WindowSessionFixture()
         defer { fixture.finish() }
         let editors = try [fixture.openDraft("A", clean: true), fixture.openDraft("B", clean: true)]
+        // The synchronous fixture uses legacy UUIDs. Its marker would
+        // itself imply retirement. Use production managed lifetimes.
+        for model in editors {
+            let epoch = try await fixture.coordinator.recoveryBuffer.mintRecoveryEpoch()
+            model.tabStore.updateActiveDocument { $0.withReplacementRecoveryLifetime(epoch) }
+        }
         fixture.sessions.acceptsWrites = true
         try #require(await fixture.coordinator.saveSessionResult().persisted)
         fixture.sessions.acceptsWrites = false

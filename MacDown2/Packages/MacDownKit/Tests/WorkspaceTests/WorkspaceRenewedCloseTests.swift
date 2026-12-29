@@ -131,7 +131,8 @@ struct WorkspaceRenewedCloseTests {
         #expect(await renewed.persistRecovery())
     }
 
-    @Test func aLaterRemovalCannotRotateThePairedDestinationOnRefusedPublication() async throws {
+    @Test(arguments: ["removal", "same persist", "later persist"])
+    func aLaterSaveCannotRotateThePairedDestinationOnRefusedPublication(_ kind: String) async throws {
         let directory = temporaryDirectory()
         defer { cleanup(directory) }
         let path = directory.appendingPathComponent("Source.md")
@@ -140,9 +141,11 @@ struct WorkspaceRenewedCloseTests {
         let document = try await FileDocument.create(fileURL: path, recoveryBuffer: buffer).load()
         let model = try await retainedTab(document, directory: directory)
         let replacement = try #require(model.activeDocument)
-        // A save of this exact revision has not removed its recovery record.
-        model.registerPendingRecovery(.remove(for: replacement))
-        let live = replacement.edited(text: "latest\r\n")
+        // An in-place save can owe either removal of this exact revision,
+        // or persistence of typing that arrived while the writer was busy.
+        let edited = replacement.edited(text: "edited during save")
+        model.registerPendingRecovery(kind == "removal" ? .remove(for: replacement) : .persist(for: edited))
+        let live = kind == "same persist" ? edited : edited.edited(text: "latest\r\n")
         model.tabStore.updateActiveDocument { _ in live }
         try #require(await live.persistRecovery())
         model.setSaveAsSessionPublisher { false }
@@ -171,5 +174,33 @@ struct WorkspaceRenewedCloseTests {
         await model.keepOpenAfterFailedRetirement(document, outcome: failure)
         try FileManager.default.removeItem(at: marker)
         return model
+    }
+
+    @Test(arguments: [false, true])
+    func anOlderSavedOwnerDoesNotBlockACleanReopen(adopted: Bool) async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let id = "file:///fixtures/finder.md"
+        let previous = RecoveryBuffer(recoveryDirectory: directory)
+        let old = try await previous.mintRecoveryEpoch()
+        try #require(try await previous.saveCurrentLifetime(content: "saved", for: id, version: 1, epoch: old))
+        try #require(await previous.removeWithOutcome(for: id, version: 2, epoch: old).isAbsent)
+        // A clean record can be adopted and then omitted on a Finder launch.
+        let buffer = RecoveryBuffer(recoveryDirectory: directory)
+        if adopted {
+            await buffer.adoptRecoveryEpoch(old)
+        }
+        let source = try await FileDocument.create(recoveryBuffer: buffer, documentID: id)
+        let model = try await retainedTab(source, directory: directory)
+        let edit = try #require(model.activeDocument).edited(text: "new in Finder")
+        model.tabStore.updateActiveDocument { _ in edit }
+        #expect(await edit.persistRecovery())
+        let reader = RecoveryBuffer(recoveryDirectory: directory)
+        #expect(try await reader.load(for: id, epoch: source.recoveryEpoch) == edit.text)
+        model.setSaveAsSessionPublisher { true }
+        await model.retryRecoveryCleanup()
+        #expect(!model.hasPendingRecoveryCleanup)
+        #expect(try await !buffer.saveCurrentLifetime(content: "stale", for: id, version: 3, epoch: old))
+        #expect(try await buffer.load(for: id, epoch: edit.recoveryEpoch) == edit.text)
     }
 }
