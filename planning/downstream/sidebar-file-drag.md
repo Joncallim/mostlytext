@@ -51,3 +51,18 @@ Verify the current path before saving and reloading it. Run the owning
 index, file-tree, save and folder navigation tests and check the UI source
 inventory. Keep failures on the signed app separate from the development
 build and repeat the journey on the next signed candidate.
+
+## Keep Return with the row that was clicked
+
+A second control started with the editor focused. Clicking the name
+of another file left the editor focused. Return appended a line to the
+open draft. Clicking the narrow outer margin of the same row and pressing
+Return opened the intended file. When the drag source owns the hit area,
+a completed single click must still select the item and focus the list.
+Use the existing list selection binding. A drag must never count as a
+click. Do not take focus from a rename field, change the gesture for a
+single-click opener, or make disclosure buttons open documents.
+
+With the editor focused, click another filename and press Return. Check
+the active document and the previous file. Exercise arrow navigation and
+the context menu from that row, then repeat both kinds of drag.

@@ -143,6 +143,21 @@ final class FolderBrowserUITests: XCTestCase {
 
         let row = app.descendants(matching: .any).matching(identifier: "fileRow-delete-me.md").firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 8))
+        // Give the editor focus first. Clicking the name used to leave
+        // Return editing the old tab instead of opening the selected file.
+        let editor = app.textViews.firstMatch
+        let seedLoaded = NSPredicate(format: "value == %@", "seed")
+        guard XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: seedLoaded, object: editor)],
+                               timeout: 8) == .completed else { return XCTFail("Seed did not open") }
+        editor.click()
+        row.click()
+        XCTAssertEqual(editor.value as? String, "seed")
+        app.typeKey(.return, modifierFlags: [])
+        let opened = NSPredicate(format: "value == %@", "delete me")
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: opened, object: editor)],
+                                        timeout: 8), .completed)
+        XCTAssertEqual(try Data(contentsOf: seed), Data("seed".utf8))
+
         row.rightClick()
         let reveal = app.menuItems["fileTreeRevealInFinderAction"]
         XCTAssertTrue(reveal.waitForExistence(timeout: 5))
