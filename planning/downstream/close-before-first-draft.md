@@ -52,6 +52,26 @@ No new disk writes, UI, permissions, export, dependency or language changes.
 If the controls fail, hold the candidate and revert the isolated ledger
 change. No on-disk conversion is required.
 
+## Native close and failure handling
+
+Review identified two cases that a storage-only fix would miss. A failed
+marker can leave a window open on a committed retirement. A late missing
+file write can replace the actual Save As choice with an obsolete Retry
+notice. Exercise both orders between retirement and the decision to close.
+Use the real ledger, a blocked diagnostic path, the native controller and
+a close delegate that keeps the window visible. Inject the unavailable
+observation directly to isolate ordering from the OS event stream.
+
+If the exact old lifetime is already fenced when cleanup fails, keep the
+tab open, renew the live document and give the workspace the old cleanup
+obligation. Block closing and session replacement during cleanup, retain
+the working text and direct Retry only to the old record. If retirement
+did not commit, preserve the existing retry-to-close behavior. A persist
+refusal for a fenced key must not displace the live document's notice.
+Recheck the tab after awaits. A real write failure on the live key still
+needs its own retry. Preserve existing successful-close and stale-operation
+checks for edits, composition, Save As, folder moves and window changes.
+
 ## Verification
 
 The original locked Debug tests at the baseline plus the new cases

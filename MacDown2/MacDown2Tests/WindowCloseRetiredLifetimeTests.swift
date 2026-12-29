@@ -66,4 +66,83 @@ struct WindowCloseRetiredLifetimeTests {
         let relaunched = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
         #expect(try await relaunched.load(for: current.id, epoch: current.recoveryEpoch) == "typed during the retire")
     }
+
+    @Test(arguments: [false, true])
+    func missingFileAfterCleanRetirementKeepsAWritableTab(markerFailure: Bool) async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let recovery = directory.appendingPathComponent("Recovery")
+        let buffer = RecoveryBuffer(recoveryDirectory: recovery)
+        let initial = try await FileDocument.create(text: "row e\u{301}\r\n", recoveryBuffer: buffer)
+        let old = await buffer.recoveryLocation(for: initial.id, epoch: initial.recoveryEpoch)
+        let marker = old.deletingPathExtension().deletingPathExtension().appendingPathExtension("retired")
+        try FileManager.default.createDirectory(
+            at: markerFailure ? marker : recovery,
+            withIntermediateDirectories: true
+        )
+        let store = TabStore(
+            sessionStore: WorkspaceSessionStore(fileURL: directory.appendingPathComponent("tabs.json")),
+            recoveryBuffer: buffer
+        )
+        store.newTab(document: initial)
+        let model = WorkspaceModel(tabStore: store)
+        let helpers = ExternalFileControllerRecoveryTests()
+        let coordinator = try #require(helpers.makeCoordinator(directory: directory, recoveryBuffer: buffer))
+        let controller = helpers.makeWindowController(model: model, coordinator: coordinator)
+        coordinator.controllers = [controller]
+        let probe = CloseRequestProbe()
+        let window = try #require(controller.window)
+        window.delegate = probe
+        defer {
+            window.delegate = controller
+            coordinator.removeController(controller)
+            controller.close()
+        }
+        let external = controller.externalFileController
+        let outcome = await external.retireRecovery(for: initial, resumeCloseOnSuccess: true)
+        try #require(outcome.isAbsent != markerFailure)
+        // Deliver the same observation between retirement and closing the window.
+        // No live file monitor can inject a competing result into this ordering.
+        let observed = try #require(model.activeDocument)
+        external.applyUnavailable(.missingOrMoved, to: observed, model: model)
+        await external.drainRecovery()
+        if !markerFailure {
+            await controller.closeAfterRetire(of: initial)
+        }
+        #expect(probe.attempts == (markerFailure ? 0 : 1))
+        try await verifyRecovery(
+            of: controller,
+            after: initial,
+            marker: markerFailure ? marker : nil,
+            directory: recovery
+        )
+    }
+
+    private func verifyRecovery(
+        of controller: WindowController, after original: FileDocument, marker: URL?, directory: URL
+    ) async throws {
+        let model = controller.model
+        let external = controller.externalFileController
+        let current = try #require(model.activeDocument)
+        #expect(current.id == original.id && current.recoveryEpoch != original.recoveryEpoch)
+        #expect(current.text.utf8.elementsEqual(original.text.utf8))
+        #expect(current.state == .dirty)
+        #expect(external.notice == .unavailable(.missingOrMoved))
+        #expect(external.recoveryRetryKind == nil)
+        #expect(model.hasPendingRecoveryCleanup == (marker != nil))
+        let edited = current.edited(text: "saved after failure 日本語\r\n")
+        model.tabStore.updateActiveDocument { _ in edited }
+        #expect(await edited.persistRecovery())
+        if let marker {
+            try FileManager.default.removeItem(at: marker)
+            await model.retryRecoveryCleanup()
+            #expect(!model.hasPendingRecoveryCleanup)
+        }
+        #expect(model.activeDocument?.recoveryEpoch == edited.recoveryEpoch)
+        let reader = RecoveryBuffer(recoveryDirectory: directory)
+        let copy = try await reader.load(for: edited.id, epoch: edited.recoveryEpoch)
+        #expect(copy?.utf8.elementsEqual(edited.text.utf8) == true)
+        let old = await reader.recoveryLocation(for: original.id, epoch: original.recoveryEpoch)
+        #expect(!FileManager.default.fileExists(atPath: old.path))
+    }
 }
