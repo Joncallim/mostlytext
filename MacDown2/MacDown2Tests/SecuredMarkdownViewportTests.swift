@@ -71,6 +71,8 @@ struct SecuredMarkdownViewportTests {
         #expect(index([new, old, next]) == nil)
         #expect(index([next, new]) == nil)
         #expect(index([new, next, new]) == nil)
+        #expect(index([old, new, next]) == nil)
+        #expect(index([new, next, old]) == nil)
     }
 
     @Test func replacingTheVisibleBlockKeepsThePreviewViewport() async throws {

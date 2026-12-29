@@ -306,8 +306,11 @@ extension HeadingNativeHarness {
     }
 
     static func markerIndex(_ text: String, followedBy next: String, in labels: [String]) -> Int? {
-        guard let index = labels.firstIndex(of: text),
-              labels.lastIndex(of: text) == index,
+        // A transient image containing both revisions of the same row
+        // is not evidence that replacement has settled.
+        guard let separator = text.lastIndex(of: "-"),
+              labels.filter({ $0.hasPrefix(text[...separator]) }) == [text],
+              let index = labels.firstIndex(of: text),
               labels.indices.contains(index + 1), labels[index + 1] == next else { return nil }
         return index
     }
