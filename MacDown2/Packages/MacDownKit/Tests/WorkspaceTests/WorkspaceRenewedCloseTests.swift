@@ -82,6 +82,7 @@ struct WorkspaceRenewedCloseTests {
         let live = try #require(model.activeDocument)
         try #require(live.recoveryEpoch != document.recoveryEpoch)
         #expect(!model.canChangeFileIdentity)
+        #expect(model.reserveSaveAs(for: live) == nil)
         #expect(await !model.finishPriorPublication(for: live))
         #expect(try await buffer.load(for: document.id) == nil)
         try FileManager.default.removeItem(at: marker)
@@ -96,5 +97,73 @@ struct WorkspaceRenewedCloseTests {
         #expect(try await buffer.pendingMigrations().isEmpty)
         #expect(try await buffer.load(for: document.id, epoch: document.recoveryEpoch) == nil)
         #expect(try await buffer.load(for: live.id, epoch: live.recoveryEpoch) == "first")
+    }
+
+    @Test func reservationRefusalStaysRetryableUntilThePreviousOwnerLetsGo() async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let buffer = RecoveryBuffer(recoveryDirectory: directory)
+        let original = try await FileDocument.create(recoveryBuffer: buffer)
+        let other = original.edited(text: "do not replace")
+        try #require(await other.persistRecovery())
+        let document = try await original.withReplacementRecoveryLifetime(buffer.mintRecoveryEpoch())
+        let model = try await retainedTab(document, directory: directory)
+        model.setSaveAsSessionPublisher { true }
+        await model.retryRecoveryCleanup()
+        #expect(model.hasPendingRecoveryCleanup)
+        #expect(await other.persistRecovery())
+        let latest = "second tab 日本語\r\n"
+        model.tabStore.updateActiveDocument { $0.edited(text: latest) }
+        await model.retryRecoveryCleanup()
+        #expect(model.hasPendingRecoveryCleanup)
+        #expect(try await buffer.load(for: other.id, epoch: other.recoveryEpoch) == other.text)
+        try #require(await buffer.retireWithOutcome(for: other.id, epoch: other.recoveryEpoch).isAbsent)
+        await model.retryRecoveryCleanup()
+        #expect(!model.hasPendingRecoveryCleanup)
+        let renewed = try #require(model.activeDocument)
+        #expect(renewed.recoveryEpoch != document.recoveryEpoch && renewed.text == latest)
+        #expect(await renewed.persistRecovery())
+    }
+
+    @Test func aLaterRemovalCannotRotateThePairedDestinationOnRefusedPublication() async throws {
+        let directory = temporaryDirectory()
+        defer { cleanup(directory) }
+        let path = directory.appendingPathComponent("Source.md")
+        try Data("on disk".utf8).write(to: path)
+        let buffer = RecoveryBuffer(recoveryDirectory: directory)
+        let document = try await FileDocument.create(fileURL: path, recoveryBuffer: buffer).load()
+        let model = try await retainedTab(document, directory: directory)
+        let replacement = try #require(model.activeDocument)
+        // A save of this exact revision has not removed its recovery record.
+        model.registerPendingRecovery(.remove(for: replacement))
+        let live = replacement.edited(text: "latest\r\n")
+        model.tabStore.updateActiveDocument { _ in live }
+        try #require(await live.persistRecovery())
+        model.setSaveAsSessionPublisher { false }
+        await model.retryRecoveryCleanup()
+        #expect(model.hasPendingRecoveryCleanup)
+        #expect(model.activeDocument?.recoveryEpoch == live.recoveryEpoch)
+        let reader = RecoveryBuffer(recoveryDirectory: directory)
+        #expect(try await reader.load(for: document.id, epoch: document.recoveryEpoch) == live.text)
+        model.setSaveAsSessionPublisher { true }
+        await model.retryRecoveryCleanup()
+        #expect(!model.hasPendingRecoveryCleanup)
+        #expect(model.activeDocument?.recoveryEpoch == live.recoveryEpoch)
+        #expect(try await buffer.load(for: live.id, epoch: live.recoveryEpoch) == live.text)
+    }
+
+    private func retainedTab(_ document: FileDocument, directory _: URL) async throws -> WorkspaceModel {
+        let buffer = document.recoveryBuffer
+        let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
+        store.newTab(document: document)
+        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore())
+        let old = await buffer.recoveryLocation(for: document.id, epoch: document.recoveryEpoch)
+        let marker = old.deletingPathExtension().deletingPathExtension().appendingPathExtension("retired")
+        try FileManager.default.createDirectory(at: marker, withIntermediateDirectories: true)
+        let failure = await buffer.retireWithOutcome(for: document.id, epoch: document.recoveryEpoch)
+        try #require(!failure.isAbsent)
+        await model.keepOpenAfterFailedRetirement(document, outcome: failure)
+        try FileManager.default.removeItem(at: marker)
+        return model
     }
 }

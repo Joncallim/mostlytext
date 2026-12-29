@@ -90,6 +90,9 @@ struct RecoveryBufferCleanRetirementTests {
         try #require(await writer.retireWithOutcome(for: original.id, epoch: original.recoveryEpoch).isAbsent)
         let epoch = try await writer.reserveCloseSuccessor(of: original)
         #expect(try await !writer.saveCurrentLifetime(content: "wrong", for: "café", version: 1, epoch: epoch))
+        _ = await writer.acknowledgeMigration(
+            from: "café", sourceEpoch: original.recoveryEpoch, to: "café", destinationEpoch: epoch
+        )
         try await writer.save(content: "late", for: original.id, version: 2, epoch: epoch)
         #expect(try await writer.load(for: original.id) == nil)
         let ledger = directory.appendingPathComponent("recovery-fences.json")

@@ -148,4 +148,48 @@ struct WindowCloseRetiredLifetimeTests {
         let old = await reader.recoveryLocation(for: original.id, epoch: original.recoveryEpoch)
         #expect(!FileManager.default.fileExists(atPath: old.path))
     }
+
+    @Test(arguments: [false, true])
+    func twoRenewedTabsPublishTheirOwnLiveSessionInEitherOrder(reverse: Bool) async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let editors = try [fixture.openDraft("A", clean: true), fixture.openDraft("B", clean: true)]
+        fixture.sessions.acceptsWrites = true
+        try #require(await fixture.coordinator.saveSessionResult().persisted)
+        fixture.sessions.acceptsWrites = false
+        for model in editors {
+            let old = try #require(model.activeDocument)
+            let buffer = old.recoveryBuffer
+            let url = await buffer.recoveryLocation(for: old.id, epoch: old.recoveryEpoch)
+            let marker = url.deletingPathExtension().deletingPathExtension().appendingPathExtension("retired")
+            try FileManager.default.createDirectory(at: marker, withIntermediateDirectories: true)
+            let failure = await buffer.retireWithOutcome(for: old.id, epoch: old.recoveryEpoch)
+            try #require(!failure.isAbsent)
+            await model.keepOpenAfterFailedRetirement(old, outcome: failure)
+            try FileManager.default.removeItem(at: marker)
+            try #require(model.hasPendingRecoveryCleanup && model.activeDocument?.recoveryEpoch != old.recoveryEpoch)
+        }
+        let text = "late e\u{301} 🍎\r\n"
+        editors[1].tabStore.updateActiveDocument { $0.edited(text: text) }
+        let first = editors[reverse ? 1 : 0], other = editors[reverse ? 0 : 1]
+        await first.retryRecoveryCleanup()
+        #expect(first.hasPendingRecoveryCleanup && other.hasPendingRecoveryCleanup)
+        fixture.sessions.acceptsWrites = true
+        await first.retryRecoveryCleanup()
+        #expect(!first.hasPendingRecoveryCleanup)
+        #expect(other.hasPendingRecoveryCleanup)
+        await other.retryRecoveryCleanup()
+        #expect(!other.hasPendingRecoveryCleanup)
+        let saved = try #require(fixture.sessions.loadSession())
+        let epochs = saved.tabs.compactMap(\.documentRecoveryEpoch)
+        #expect(epochs.count == 2 && Set(epochs) == Set(editors.compactMap { $0.activeDocument?.recoveryEpoch }))
+        let storage = fixture.directory.appendingPathComponent("Recovery")
+        let fresh = RecoveryBuffer(recoveryDirectory: storage)
+        let restored = TabStore(sessionStore: fixture.sessions, recoveryBuffer: fresh)
+        await restored.restoreSessionIfNeeded()
+        #expect(restored.tabs.count == 2)
+        let dirty = restored.tabs.first { $0.document.fileURL == fixture.url("B") }?.document
+        #expect(dirty?.text.utf8.elementsEqual(text.utf8) == true)
+        #expect(try await fresh.pendingMigrations().isEmpty)
+    }
 }
