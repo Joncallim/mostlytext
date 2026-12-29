@@ -1,4 +1,11 @@
 import AppKit
+import SwiftUI
+
+/// Scoped to one binding write. A different editor cannot authorise a
+/// transition to clean, even when two documents have the same contents.
+public enum EditorHistorySource: TransactionKey {
+    public static let defaultValue: ObjectIdentifier? = nil
+}
 
 // MARK: - Scroll/undo NotificationCenter observers
 
@@ -85,7 +92,11 @@ extension EditorView.Coordinator {
         }
         let text = system.text
         isApplyingModelText = true
-        textBinding?.wrappedValue = text
+        if let textBinding {
+            var transaction = textBinding.transaction
+            transaction[EditorHistorySource.self] = ObjectIdentifier(system)
+            textBinding.transaction(transaction).wrappedValue = text
+        }
         isApplyingModelText = false
         noteSynced(text)
         system.noteTextEdit()

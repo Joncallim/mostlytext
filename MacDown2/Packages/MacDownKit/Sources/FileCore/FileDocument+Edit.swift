@@ -26,4 +26,19 @@ public extension FileDocument {
         copy.advanceMutation()
         return copy
     }
+
+    /// Only the completed replay of an editor history group can revisit a save
+    /// point. Use the same lossless encoding as Save, including the BOM. No
+    /// filesystem access or full-document hashing on the ordinary typing path.
+    func replayingHistory(text newText: String) -> FileDocument {
+        var copy = edited(text: newText)
+        guard state == .dirty || state == .clean,
+              backingState == .available, pendingExternalRevision == nil,
+              let revision = lastKnownRevision, revision.url == fileURL,
+              let data = fileStore.encodedData(newText, encoding: encoding.encoding, bom: encoding.bom),
+              data.count == revision.fileSize, fileStore.sha256(data) == revision.sha256
+        else { return copy }
+        copy.state = .clean
+        return copy
+    }
 }
