@@ -141,6 +141,21 @@ struct D2WebRendererTests {
         await renderer.shutdown()
     }
 
+    @Test func reservedFieldReportsOnlyTheCompilerMessageAndKeepsTheNextRenderUsable() async throws {
+        let renderer = D2WebRenderer()
+        do {
+            _ = try await renderer.render(Self.fence("Left -> Right"), context: Self.context)
+            Issue.record("A reserved field unexpectedly rendered")
+        } catch let D2RenderError.invalidSyntax(message) {
+            #expect(message == #"index:1:1: reserved field "Left" must have a value"#)
+        } catch {
+            Issue.record("Expected syntax information, received \(error)")
+        }
+        let recovered = try await renderer.render(Self.fence("start -> finish"), context: Self.context)
+        #expect(!recovered.svg.isEmpty)
+        await renderer.shutdown()
+    }
+
     @Test func validButUnlayableGraphIsNotReportedAsInvalidSyntax() async throws {
         let renderer = D2WebRenderer(poolSize: 1, timeout: .seconds(20))
         // The pinned D2 0.1.33 Dagre runtime overflows its JS stack on this
