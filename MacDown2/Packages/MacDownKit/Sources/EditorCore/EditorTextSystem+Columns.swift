@@ -1,14 +1,16 @@
 import AppKit
 
 /// Follow only the moving end of a single selection during the event
-/// that changed it. Do not retain a request after AppKit returns.
+/// that changed it. The system holds this weakly until input, replacement
+/// or navigation supersedes it, even for a scroll to the same position.
 @MainActor
-struct KeyboardColumnMove {
+final class KeyboardColumnMove {
     private let system: EditorTextSystem
     private let window: NSWindow
     private let delegate: (any NSTextViewDelegate)?
     private let storage: NSTextStorage?
     private let previous: NSRange
+    private let generation: UInt64
 
     init?(_ view: EditorTextView) {
         guard view.isHorizontallyResizable, !view.hasMarkedText(),
@@ -20,39 +22,82 @@ struct KeyboardColumnMove {
         delegate = view.delegate
         storage = view.textStorage
         previous = view.selectedRange()
+        generation = view.markedStorageGeneration
+        system.columnMove = self
+    }
+
+    fileprivate func owns(_ view: NSTextView) -> Bool {
+        guard let editor = view as? EditorTextView else { return false }
+        return editor.owningSystem === system && editor.window === window &&
+            editor.textStorage === storage && editor.delegate === delegate &&
+            window.firstResponder === editor && !editor.hasMarkedText() &&
+            editor.selectedRanges.count == 1 && system.storedSelectionSet?.isMultiple != true &&
+            system.pendingExternalViewport == nil && system.sourceReveal == nil &&
+            system.readingRequest == nil && system.pendingCaretJump == nil &&
+            editor.markedStorageGeneration == generation && system.columnMove === self
     }
 
     func reveal(in view: EditorTextView) {
-        guard view.owningSystem === system, view.window === window,
-              view.textStorage === storage, view.delegate === delegate,
-              window.firstResponder === view, !view.hasMarkedText(),
-              system.readingRequest == nil, system.pendingCaretJump == nil,
-              system.storedSelectionSet?.isMultiple != true, view.selectedRanges.count == 1 else { return }
+        defer {
+            if system.columnMove === self {
+                system.columnMove = nil
+            }
+        }
+        guard owns(view) else { return }
         let current = view.selectedRange()
-        guard current != previous, current.location != NSNotFound else { return }
-        let offset = current.location == previous.location ? NSMaxRange(current) : current.location
-        system.revealColumn(current, at: offset, request: nil)
+        guard current != previous, current.location != NSNotFound, previous.location != NSNotFound else { return }
+        // A modified arrow can cross the anchor in a single step. Either
+        // prior endpoint can then be the lower bound of the new range.
+        let movesRight = current.location == previous.location || current.location == NSMaxRange(previous)
+        let offset = movesRight ? NSMaxRange(current) : current.location
+        system.revealColumn(current, at: offset, owner: .keyboard(self))
     }
 }
 
 extension EditorTextSystem {
+    enum ColumnOwner {
+        case keyboard(KeyboardColumnMove)
+        case session(EditorReadingRequest)
+
+        @MainActor
+        func owns(_ system: EditorTextSystem) -> Bool {
+            switch self {
+            case let .keyboard(event): event.owns(system.textView)
+            case let .session(request): system.readingRequest == request
+            }
+        }
+    }
+
     /// The fixed origin belongs to the unwrapped container. Its first
     /// line can start below a full pane of padding. A clip starting in
     /// that padding can still intersect the first paragraph.
-    private func paragraphsForColumn(in clip: NSClipView, bounds: NSRect) -> NSRange? {
-        guard !bounds.isEmpty else { return nil }
+    private func containsColumn(_ offset: Int, in clip: NSClipView, bounds: NSRect) -> Bool {
+        guard !bounds.isEmpty else { return false }
         let rect = textView.convert(bounds, from: clip)
         let origin = textView.textContainerOrigin
-        guard rect.maxY > origin.y else { return nil }
+        guard rect.maxY > origin.y else { return false }
         let top = CGPoint(x: 0, y: max(0, rect.minY - origin.y))
         let bottom = CGPoint(x: 0, y: rect.maxY - origin.y)
-        return visibleParagraphs(from: top, to: bottom)
+        // The first visible paragraph is already resolved. A long row
+        // can exceed the bounded walk to EOF when the lower edge lies in
+        // blank space. Never expand that walk to find the active column.
+        if let first = layoutManager.textLayoutFragment(for: top) {
+            let start = contentStorage.documentRange.location
+            let lower = contentStorage.offset(from: start, to: first.rangeInElement.location)
+            let upper = contentStorage.offset(from: start, to: first.rangeInElement.endLocation)
+            if lower >= 0, lower <= offset,
+               offset < upper || offset == upper && offset == textView.textStorage?.length {
+                return true
+            }
+        }
+        guard let visible = visibleParagraphs(from: top, to: bottom) else { return false }
+        return visible.location <= offset && offset <= NSMaxRange(visible)
     }
 
     /// A saved selection may be on a different page from the reader.
     /// Only a visible insertion row can justify moving sideways. The
     /// line numbers cover part of the clip, even when the clip starts at zero.
-    func revealColumn(_ selection: NSRange, at offset: Int, request: EditorReadingRequest?) {
+    func revealColumn(_ selection: NSRange, at offset: Int, owner: ColumnOwner) {
         guard offset >= 0, let length = textView.textStorage?.length, offset <= length,
               textView.isHorizontallyResizable, let scroll = scrollView,
               let window = textView.window else { return }
@@ -67,12 +112,9 @@ extension EditorTextSystem {
                 area.viewport == scroll.bounds &&
                 textView.window === window && scrollView === scroll && !isDetachedFromEditorView &&
                 textView.isHorizontallyResizable && !textView.hasMarkedText() && selectedRange == selection &&
-                editRevision == revision && readingRequest == request &&
-                (request != nil || (window.firstResponder === textView && textView.selectedRanges.count == 1 &&
-                        storedSelectionSet?.isMultiple != true && pendingCaretJump == nil))
+                editRevision == revision && owner.owns(self)
         }
-        guard ownsRequest(), let visible = paragraphsForColumn(in: clip, bounds: bounds),
-              visible.location <= offset, offset <= NSMaxRange(visible),
+        guard ownsRequest(), containsColumn(offset, in: clip, bounds: bounds),
               ownsRequest(), let caret = insertionRect(insertion, in: scroll),
               var target = area.target(for: caret), ownsRequest(bounds) else { return }
         // The initial document frame can be narrower than the first

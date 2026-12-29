@@ -228,9 +228,21 @@ extension UnwrappedOriginTests {
         try #require(system.selectedRange == NSRange(location: anchor - 1, length: 1))
         try checkInsertion(at: anchor - 1, system: system)
         try press(view, key: 124, text: "\u{F703}", modifiers: [.option, .shift, .function, .numericPad])
-        try #require(system.selectedRange == NSRange(location: anchor, length: 71))
+        // AppKit extends from the lower bound after this word gesture.
+        try #require(system.selectedRange == NSRange(location: anchor - 1, length: 72))
         try checkInsertion(at: anchor + 71, system: system)
         #expect(!system.undoManager.canUndo)
+    }
+
+    @Test func aNewUpperEndCanMoveBeyondThePreviousAnchor() throws {
+        let (system, mounted) = mountLongLines(style: .legacy)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let view = try #require(system.textView as? EditorTextView)
+        view.setSelectedRange(NSRange(location: 8, length: 1))
+        let pending = try #require(KeyboardColumnMove(view))
+        view.setSelectedRange(NSRange(location: 9, length: 128))
+        pending.reveal(in: view)
+        try checkInsertion(at: 137, system: system)
     }
 
     @Test func aVisibleRowCanExceedTheViewportWalkLimit() throws {

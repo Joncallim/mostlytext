@@ -165,7 +165,7 @@ public extension EditorTextSystem {
             guard readingRequest == request else { return }
         }
         if let selection = request.column {
-            revealColumn(selection, at: selection.location, request: request)
+            revealColumn(selection, at: selection.location, owner: .session(request))
         }
         if let position = anchor ?? request.savedPixels,
            let clip = scrollView?.contentView, let window = textView.window,
