@@ -137,3 +137,25 @@ conflict. A refused write lost its error. A separate successful save
 hid the outstanding close Retry. Check the actual disk bytes after
 both saves, the error on refusal, intervening edits, draft and session
 after retry. The test uses a publication barrier, without a sleep.
+
+## Save As and the visible Retry
+
+When another window still owns a draft, a failed close may have to wait
+before it can allocate a new recovery key. The recovery notice offers
+Save As. That *single* command should present one destination picker if
+it successfully completes its own handoff. The old key must never
+authorize the new save. Bind the result to the exact old key, buffer
+and newly published key from the same replay. Admit the successor only
+in the same active tab with the unchanged payload and the two expected
+generation advances. Keep the original reservation alive through the
+picker and drop both keys when the command exits. Reject replacement,
+further edits, a lost reservation, another active tab or a refused
+publisher. A cancelled picker leaves the draft unsaved.
+
+An unresolved close prevents the window from closing. A newer failure
+takes precedence while it is visible. Clearing or dismissing that failure
+must reveal the outstanding close Retry. Do not replay the dismissed
+save, erase a newer error or make an ordinary dismissed notice return.
+Completing recovery removes that fallback. Reuse the existing UI and
+localized message. Test actual encoded bytes, a counted picker, refusal,
+cancellation, supersession and both error orders.

@@ -173,11 +173,13 @@ struct WorkspaceRenewedCloseTests {
         #expect(try await buffer.load(for: live.id, epoch: live.recoveryEpoch) == live.text)
     }
 
-    private func retainedTab(_ document: FileDocument, directory _: URL) async throws -> WorkspaceModel {
+    func retainedTab(
+        _ document: FileDocument, directory _: URL, panel: (any FilePanelProviding)? = nil
+    ) async throws -> WorkspaceModel {
         let buffer = document.recoveryBuffer
         let store = TabStore(sessionStore: FakeSessionStore(), recoveryBuffer: buffer)
         store.newTab(document: document)
-        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore())
+        let model = WorkspaceModel(tabStore: store, stateStore: FakeStateStore(), panel: panel)
         let old = await buffer.recoveryLocation(for: document.id, epoch: document.recoveryEpoch)
         let marker = old.deletingPathExtension().deletingPathExtension().appendingPathExtension("retired")
         try FileManager.default.createDirectory(at: marker, withIntermediateDirectories: true)
