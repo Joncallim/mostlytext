@@ -173,3 +173,15 @@ Both ways of clearing the encoding failure restored Retry until cleanup
 succeeded. The same 61 localized messages still use their existing paths.
 These tests use a controlled destination picker and recovery publisher.
 They do not establish acceptance of an installed app.
+
+### An external conflict can outlive its alert
+
+A conflicting Save is reported through the external file controller.
+After Use Disk that alert is gone and the document is clean. The model
+can still hold the conflict error for other consumers. If close cleanup
+is waiting, the recovery notice must continue to offer Retry when no
+higher priority notice is displayed here. Preserve the conflict report
+and the precedence of every visible error. Keep the existing labels and
+actions. Do not start another save. Check a mounted notice before and
+after Use Disk, then check that successful recovery removes the action
+without changing the external bytes.

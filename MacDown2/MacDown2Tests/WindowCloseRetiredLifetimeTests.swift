@@ -1,7 +1,9 @@
 import AppKit
+import EditorCore
 import FileCore
 import Foundation
 @testable import MacDown2
+import class SwiftUI.NSHostingView
 import Testing
 import Workspace
 
@@ -197,5 +199,84 @@ struct WindowCloseRetiredLifetimeTests {
         let dirty = restored.tabs.first { $0.document.fileURL == fixture.url("B") }?.document
         #expect(dirty?.text.utf8.elementsEqual(text.utf8) == true)
         #expect(try await fresh.pendingMigrations().isEmpty)
+    }
+
+    @Test func afterUseDiskThePendingCloseStillHasAVisibleRetry() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("retained.md")
+        try Data("saved".utf8).write(to: file)
+        let model = try await retainedCleanTab(at: file, in: directory)
+        let pending = try await hasVisibleCloseRetry(in: model)
+        try #require(pending)
+
+        model.tabStore.updateActiveDocument { $0.edited(text: "my edit") }
+        let disk = Data("e\u{301}xternal\r\n".utf8)
+        try disk.write(to: file)
+        _ = await model.saveWithoutDestinationPrompt()
+        let conflict = try #require(model.activeDocument)
+        try #require(conflict.state == .conflict)
+        let controller = ExternalFileController(
+            model: model, editorStore: EditorTextSystemStore(), identity: "use-disk-after-close"
+        )
+        defer { controller.dispose() }
+        let snapshot = try conflict.fileStore.readSnapshot(from: file)
+        let result = await controller.applyConflictResolution(
+            .useExternal, snapshot: snapshot, document: conflict, model: model
+        )
+        try #require(result == .applied)
+        try #require(controller.notice == .none && model.activeDocument?.state == .clean)
+        try #require(!model.canSave && model.saveRequiresWindow && model.hasPendingRecoveryCleanup)
+        guard case .unresolvedExternalConflict = model.lastError else {
+            Issue.record("The separate conflict report was lost")
+            return
+        }
+        #expect(try await hasVisibleCloseRetry(in: model))
+        await model.retryRecoveryCleanup()
+        #expect(!model.saveRequiresWindow)
+        let visible = try await hasVisibleCloseRetry(in: model)
+        #expect(!visible)
+        #expect(try Data(contentsOf: file) == disk)
+        let reloaded = try #require(model.activeDocument)
+        #expect(Data(reloaded.text.utf8) == disk)
+    }
+
+    private func retainedCleanTab(at file: URL, in directory: URL) async throws -> WorkspaceModel {
+        let buffer = RecoveryBuffer(recoveryDirectory: directory.appendingPathComponent("Recovery"))
+        let initial = try await FileDocument.create(fileURL: file, recoveryBuffer: buffer).load()
+        let store = TabStore(
+            sessionStore: WorkspaceSessionStore(fileURL: directory.appendingPathComponent("tabs.json")),
+            recoveryBuffer: buffer
+        )
+        store.newTab(document: initial)
+        let model = WorkspaceModel(tabStore: store)
+        let old = await buffer.recoveryLocation(for: initial.id, epoch: initial.recoveryEpoch)
+        let marker = old.deletingPathExtension().deletingPathExtension().appendingPathExtension("retired")
+        try FileManager.default.createDirectory(at: marker, withIntermediateDirectories: true)
+        let failure = await buffer.retireWithOutcome(for: initial.id, epoch: initial.recoveryEpoch)
+        try #require(!failure.isAbsent)
+        await model.keepOpenAfterFailedRetirement(initial, outcome: failure)
+        try FileManager.default.removeItem(at: marker)
+        model.setSaveAsSessionPublisher { true }
+        return model
+    }
+
+    private func hasVisibleCloseRetry(in model: WorkspaceModel) async throws -> Bool {
+        let host = NSHostingView(rootView: WorkspaceRecoveryRequiredNotice(model: model))
+        let frame = NSRect(x: 0, y: 0, width: 850, height: 200)
+        let window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
+        window.contentView = host
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil); window.contentView = nil; window.close() }
+        try await HeadingNativeHarness.requireOwnAccessibilityRole()
+        host.layoutSubtreeIfNeeded()
+        host.displayIfNeeded()
+        let bounds = window.convertToScreen(host.convert(host.bounds, to: nil))
+        return HeadingNativeHarness.nodes(in: host).compactMap { MountedElement($0) }.contains {
+            $0.identifier == "recoveryCleanupRetryButton" && !$0.frame.isEmpty && bounds.intersects($0.frame)
+        }
     }
 }
