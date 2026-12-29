@@ -36,7 +36,7 @@ extension WorkspaceModel {
     }
 
     /// The retained window cannot close while either action is pending.
-    var hasPendingCloseCleanup: Bool {
+    public var hasPendingCloseCleanup: Bool {
         pendingRecoveryCleanupActions.contains { $0.kind == .renewedClose || $0.kind == .reserveClose }
     }
 

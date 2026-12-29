@@ -306,7 +306,11 @@ struct WorkspaceRecoveryRequiredNotice: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("saveFailedNotice")
         default:
-            EmptyView()
+            // Conflicts have their own view. Use Disk can clear it while
+            // the model still records the conflict for other consumers.
+            if model.hasPendingCloseCleanup {
+                cleanupNotice(nil)
+            }
         }
     }
 

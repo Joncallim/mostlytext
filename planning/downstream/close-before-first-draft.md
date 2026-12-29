@@ -185,3 +185,11 @@ and the precedence of every visible error. Keep the existing labels and
 actions. Do not start another save. Check a mounted notice before and
 after Use Disk, then check that successful recovery removes the action
 without changing the external bytes.
+
+The first test build caught an obsolete local variable in the fixture.
+The corrected mounted regression at `c770492b` saw Retry before Save,
+resolved the conflict with Use Disk, then failed at the missing button.
+It still confirmed that explicitly retrying the cleanup unblocked Close
+and left the exact decomposed Unicode and CRLF bytes intact. The view now
+uses the existing cleanup notice as its fallback when a close is pending.
+The model still reports its original conflict to other consumers.
