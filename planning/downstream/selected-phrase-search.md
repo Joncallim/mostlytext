@@ -179,3 +179,29 @@ end insertion check. Otherwise consult only the last line of an already
 laid out final fragment in the viewport. Keep the active range through
 tiling and cancel when the user changes it. A different row in the same
 wrapped paragraph does not qualify.
+
+## Undo in a window without application focus
+
+At `316f076b`, the same wrapped row test passed in the activated app
+host and failed in the package runner. The editor remained the window's
+first responder in both. The latter run lost the middle word by 112
+points. The final word could be more than 37,000 points beyond a
+temporarily shortened document frame. The selected ranges and source
+bytes were correct.
+
+Keep the transaction's reveal inside the existing source navigation
+request. For Undo or Redo of multiple targets only, finish the viewport
+and native layout even when the paragraph did not require relocation.
+Check the actual insertion segment at the start of the author's primary
+range. Use the existing synchronous correction for any missing edge.
+Recheck the full selection, first responder and reveal ownership before
+scrolling. The native first word can be different from the word the
+author chose. A new primary, focus change, composition, new navigation,
+replacement or teardown must win.
+
+Moving the reveal to the end of the Undo group on its own did not fix
+either case. Finishing layout alone repaired the final paragraph and
+left the middle failure. Measuring before layout settled was also
+insufficient. Exercise the two operations together in both hosts.
+Ordinary typing, source-map jumps and the highlighter keep their
+existing budgets and routes.

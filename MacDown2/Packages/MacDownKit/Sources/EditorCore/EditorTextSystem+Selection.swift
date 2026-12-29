@@ -106,7 +106,8 @@ public extension EditorTextSystem {
         guard selection.isMultiple, textView.window?.firstResponder === textView,
               !isDetachedFromEditorView, !textView.hasMarkedText(),
               selectionSet == selection else { return }
-        scrollToVisible(utf16Range: selection.primaryRange)
+        let replay = undoManager.isUndoing || undoManager.isRedoing
+        revealSource(selection.primaryRange, restoring: replay ? selection : nil)
     }
 
     /// A single selection is deliberate even if AppKit was already

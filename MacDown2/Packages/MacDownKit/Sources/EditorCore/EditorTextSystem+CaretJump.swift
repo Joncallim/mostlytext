@@ -97,11 +97,62 @@ extension EditorTextSystem {
         observer.onScrollChange?(top)
     }
 
+    /// AppKit can return the first selected word even when an edit
+    /// started on a later one. The complete set identifies that primary.
+    private func ownsPrimary(_ selection: EditorSelectionSet) -> Bool {
+        textView.window?.firstResponder === textView && selectionSet == selection
+    }
+
+    func revealSource(_ range: NSRange, restoring selection: EditorSelectionSet?) {
+        cancelPendingExternalViewport()
+        let revision = editRevision
+        let clamped = clampedToLiveText(range)
+        let destination = beginSourceReveal(at: clamped.location)
+        defer { finishSourceReveal(destination) }
+        func isCurrent() -> Bool {
+            if let selection {
+                guard destination != nil, ownsPrimary(selection) else { return false }
+            }
+            return destination.map(ownsReveal) ?? (editRevision == revision)
+        }
+        let relocated = destination.map { locateDistantParagraph(at: clamped.location, for: $0) } ?? false
+        guard isCurrent() else { return }
+        syncFrameHeightToContent()
+        guard isCurrent() else { return }
+        retainNavigationFrame(to: clamped.location)
+        guard isCurrent() else { return }
+        textView.scrollRangeToVisible(clamped)
+
+        // The first reveal can replace estimates for thousands of paragraphs.
+        // Correct once inside this command. Every layout or frame change can
+        // synchronously trigger newer navigation or tear down the mount.
+        // Undo can replace an entire viewport of wrapped text even
+        // below the document size threshold for distant relocation.
+        guard relocated || selection != nil, isCurrent() else { return }
+        layoutManager.textViewportLayoutController.layoutViewport()
+        guard isCurrent() else { return }
+        retainNavigationFrame(to: clamped.location)
+        guard isCurrent() else { return }
+        // NSTextView may still have an outstanding layout after the
+        // controller updated its fragments. Finish that before the final scroll.
+        textView.layoutSubtreeIfNeeded()
+        guard isCurrent() else { return }
+        textView.scrollRangeToVisible(clamped)
+        if let selection, isCurrent() {
+            settleImmediateInsertion(clamped, during: destination, restoring: selection)
+        }
+    }
+
     /// Tiling can replace the wrap estimate during a native scroll. Asking
     /// AppKit to repeat it can also leave a fractional edge clipped. Use the
     /// measured insertion for one synchronous correction while we own it.
-    func settleImmediateInsertion(_ target: NSRange, during reveal: EditorSourceReveal?) {
-        guard target.length == 0, let reveal, sourceReveal === reveal else { return }
+    /// For a restored group, measure only the start of the primary
+    /// range. Its paragraph can be visible while its wrapped row is not.
+    func settleImmediateInsertion(
+        _ target: NSRange, during reveal: EditorSourceReveal?, restoring selection: EditorSelectionSet? = nil
+    ) {
+        guard target.length == 0 || selection?.primaryRange == target,
+              let reveal, sourceReveal === reveal else { return }
         let scroll = reveal.scroll
         let clip = scroll.contentView
         let width = textView.textContainer?.size.width
@@ -112,7 +163,8 @@ extension EditorTextSystem {
             if let measured, clip.bounds != measured {
                 return false
             }
-            return selectedRange == target && textView.textContainer?.size.width == width && sourceReveal === reveal
+            let ownsTarget = selection.map(ownsPrimary) ?? (selectedRange == target)
+            return ownsTarget && textView.textContainer?.size.width == width && sourceReveal === reveal
         }
         guard isCurrent(), let caret = insertionRect(target, in: scroll), isCurrent() else { return }
         let visible = clip.bounds

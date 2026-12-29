@@ -100,35 +100,7 @@ public extension EditorTextSystem {
     /// source map can lag a deletion, so clamp to the live storage first.
     /// The same path reveals the primary hit of a multi-selection.
     func scrollToVisible(utf16Range range: NSRange) {
-        cancelPendingExternalViewport()
-        let revision = editRevision
-        let clamped = clampedToLiveText(range)
-        let destination = beginSourceReveal(at: clamped.location)
-        defer { finishSourceReveal(destination) }
-        func isCurrent() -> Bool {
-            destination.map(ownsReveal) ?? (editRevision == revision)
-        }
-        let relocated = destination.map { locateDistantParagraph(at: clamped.location, for: $0) } ?? false
-        guard isCurrent() else { return }
-        syncFrameHeightToContent()
-        guard isCurrent() else { return }
-        retainNavigationFrame(to: clamped.location)
-        guard isCurrent() else { return }
-        textView.scrollRangeToVisible(clamped)
-
-        // The first reveal can replace estimates for thousands of paragraphs.
-        // Correct once inside this command. Every layout or frame change can
-        // synchronously trigger newer navigation or tear down the mount.
-        guard relocated, isCurrent() else { return }
-        layoutManager.textViewportLayoutController.layoutViewport()
-        guard isCurrent() else { return }
-        retainNavigationFrame(to: clamped.location)
-        guard isCurrent() else { return }
-        // NSTextView may still have an outstanding layout after the
-        // controller updated its fragments. Finish that before the final scroll.
-        textView.layoutSubtreeIfNeeded()
-        guard isCurrent() else { return }
-        textView.scrollRangeToVisible(clamped)
+        revealSource(range, restoring: nil)
     }
 
     /// Select and reveal a clamped range. Resolve layout before scrolling
