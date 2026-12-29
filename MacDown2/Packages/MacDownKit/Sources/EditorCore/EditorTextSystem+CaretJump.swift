@@ -37,9 +37,11 @@ final class EditorCaretJump {
 final class EditorSourceReveal {
     let scroll: NSScrollView
     let revision: UInt64
+    let restoredSelection: EditorSelectionSet?
     weak var observer: EditorView.Coordinator?
 
-    init(scroll: NSScrollView, revision: UInt64) {
+    init(scroll: NSScrollView, revision: UInt64, restoring selection: EditorSelectionSet? = nil) {
+        restoredSelection = selection
         self.scroll = scroll
         self.revision = revision
     }
@@ -48,14 +50,16 @@ final class EditorSourceReveal {
 extension EditorTextSystem {
     /// Reserve this reveal before the first viewport read. Resolving
     /// visible fragments can itself call back into the editor.
-    func beginSourceReveal(at offset: Int) -> EditorSourceReveal? {
+    func beginSourceReveal(
+        at offset: Int, restoring selection: EditorSelectionSet? = nil
+    ) -> EditorSourceReveal? {
         // Reapplying the frame can synchronously start a newer navigation
         // even when the meter measured the document paragraph by paragraph.
         guard let length = textView.textStorage?.length, length > 0,
               offset <= length, let scrollView,
               !isDetachedFromEditorView, textView.window != nil, !textView.hasMarkedText()
         else { return nil }
-        let reveal = EditorSourceReveal(scroll: scrollView, revision: editRevision)
+        let reveal = EditorSourceReveal(scroll: scrollView, revision: editRevision, restoring: selection)
         sourceReveal = reveal
         return reveal
     }
@@ -78,9 +82,13 @@ extension EditorTextSystem {
     }
 
     func ownsReveal(_ reveal: EditorSourceReveal) -> Bool {
-        reveal.scroll.documentView === textView && textView.window != nil && !textView.hasMarkedText() &&
-            scrollView === reveal.scroll && !isDetachedFromEditorView &&
-            editRevision == reveal.revision && sourceReveal === reveal
+        // Asking for the mounted document can synchronously change
+        // focus without moving the selection. Read that boundary first.
+        guard reveal.scroll.documentView === textView,
+              scrollView === reveal.scroll, !isDetachedFromEditorView, textView.window != nil,
+              !textView.hasMarkedText() else { return false }
+        if let restored = reveal.restoredSelection, !ownsPrimary(restored) { return false }
+        return editRevision == reveal.revision && sourceReveal === reveal
     }
 
     func finishSourceReveal(_ reveal: EditorSourceReveal?) {
@@ -100,20 +108,17 @@ extension EditorTextSystem {
     /// AppKit can return the first selected word even when an edit
     /// started on a later one. The complete set identifies that primary.
     private func ownsPrimary(_ selection: EditorSelectionSet) -> Bool {
-        textView.window?.firstResponder === textView && selectionSet == selection
+        selectionSet == selection && textView.window?.firstResponder === textView
     }
 
     func revealSource(_ range: NSRange, restoring selection: EditorSelectionSet?) {
         cancelPendingExternalViewport()
         let revision = editRevision
         let clamped = clampedToLiveText(range)
-        let destination = beginSourceReveal(at: clamped.location)
+        let destination = beginSourceReveal(at: clamped.location, restoring: selection)
         defer { finishSourceReveal(destination) }
         func isCurrent() -> Bool {
-            if let selection {
-                guard destination != nil, ownsPrimary(selection) else { return false }
-            }
-            return destination.map(ownsReveal) ?? (editRevision == revision)
+            destination.map(ownsReveal) ?? (selection == nil && editRevision == revision)
         }
         let relocated = destination.map { locateDistantParagraph(at: clamped.location, for: $0) } ?? false
         guard isCurrent() else { return }
@@ -138,8 +143,8 @@ extension EditorTextSystem {
         textView.layoutSubtreeIfNeeded()
         guard isCurrent() else { return }
         textView.scrollRangeToVisible(clamped)
-        if let selection, isCurrent() {
-            settleImmediateInsertion(clamped, during: destination, restoring: selection)
+        if selection != nil, isCurrent() {
+            settleImmediateInsertion(clamped, during: destination)
         }
     }
 
@@ -148,11 +153,9 @@ extension EditorTextSystem {
     /// measured insertion for one synchronous correction while we own it.
     /// For a restored group, measure only the start of the primary
     /// range. Its paragraph can be visible while its wrapped row is not.
-    func settleImmediateInsertion(
-        _ target: NSRange, during reveal: EditorSourceReveal?, restoring selection: EditorSelectionSet? = nil
-    ) {
-        guard target.length == 0 || selection?.primaryRange == target,
-              let reveal, sourceReveal === reveal else { return }
+    func settleImmediateInsertion(_ target: NSRange, during reveal: EditorSourceReveal?) {
+        guard let reveal, sourceReveal === reveal,
+              target.length == 0 || reveal.restoredSelection?.primaryRange == target else { return }
         let scroll = reveal.scroll
         let clip = scroll.contentView
         let width = textView.textContainer?.size.width
@@ -163,8 +166,12 @@ extension EditorTextSystem {
             if let measured, clip.bounds != measured {
                 return false
             }
-            let ownsTarget = selection.map(ownsPrimary) ?? (selectedRange == target)
-            return ownsTarget && textView.textContainer?.size.width == width && sourceReveal === reveal
+            if let restored = reveal.restoredSelection {
+                guard restored.primaryRange == target, ownsPrimary(restored) else { return false }
+            } else if selectedRange != target {
+                return false
+            }
+            return textView.textContainer?.size.width == width && sourceReveal === reveal
         }
         guard isCurrent(), let caret = insertionRect(target, in: scroll), isCurrent() else { return }
         let visible = clip.bounds

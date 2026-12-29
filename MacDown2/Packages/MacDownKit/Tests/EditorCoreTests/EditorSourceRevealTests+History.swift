@@ -13,9 +13,9 @@ extension EditorSourceRevealTests {
             system.selectionSet = selection
             system.scrollOffset = 0
             try #require(system.selectedRange == first)
-            let reveal = try #require(system.beginSourceReveal(at: tail.location))
+            let reveal = try #require(system.beginSourceReveal(at: tail.location, restoring: selection))
             defer { system.finishSourceReveal(reveal) }
-            system.settleImmediateInsertion(tail, during: reveal, restoring: selection)
+            system.settleImmediateInsertion(tail, during: reveal)
             #expect(system.scrollOffset > 100)
             #expect(system.selectionSet == selection && system.selectedRange == first)
         }
@@ -57,7 +57,7 @@ extension EditorSourceRevealTests {
             let selection = EditorSelectionSet(ranges: [first, tail], primaryIndex: 1)
             system.selectionSet = selection
             system.scrollOffset = 0
-            let reveal = try #require(system.beginSourceReveal(at: tail.location))
+            let reveal = try #require(system.beginSourceReveal(at: tail.location, restoring: selection))
             defer { system.finishSourceReveal(reveal) }
             let clip = try #require(scroll.contentView as? ReadingClipView)
             clip.onConstraint = {
@@ -70,7 +70,7 @@ extension EditorSourceRevealTests {
                     _ = window.makeFirstResponder(nil)
                 }
             }
-            system.settleImmediateInsertion(tail, during: reveal, restoring: selection)
+            system.settleImmediateInsertion(tail, during: reveal)
             try #require(clip.onConstraint == nil)
             #expect(system.scrollOffset < 100)
             #expect(system.selectionSet.primaryRange == (action == .selection ? first : tail))
