@@ -112,6 +112,9 @@ struct UnwrappedOriginTests {
         try #require(system.selectedRange == NSRange(location: start + 2, length: 0))
         #expect(mounted.document.text.utf8.elementsEqual(expected.utf8))
         try checkInsertion(at: start + 2, system: system)
+        await system.frameSyncTask?.value
+        mounted.window.displayIfNeeded()
+        try checkInsertion(at: start + 2, system: system)
         #expect(abs(clip.bounds.minY - initialY) < 1)
         system.undoManager.undo()
         #expect(system.text.utf8.elementsEqual(source.utf8))
@@ -142,10 +145,10 @@ struct UnwrappedOriginTests {
     }
 
     private func mountLongLines(
-        style: NSScroller.Style, saved: NSRange? = nil
+        style: NSScroller.Style, saved: NSRange? = nil, input: String? = nil
     ) -> (EditorTextSystem, EditorViewRealMountSupport.Mounted) {
         let letters = String(repeating: "abcdefghijklmnopqrstuvwxyz", count: 6)
-        let source = (0 ..< 35).map { String(format: "Line %02d ", $0) + letters + " last\n" }.joined()
+        let source = input ?? (0 ..< 35).map { String(format: "Line %02d ", $0) + letters + " last\n" }.joined()
         let store = EditorTextSystemStore()
         var config = EditorConfiguration.default
         config.wrapsLines = false
@@ -210,5 +213,98 @@ struct UnwrappedOriginTests {
         #expect(bounds.minY <= screen.y && screen.y < bounds.maxY)
         #expect(screen.x >= bounds.minX + clip.contentInsets.left)
         #expect(screen.x < bounds.maxX - clip.contentInsets.right)
+    }
+}
+
+extension UnwrappedOriginTests {
+    @Test(arguments: [NSScroller.Style.legacy, .overlay])
+    func extendingAcrossTheAnchorFollowsTheNewEnd(style: NSScroller.Style) throws {
+        let (system, mounted) = mountLongLines(style: style)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let anchor = 12 * 170 + 93
+        let view = system.textView
+        system.selectedRange = NSRange(location: anchor, length: 0)
+        try press(view, key: 123, text: "\u{F702}", modifiers: [.shift, .function, .numericPad])
+        try #require(system.selectedRange == NSRange(location: anchor - 1, length: 1))
+        try checkInsertion(at: anchor - 1, system: system)
+        try press(view, key: 124, text: "\u{F703}", modifiers: [.option, .shift, .function, .numericPad])
+        try #require(system.selectedRange == NSRange(location: anchor, length: 71))
+        try checkInsertion(at: anchor + 71, system: system)
+        #expect(!system.undoManager.canUndo)
+    }
+
+    @Test func aVisibleRowCanExceedTheViewportWalkLimit() throws {
+        let row = String(repeating: "x", count: 65537)
+        let (system, mounted) = mountLongLines(style: .legacy, input: row)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        system.selectedRange = NSRange(location: 120, length: 0)
+        try press(system.textView, key: 124, text: "\u{F703}", modifiers: [.function, .numericPad])
+        try #require(system.selectedRange == NSRange(location: 121, length: 0))
+        try checkInsertion(at: 121, system: system)
+        #expect(!system.undoManager.canUndo && system.text == row)
+    }
+
+    @Test func aReversedSelectionSpansTheWholeGrapheme() async throws {
+        let prefix = "e\u{301}\r\n" + String(repeating: "abcd", count: 35)
+        let cluster = "👩🏽‍💻"
+        let row = prefix + cluster + "z\r\n"
+        let (system, mounted) = mountLongLines(style: .overlay, input: row)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let offset = prefix.utf16.count
+        system.selectedRange = NSRange(location: offset + cluster.utf16.count, length: 0)
+        try press(system.textView, key: 123, text: "\u{F702}", modifiers: [.shift, .function, .numericPad])
+        try #require(system.selectedRange == NSRange(location: offset, length: cluster.utf16.count))
+        await system.frameSyncTask?.value
+        try checkInsertion(at: offset, system: system)
+        #expect(system.text.utf8.elementsEqual(row.utf8) && !system.undoManager.canUndo)
+    }
+
+    @Test(arguments: [true, false])
+    func aReplacementOrWheelEventSupersedesTheOriginalKey(replace: Bool) throws {
+        let (system, mounted) = mountLongLines(style: .legacy)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let view = try #require(system.textView as? EditorTextView)
+        let scroll = try #require(view.enclosingScrollView)
+        let pending = try #require(KeyboardColumnMove(view))
+        if replace {
+            let replacement = mounted.document.text + "new document\r\n"
+            mounted.document.text = replacement
+            system.setText(replacement)
+        }
+        view.setSelectedRange(NSRange(location: 130, length: 0))
+        if !replace {
+            let coordinator = try #require(view.delegate as? EditorView.Coordinator)
+            coordinator.userDidScroll(Notification(name: NSScrollView.didLiveScrollNotification, object: scroll))
+        }
+        let before = scroll.contentView.bounds.origin
+        pending.reveal(in: view)
+        #expect(scroll.contentView.bounds.origin == before)
+        #expect(mounted.document.text.utf8.elementsEqual(system.text.utf8))
+    }
+}
+
+extension EditorSourceRevealTests {
+    @Test func navigationDuringKeyboardRevealWinsEvenWhenTheOriginStaysAtZero() async throws {
+        let line = String(repeating: "abcdefghij", count: 15) + "\n"
+        try await withWindow(line: line, controlsBounds: true, repetitions: 24) { system, scroll, _ in
+            var config = EditorConfiguration.default
+            config.wrapsLines = false
+            config.scrollsPastEnd = false
+            system.apply(config)
+            let view = try #require(system.textView as? EditorTextView)
+            try #require(view.window?.makeFirstResponder(view) == true)
+            let clip = try #require(scroll.contentView as? ReadingClipView)
+            let pending = try #require(KeyboardColumnMove(view))
+            view.setSelectedRange(NSRange(location: 130, length: 0))
+            var position: NSPoint?
+            clip.onConstraint = {
+                system.scrollOffset = 0
+                position = clip.bounds.origin
+            }
+            defer { clip.onConstraint = nil }
+            pending.reveal(in: view)
+            try #require(position == NSPoint.zero)
+            #expect(clip.bounds.origin == position)
+        }
     }
 }
