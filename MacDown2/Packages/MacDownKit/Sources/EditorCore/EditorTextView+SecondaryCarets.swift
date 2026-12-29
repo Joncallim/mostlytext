@@ -77,17 +77,23 @@ extension EditorTextView {
         }
     }
 
+    /// Keep a known upper edge even if the lower edge is blank space
+    /// beyond the last fragment. The final paragraph may itself exceed
+    /// the highlighter's separate limit on discovering the end of text.
+    /// Keep both insertions at a paragraph boundary. If neither edge is
+    /// known, keep the native lookup for every caret.
     func caretParagraphs(in system: EditorTextSystem) -> NSRange? {
-        // Match the missing-word pass's text container coordinates.
-        // Include partial rows, the trailing insertion and both sides of
-        // a paragraph boundary. If layout is unknown, keep the native
-        // lookup instead of hiding a potentially visible caret.
-        let origin = textContainerOrigin
-        let rect = visibleRect.offsetBy(dx: -origin.x, dy: -origin.y)
-        return system.visibleParagraphs(
-            from: CGPoint(x: 0, y: max(0, rect.minY)),
-            to: CGPoint(x: 0, y: max(0, rect.maxY))
-        )
+        let rect = visibleRect.offsetBy(dx: -textContainerOrigin.x, dy: -textContainerOrigin.y)
+        guard !rect.isEmpty else { return nil }
+        let layout = system.layoutManager
+        let start = layout.documentRange.location
+        let first = layout.textLayoutFragment(for: CGPoint(x: 0, y: max(0, rect.minY)))
+        let last = layout.textLayoutFragment(for: CGPoint(x: 0, y: max(0, rect.maxY)))
+        let length = textStorage?.length ?? 0
+        let lower = first.map { layout.offset(from: start, to: $0.rangeInElement.location) } ?? 0
+        let upper = last.map { layout.offset(from: start, to: $0.rangeInElement.endLocation) } ?? length
+        guard lower >= 0, lower <= upper, upper <= length else { return nil }
+        return NSRange(location: lower, length: upper - lower)
     }
 
     /// AppKit can show just the primary when a search selects both

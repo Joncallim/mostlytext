@@ -136,3 +136,18 @@ including partially visible rows and the insertion at the end. An unknown
 visible range still uses the native lookup. Restrict only the drawing work.
 The full selection and its primary continue to own typing, Undo and Redo.
 Do not schedule another scroll or change the history and session formats.
+
+An additional end-of-document case exposed one limit on this approach.
+The last paragraph spans 99,994 units before the edit. The clip includes
+blank space below the text. The highlighter deliberately stops searching
+for the end after 65,536 units. Its all-or-nothing range was unavailable
+here, and drawing fell back to asking about every earlier caret. The first
+edit in the development app left the active insertion offscreen.
+
+Resolve the two clip edges independently for caret drawing. When only the
+top edge resolves, skip the earlier paragraphs. When only the bottom edge
+resolves, skip later ones. With neither edge, retain the native lookup.
+This does not change the highlighter's limits. A very long paragraph can
+still include many carets. The check verifies that all 100 targets stay in
+the edit, while none of the preceding 99 paragraphs is a drawing candidate
+for the last row. Check the active row and all bytes through Undo and Redo.
