@@ -12,6 +12,7 @@ final class EditorAttachmentScrollView: NSScrollView {
     }
 
     private var reader: ClampedReader?
+    private var resizePrimary: NSRange?
     private var resizeGeneration: UInt64 = 0
 
     private var needsInitialAlignment = true
@@ -34,12 +35,13 @@ final class EditorAttachmentScrollView: NSScrollView {
     func cancelResizeCorrection() {
         resizeGeneration &+= 1
         reader = nil
+        resizePrimary = nil
     }
 
     func selectionDidChange(in view: NSTextView) {
         // AppKit can repeat an unchanged selection while the clip tiles.
         // Explicit navigation already cancels even at the same coordinates.
-        if !hasActiveEnd(view) {
+        if resizePrimary == nil || resizePrimary != activePrimary(view) {
             cancelResizeCorrection()
         }
     }
@@ -66,11 +68,13 @@ final class EditorAttachmentScrollView: NSScrollView {
         let generation = resizeGeneration
         guard newSize.width == oldSize.width, newSize.height > 0, oldSize.height > 0,
               let view = documentView as? EditorTextView, let system = view.owningSystem,
-              ownsActiveEnd(view, system)
+              ownsActiveEnd(view, system), let primary = activePrimary(view),
+              isOnFinalRow(primary, in: system), resizeGeneration == generation
         else {
             super.setFrameSize(newSize)
             return
         }
+        resizePrimary = primary
         let revision = system.editRevision
         let clip = contentView
         let prior = clip.bounds
@@ -82,18 +86,12 @@ final class EditorAttachmentScrollView: NSScrollView {
         func isCurrent() -> Bool {
             frame.size == newSize && contentView === clip && documentView === view &&
                 ownsActiveEnd(view, system) && system.editRevision == revision &&
-                generation == resizeGeneration
+                activePrimary(view) == primary && generation == resizeGeneration
         }
 
         let current = clip.bounds
         guard current.height > 0, current.width == prior.width, isCurrent() else { return }
-        var held = previous.flatMap { anchor in
-            anchor.revision == revision && anchor.viewport.size == prior.size &&
-                samePosition(anchor.viewport, prior) ? anchor.top : nil
-        }
-        if current.height > prior.height, end > prior.maxY + 0.5, held == nil {
-            held = max(0, prior.minY)
-        }
+        let held = readerTop(previous, revision: revision, prior: prior, current: current, end: end)
         // AppKit can pass through a page that fits, or through the exact
         // scroll limit, before reaching the final height. Keep the reader's
         // top while it is indistinguishable from that limit.
@@ -115,6 +113,17 @@ final class EditorAttachmentScrollView: NSScrollView {
         }
     }
 
+    private func readerTop(
+        _ previous: ClampedReader?, revision: UInt64, prior: NSRect, current: NSRect, end: CGFloat
+    ) -> CGFloat? {
+        if let previous, previous.revision == revision, previous.viewport.size == prior.size,
+           samePosition(previous.viewport, prior) {
+            return previous.top
+        }
+        guard current.height > prior.height, end > prior.maxY + 0.5 else { return nil }
+        return max(0, prior.minY)
+    }
+
     private func samePosition(_ first: NSRect, _ second: NSRect) -> Bool {
         // The top inset can appear and disappear during the same resize.
         first.minX == second.minX && abs(max(0, first.minY) - max(0, second.minY)) <= 0.5
@@ -131,25 +140,43 @@ final class EditorAttachmentScrollView: NSScrollView {
     }
 
     private func ownsActiveEnd(_ view: EditorTextView, _ system: EditorTextSystem) -> Bool {
-        guard window?.firstResponder === view, view.owningSystem === system, system.scrollView === self,
-              system.canApplyCommandEdit, !system.isApplyingMultiRangeTransaction,
-              !system.isRestoringReadingPosition, system.pendingExternalViewport == nil,
-              system.pendingScrollOffset == nil, system.sourceReveal == nil, system.pendingCaretJump == nil,
-              system.redrawAnchor == nil else { return false }
-        return hasActiveEnd(view)
+        window?.firstResponder === view && view.owningSystem === system && system.scrollView === self &&
+            system.canApplyCommandEdit && !system.isApplyingMultiRangeTransaction &&
+            !system.isRestoringReadingPosition && system.pendingExternalViewport == nil &&
+            system.pendingScrollOffset == nil && system.sourceReveal == nil && system.pendingCaretJump == nil &&
+            system.redrawAnchor == nil
     }
 
-    private func hasActiveEnd(_ view: NSTextView) -> Bool {
-        guard let length = view.textStorage?.length, length > 0 else { return false }
-        if view.selectedRanges.count == 1, view.selectedRange() == NSRange(location: length, length: 0) {
-            return true
+    private func activePrimary(_ view: NSTextView) -> NSRange? {
+        guard let length = view.textStorage?.length, length > 0 else { return nil }
+        if view.selectedRanges.count == 1 {
+            return view.selectedRange()
         }
         // Undo can restore several words with the last one as primary.
         // AppKit reports the first native range. Use the editor's primary
         // only while the live selection still represents those matches.
         guard let system = (view as? EditorTextView)?.owningSystem,
               let saved = system.storedSelectionSet, saved.isMultiple,
-              saved.primaryRange.upperBound == length else { return false }
-        return system.selectionSet == saved
+              system.selectionSet == saved else { return nil }
+        return saved.primaryRange
+    }
+
+    /// A match with trailing text can occupy exactly the same visual row
+    /// as the final insertion. Never lay out a distant paragraph here.
+    private func isOnFinalRow(_ primary: NSRange, in system: EditorTextSystem) -> Bool {
+        guard let length = system.textView.textStorage?.length, length > 0 else { return false }
+        if primary.location == length {
+            return primary.length == 0
+        }
+        let storage = system.contentStorage
+        let layout = system.layoutManager
+        guard let visible = layout.textViewportLayoutController.viewportRange,
+              visible.endLocation.compare(storage.documentRange.endLocation) == .orderedSame,
+              let location = storage.location(visible.endLocation, offsetBy: -1),
+              let fragment = layout.textLayoutFragment(for: location), fragment.state == .layoutAvailable,
+              let row = fragment.textLineFragments.last?.characterRange else { return false }
+        let start = storage.offset(from: storage.documentRange.location, to: fragment.rangeInElement.location)
+        return start >= 0 && start <= primary.location && row.upperBound == length - start &&
+            NSLocationInRange(primary.location - start, row)
     }
 }

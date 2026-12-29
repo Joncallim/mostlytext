@@ -171,3 +171,11 @@ The mounted control uses two matches and the same 17-point difference.
 Before the fix, the bottom of the word after Undo was 1421.6 and the
 visible edge was 1419. The same cycle with the reader above the bottom
 must leave that reading position alone.
+
+One trailing space after the match, or a further three words on the same
+row, reproduced the clipping with the first resize fix. Protect the last
+visual row, including a single selection or insertion. Keep the direct
+end insertion check. Otherwise consult only the last line of an already
+laid out final fragment in the viewport. Keep the active range through
+tiling and cancel when the user changes it. A different row in the same
+wrapped paragraph does not qualify.
