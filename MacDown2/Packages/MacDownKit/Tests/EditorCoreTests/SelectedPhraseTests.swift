@@ -118,4 +118,27 @@ struct SelectedPhraseTests {
         #expect(model.matches.isEmpty)
         #expect(model.replaceAllTransaction(with: "R") == nil)
     }
+
+    @Test(arguments: ["cat ", "猫咪 ", "𝔸β🙂"])
+    func aRejectedWholeWordDoesNotConsumeAnotherStart(unit: String) async {
+        let options = SearchOptions(isWholeWord: true, searchesSelectionOnly: true)
+        let word = String(unit.prefix(1))
+        let body = unit + unit + unit + word
+        let phrase = unit + word
+        let width = unit.utf16.count
+        let chosen = NSRange(location: width, length: body.utf16.count - width)
+        let wanted = NSRange(location: 2 * width, length: phrase.utf16.count)
+        let model = EditorFindModel(query: phrase, options: options)
+        await model.updateMatches(in: body, selection: chosen)
+        #expect(model.matches.map(\.range) == [wanted])
+        #expect(model.replaceAllTransaction(with: "ok")?.replacements.map(\.range) == [wanted])
+    }
+
+    @Test func anExpiredSelectionCannotAuthorizeARegexInsertionAtTheEnd() async {
+        let options = SearchOptions(isRegex: true, searchesSelectionOnly: true)
+        let model = EditorFindModel(query: "$", options: options)
+        await model.updateMatches(in: words, selection: NSRange(location: Int.max, length: 5))
+        #expect(model.matches.isEmpty)
+        #expect(model.replaceAllTransaction(with: "x") == nil)
+    }
 }

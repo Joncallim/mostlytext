@@ -61,7 +61,9 @@ public enum TextSearchEngine {
             return try matches(in: text, query: query, options: options)
         }
         guard !query.isEmpty else { return [] }
-        let scope = EditorScope(text: text, domain: domain, preferred: preferredLiteral)
+        guard let scope = EditorScope(text: text, domain: domain, preferred: preferredLiteral) else {
+            return []
+        }
         if options.isRegex {
             return try regexMatches(
                 in: text, pattern: query, options: options, matchLimit: nil,
@@ -75,9 +77,13 @@ public enum TextSearchEngine {
         let range: NSRange
         let preferred: NSRange?
 
-        init(text: String, domain: NSRange?, preferred: NSRange?) {
+        init?(text: String, domain: NSRange?, preferred: NSRange?) {
             let count = (text as NSString).length
-            let start = min(count, max(0, domain?.location ?? 0))
+            // An expired start is not a zero-width insertion point at EOF.
+            let start = domain?.location ?? 0
+            guard start >= 0, start < count || (start == count && (domain?.length ?? 0) == 0) else {
+                return nil
+            }
             let length = min(count - start, max(0, domain?.length ?? count))
             range = NSRange(location: start, length: length)
             self.preferred = domain == nil ? preferred : nil
@@ -138,12 +144,36 @@ public enum TextSearchEngine {
             offset = found.location + max(found.length, 1)
             attempts += 1
             if let wordSource, !isWholeWordMatch(range, in: wordSource) {
+                if scope != nil, options.searchesSelectionOnly {
+                    offset = try nextWordCandidate(after: range, in: wordSource)
+                }
                 continue
             }
             results.append(SearchMatch(range: range))
         }
         guard !Task.isCancelled else { throw .cancelled }
         return results
+    }
+
+    /// A rejected occurrence owns no text. A valid match may start inside
+    /// it, but never immediately after a word scalar. Skip a long unbroken
+    /// word once instead of comparing the same long prefix at every unit.
+    private static func nextWordCandidate(
+        after rejected: NSRange, in text: NSString
+    ) throws(SearchQueryError) -> Int {
+        var start = rejected.location
+        let end = NSMaxRange(rejected)
+        while start < end {
+            if Task.isCancelled {
+                throw .cancelled
+            }
+            guard let scalar = scalar(startingAt: start, in: text) else { return end }
+            start += scalar.utf16.count
+            if !isWordScalar(scalar) {
+                break
+            }
+        }
+        return start
     }
 
     private static let wordCharacters = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "_"))

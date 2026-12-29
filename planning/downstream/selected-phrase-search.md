@@ -34,7 +34,11 @@ old substring implementation still rules out slicing the text.
   Require the whole result to fit, including the carriage return added
   by newline normalization. Preserve real word breaks and line anchors,
   lookaround context and the existing greedy match at the far end.
-  Avoid arithmetic on an unchecked upper bound.
+  Clamp a valid start with an overlong upper bound. Reject a start
+  past the document even for a zero-width regular expression. A
+  rejected whole word does not consume its text. In a selection
+  resume at the next possible word start, including inside a rejected
+  phrase. Only accepted matches reserve a non-overlapping interval.
 - For an explicit literal Find opened on selected text in the whole
   document, prefer the chosen hit when it is eligible. A prior hit that
   straddles the chosen start yields to it. Keep earlier disjoint results
