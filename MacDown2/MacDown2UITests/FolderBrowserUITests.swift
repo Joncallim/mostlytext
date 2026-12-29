@@ -26,9 +26,10 @@ final class FolderBrowserUITests: XCTestCase {
     func testCreateFileKeepsRenameInTheOpenedTab() throws {
         let folder = try temporaryDirectory()
         let seed = try temporaryFile(named: "seed.md")
-        let app = launch(folder: folder, opening: seed)
+        let (app, session) = launch(folder: folder, opening: seed)
         defer {
             app.terminate()
+            try? FileManager.default.removeItem(at: session)
             try? FileManager.default.removeItem(at: folder)
             try? FileManager.default.removeItem(at: seed.deletingLastPathComponent())
         }
@@ -79,10 +80,10 @@ final class FolderBrowserUITests: XCTestCase {
         // The second new document is still open. Drag the actual renamed
         // row, then make sure Save follows it instead of recreating B.md.
         app.menuItems["New Folder"].click()
-        try checkMoveOfRenamedDocument(app, in: folder)
+        try checkMoveOfRenamedDocument(app, in: folder, session: session)
     }
 
-    private func checkMoveOfRenamedDocument(_ app: XCUIApplication, in folder: URL) throws {
+    private func checkMoveOfRenamedDocument(_ app: XCUIApplication, in folder: URL, session: URL) throws {
         let rename = app.textFields["fileTreeRenameField"]
         XCTAssertTrue(rename.waitForExistence(timeout: 8))
         rename.click()
@@ -99,8 +100,16 @@ final class FolderBrowserUITests: XCTestCase {
 
         let old = folder.appendingPathComponent("B.md")
         let moved = folder.appendingPathComponent("Archive/B.md")
+        // Disk publication precedes rebinding the open document. Wait
+        // for both, so a slow directory refresh cannot redirect Save.
+        let snapshot = session.appendingPathComponent("session.json")
         let move = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            FileManager.default.fileExists(atPath: moved.path) && !FileManager.default.fileExists(atPath: old.path)
+            guard FileManager.default.fileExists(atPath: moved.path), !FileManager.default.fileExists(atPath: old.path),
+                  let data = try? Data(contentsOf: snapshot),
+                  let state = try? JSONDecoder().decode(MovedDocument.self, from: data),
+                  let target = state.tabs.first(where: { $0.id == state.activeTabID })?.fileURL
+            else { return false }
+            return target.resolvingSymlinksInPath().path == moved.resolvingSymlinksInPath().path
         }, object: nil)
         guard XCTWaiter().wait(for: [move], timeout: 8) == .completed else {
             return XCTFail("Dragging the renamed row did not move B.md into Archive")
@@ -124,9 +133,10 @@ final class FolderBrowserUITests: XCTestCase {
         let seed = try temporaryFile(named: "seed.md")
         let file = folder.appendingPathComponent("delete-me.md")
         try Data("delete me".utf8).write(to: file)
-        let app = launch(folder: folder, opening: seed)
+        let (app, session) = launch(folder: folder, opening: seed)
         defer {
             app.terminate()
+            try? FileManager.default.removeItem(at: session)
             try? FileManager.default.removeItem(at: folder)
             try? FileManager.default.removeItem(at: seed.deletingLastPathComponent())
         }
@@ -141,7 +151,7 @@ final class FolderBrowserUITests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
     }
 
-    private func launch(folder: URL, opening file: URL) -> XCUIApplication {
+    private func launch(folder: URL, opening file: URL) -> (XCUIApplication, URL) {
         let session = FileManager.default.temporaryDirectory.appendingPathComponent(
             UUID().uuidString,
             isDirectory: true
@@ -154,7 +164,7 @@ final class FolderBrowserUITests: XCTestCase {
             "-openFolder", folder.path,
         ]
         app.launch()
-        return app
+        return (app, session)
     }
 
     private func temporaryDirectory() throws -> URL {
@@ -172,4 +182,14 @@ final class FolderBrowserUITests: XCTestCase {
         try Data("seed".utf8).write(to: file)
         return file
     }
+}
+
+private struct MovedDocument: Decodable {
+    struct Tab: Decodable {
+        let id: UUID
+        let fileURL: URL?
+    }
+
+    let activeTabID: UUID
+    let tabs: [Tab]
 }
