@@ -49,6 +49,11 @@ laying it out for every mouse movement or scheduling a later scroll.
 Exercise both the visible and scrolled-away cases and check the actual
 matched text after a resize with the full notices.
 
+If someone scrolls in this window while dragging its edge, respect
+their new position. AppKit signals user scrolling separately from
+rewrapping the text. Movement in a different window should have no
+effect. Check both notifications between the start and end of a drag.
+
 Use the existing labels, documents, menus and keyboard actions. Keep the
 minimum size and leave the legal texts, navigation and stored data alone.
 The risks are losing focus or selection on resize, duplicate controls

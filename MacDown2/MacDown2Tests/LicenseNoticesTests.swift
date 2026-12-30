@@ -184,6 +184,7 @@ struct LicenseNoticesTests {
             scroll.viewWillStartLiveResize()
             window.setContentSize(NSSize(width: width, height: height))
             scroll.layoutSubtreeIfNeeded()
+            NotificationCenter.default.post(name: NSScrollView.didLiveScrollNotification, object: NSScrollView())
             scroll.viewDidEndLiveResize()
         }
 
@@ -196,6 +197,18 @@ struct LicenseNoticesTests {
         try #require(visible(first))
         try #require(!visible(match))
         resize(width: 726, height: 498)
+        #expect(visible(first))
+        #expect(!visible(match))
+        #expect(view.selectedRange() == match)
+
+        view.scrollRangeToVisible(match)
+        try #require(visible(match))
+        scroll.viewWillStartLiveResize()
+        window.setContentSize(NSSize(width: 446, height: 230))
+        view.scrollRangeToVisible(first)
+        try #require(visible(first))
+        NotificationCenter.default.post(name: NSScrollView.didLiveScrollNotification, object: scroll)
+        scroll.viewDidEndLiveResize()
         #expect(visible(first))
         #expect(!visible(match))
         #expect(view.selectedRange() == match)
