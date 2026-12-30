@@ -47,6 +47,49 @@ extension OutlineActionOwnershipTests {
         }
     }
 
+    @Test(arguments: [1, 255, 256, 257, 512, 513])
+    func rangesKeepEveryVisibleJSONPathExactlyOnce(_ count: Int) throws {
+        let source = "[" + (1 ..< count).map(String.init).joined(separator: ",") + "]"
+        let outline = OutlineController()
+        outline.updateJSON(result: JSONAnalyzer.analyze(source), formatID: "json")
+        let expected = JSONOutlineBuilder.visibleRows(outline.jsonItems, collapsed: [])
+        try #require(expected.count == count)
+        let first = JSONOutlinePage(outline)
+        var actual: [JSONOutlineRow] = []
+        for index in 0 ..< first.count {
+            JSONOutlinePage(outline).choose(index, in: outline)
+            let page = JSONOutlinePage(outline)
+            #expect(page.index == index)
+            #expect((1 ... 256).contains(page.rows.count))
+            actual.append(contentsOf: page.rows)
+            #expect(outline.pendingJSONJumpSourceRange == nil)
+        }
+        #expect(actual == expected)
+    }
+
+    @Test func anObsoleteRangeCannotSelectAnotherNode() throws {
+        let outline = OutlineController()
+        let body = (0 ..< 640).map(String.init).joined(separator: ",")
+        let source = #"{"a":[\#(body)],"b":[\#(body)]}"#
+        outline.updateJSON(result: JSONAnalyzer.analyze(source), formatID: "json")
+        let original = JSONOutlinePage(outline)
+        let root = try #require(outline.jsonItems.first)
+        outline.jsonCollapsedItemIDs.insert("$.a")
+        original.choose(1, in: outline)
+        #expect(outline.jsonSelectedItemID == nil)
+        let current = JSONOutlinePage(outline)
+        current.choose(2, in: outline)
+        #expect(JSONOutlinePage(outline).index == 2)
+        outline.jsonCollapsedItemIDs.insert(root.id)
+        #expect(JSONOutlinePage(outline).rows.map(\.id) == [root.id])
+        outline.jsonCollapsedItemIDs.removeAll()
+        outline.updateJSON(result: JSONAnalyzer.analyze(#"{"next":[\#(body)]}"#), formatID: "json")
+        original.choose(1, in: outline)
+        #expect(outline.jsonSelectedItemID == nil)
+        #expect(outline.pendingJSONJumpSourceRange == nil)
+        #expect(JSONOutlinePage(outline).index == 0)
+    }
+
     private func outlineTable(in view: NSView?, after edge: CGFloat) -> NSTableView? {
         guard let view, !view.isHiddenOrHasHiddenAncestor, !view.visibleRect.isEmpty else { return nil }
         if let table = view as? NSTableView, table.convert(table.visibleRect, to: nil).minX >= edge - 1 {

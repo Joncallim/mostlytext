@@ -58,38 +58,66 @@ struct MarkdownOutlineRows: View {
     }
 }
 
-struct OutlineRowView: View {
+/// The arrow covers its own hit area. A simultaneous tap on the whole
+/// row would also jump to the source when collapsing a large subtree.
+struct OutlineRowLabel: View {
+    let title: String
+    let depth: Int
+    let hasChildren: Bool
+    let collapsed: Bool
+    let current: Bool
+    let toggle: () -> Void
+    let activate: () -> Void
+
     @Environment(\.locale) private var locale
+
+    var body: some View {
+        let indent = CGFloat(depth) * 14
+        ZStack(alignment: .leading) {
+            Text(verbatim: OutlineRowView.displayTitle(title, locale: locale))
+                .fontWeight(current ? .semibold : .regular)
+                .foregroundStyle(
+                    title.isEmpty ? AnyShapeStyle(.tertiary) :
+                        (current ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                )
+                .lineLimit(1)
+                .padding(.leading, indent + 16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .simultaneousGesture(TapGesture().onEnded { activate() })
+            if hasChildren {
+                Button(action: toggle) {
+                    Image(systemName: collapsed ? "chevron.right" : "chevron.down")
+                        .font(.system(size: 9, weight: .semibold))
+                        .frame(width: 12, height: 12)
+                        .frame(maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(collapsed ? Text("Expand") : Text("Collapse"))
+                .padding(.leading, indent)
+                .accessibilitySortPriority(1)
+            }
+        }
+    }
+}
+
+struct OutlineRowView: View {
     let item: OutlineItem
     let depth: Int
     @Bindable var outlineController: OutlineController
 
     var body: some View {
         let revision = outlineController.markdownRebuildCount
-        HStack(spacing: 4) {
-            if item.children.isEmpty {
-                Color.clear.frame(width: 12, height: 12)
-            } else {
-                Button(action: toggleCollapsed) {
-                    Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
-                        .font(.system(size: 9, weight: .semibold))
-                        .frame(width: 12, height: 12)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(isCollapsed ? Text("Expand") : Text("Collapse"))
-            }
-            Text(verbatim: Self.displayTitle(item.title, locale: locale))
-                .fontWeight(isCurrent ? .semibold : .regular)
-                .foregroundStyle(
-                    item.title.isEmpty ? AnyShapeStyle(.tertiary) :
-                        (isCurrent ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                )
-                .lineLimit(1)
-        }
-        .padding(.leading, CGFloat(depth) * 14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .simultaneousGesture(TapGesture().onEnded { outlineController.activate(item.id, from: revision) })
+        OutlineRowLabel(
+            title: item.title, depth: depth, hasChildren: !item.children.isEmpty,
+            collapsed: isCollapsed, current: isCurrent,
+            toggle: {
+                guard outlineController.markdownRebuildCount == revision else { return }
+                toggleCollapsed()
+            },
+            activate: { outlineController.activate(item.id, from: revision) }
+        )
     }
 
     private var isCollapsed: Bool {

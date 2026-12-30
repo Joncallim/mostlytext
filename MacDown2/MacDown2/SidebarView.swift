@@ -249,11 +249,9 @@ struct SidebarView: View {
                 }
             }
         case .ready:
-            let rows = JSONOutlineBuilder.visibleRows(
-                outlineController.jsonItems,
-                collapsed: outlineController.jsonCollapsedItemIDs
-            )
-            ForEach(rows) { row in
+            let page = JSONOutlinePage(outlineController)
+            JSONOutlineRangePicker(page: page, controller: outlineController)
+            ForEach(page.rows) { row in
                 JSONOutlineRowView(item: row.item, depth: row.depth, outlineController: outlineController)
                     .tag(SidebarSelection.jsonOutline(row.item.id))
                     .accessibilityIdentifier("jsonOutlineRow-\(row.item.id)")

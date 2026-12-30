@@ -6,37 +6,21 @@ import SwiftUI
 /// (EPIC-11 §3.4). Path-based IDs keep collapse/selection state stable
 /// across edits and formatting.
 struct JSONOutlineRowView: View {
-    @Environment(\.locale) private var locale
     let item: ContentOutlineItem
     let depth: Int
     @Bindable var outlineController: OutlineController
 
     var body: some View {
         let revision = outlineController.jsonRebuildCount
-        HStack(spacing: 4) {
-            if item.children.isEmpty {
-                Color.clear.frame(width: 12, height: 12)
-            } else {
-                Button(action: toggleCollapsed) {
-                    Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
-                        .font(.system(size: 9, weight: .semibold))
-                        .frame(width: 12, height: 12)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(isCollapsed ? Text("Expand") : Text("Collapse"))
-            }
-            Text(verbatim: OutlineRowView.displayTitle(item.title, locale: locale))
-                .fontWeight(isCurrent ? .semibold : .regular)
-                .foregroundStyle(
-                    item.title.isEmpty ? AnyShapeStyle(.tertiary) :
-                        (isCurrent ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                )
-                .lineLimit(1)
-        }
-        .padding(.leading, CGFloat(depth) * 14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .simultaneousGesture(TapGesture().onEnded { outlineController.activateJSON(item.id, from: revision) })
+        OutlineRowLabel(
+            title: item.title, depth: depth, hasChildren: !item.children.isEmpty,
+            collapsed: isCollapsed, current: isCurrent,
+            toggle: {
+                guard outlineController.jsonRebuildCount == revision else { return }
+                toggleCollapsed()
+            },
+            activate: { outlineController.activateJSON(item.id, from: revision) }
+        )
         .accessibilityIdentifier("jsonOutlineRow-\(item.id)")
     }
 
@@ -78,21 +62,21 @@ struct JSONOutlinePreviewView: View {
             // dump — every row keeps its own `jsonOutlineRow-*` identifier
             // correctly, but the List's own identifier is not exposed).
             // `MultiFormatUITests` locates this pane by row content instead.
-            List(rows) { row in
-                JSONOutlineRowView(item: row.item, depth: row.depth, outlineController: outlineController)
+            let page = JSONOutlinePage(outlineController)
+            VStack(spacing: 0) {
+                if page.count > 1 {
+                    JSONOutlineRangePicker(page: page, controller: outlineController)
+                        .padding(.top, 6)
+                }
+                List(page.rows) { row in
+                    JSONOutlineRowView(item: row.item, depth: row.depth, outlineController: outlineController)
+                }
+                .listStyle(.sidebar)
+                .accessibilityIdentifier("jsonOutlinePreviewPane")
             }
-            .listStyle(.sidebar)
-            .accessibilityIdentifier("jsonOutlinePreviewPane")
         case .unsupportedFormat, .noHeadings:
             EmptyView()
         }
-    }
-
-    private var rows: [JSONOutlineRow] {
-        JSONOutlineBuilder.visibleRows(
-            outlineController.jsonItems,
-            collapsed: outlineController.jsonCollapsedItemIDs
-        )
     }
 
     private var invalidState: some View {
