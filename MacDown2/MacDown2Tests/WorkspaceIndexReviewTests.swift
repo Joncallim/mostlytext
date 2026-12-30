@@ -185,3 +185,31 @@ extension WorkspaceIndexRefreshBehaviorTests {
         try #require(!model.isConfirmingReplace)
     }
 }
+
+extension WorkspaceIndexFreshnessTests {
+    @Test func cancellingARootSwitchCannotCreditEarlierRowsToTheNewFolder() async throws {
+        let first = try tempRoot(["only-first.md"])
+        let second = try tempRoot(["only-second.md"])
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        let fixture = try makeUnrootedController(index: WorkspaceFileIndex())
+        defer { fixture.retire() }
+        let controller = fixture.controller
+        await controller.setFileTreeRoot(first)
+        try #require(await paths(controller) == ["only-first.md"])
+        controller.beforeRootRebuild = {
+            withUnsafeCurrentTask { $0?.cancel() }
+        }
+        await Task { await controller.setFileTreeRoot(second) }.value
+        #expect(controller.currentQuickOpenOrigin == nil)
+        #expect(controller.folderSearchModel.root == nil)
+        #expect(controller.lastWorkspaceIndexRefreshGeneration == nil)
+        #expect(await paths(controller).isEmpty)
+        controller.beforeRootRebuild = nil
+        await controller.setFileTreeRoot(second)
+        #expect(controller.currentQuickOpenOrigin?.lexicalRoot == second.standardizedFileURL)
+        #expect(await paths(controller) == ["only-second.md"])
+    }
+}
