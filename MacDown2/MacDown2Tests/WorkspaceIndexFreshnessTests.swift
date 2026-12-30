@@ -76,44 +76,6 @@ struct WorkspaceIndexFreshnessTests {
         return root
     }
 
-    @Test func aNewTabCanShowTheChosenRowWhileItsFreshIndexIsHeld() async throws {
-        let root = try tempRoot(["picked.md"])
-        defer { try? FileManager.default.removeItem(at: root) }
-        let selected = root.appendingPathComponent("picked.md")
-        let gate = IndexWalkGate()
-        let probe = IndexWalkProbe(heldRoot: root, gate: gate)
-        let fixture = try makeUnrootedController(index: probe.makeIndex())
-        defer { fixture.retire() }
-        let controller = fixture.controller
-        controller.model.setFolderRoot(root)
-        let folder = FolderOpenContext(root: root, accessURL: nil, selectionURL: selected, renameURL: nil)
-        var prepared: WindowController?
-        let open = Task { @MainActor in
-            prepared = await fixture.coordinator.prepareWindowForOpen(
-                controller,
-                folder: folder,
-                shouldContinue: { true }
-            )
-        }
-        guard await waitForWalk(gate) else {
-            gate.release()
-            await open.value
-            Issue.record("The destination index walk did not start")
-            return
-        }
-        #expect(prepared === controller)
-        #expect(controller.fileTreeModel.selectedURL == selected)
-        #expect(controller.folderSearchModel.indexState == .building)
-        #expect(controller.currentQuickOpenOrigin == nil)
-        #expect(controller.folderSearchModel.root == nil)
-        gate.release()
-        await open.value
-        #expect(prepared === controller)
-        #expect(await fixture.waitForIndexedPath("picked.md"))
-        #expect(controller.currentQuickOpenOrigin?.lexicalRoot == root.standardizedFileURL)
-        #expect(controller.folderSearchModel.root == root.standardizedFileURL)
-    }
-
     @Test func sameRootActivationSupersessionPublishesSearchOnlyAfterTheCurrentBuildIsReady() async throws {
         let root = try tempRoot(["a.md"])
         defer { try? FileManager.default.removeItem(at: root) }
@@ -327,5 +289,86 @@ struct WorkspaceIndexFreshnessTests {
         } else {
             Issue.record("the restored root should build a ready index on activation")
         }
+    }
+}
+
+extension WorkspaceIndexFreshnessTests {
+    @Test func aNewTabCanShowTheChosenRowWhileItsFreshIndexIsHeld() async throws {
+        let root = try tempRoot(["picked.md"])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let selected = root.appendingPathComponent("picked.md")
+        let gate = IndexWalkGate()
+        let probe = IndexWalkProbe(heldRoot: root, gate: gate)
+        let fixture = try makeUnrootedController(index: probe.makeIndex())
+        defer { fixture.retire() }
+        let controller = fixture.controller
+        controller.model.setFolderRoot(root)
+        let folder = FolderOpenContext(root: root, accessURL: nil, selectionURL: selected, renameURL: nil)
+        var prepared: WindowController?
+        let open = Task { @MainActor in
+            prepared = await fixture.coordinator.prepareWindowForOpen(
+                controller,
+                folder: folder,
+                shouldContinue: { true }
+            )
+        }
+        guard await waitForWalk(gate) else {
+            gate.release()
+            await open.value
+            Issue.record("The destination index walk did not start")
+            return
+        }
+        #expect(prepared === controller)
+        #expect(controller.fileTreeModel.selectedURL == selected)
+        #expect(controller.folderSearchModel.indexState == .building)
+        #expect(controller.currentQuickOpenOrigin == nil)
+        #expect(controller.folderSearchModel.root == nil)
+        let walk = controller.openingIndexTask
+        await controller.refreshWorkspaceIndex(minInterval: 5)
+        #expect(controller.currentQuickOpenOrigin == nil)
+        #expect(probe.count == 1)
+        gate.release()
+        await open.value
+        await walk?.value
+        #expect(controller.openingIndexTask == nil)
+        #expect(prepared === controller)
+        #expect(await fixture.waitForIndexedPath("picked.md"))
+        #expect(controller.currentQuickOpenOrigin?.lexicalRoot == root.standardizedFileURL)
+        #expect(controller.folderSearchModel.root == root.standardizedFileURL)
+    }
+
+    @Test(arguments: [false, true])
+    func aRetiredOpeningWalkCannotPublishSearchResults(close: Bool) async throws {
+        let root = try tempRoot(["picked.md"])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let gate = IndexWalkGate()
+        let probe = IndexWalkProbe(heldRoot: root, gate: gate)
+        let fixture = try makeUnrootedController(index: probe.makeIndex())
+        defer { fixture.retire() }
+        let controller = fixture.controller
+        controller.model.setFolderRoot(root)
+        let selection = SelectedFolder(root, accessURL: nil)
+        let request = await controller.bindOpeningFolder(selection, whileCurrent: { true })
+        let generation = try #require(request)
+        try #require(controller.startOpeningIndex(for: generation))
+        guard let task = controller.openingIndexTask, await waitForWalk(gate) else {
+            gate.release()
+            Issue.record("Missing initial scan")
+            return
+        }
+        if close {
+            fixture.coordinator.removeController(controller)
+            controller.close()
+            #expect(controller.isClosed)
+        } else {
+            await controller.setFileTreeRoot(nil)
+        }
+        #expect(controller.openingIndexTask == nil)
+        gate.release()
+        await task.value
+        #expect(task.isCancelled)
+        #expect(controller.folderSearchModel.root == nil)
+        #expect(controller.currentQuickOpenOrigin == nil)
+        #expect(controller.lastWorkspaceIndexRefreshGeneration == nil)
     }
 }

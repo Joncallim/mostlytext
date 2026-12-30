@@ -190,8 +190,18 @@ extension WindowCoordinator {
     func prepareWindowForOpen(
         _ controller: WindowController, folder: FolderOpenContext, shouldContinue: (@MainActor () -> Bool)?
     ) async -> WindowController? {
+        var openingRequest: UInt?
         if let root = folder.root {
-            await controller.setFileTreeRoot(root, accessURL: folder.accessURL)
+            if folder.selectionURL != nil, folder.renameURL == nil, let shouldContinue {
+                let selection = SelectedFolder(root, accessURL: folder.accessURL)
+                openingRequest = await controller.bindOpeningFolder(selection, whileCurrent: shouldContinue)
+                guard openingRequest != nil else {
+                    controller.window?.close()
+                    return nil
+                }
+            } else {
+                await controller.setFileTreeRoot(root, accessURL: folder.accessURL)
+            }
             guard shouldContinue?() ?? true,
                   await folder.selectRow(in: controller, whileCurrent: { shouldContinue?() ?? true })
             else {
@@ -202,7 +212,7 @@ extension WindowCoordinator {
         if shouldContinue != nil {
             await afterFolderSearchRootRebuild?()
         }
-        guard shouldContinue?() ?? true else {
+        guard shouldContinue?() ?? true, openingRequest.map(controller.startOpeningIndex(for:)) ?? true else {
             controller.window?.close()
             return nil
         }

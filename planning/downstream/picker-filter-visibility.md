@@ -26,6 +26,30 @@ completed text matches the previous filter. Stale requests still cannot
 publish or open a file. Row zero scrolls to the top. Arrow keys still reveal
 other choices with the existing minimal movement.
 
+## Opening the selected document before its folder scan finishes
+
+A second check on the same 100,000-file folder showed a delay after
+Return. A new tab waited for another full directory walk before selecting
+the chosen row and displaying the document. Holding just the destination
+walk in `WorkspaceIndexFreshnessTests` prevented both steps. Timing the
+search itself cannot detect this delay.
+
+For a new tab with an explicitly selected file and a live origin, bind
+the destination's own folder, start monitoring and reveal the row first.
+Keep the source, selected file and destination checks through the last
+synchronous admission and publication. Run the first recursive index
+walk separately. There is no borrowed snapshot. Quick Open cannot act
+and Folder Search has no root until the destination has a result of its
+own. A failed scan keeps the existing unavailable-state behaviour.
+
+Opening a folder, restoring a session, starting a rename and focusing a
+document in an existing window retain their original sequencing. A normal
+key-window refresh need not restart the initial walk. Real changes can
+still supersede it. Closing or rebinding retires that walk, and the usual
+root, access and build checks govern publication. Recheck while holding
+the walk across activation, a root change and closure. Verify the selected
+document, the search state and the final ownership of results in each case.
+
 ## Recheck
 
 Run `QuickOpenStaleOriginTests` on macOS with a real window. The scroll

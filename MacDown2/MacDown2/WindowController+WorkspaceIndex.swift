@@ -2,16 +2,10 @@ import FileTree
 import Foundation
 import TextSearch
 
-/// Keeps `workspaceFileIndex` in sync with `fileTreeModel.root` (EPIC-22
-/// §6.15, Slice 6a). Split out of `WindowController.swift` for the same
-/// reason `WindowController+Close.swift`/`WindowController+TextFilterTasks.swift`
-/// are: a distinct, self-contained ownership concern kept in one place.
+/// Window-local access, search and index lifetime for one folder (EPIC-22 §6.15).
 extension WindowController {
-    /// A Quick Open result may be resolved only after this root request's
-    /// index has published a ready snapshot for the same access directory.
-    /// A root switch clears the publication markers before its first await,
-    /// so a panel opened while the new tree/index is still rebuilding has
-    /// no actionable origin even if the index still retains old rows.
+    /// Only the current access directory's first ready snapshot unlocks Quick Open.
+    /// A root change revokes the publication markers before its first await.
     var currentQuickOpenOrigin: QuickOpenOrigin? {
         let request = workspaceRootRequestGeneration
         guard !isClosed,
@@ -39,14 +33,8 @@ extension WindowController {
         }
     }
 
-    /// Re-walks the open folder so Quick Open and Folder Search follow changes
-    /// made by this app's own file operations and by other programs (#183
-    /// F18). A newer call supersedes an in-flight walk
-    /// (`WorkspaceFileIndex.rebuild`), the old snapshot stays queryable until
-    /// the new one lands, and no folder (or a closed one) is a no-op.
-    ///
-    /// `minInterval` lets a frequent trigger (a native tab becoming key) skip a
-    /// walk that successfully finished for this root request; file operations always walk.
+    /// Activation can reuse a recent result or let the opening scan finish.
+    /// Real changes always request a fresh snapshot, superseding older walks.
     func refreshWorkspaceIndex(minInterval: TimeInterval = 0) async {
         let request = workspaceRootRequestGeneration
         guard workspaceTreeRootAppliedGeneration == request,
@@ -59,6 +47,9 @@ extension WindowController {
         if workspaceEventRoot != root {
             stopWorkspaceEvents()
             _ = startWorkspaceEvents(paths: [root.path], root: root, request: request)
+        }
+        if minInterval > 0, openingIndexTask != nil {
+            return
         }
         if minInterval > 0, lastWorkspaceIndexRefreshGeneration == request,
            lastWorkspaceIndexRefreshRoot == root,
@@ -165,25 +156,45 @@ extension WindowController {
         }
     }
 
-    /// Sets `fileTreeModel`'s root and rebuilds `workspaceFileIndex` to
-    /// match it in one step. Deliberately not named `setFolderRoot` —
-    /// `WorkspaceModel.setFolderRoot(_:)` is a different, pre-existing
-    /// method most call sites already call right next to this one, and
-    /// this method needs its own distinct name so the two are never
-    /// mistaken for each other. Every call site that changes
-    /// `fileTreeModel.root` must go through this method or the queued
-    /// `enqueueFileTreeRoot` entry, never `fileTreeModel.setRoot(_:accessURL:)`
-    /// directly, so the index can
-    /// never silently drift out of sync with the root it is supposed to be
-    /// indexing.
-    ///
-    /// Indexes `fileTreeModel.rootAccessURL` — the real, security-scoped
-    /// access URL `setRoot` always establishes once `root` is non-nil — not
-    /// the lexical `root` itself, matching `FileTreeModel`'s own
-    /// access-scope convention (§2.1) rather than inventing a second one.
-    /// A `nil` root (closing the folder) clears the index instead of
-    /// rebuilding it, so a stale snapshot from a previously-open folder can
-    /// never leak into a later Quick Open query in this same window.
+    /// Publish the selected file before its new tab finishes indexing.
+    /// Only a new controller has no earlier search snapshot to retire.
+    func bindOpeningFolder(_ selection: SelectedFolder, whileCurrent: @escaping @MainActor () -> Bool) async -> UInt? {
+        guard workspaceRootRequestGeneration == 0 else { return nil }
+        let request = beginFileTreeRootRequest(selection)
+        await applyFileTreeRoot(selection, request: request, deferIndex: true, shouldContinue: whileCurrent)
+        guard currentOpeningFolder(request) else { return nil }
+        return request
+    }
+
+    private func currentOpeningFolder(_ request: UInt) -> Bool {
+        !isClosed && workspaceRootRequestGeneration == request && workspaceTreeRootAppliedGeneration == request &&
+            workspaceRootSelection?.isCurrent == true && fileTreeModel.selectedRootIsCurrent
+    }
+
+    func startOpeningIndex(for request: UInt) -> Bool {
+        guard currentOpeningFolder(request) else { return false }
+        guard pendingFolderSearchRootGeneration == request, let root = pendingFolderSearchRoot else { return true }
+        let build = workspaceIndexBuildGeneration
+        openingIndexTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer {
+                if !Task.isCancelled {
+                    openingIndexTask = nil
+                }
+            }
+            guard !Task.isCancelled, ownsWorkspaceIndexBuild(root: root, request: request, build: build) else { return }
+            await refreshWorkspaceIndex()
+        }
+        return true
+    }
+
+    func retireOpeningIndex() {
+        openingIndexTask?.cancel()
+        openingIndexTask = nil
+    }
+
+    /// Ordinary folder changes wait for the index of the actual access URL.
+    /// Closing the folder clears its snapshot.
     func setFileTreeRoot(
         _ url: URL?, accessURL: URL? = nil, shouldContinue: (@MainActor () -> Bool)? = nil
     ) async {
@@ -193,6 +204,7 @@ extension WindowController {
     }
 
     private func beginFileTreeRootRequest(_ selection: SelectedFolder) -> UInt {
+        retireOpeningIndex()
         workspaceRootSelection = selection
         stopWorkspaceEvents()
         workspaceRootRequestGeneration &+= 1
@@ -204,12 +216,9 @@ extension WindowController {
         lastWorkspaceIndexRefreshGeneration = nil
         pendingFolderSearchRoot = nil
         pendingFolderSearchRootGeneration = nil
-        // Before the first suspension: results shown against the old root must
-        // never be actionable against the new one (#183 F19).
+        // Revoke every prior search and replacement before suspending (#183 F19).
+        // Even an identical lexical path creates a new access scope.
         coordinator?.closeQuickOpenIfOrigin(self)
-        // Every explicit root request replaces the folder access scope, even
-        // when the lexical path is unchanged. Retire old results and any
-        // Replace run before the first await; neither may borrow new access.
         folderSearchModel.setRoot(nil)
         return request
     }
@@ -231,7 +240,8 @@ extension WindowController {
     }
 
     private func applyFileTreeRoot(
-        _ selection: SelectedFolder, request: UInt, shouldContinue: (@MainActor () -> Bool)? = nil
+        _ selection: SelectedFolder, request: UInt, deferIndex: Bool = false,
+        shouldContinue: (@MainActor () -> Bool)? = nil
     ) async {
         func admitted() -> Bool {
             !isClosed && workspaceRootRequestGeneration == request
@@ -246,17 +256,7 @@ extension WindowController {
         if let root = fileTreeModel.rootAccessURL {
             _ = startWorkspaceEvents(paths: [root.path], root: root, request: request)
         }
-        // Closes Quick Open (Slice 6b) if it's open against this window —
-        // an independent hostile review of that slice found the panel's
-        // own results/selection could otherwise resolve against a folder
-        // root that no longer matches what `fileTreeModel`/
-        // `workspaceFileIndex` now point to: `removeController`'s own
-        // force-close guard only fires when the WINDOW closes, never when
-        // an already-open window's root changes underneath it (Open
-        // Folder…/Open Recent Folder/session restore all route through
-        // this exact method without ever closing the window), so a stale
-        // Quick Open result could resolve `path.relativePath` against the
-        // NEW root and silently open the wrong file (or fail silently).
+        // A panel opened during root binding must not act on the new directory.
         coordinator?.closeQuickOpenIfOrigin(self)
         guard let indexRoot = fileTreeModel.rootAccessURL else {
             await workspaceFileIndex.clear()
@@ -266,6 +266,10 @@ extension WindowController {
         }
         pendingFolderSearchRoot = indexRoot
         pendingFolderSearchRootGeneration = request
+        if deferIndex {
+            folderSearchModel.indexState = .building
+            return
+        }
         workspaceIndexBuildGeneration &+= 1
         let build = workspaceIndexBuildGeneration
         let result = await rebuildWorkspaceIndexWithMonitoring(root: indexRoot, request: request, build: build)
@@ -278,16 +282,10 @@ extension WindowController {
             lastWorkspaceIndexRefreshRoot = indexRoot
             lastWorkspaceIndexRefreshGeneration = request
         } else if case .building = indexState {
-            // A same-root activation refresh can supersede this initial
-            // rebuild. Leave the search root unpublished until that current
-            // rebuild completes; its refresh path publishes after `.ready`.
+            // The superseding same-root refresh will publish when ready.
             return
         }
-        // After the rebuild, not before: a folder search re-run by
-        // `setRoot(_:)` reads `workspaceFileIndex` through the closure
-        // captured at `FolderSearchModel.init` time, so it must see the
-        // freshly-rebuilt snapshot for the new root, not the old (or
-        // `.empty`) one.
+        // Publishing the root can rerun a search. Its new snapshot must be available first.
         folderSearchModel.setRoot(indexRoot, lexicalRoot: fileTreeModel.root)
         pendingFolderSearchRoot = nil
         pendingFolderSearchRootGeneration = nil
@@ -356,6 +354,7 @@ extension WindowController {
     /// suspended walk must not reattach either to a reused path. An event
     /// for an external target can leave the original selected root intact.
     func invalidateWorkspaceIndex(keepingReview: Bool = false) {
+        retireOpeningIndex()
         workspaceIndexBuildGeneration &+= 1
         stopWorkspaceEvents()
         retireWorkspaceResults(keepingReview: keepingReview)
