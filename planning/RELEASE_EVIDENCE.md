@@ -58,6 +58,13 @@ to update dependent records after their requirements pass. Follow the
 [two-candidate sequence](RELEASE_SEQUENCE.md) and rerun all affected proofs.
 Public promotion still needs separate approval.
 
+### Filtering a scrolled list · 30 December 2026
+
+[Private build 9](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8203846297)
+could open an offscreen file or insert a hidden snippet after filtering.
+The [picker regression and installed checks](downstream/picker-filter-visibility.md)
+also cover the command palette. A signed rerun is still required.
+
 ### Verifying the ordinary export panels
 
 The [first dispatch on 3134dad2](https://github.com/Joncallim/mostlytext/actions/runs/51011336021)
