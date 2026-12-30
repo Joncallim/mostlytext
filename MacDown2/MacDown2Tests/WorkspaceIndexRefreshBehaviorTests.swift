@@ -28,22 +28,6 @@ struct WorkspaceIndexRefreshBehaviorTests {
         return root
     }
 
-    func waitForSearch(
-        _ model: FolderSearchModel,
-        paths expectedPaths: Set<String>,
-        outcome expectedOutcome: FolderSearchOutcome? = nil
-    ) async throws {
-        for _ in 0 ..< 200 {
-            let paths = Set(model.results.map(\.relativePath))
-            if !model.isSearching, paths == expectedPaths, model.outcome != nil,
-               expectedOutcome == nil || model.outcome == expectedOutcome {
-                return
-            }
-            try await Task.sleep(for: .milliseconds(25))
-        }
-        Issue.record("Folder Search did not reflect the completed index refresh")
-    }
-
     @Test func anActiveFolderSearchFollowsSameRootIndexRefreshes() async throws {
         let root = try tempRoot(["a.md"])
         defer { try? FileManager.default.removeItem(at: root) }
@@ -371,5 +355,38 @@ extension WorkspaceIndexRefreshBehaviorTests {
         #expect(search.replaceTask == nil)
         await search.replaceTask?.value
         #expect(try Data(contentsOf: file) == Data("needle".utf8))
+    }
+}
+
+extension WorkspaceIndexRefreshBehaviorTests {
+    func waitForSearch(
+        _ model: FolderSearchModel,
+        paths expectedPaths: Set<String>,
+        outcome expectedOutcome: FolderSearchOutcome? = nil,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) async throws {
+        func matches() -> Bool {
+            !model.isSearching && model.outcome != nil
+                && (expectedOutcome == nil || model.outcome == expectedOutcome)
+                && model.results.count == expectedPaths.count
+                && Set(model.results.map(\.relativePath)) == expectedPaths
+        }
+        for _ in 0 ..< 200 {
+            if matches() {
+                return
+            }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        // The final suspension can deliver the search too. Stop at the
+        // caller before it can continue with an unconfirmed replacement.
+        let actual = model.results.map(\.relativePath)
+        try #require(
+            matches(),
+            """
+            Expected \(expectedPaths.sorted()) and \(String(describing: expectedOutcome)), got \(actual).
+            Searching \(model.isSearching), index \(model.indexState), outcome \(String(describing: model.outcome)).
+            """,
+            sourceLocation: sourceLocation
+        )
     }
 }

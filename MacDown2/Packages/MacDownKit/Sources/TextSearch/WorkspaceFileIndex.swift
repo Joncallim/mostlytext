@@ -92,20 +92,28 @@ public actor WorkspaceFileIndex {
     /// promptly rather than merely having its result discarded.
     public func rebuild(root: URL,
                         excluding excludedDirectoryNames: Set<String> = defaultExcludedDirectoryNames) async {
+        guard !Task.isCancelled else { return }
         generation += 1
         let currentGeneration = generation
         state = .building
         currentWalkTask?.cancel()
         let walk = walk
         let task = Task.detached(priority: .utility) {
-            try walk(root, excludedDirectoryNames)
+            try Task.checkCancellation()
+            return try walk(root, excludedDirectoryNames)
         }
         currentWalkTask = task
-        let result: DirectoryWalker.WalkResult
-        do {
-            result = try await task.value
-        } catch {
-            guard currentGeneration == generation else { return }
+        // A root or window can retire without starting another walk.
+        // Cancel this worker only. A successor may already own the index.
+        let outcome = await withTaskCancellationHandler {
+            await task.result
+        } onCancel: {
+            task.cancel()
+        }
+        guard currentGeneration == generation else { return }
+        // The walker can return partial results when cancelled.
+        guard !Task.isCancelled else { clear(); return }
+        guard case let .success(result) = outcome else {
             setPaths([])
             externalWatchPaths = []
             state = .failed(Self.unavailabilityReason(of: root) ?? String(
@@ -113,7 +121,6 @@ public actor WorkspaceFileIndex {
             ))
             return
         }
-        guard currentGeneration == generation else { return } // superseded by a newer rebuild
         // A vanished or unreadable root walks to an empty list, which would
         // read as a genuinely empty workspace and leave the previous
         // snapshot's rows usable. Report the failure and drop the stale

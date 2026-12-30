@@ -58,9 +58,9 @@ struct CommandPaletteView: View {
                     }
                     .listStyle(.plain)
                     .frame(maxHeight: 280)
-                    .onChange(of: model.selectedIndex) { _, newValue in
-                        guard let row = model.rows[safe: newValue] else { return }
-                        proxy.scrollTo(row.id)
+                    .onChange(of: PickerScrollPosition(query: model.query, index: model.selectedIndex)) { _, position in
+                        guard let index = position.index, let row = model.rows[safe: index] else { return }
+                        proxy.scrollTo(row.id, anchor: index == 0 ? .top : nil)
                     }
                 }
             }

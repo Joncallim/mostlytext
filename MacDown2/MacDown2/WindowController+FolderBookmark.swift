@@ -56,3 +56,24 @@ extension WindowController {
         return (data, root)
     }
 }
+
+/// Snapshot the user's directory before dispatch. Two separately valid paths
+/// are insufficient if the bookmark and the visible alias now lead apart.
+struct SelectedFolder {
+    let root: URL?
+    let access: URL?
+    let identity: FileTreeRootIdentity?
+
+    init(_ url: URL?, accessURL: URL?) {
+        root = url?.standardizedFileURL
+        access = accessURL?.standardizedFileURL
+        identity = root.flatMap { FileTreeRootIdentity(url: $0) }
+    }
+
+    var isCurrent: Bool {
+        guard let root else { return access == nil }
+        guard let identity, FileTreeRootIdentity(url: root) == identity else { return false }
+        guard let access, access != root else { return true }
+        return FileTreeRootIdentity(url: access) == identity
+    }
+}

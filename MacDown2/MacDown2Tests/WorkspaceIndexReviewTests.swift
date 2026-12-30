@@ -98,7 +98,7 @@ extension WorkspaceIndexRefreshBehaviorTests {
         let controller = fixture.controller
         let search = controller.folderSearchModel
         search.query = "needle"
-        try await waitForSearch(search, paths: ["a.md"])
+        try await waitForSearch(search, paths: ["a.md"], outcome: complete(1, matches: 1))
         search.isReplaceVisible = true
         search.replacement = "changed"
         let origin = try #require(controller.window)
@@ -113,10 +113,11 @@ extension WorkspaceIndexRefreshBehaviorTests {
         try checkFrenchReview(on: origin)
         try original.write(to: second)
         await controller.refreshWorkspaceIndex()
-        try await waitForSearch(search, paths: ["a.md", "b.md"])
+        try await waitForSearch(search, paths: ["a.md", "b.md"], outcome: complete(2, matches: 2))
+        try #require(!search.isConfirmingReplace)
         try await waitForDismissal(origin)
         #expect(other.attachedSheet === unrelated.window)
-        #expect(search.includedResults.map(\.relativePath) == ["a.md"])
+        try #require(search.includedResults.map(\.relativePath) == ["a.md"])
         try await dismissReview(search, in: origin, locale: locale, title: "Annuler")
         #expect(search.replaceTask == nil)
         #expect(try Data(contentsOf: first) == original)
@@ -124,11 +125,17 @@ extension WorkspaceIndexRefreshBehaviorTests {
         #expect(!search.isReplacing)
         try await dismissReview(search, in: origin, locale: locale, title: "Remplacer")
         await search.replaceTask?.value
-        try await waitForSearch(search, paths: ["b.md"])
+        try await waitForSearch(search, paths: ["b.md"], outcome: complete(2, matches: 1))
         #expect(try Data(contentsOf: first) == Data([0xEF, 0xBB, 0xBF]) + Data("changed\r\n".utf8))
         #expect(try Data(contentsOf: second) == original)
+        #expect(search.replaceSummary == FolderReplaceSummary(replacedMatches: 1, replacedFiles: 1, skipped: []))
+        #expect(!search.isIncluded(path: "b.md"))
         #expect(!search.canReplace)
         #expect(other.attachedSheet === unrelated.window)
+    }
+
+    private func complete(_ files: Int, matches: Int) -> FolderSearchOutcome {
+        .completed(filesSearched: files, filesSkipped: 0, matchCount: matches)
     }
 
     private func separateSheet() -> (NSWindow, NSAlert) {
@@ -183,5 +190,110 @@ extension WorkspaceIndexRefreshBehaviorTests {
             try await Task.sleep(for: .milliseconds(15))
         }
         try #require(!model.isConfirmingReplace)
+    }
+}
+
+extension WorkspaceIndexFreshnessTests {
+    @Test func cancellingARootSwitchCannotCreditEarlierRowsToTheNewFolder() async throws {
+        let first = try tempRoot(["only-first.md"])
+        let second = try tempRoot(["only-second.md"])
+        defer {
+            try? FileManager.default.removeItem(at: first)
+            try? FileManager.default.removeItem(at: second)
+        }
+        let fixture = try makeUnrootedController(index: WorkspaceFileIndex())
+        defer { fixture.retire() }
+        let controller = fixture.controller
+        await controller.setFileTreeRoot(first)
+        try #require(await paths(controller) == ["only-first.md"])
+        controller.beforeRootRebuild = {
+            withUnsafeCurrentTask { $0?.cancel() }
+        }
+        await Task { await controller.setFileTreeRoot(second) }.value
+        #expect(controller.currentQuickOpenOrigin == nil)
+        #expect(controller.folderSearchModel.root == nil)
+        #expect(controller.lastWorkspaceIndexRefreshGeneration == nil)
+        #expect(await paths(controller).isEmpty)
+        controller.beforeRootRebuild = nil
+        await controller.setFileTreeRoot(second)
+        #expect(controller.currentQuickOpenOrigin?.lexicalRoot == second.standardizedFileURL)
+        #expect(await paths(controller) == ["only-second.md"])
+    }
+}
+
+extension WorkspaceIndexRefreshBehaviorTests {
+    @Test(arguments: [false, true])
+    func anOverlappingScanPreservesTheReviewedWriteSet(finishScanBeforeWrite: Bool) async throws {
+        let root = try tempRoot([])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let first = root.appendingPathComponent("a.md")
+        let second = root.appendingPathComponent("b.md")
+        let original = Data("needle\r\n".utf8)
+        try original.write(to: first)
+        try original.write(to: second)
+        let gate = IndexWalkGate()
+        let probe = IndexWalkProbe(heldRoot: root, gatesByWalk: [2: gate])
+        let fixture = try await makeController(root: root, index: probe.makeIndex())
+        defer { fixture.retire() }
+        let search = fixture.controller.folderSearchModel
+        let both = complete(2, matches: 2)
+        let remaining = complete(2, matches: 1)
+        search.query = "needle"
+        try await waitForSearch(search, paths: ["a.md", "b.md"], outcome: both)
+        search.isReplaceVisible = true
+        search.replacement = "changed"
+        search.setIncluded(false, path: "b.md")
+        search.requestReplace()
+        let initial = try #require(search.replaceConfirmation)
+        try await whileRefreshing(fixture.controller, gate: gate) {
+            if !finishScanBeforeWrite {
+                try await writeReviewedFile(search, initial: initial.id, refreshed: false)
+                try #require(search.indexState == .building)
+            }
+        }
+        if finishScanBeforeWrite {
+            try await waitForSearch(search, paths: ["a.md", "b.md"], outcome: both)
+            try #require(search.replaceConfirmation == nil)
+            search.confirmReplace(initial.id)
+            try #require(search.replaceTask == nil)
+            search.requestReplace()
+            try await writeReviewedFile(search, initial: initial.id, refreshed: true)
+        }
+        try await waitForSearch(search, paths: ["b.md"], outcome: remaining)
+        #expect(search.indexState == .ready(count: 2))
+        #expect(!search.canReplace)
+        #expect(search.includedResults.isEmpty)
+        #expect(search.replaceSummary == FolderReplaceSummary(replacedMatches: 1, replacedFiles: 1, skipped: []))
+        #expect(try Data(contentsOf: first) == Data("changed\r\n".utf8))
+        #expect(try Data(contentsOf: second) == original)
+    }
+
+    private func whileRefreshing(
+        _ controller: WindowController, gate: IndexWalkGate, perform: () async throws -> Void
+    ) async throws {
+        let scan = Task { await controller.refreshWorkspaceIndex() }
+        do {
+            try #require(await gate.waitUntilBlocked())
+            try #require(controller.folderSearchModel.indexState == .building)
+            try await perform()
+        } catch {
+            gate.release()
+            await scan.value
+            throw error
+        }
+        gate.release()
+        await scan.value
+    }
+
+    private func writeReviewedFile(_ search: FolderSearchModel, initial: UUID, refreshed: Bool) async throws {
+        let remaining = complete(2, matches: 1)
+        let current = try #require(search.replaceConfirmation)
+        try #require((current.id != initial) == refreshed)
+        try #require(search.includedResults.map(\.relativePath) == ["a.md"])
+        search.confirmReplace(current.id)
+        let write = try #require(search.replaceTask)
+        await write.value
+        try await waitForSearch(search, paths: ["b.md"], outcome: remaining)
+        try #require(!search.isIncluded(path: "b.md"))
     }
 }

@@ -111,9 +111,12 @@ struct QuickOpenView: View {
                     .disabled(submission.isOpening || model.isSearching)
                     .listStyle(.plain)
                     .frame(maxHeight: 280)
-                    .onChange(of: model.selectedIndex) { _, newValue in
-                        guard let newValue, let row = model.rows[safe: newValue] else { return }
-                        proxy.scrollTo(row.path)
+                    .onChange(of: PickerScrollPosition(
+                        query: model.displayedEditGeneration,
+                        index: model.selectedIndex
+                    )) { _, position in
+                        guard let index = position.index, let row = model.rows[safe: index] else { return }
+                        proxy.scrollTo(row.path, anchor: index == 0 ? .top : nil)
                     }
                 }
             }

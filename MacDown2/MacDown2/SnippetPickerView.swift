@@ -52,9 +52,9 @@ struct SnippetPickerView: View {
                     }
                     .listStyle(.plain)
                     .frame(maxHeight: 280)
-                    .onChange(of: model.selectedIndex) { _, newValue in
-                        guard model.results.indices.contains(newValue) else { return }
-                        proxy.scrollTo(model.results[newValue].id)
+                    .onChange(of: PickerScrollPosition(query: model.query, index: model.selectedIndex)) { _, position in
+                        guard let index = position.index, model.results.indices.contains(index) else { return }
+                        proxy.scrollTo(model.results[index].id, anchor: index == 0 ? .top : nil)
                     }
                 }
             }
