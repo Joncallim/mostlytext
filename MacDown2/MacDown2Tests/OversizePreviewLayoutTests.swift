@@ -106,8 +106,8 @@ struct OversizePreviewLayoutTests {
         clip.scroll(to: NSPoint(x: 0, y: height * 11 / 12 - clip.bounds.height / 2))
         scroll.reflectScrolledClipView(clip)
         try await HeadingNativeHarness.wait(in: mounted, stage: "inside literal") {
-            HeadingNativeHarness.renderedViewportTextFrame("Crossing the river", in: scroll) { lines in
-                lines.contains("Crossing the river") && lines.contains("Reaching the shore")
+            HeadingNativeHarness.renderedViewportTextFrame("Crossing", in: scroll) { lines in
+                lines.joined(separator: " ").contains("Crossing the river Reaching the shore")
             } != nil
         }
     }
@@ -115,9 +115,12 @@ struct OversizePreviewLayoutTests {
     private func shows(
         _ line: String, with heading: String, excluding old: String, in scroll: NSScrollView
     ) -> Bool {
-        HeadingNativeHarness.renderedViewportTextFrame(line, in: scroll) { lines in
-            lines.contains { $0.contains(heading) } && !lines.contains { $0.contains(old) } &&
-                (heading != "Harbour Marker" || lines.contains("Golden yellow bird"))
+        // Vision can return separate word boxes for one visible line.
+        // Require the entire phrase in order in a single clipped drawing.
+        HeadingNativeHarness.renderedViewportTextFrame(heading, in: scroll) { lines in
+            let text = lines.joined(separator: " ")
+            let marker = heading == "Harbour Marker" ? "Golden yellow bird " + line : line
+            return text.contains(marker) && !text.contains(old)
         } != nil
     }
 }
