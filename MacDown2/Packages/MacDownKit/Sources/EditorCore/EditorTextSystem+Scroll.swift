@@ -100,6 +100,13 @@ public extension EditorTextSystem {
     /// source map can lag a deletion, so clamp to the live storage first.
     /// The same path reveals the primary hit of a multi-selection.
     func scrollToVisible(utf16Range range: NSRange) {
+        // A native Paste can still scroll to its caret after the final
+        // change notification. Settle a new source jump after that
+        // scroll, in the same synchronous command.
+        if let paste = pendingPasteReveal {
+            paste.jump = range
+            return
+        }
         revealSource(range, restoring: nil)
     }
 
@@ -232,13 +239,16 @@ public extension EditorTextSystem {
 
     /// New input supersedes both late jump corrections and disk reload passes.
     /// Keep unrelated session offsets and frame-height synchronization intact.
-    internal func cancelPendingExternalViewport() {
+    internal func cancelPendingExternalViewport(keepingPaste: Bool = false) {
         columnMove = nil
         (scrollView as? EditorAttachmentScrollView)?.cancelResizeCorrection()
         restoredViewport = nil
         redrawAnchor = nil
         pendingCaretJump = nil
         sourceReveal = nil
+        if !keepingPaste {
+            pendingPasteReveal = nil
+        }
         guard pendingExternalViewport != nil || isRestoringReadingPosition else { return }
         readingRequest = nil
         pendingExternalViewport = nil
@@ -259,7 +269,9 @@ public extension EditorTextSystem {
               let snapshot = pendingExternalViewport,
               textView.selectedRanges.map(\.rangeValue) != [clampedToLiveText(snapshot.selectedRange)]
         else { return }
-        cancelPendingExternalViewport()
+        // A selection change inside Paste invalidates the *older*
+        // reload. Navigation and model replacement cancel both.
+        cancelPendingExternalViewport(keepingPaste: true)
     }
 
     /// Restore by source location after layout, or bound the saved clip offset.

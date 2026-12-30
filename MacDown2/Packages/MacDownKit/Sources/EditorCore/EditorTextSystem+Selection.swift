@@ -1,5 +1,28 @@
 import AppKit
 
+/// Lives only on the stack of a native single-selection paste.
+@MainActor
+final class EditorPasteReveal {
+    var jump: NSRange?
+
+    /// The first observer of the changed text can run before the
+    /// coordinator advances its revision. An actual subsequent character
+    /// edit invalidates that jump, including an equal-length replacement.
+    func trackEdits(in view: EditorTextView, storage: NSTextStorage, _ paste: () -> Void) {
+        let token = NotificationCenter.default.addObserver(
+            forName: NSTextStorage.willProcessEditingNotification, object: storage, queue: nil
+        ) { [weak view] _ in
+            MainActor.assumeIsolated {
+                if view?.textStorage?.editedMask.contains(.editedCharacters) == true {
+                    self.jump = nil
+                }
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(token) }
+        paste()
+    }
+}
+
 // MARK: - Multi-range selection (EPIC-22 §6.9, §6.10, §7.1, Slices 3a/3b-i)
 
 public extension EditorTextSystem {
@@ -110,6 +133,40 @@ public extension EditorTextSystem {
         // beyond the current document width. Retain its identity through layout.
         let followPrimary = undoManager.isUndoing || undoManager.isRedoing || textView.isHorizontallyResizable
         revealSource(selection.primaryRange, restoring: followPrimary ? selection : nil)
+    }
+
+    /// AppKit delivers text changes during paste. A jump, replacement
+    /// or detachment inside that callback supersedes this reveal even
+    /// if the next caret is at the same offset in the same window.
+    internal func withNativePaste(in view: EditorTextView, _ paste: () -> Void) {
+        guard let scroll = scrollView, let window = view.window, window.firstResponder === view,
+              !view.hasMarkedText(), !selectionSet.isMultiple, !isDetachedFromEditorView,
+              let storage = view.textStorage else {
+            paste()
+            return
+        }
+        let originalLength = storage.length
+        let before = view.selectedRange()
+        let revision = contentRevision
+        let request = EditorPasteReveal()
+        pendingPasteReveal = request
+        request.trackEdits(in: view, storage: storage, paste)
+        guard pendingPasteReveal === request, self === view.owningSystem,
+              scrollView === scroll, view.window === window, !isDetachedFromEditorView,
+              !view.hasMarkedText(), view.textStorage === storage else { return }
+
+        let selection = selectionSet
+        let caret = selection.primaryRange
+        guard pendingPasteReveal === request else { return }
+        pendingPasteReveal = nil
+        if let jump = request.jump {
+            revealSource(jump, restoring: nil)
+            return
+        }
+        guard window.firstResponder === view, contentRevision != revision,
+              !selection.isMultiple, caret.length == 0, caret.location > before.location,
+              storage.length - caret.location == originalLength - NSMaxRange(before) else { return }
+        revealSource(caret, restoring: selection)
     }
 
     /// A single selection is deliberate even if AppKit was already

@@ -121,15 +121,12 @@ public final class EditorTextSystem {
     var pendingCaretJump: EditorCaretJump?
     weak var redrawAnchor: EditorRedrawAnchor?
     var sourceReveal: EditorSourceReveal?
+    weak var pendingPasteReveal: EditorPasteReveal?
     var pendingExternalViewport: EditorViewportSnapshot?
     var pendingExternalViewportRevision: UInt64?
-    /// Kept current with every edit this text system observes, incrementally
-    /// (never a full rescan except on whole-document replacement). Powers
-    /// the gutter, status bar, and Go to Line/Column. Setter is `internal`
-    /// (not `private`) so `EditorTextSystem+LineIndex.swift` can maintain
-    /// it — see that file for the update/rebuild methods and the
-    /// undo/redo observer that keeps it correct across those, which bypass
-    /// the normal incremental-edit path entirely.
+    /// The gutter, status bar and Go to Line use the incremental
+    /// index. EditorTextSystem+LineIndex maintains it across edits
+    /// and history. A document replacement requires a full rescan.
     public internal(set) var lineIndex: EditorLineIndex
     /// See `EditorTextSystem+LineIndex.swift`'s `registerUndoRedoObservers()`.
     var undoRedoObservers: [NSObjectProtocol] = []

@@ -95,3 +95,68 @@ The first test measures a complete parse. The second includes the
 100 ms publication interval and source slicing on the main actor after
 an edit. Run the broader suites separately to investigate contention.
 Keep slow runs and cold starts in the record.
+
+## A window disappearing while a file moves
+
+The [first app run](https://github.com/Joncallim/mostlytext/actions/runs/52716529826/job/163151484961)
+lost the saved window and the restored draft in the Finder move test.
+The test removes the window directly during publication. An actual
+user close makes a separate decision to publish the surviving windows.
+
+The session writer rejects a destination if its owner leaves. But changing
+the title can already have scheduled another save. Waiting for that save
+after the move reproduced both failures and recorded one empty write. This
+also happened when the timer expired during the explicit write and the
+scheduler tried again afterward. This explains the controlled failure.
+The original run did not record the order of its writes.
+
+Keep pending saves with the window lifetimes that requested them. A timer
+must not infer a close because a window disappeared. A new structural
+request captures the new set of windows, so a deliberate last close can
+still save an empty session. Keep recovery ordering, explicit Save As,
+Quit and the 300 ms delay unchanged. Exercise both orders, an intentional
+last close and a surviving peer. Check both the saved URL and the exact
+restored draft. This uses a controlled loss of ownership in the test.
+It does not establish a lost draft on the installed app.
+
+A review case used a real close during Quit, refused the session write
+and edited the surviving dirty window once. The first fix kept requiring
+the closed window after Quit failed. Refresh the set on a real close even
+while timers are suppressed. Verify the saved session and recovery text.
+
+## The first long paste in split view
+
+[Signed build 9](https://github.com/Joncallim/mostlytext/issues/19#issuecomment-8222241405)
+pasted the exact text but left the first lines on screen. The insertion
+was on the empty line after the last CRLF. In the mounted regression,
+the last insertion segment reached 138,449 points while the clip ended
+at 326. A short replacement stayed visible. Asking AppKit for the first
+character rectangle returned zero on that empty row, so use the TextKit
+insertion segment and compare both edges with the clip. Repeat with
+the real split window and the system accessibility reading.
+
+Keep the native single paste and its undo group. AppKit can delete the
+old selection before inserting the clipboard. Only after that command
+returns can the editor measure a new frame for the final caret. Check the
+same mounted editor, selection and revision change before using the
+existing synchronous source reveal. Leave typing, composition and
+multiple selections on their current paths. A later scroll must win.
+Do not use a timer or republish the text to repair the view.
+
+A separate test navigates to the top from the native change notification.
+The first repair scrolled back to the insertion after that navigation.
+Reserve the pending reveal before the command. Any newer viewport request
+cancels it through the existing navigation and replacement path. Only a
+still-current request may start measuring the destination.
+
+Waiting for the native operation to return matters in both directions.
+In a development trace the change observer scrolled to zero. The native
+operation then returned at 138,143 points even though the editor's own
+reveal had been cancelled. Hold the latest nonselecting source jump until
+that return, only while the underlying text stays unchanged.
+The line index can report the finished text before the editor increments
+its revision. Track character changes during this synchronous command
+so later writes invalidate a jump even at the same length. Attribute
+changes alone leave it valid. Conversely, a selection change during
+Paste must cancel the older reload position without cancelling the new
+insertion.
