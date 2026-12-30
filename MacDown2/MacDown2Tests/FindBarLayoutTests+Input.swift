@@ -392,8 +392,9 @@ extension FindBarLayoutTests {
         try #require(find.matchesAreCurrent(forLiveText: source))
         #expect(find.currentMatch?.range == target)
         #expect(test.editor.selectedRange == target)
+        #expect(find.replaceCurrentTransaction(with: "dog")?.replacements.map(\.range) == [target])
         if scoped {
-            #expect(find.matchCount == 3 && find.searchDomain == domain)
+            #expect(find.matchCount == 1 && find.searchDomain == domain)
         }
     }
 }
