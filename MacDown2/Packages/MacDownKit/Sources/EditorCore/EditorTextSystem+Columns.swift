@@ -125,9 +125,14 @@ extension EditorTextSystem {
         let bounds = clip.bounds
         var area = ColumnViewport(bounds: bounds, insets: clip.contentInsets, viewport: scroll.bounds)
         func ownsRequest(_ expected: NSRect? = nil) -> Bool {
-            scroll.documentView === textView && scroll.contentView === clip &&
-                area.matches(clip.contentInsets) && (expected == nil || clip.bounds == expected) &&
-                area.viewport == scroll.bounds &&
+            // Reading either side of the mount can finish pending native
+            // scrolling. Only apply a measurement that survives both reads.
+            if let expected, clip.bounds != expected {
+                return false
+            }
+            return scroll.documentView === textView && scroll.contentView === clip &&
+                area.matches(clip.contentInsets) && area.viewport == scroll.bounds &&
+                (expected == nil || clip.bounds == expected) &&
                 textView.window === window && scrollView === scroll && !isDetachedFromEditorView &&
                 textView.isHorizontallyResizable && !textView.hasMarkedText() &&
                 editRevision == revision && owner.owns(self, selection: selection)
