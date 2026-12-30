@@ -1,26 +1,12 @@
 import AppKit
 import FileCore
 
-// MARK: - Sort/Dedupe/Trim/Case/Indent transform commands (EPIC-22 §6.13, Slice 4c-ii)
+// MARK: - Trim/Case/Indent transform commands (EPIC-22 §6.13, Slice 4c-ii)
 
 /// Thin adapters wiring `EditorTextTransforms`' pure logic to the live text
 /// system, mirroring `EditorTextSystem+LineTransforms.swift`'s (Slice 4c-i)
 /// established shape. Not format-restricted.
 public extension EditorTextSystem {
-    @discardableResult
-    func sortLines() -> Bool {
-        performTextTransform { text, lineIndex, selection in
-            EditorTextTransforms.sortLinesTransaction(text: text, lineIndex: lineIndex, selection: selection)
-        }
-    }
-
-    @discardableResult
-    func dedupeLines() -> Bool {
-        performTextTransform { text, lineIndex, selection in
-            EditorTextTransforms.dedupeLinesTransaction(text: text, lineIndex: lineIndex, selection: selection)
-        }
-    }
-
     @discardableResult
     func trimTrailingWhitespace() -> Bool {
         performTextTransform { text, lineIndex, selection in

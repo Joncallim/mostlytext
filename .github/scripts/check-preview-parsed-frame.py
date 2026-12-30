@@ -43,9 +43,9 @@ def main():
         ('revision-mutant', original.replace(needle, replacement), 'SecuredMarkdownMountedTests', 4,
          'Mounted Textual did not admit the expected document-bound image'),
         ('revision-restored', original, 'SecuredMarkdownMountedTests', 4, None),
-        ('viewport-mutant', original.replace(content_needle, replaced_container), 'SecuredMarkdownViewportTests', 3,
+        ('viewport-mutant', original.replace(content_needle, replaced_container), 'SecuredMarkdownViewportTests', 4,
          'Resource replacement must retain the native scroll container'),
-        ('viewport-restored', original, 'SecuredMarkdownViewportTests', 3, None),
+        ('viewport-restored', original, 'SecuredMarkdownViewportTests', 4, None),
         ('disappear-mutant', original.replace(b'let retiringContext = slot?.context',
                                              b'let retiringContext = current?.context'), 'SecuredMarkdownMountedTests', 4,
          'A hidden Preview must revoke its previous parsed-frame loader'),
@@ -99,6 +99,7 @@ def main():
                 if not re.search(re.escape(summary) + 'failed', log):
                     raise SystemExit('The complete counterfactual selection did not execute')
                 unaffected = {
+                    'viewport-mutant': ['renderedMarkerNeedsTheExactEditedRowAndItsNeighbour'],
                     'revision-mutant': ['aNoWriteNativeCopyCannotReuseAnEarlierImage',
                                         'aGrantedImageCopiesAsPNGAndLoadsAgainUnderANewDocumentGeneration',
                                         'hidingDuringAParsedFrameReplacementRevokesTheRetainedLoader'],

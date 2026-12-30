@@ -56,6 +56,25 @@ struct SecuredMarkdownViewportTests {
         #expect(window.firstResponder === focus)
     }
 
+    @Test func renderedMarkerNeedsTheExactEditedRowAndItsNeighbour() {
+        let old = "ROW-150-END"
+        let new = "ROW-150-NEW"
+        let next = "ROW-151-END"
+        func index(_ labels: [String]) -> Int? {
+            HeadingNativeHarness.markerIndex(new, followedBy: next, in: labels)
+        }
+        #expect(index(["ROW-149-END", new, next]) == 1)
+        #expect(index([old, next]) == nil)
+        #expect(index(["ROW-78-END", "ROW-79-END"]) == nil)
+        #expect(index(["X" + new, next]) == nil)
+        #expect(index([new]) == nil)
+        #expect(index([new, old, next]) == nil)
+        #expect(index([next, new]) == nil)
+        #expect(index([new, next, new]) == nil)
+        #expect(index([old, new, next]) == nil)
+        #expect(index([new, next, old]) == nil)
+    }
+
     @Test func replacingTheVisibleBlockKeepsThePreviewViewport() async throws {
         let source = (0 ..< 170).map { "## ROW-\($0)-END\n\n" }.joined()
         let newerSource = source.replacingOccurrences(of: "ROW-150-END", with: "ROW-150-NEW")
@@ -143,7 +162,7 @@ struct SecuredMarkdownViewportTests {
 
     private func visibleMarkerFrame(_ marker: String, in scroll: NSScrollView, host: NSView) async throws -> CGRect {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-        var readings = HeadingNativeHarness.MarkerReadings(marker)
+        var readings = HeadingNativeHarness.MarkerReadings(marker, followedBy: "ROW-151-END")
         while ContinuousClock.now < deadline {
             host.layoutSubtreeIfNeeded()
             host.window?.displayIfNeeded()

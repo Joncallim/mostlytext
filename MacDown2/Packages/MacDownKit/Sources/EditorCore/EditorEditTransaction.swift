@@ -193,7 +193,11 @@ public extension EditorTextSystem {
     /// build configuration, goes through `apply(_:)` above and always gets
     /// `true`; this parameter can never be set to `false` from outside this
     /// module, so the production Debug-fatal contract is not weakened.
-    internal func apply(_ transaction: EditorEditTransaction, reportsInvalidAsAssertionFailure: Bool) {
+    internal func apply(
+        _ transaction: EditorEditTransaction,
+        reportsInvalidAsAssertionFailure: Bool,
+        preservingSelection: Bool = false
+    ) {
         guard !transaction.replacements.isEmpty else { return }
         let documentLength = textView.textStorage?.length ?? 0
         guard EditorEditTransaction.validate(transaction.replacements, documentLength: documentLength) else {
@@ -204,10 +208,34 @@ public extension EditorTextSystem {
             }
             return
         }
+        // For example, replacing every line start with an empty string
+        // must not splice the intervening text or discard the Redo stack.
+        guard transaction.replacements.contains(where: { $0.range.length > 0 || !$0.replacementText.isEmpty })
+        else { return }
         let ordered = transaction.replacements.sorted { EditorEditTransaction.isAscending($1, $0) }
 
+        // The combined edit covers all gaps between changes. Native Undo
+        // would select that whole span. Individual edits also lose all but
+        // one range. Keep the authored ranges on both sides of the group.
+        let before = selectionSet
+        let keepRanges = preservingSelection || before.isMultiple || ordered.count > 1
+        if keepRanges {
+            guard textView.isEditable, !textView.hasMarkedText(), !history.adoptPendingReplacement() else { return }
+        }
+        perform(transaction, descending: ordered, selectionToRestore: keepRanges ? before : nil)
+    }
+
+    private func perform(
+        _ transaction: EditorEditTransaction,
+        descending ordered: [TextReplacement],
+        selectionToRestore: EditorSelectionSet?
+    ) {
         let generation = history.replacementGeneration
         textView.breakUndoCoalescing()
+        if let selectionToRestore {
+            history.recordSelection(selectionToRestore, onUndo: true)
+            guard generation == history.replacementGeneration else { return }
+        }
         isPerformingEditingAssist = true
         defer { isPerformingEditingAssist = false }
 
@@ -227,7 +255,11 @@ public extension EditorTextSystem {
             // design) stays correct — including a non-zero `primaryIndex`
             // — for whatever reads `selectionSet` next, not just AppKit's
             // own range array.
-            selectionSet = Self.clamped(resultingSelection, toLength: textView.textStorage?.length ?? 0)
+            restoreTransactionSelection(Self.clamped(resultingSelection, toLength: textView.textStorage?.length ?? 0))
+        }
+        guard generation == history.replacementGeneration else { return }
+        if selectionToRestore != nil {
+            history.recordSelection(selectionSet, onUndo: false)
         }
         if let undoActionName = transaction.undoActionName, undoManager.canUndo {
             undoManager.setActionName(undoActionName)

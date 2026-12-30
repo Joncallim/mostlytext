@@ -42,6 +42,28 @@ extension FindBarLayoutTests {
     }
 
     @Test(arguments: [false, true])
+    func openingFindRetainsTheSelectedOverlappingRows(scoped: Bool) async throws {
+        let source = "cat\r\ncat\r\ncat\r\ncat\r\ncat"
+        let test = try mountFind(source)
+        defer { test.close() }
+        let range = NSRange(location: 5, length: 8)
+        test.editor.selectedRange = range
+        test.find.options.searchesSelectionOnly = scoped
+        test.coordinator.toggleFind(test.find, in: test.editor)
+        let limit = ContinuousClock.now.advanced(by: .seconds(3))
+        while test.find.isSearching || !test.find.matchesAreCurrent(forLiveText: source),
+              ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(test.find.matchesAreCurrent(forLiveText: source))
+        #expect(test.find.query.utf8.elementsEqual("cat\r\ncat".utf8))
+        #expect(test.find.currentMatch?.range == range)
+        #expect(test.find.replaceCurrentTransaction(with: "x")?.replacements.map(\.range) == [range])
+        #expect(test.editor.selectionSet.primaryRange == range)
+        #expect(test.editor.text.utf8.elementsEqual(source.utf8))
+    }
+
+    @Test(arguments: [false, true])
     func reopeningFindPrefersANewPrimarySelection(_ multiple: Bool) async throws {
         let source = "cat xxx cat"
         let test = try mountFind(source)

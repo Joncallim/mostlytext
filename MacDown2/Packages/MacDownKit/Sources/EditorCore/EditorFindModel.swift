@@ -76,6 +76,7 @@ public final class EditorFindModel {
     private var searchedInputs: SearchInputs?
     private var pendingInputs: SearchInputs?
     private var scopeText: ExactTextFingerprint?
+    private var preferredLiteral: (inputs: SearchInputs, range: NSRange)?
 
     private func inputs(for text: String) -> SearchInputs {
         SearchInputs(query: queryUpdate.phrase, options: options, domain: searchDomain,
@@ -104,8 +105,8 @@ public final class EditorFindModel {
         return EditorSelectionSet(ranges: matches.map(\.range), primaryIndex: currentIndex ?? 0)
     }
 
-    /// Search the full text off-main and filter to the retained selection
-    /// when present. Resolve the anchor to the first hit at or after it,
+    /// Search off-main in document coordinates, starting inside any
+    /// retained selection. Resolve the anchor to the first hit at or after it,
     /// wrapping to the start. Return false for a retired request.
     @discardableResult
     public func updateMatches(
@@ -129,16 +130,21 @@ public final class EditorFindModel {
         let request = inputs(for: text)
         pendingInputs = request
         scopeText = searchDomain == nil ? nil : request.text
-        let domain = options.searchesSelectionOnly ? searchDomain : nil
-        let scopeLost = options.searchesSelectionOnly && searchDomainLost
-        let query = query
-        let options = options
+        // An explicit literal Find starts with the editor's chosen occurrence.
+        // Keep it on a remount of the same request, never across a new input.
+        if let selection, !options.searchesSelectionOnly, !options.isRegex,
+           selection.length > 0, selection.location == anchor {
+            preferredLiteral = (request, selection)
+        } else if selection != nil || preferredLiteral?.inputs != request {
+            preferredLiteral = nil
+        }
+        let preferred = preferredLiteral?.range
         isSearching = true
         // A superseded search is cancelled outright (its regex checks for cancellation while backtracking), so rapid
         // edits cannot pile up unbounded regex work (#183 F08).
         searchTask?.cancel()
         let task = Task.detached(priority: .userInitiated) {
-            let result = Self.search(text: text, query: query, options: options, domain: domain, scopeLost: scopeLost)
+            let result = Self.search(request, preferred: preferred)
             let ending: LineEnding? = if case let .success(matches) = result, !matches.isEmpty, !Task.isCancelled {
                 LineEndingProfile(detecting: text).dominantEnding
             } else {
@@ -216,30 +222,15 @@ public final class EditorFindModel {
         isSearching = false
     }
 
-    /// The off-main search body. Always searches the FULL text, never a
-    /// pre-sliced substring: `domain` only FILTERS the already-computed,
-    /// full-document matches to ones fully inside it. Slicing first is
-    /// boundary-unsafe for `isWholeWord` (the whole-word check only looks at
-    /// characters inside whatever string it is given, so a match at the
-    /// slice's own edge was wrongly reported as word-bounded — "precat and
-    /// cat" with a selection starting after "pre"); filtering the correct
-    /// full-text results is immune to that by construction.
     private nonisolated static func search(
-        text: String,
-        query: String,
-        options: SearchOptions,
-        domain: NSRange?,
-        scopeLost: Bool
+        _ request: SearchInputs, preferred: NSRange?
     ) -> Result<[SearchMatch], SearchQueryError> {
         do {
-            guard !scopeLost else { return .success([]) }
-            let found = try TextSearchEngine.matches(in: text, query: query, options: options)
-            guard let domain else { return .success(found) }
-            let fullLength = (text as NSString).length
-            let location = max(0, min(domain.location, fullLength))
-            let length = max(0, min(domain.length, fullLength - location))
-            let end = location + length
-            return .success(found.filter { $0.range.location >= location && NSMaxRange($0.range) <= end })
+            guard !request.lost else { return .success([]) }
+            return try .success(TextSearchEngine.editorMatches(
+                in: request.text.text, query: request.query.text, options: request.options,
+                domain: request.domain, preferredLiteral: preferred
+            ))
         } catch {
             return .failure(error)
         }
@@ -247,6 +238,7 @@ public final class EditorFindModel {
 
     /// Forgets the retained domain (Find closed), so a later session samples afresh.
     public func clearSearchDomain() {
+        preferredLiteral = nil
         scopeText = nil
         searchDomain = nil
         searchDomainLost = false

@@ -31,6 +31,42 @@ extension EditorLargeScrollGeometryTests {
         #expect(system.textView.selectedRange().location == source.utf16.count + 2)
     }
 
+    @Test("The status count cannot hide a selected word on the last row after Undo",
+          arguments: ["cell", "same\ncell"], ["", " ", " and some text"])
+    func undoAtVisibleEnd(phrase: String, suffix: String) async throws {
+        let source = phrase + "\n" + String(repeating: "next\n", count: 60) + phrase + suffix
+        let mounted = try mountEnd(source)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let (system, scroll) = try await prepareEnd(mounted, style: .overlay, settled: true)
+        let edge = source.utf16.count - suffix.utf16.count
+        let last = NSRange(location: edge - phrase.utf16.count, length: phrase.utf16.count)
+        let finalCharacter = NSRange(location: edge - 1, length: 0)
+        system.selectedRange = last
+        try #require(system.selectAllOccurrences())
+        let matches = system.selectionSet
+        try #require(matches.count == 2 && matches.primaryRange == last)
+        system.textView.insertText("Z", replacementRange: NSRange(location: NSNotFound, length: 0))
+        system.undoManager.undo()
+        try #require(system.selectionSet == matches && system.text == source)
+
+        let word = try #require(system.insertionRect(finalCharacter, in: scroll))
+        let clip = scroll.contentView
+        try #require(word.maxY <= clip.bounds.maxY && word.minY >= clip.bounds.minY)
+        try cycleStatusHeight(in: scroll)
+        let restored = try #require(system.insertionRect(finalCharacter, in: scroll))
+        #expect(restored.maxY <= clip.bounds.maxY)
+        #expect(system.selectionSet == matches)
+
+        // A new reader position belongs to the reader, even with the
+        // same word selected. Neither half of the resize can reclaim it.
+        system.scrollOffset = clip.bounds.minY - 80
+        let top = clip.bounds.minY
+        try #require(clip.bounds.maxY < word.minY)
+        try cycleStatusHeight(in: scroll)
+        #expect(abs(clip.bounds.minY - top) <= 0.5)
+        #expect(system.selectionSet == matches)
+    }
+
     @Test("A height change preserves a focused end even on a page that used to fit",
           arguments: [true, false], [false, true])
     func fittingEnd(_ stillFits: Bool, afterEdit: Bool) async throws {

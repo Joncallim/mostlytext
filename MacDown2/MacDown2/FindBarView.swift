@@ -309,8 +309,8 @@ extension FindBarView {
         let text = system?.text ?? text
         let target = reveal ? system.map(FindRevealTarget.init) : nil
         system?.setFindHighlights(matches: [], currentIndex: nil)
-        // Sampled only when "In Selection" is being (re)established; every
-        // other refresh uses the model's retained domain (#183 F03).
+        // Only opening Find or enabling "In Selection" samples the editor.
+        // A copied phrase can guide matches without replacing a retained domain.
         let preferred = model.options.searchesSelectionOnly ? nil : explicitPhrase
         let selection = sampleSelection ? system?.selectionSet.primaryRange : preferred
         let intentToken = reveal ? (navigationToken ?? onNavigationIntent()) : nil
