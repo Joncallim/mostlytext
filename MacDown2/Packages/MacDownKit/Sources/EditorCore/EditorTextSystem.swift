@@ -115,6 +115,7 @@ public final class EditorTextSystem {
         didSet { waitingForReadingBounds = false }
     }
 
+    weak var columnMove: KeyboardColumnMove?
     var waitingForReadingBounds = false
     var restoredViewport: RestoredViewport?
     var pendingCaretJump: EditorCaretJump?

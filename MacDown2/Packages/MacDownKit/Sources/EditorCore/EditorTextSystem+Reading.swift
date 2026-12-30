@@ -73,7 +73,7 @@ public extension EditorTextSystem {
         // An inactive tab starts with default wrapping. Remember its saved
         // column even at y = 0 and check the real setting after attachment.
         let selection = snapshot.selectedRange
-        let column = restoreColumn && selection.length == 0 && selection.location > 0 &&
+        let column = restoreColumn && selection.location > 0 &&
             (isDetachedFromEditorView || textView.isHorizontallyResizable)
         guard pixelsOnly ? (snapshot.scrollOffset > 0 || column) : hasReadingAnchor(snapshot) else { return }
         cancelPendingExternalViewport()
@@ -165,7 +165,7 @@ public extension EditorTextSystem {
             guard readingRequest == request else { return }
         }
         if let selection = request.column {
-            revealSavedColumn(selection, request: request)
+            revealColumn(selection, at: selection.location, owner: .session(request))
         }
         if let position = anchor ?? request.savedPixels,
            let clip = scrollView?.contentView, let window = textView.window,
@@ -280,121 +280,5 @@ public extension EditorTextSystem {
               let signature = lastFrameSyncSignature, signature.editRevision == editRevision,
               signature.width == proposed.width else { return 0 }
         return measuredContentHeight
-    }
-
-    /// The fixed origin belongs to the unwrapped container. Its first
-    /// line can start below a full pane of padding. A clip starting in
-    /// that padding can still intersect the first paragraph.
-    private func paragraphsForColumn(in clip: NSClipView, bounds: NSRect) -> NSRange? {
-        guard !bounds.isEmpty else { return nil }
-        let rect = textView.convert(bounds, from: clip)
-        let origin = textView.textContainerOrigin
-        guard rect.maxY > origin.y else { return nil }
-        let top = CGPoint(x: 0, y: max(0, rect.minY - origin.y))
-        let bottom = CGPoint(x: 0, y: rect.maxY - origin.y)
-        return visibleParagraphs(from: top, to: bottom)
-    }
-
-    /// A saved selection may be on a different page from the reader.
-    /// Only a visible insertion row can justify moving sideways. The
-    /// line numbers cover part of the clip, even when the clip starts at zero.
-    private func revealSavedColumn(_ selection: NSRange, request: EditorReadingRequest) {
-        guard selection.length == 0, selection.location > 0,
-              textView.isHorizontallyResizable, let scroll = scrollView,
-              let window = textView.window else { return }
-        let revision = editRevision
-        let clip = scroll.contentView
-        let bounds = clip.bounds
-        var area = ColumnViewport(bounds: bounds, insets: clip.contentInsets, viewport: scroll.bounds)
-        func ownsRequest(_ expected: NSRect? = nil) -> Bool {
-            scroll.documentView === textView && scroll.contentView === clip &&
-                area.matches(clip.contentInsets) && (expected == nil || clip.bounds == expected) &&
-                area.viewport == scroll.bounds &&
-                textView.window === window && scrollView === scroll && !isDetachedFromEditorView &&
-                textView.isHorizontallyResizable && !textView.hasMarkedText() && selectedRange == selection &&
-                editRevision == revision && readingRequest == request
-        }
-        guard ownsRequest(), let visible = paragraphsForColumn(in: clip, bounds: bounds),
-              visible.location <= selection.location, selection.location <= NSMaxRange(visible),
-              ownsRequest(), let caret = insertionRect(selection, in: scroll),
-              var target = area.target(for: caret), ownsRequest(bounds) else { return }
-        // The initial document frame can be narrower than the first
-        // measured row. Give the clip room to reach that row, using
-        // existing layout only and at most half a pane beyond the caret.
-        let measured = layoutManager.usageBoundsForTextContainer.maxX + textView.textContainerInset.width * 2
-        let needed = min(target.maxX, ceil(max(caret.minX + 1, measured)))
-        let frame = textView.frame
-        var settled = bounds
-        if needed.isFinite, needed > frame.width {
-            guard ownsRequest(bounds) else { return }
-            textView.frame.size.width = needed
-            settled = clip.bounds
-            let current = ColumnViewport(bounds: settled, insets: clip.contentInsets, viewport: scroll.bounds)
-            guard textView.frame.width > frame.width,
-                  area.permits(current, style: scroll.scrollerStyle, height: frame.height,
-                               newHeight: textView.frame.height, scale: window.backingScaleFactor) else { return }
-            area = current
-            if settled.size != bounds.size {
-                target.size = settled.size
-                guard ownsRequest(settled), insertionRect(selection, in: scroll) == caret else { return }
-            }
-        }
-        guard ownsRequest(settled) else { return }
-        let constrained = clip.constrainBoundsRect(target)
-        guard ownsRequest(settled) else { return }
-        clip.scroll(to: NSPoint(x: constrained.minX, y: bounds.minY))
-        if ownsRequest() {
-            scroll.reflectScrolledClipView(clip)
-        }
-    }
-}
-
-/// Geometry measured before a saved column is revealed. A change inside
-/// the synchronous width setter is valid only if the reading area survives.
-private struct ColumnViewport {
-    let bounds: NSRect
-    let insets: NSEdgeInsets
-    let viewport: NSRect
-
-    func target(for caret: NSRect) -> NSRect? {
-        // The raw clip can include the permanent bars and the ruler.
-        guard caret.height > 0, caret.minX.isFinite,
-              caret.midY >= bounds.minY + max(0, insets.top),
-              caret.midY < bounds.maxY - max(0, insets.bottom) else { return nil }
-        let column = caret.minX
-        let left = max(0, insets.left)
-        let width = bounds.width - left - max(0, insets.right)
-        guard width > 0, column < bounds.minX + left || column >= bounds.minX + left + width else { return nil }
-        var target = bounds
-        target.origin.x = max(-left, column - left - width / 2)
-        return target
-    }
-
-    func matches(_ current: NSEdgeInsets) -> Bool {
-        insets.left == current.left && insets.right == current.right &&
-            insets.top == current.top && insets.bottom == current.bottom
-    }
-
-    func permits(_ next: Self, style: NSScroller.Style, height: CGFloat,
-                 newHeight: CGFloat, scale: CGFloat) -> Bool {
-        guard viewport == next.viewport, bounds.minX == next.bounds.minX else { return false }
-        if bounds.size == next.bounds.size {
-            guard height == newHeight, matches(next.insets) else { return false }
-            // AppKit can round a fractional origin through the opposite
-            // edge of a flipped document. Accept just that one pixel.
-            let edge = height - bounds.minY
-            let shift = (height - next.bounds.minY) - edge
-            return shift == 0 || (edge * scale != (edge * scale).rounded() && shift * scale == 1)
-        }
-
-        // Both permanent bars moved inside the clip. Its extra space
-        // exactly matches the new trailing insets. The document height
-        // can change from an estimate, so the caller rechecks the caret.
-        let current = next.insets
-        return style == .legacy && bounds.minY == next.bounds.minY &&
-            insets.left == current.left && insets.top == current.top &&
-            insets.right == 0 && insets.bottom == 0 && current.right > 0 && current.bottom > 0 &&
-            bounds.width + current.right == next.bounds.width &&
-            bounds.height + current.bottom == next.bounds.height
     }
 }
