@@ -131,7 +131,7 @@ struct LicenseTextView: NSViewRepresentable {
     }
 
     static func makeScrollView(text: String, label: String) -> NSScrollView {
-        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 700, height: 500))
+        let scroll = LicenseScrollView(frame: NSRect(x: 0, y: 0, width: 700, height: 500))
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
         scroll.borderType = .bezelBorder
@@ -165,5 +165,31 @@ struct LicenseTextView: NSViewRepresentable {
         let sender = NSMenuItem()
         sender.tag = NSTextFinder.Action.showFindInterface.rawValue
         view.performTextFinderAction(sender)
+    }
+}
+
+/// Anchoring the top line can hide the Find result when lines rewrap.
+/// Only follow a result the reader could see at the start of the drag.
+private final class LicenseScrollView: NSScrollView {
+    private var visibleMatch: NSRange?
+
+    override func viewWillStartLiveResize() {
+        super.viewWillStartLiveResize()
+        visibleMatch = nil
+        guard isFindBarVisible, let view = documentView as? NSTextView, let window else { return }
+        let range = view.selectedRange()
+        guard range.length > 0, let length = view.textStorage?.length, range.length < length else { return }
+        let screen = view.firstRect(forCharacterRange: range, actualRange: nil)
+        if !screen.isEmpty, view.visibleRect.intersects(view.convert(window.convertFromScreen(screen), from: nil)) {
+            visibleMatch = range
+        }
+    }
+
+    override func viewDidEndLiveResize() {
+        super.viewDidEndLiveResize()
+        defer { visibleMatch = nil }
+        guard let visibleMatch, isFindBarVisible, let view = documentView as? NSTextView,
+              view.selectedRange() == visibleMatch else { return }
+        view.scrollRangeToVisible(visibleMatch)
     }
 }
