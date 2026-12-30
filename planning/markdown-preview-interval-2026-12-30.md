@@ -487,3 +487,39 @@ layout. Check measured insertion geometry against paragraph coverage on
 a real mount and re-run the independent lifecycle and paint comparisons.
 Keep the application's ordinary viewport configuration and the package
 option on separate paths.
+
+### What the mounted controls established
+
+The inactive helper matched a plain TextKit view in all four original
+cases. Keeping the foreground requirement and adding both explicit
+selection endpoints exposed a missing Redo correction after a move to
+zero. It left the final insertion near y 178048 in a window displaying
+0–541. Replacing the prefix of a document with an untouched Unicode
+suffix reproduced the same error before reaching the end of the file.
+Both immediate and settled positions failed. The new scope uses the
+last growing character edit, subject to the existing window, selection,
+attachment and newer navigation checks.
+
+The origin correction let the independent highlight check complete all
+six stages, including composition. That first run passed 58 of 59 tests.
+Its remaining case compared the bottom of the view one point below a
+raw fragment at 76861.97 with the start of the actual line at 76869.97.
+The line was still seven points outside the clip. Keep all four original
+TextKit boundary probes. Separately require the measured insertion and
+the fragment in the clip to agree, and recheck the same four distances
+in the actual window. A bounds callback also let a detached editor return
+{0, 68} to a short-document lookup. Recheck the clip, bounds, owner and
+edit revision when the measurement finishes.
+
+The next combined Debug run passed 52 tests in four suites in the private
+Mac, including all six Paste variants, the retained suffix, the interrupted
+measurement, both lower-edge comparisons and the 1 MiB lifecycle control.
+The full selection and the painted token checks remain required. Neither
+the separate 50 ms goal nor the historical parser assertion is resolved
+by this run.
+
+A separate counter on the same source showed a point fallback on the
+first tail request with the 328-point origin. After explicit viewport
+layout, queries at 1049801, 524900 and zero used the measured paragraphs
+without fallback. All four answers matched the point lookup. This was
+a diagnostic observation on the private Mac, not a latency measurement.
