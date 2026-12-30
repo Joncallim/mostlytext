@@ -277,6 +277,8 @@ struct SidebarView: View {
         case .noHeadings:
             Text("No headings")
                 .foregroundStyle(.secondary)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
         case .invalidJSON:
             // Only the JSON channel produces this; unreachable for Markdown.
             EmptyView()

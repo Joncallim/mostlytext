@@ -41,11 +41,17 @@ struct LicenseDocumentPicker: View {
     @Binding var selected: Document
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            picker.pickerStyle(.segmented).fixedSize()
+            picker.pickerStyle(.radioGroup)
+        }
+    }
+
+    private var picker: some View {
         Picker("License document", selection: $selected) {
             Text("MostlyText license").tag(Document.product)
             Text("Third-party notices").tag(Document.thirdParty)
         }
-        .pickerStyle(.segmented)
         .accessibilityIdentifier("licenses.documentPicker")
     }
 }
