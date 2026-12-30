@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 @testable import MacDown2
+import Testing
 @testable import TextSearch
 import Workspace
 
@@ -55,6 +56,16 @@ struct ControllerFixture {
         return false
     }
 
+    func waitForIndexClear() async throws {
+        for _ in 0 ..< 100 {
+            if await controller.workspaceFileIndex.state == .empty {
+                return
+            }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        Issue.record("The closed window retained an index")
+    }
+
     func retire() {
         coordinator.removeController(controller)
         controller.close()
@@ -67,6 +78,7 @@ final class IndexWalkProbe: @unchecked Sendable {
     private let lock = NSLock()
     private var walkCount = 0
     private var completedWalkCount = 0
+    private var cancelledWalkCount = 0
     private var heldRoot: URL?
     private let unavailableRoot: URL?
     private let unavailableWalkNumber: Int?
@@ -80,6 +92,10 @@ final class IndexWalkProbe: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return walkCount
+    }
+
+    var cancelledCount: Int {
+        lock.withLock { cancelledWalkCount }
     }
 
     var completedCount: Int {
@@ -126,6 +142,9 @@ final class IndexWalkProbe: @unchecked Sendable {
             lock.unlock()
             if shouldHold {
                 selectedGate?.blockUntilReleased()
+                if Task.isCancelled {
+                    lock.withLock { cancelledWalkCount += 1 }
+                }
             }
             let result = try DirectoryWalker().walk(root: root, excludedDirectoryNames: excluded)
             lock.lock()

@@ -285,6 +285,12 @@ struct SidebarView: View {
         }
     }
 
+    func selectFileTreeRow(_ url: URL) {
+        guard fileTreeModel.renamingURL == nil, fileTreeModel.rows.contains(where: { $0.id == url }) else { return }
+        sidebarSelection.wrappedValue = .file(url)
+        outlineFocused = true
+    }
+
     func activateFileTreeURL(_ url: URL) {
         guard let row = fileTreeModel.rows.first(where: { $0.id == url }) else { return }
         if row.entry.isDirectory, !row.entry.isPackage {

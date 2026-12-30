@@ -183,6 +183,8 @@ public final class EditorTextSystem {
         history.system = self
         apply(configuration)
         setText(initialText)
+        // AppKit leaves the cursor after the inserted text. Only a fresh editor starts at the top.
+        selectedRange = NSRange(location: 0, length: 0)
         registerUndoRedoObservers()
     }
 

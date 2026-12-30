@@ -105,6 +105,14 @@ class ExactPinReviewTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             module.reviewed_model_pin_delta(self.before, previous)
 
+    def test_previous_included_range_builder_is_not_the_reviewed_pin(self):
+        previous = copy.deepcopy(self.after)
+        self.apply_reviewed_updates(previous)
+        wrapper = next(pin for pin in previous if pin["identity"] == "swifttreesitter")
+        wrapper["state"]["revision"] = "7cf83c59f1d7b6fdbd6ae3b0e212c9824fbf103d"
+        with self.assertRaises(SystemExit):
+            module.reviewed_model_pin_delta(self.before, previous)
+
     def test_independent_updates_cannot_qualify_an_unchanged_original_model(self):
         current = copy.deepcopy(self.before)
         self.apply_reviewed_updates(current)

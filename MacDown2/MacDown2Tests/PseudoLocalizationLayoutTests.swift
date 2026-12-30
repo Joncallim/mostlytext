@@ -106,6 +106,43 @@ struct PseudoLocalizationLayoutTests {
         #expect(result.nonBlank, "\(localeIdentifier) populated editor+preview rendered a uniformly blank image")
     }
 
+    @Test func doubledFrenchWelcomeFitsAboveTheActions() async throws {
+        let title = "Bienvenue dans MostlyText Bienvenue dans MostlyText"
+        let detail = "Un éditeur Markdown natif et rapide pour Mac, "
+            + "avec aperçu en direct, formules mathématiques et diagrammes intégrés."
+        let view = FirstRunView(
+            onStartWriting: {}, onOpenSample: {},
+            heading: Text(verbatim: title),
+            explanation: Text(verbatim: detail + " " + detail)
+        )
+        _ = try await Self.renderPNG(
+            view.environment(\.locale, Locale(identifier: "fr")),
+            named: "loc-fr-expanded-welcome",
+            size: CGSize(width: 530, height: 380)
+        ) { host in
+            let elements = HeadingNativeHarness.nodes(in: host).compactMap { MountedElement($0) }
+            let heading = try #require(elements.first { $0.text == title })
+            let body = try #require(elements.first { $0.text == detail + " " + detail })
+            let sample = try #require(elements.first { $0.identifier == "firstRunOpenSampleButton" })
+            let start = try #require(elements.first { $0.identifier == "firstRunStartWritingButton" })
+            let window = try #require(host.window)
+            let visible = window.convertToScreen(host.convert(host.bounds, to: nil))
+            let line = NSFont.preferredFont(forTextStyle: .largeTitle).pointSize
+            let rendered = heading.frame.height
+            let required = 2 * line
+            #expect(rendered >= required)
+            let paragraphHeight = body.frame.height
+            let fourLines = 4 * NSFont.preferredFont(forTextStyle: .body).pointSize
+            #expect(paragraphHeight >= fourLines)
+            #expect(heading.frame.minY > body.frame.maxY)
+            #expect(body.frame.minY > sample.frame.maxY)
+            #expect(sample.frame.minY > start.frame.maxY)
+            for item in [heading, body, sample, start] {
+                #expect(visible.insetBy(dx: -1, dy: -1).contains(item.frame))
+            }
+        }
+    }
+
     @Test(arguments: ["fr", "pl", "ja"])
     func firstRunWelcomeRendersInLocale(_ localeIdentifier: String) async throws {
         let view = FirstRunView(onStartWriting: {}, onOpenSample: {})

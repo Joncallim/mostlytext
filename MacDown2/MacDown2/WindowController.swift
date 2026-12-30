@@ -36,10 +36,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     var validatedExportLeases: [WeakValidatedExportLease] = []
     /// Test seam: runs just before a root switch awaits the new root's tree and index rebuild.
     var beforeRootRebuild: (@MainActor () async -> Void)?
-    /// Folder-wide search sidebar state (EPIC-22 §6.16, Slice 7b), one per
-    /// window mirroring `workspaceFileIndex`'s own scope and kept in sync
-    /// with `fileTreeModel.root` through the same
-    /// `setFileTreeRoot(_:accessURL:)` call site (`WindowController+WorkspaceIndex.swift`).
+    /// Search shares the lifetime of this window's folder and index.
     let folderSearchModel: FolderSearchModel
     let externalFileController: ExternalFileController
     weak var coordinator: WindowCoordinator?
@@ -66,6 +63,8 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     var workspaceTreeRootAppliedGeneration: UInt?
     /// Identifies which overlapping index rebuild may publish completion.
     var workspaceIndexBuildGeneration: UInt = 0
+    var openingIndexTask: Task<Void, Never>?
+    var workspaceIndexScans: [UInt: Task<Void, Never>] = [:]
     var lastWorkspaceIndexRefreshGeneration: UInt?
     var pendingFolderSearchRoot: URL?
     var pendingFolderSearchRootGeneration: UInt?
@@ -233,6 +232,9 @@ final class WindowController: NSWindowController, NSWindowDelegate {
 
     func windowWillClose(_: Notification) {
         isClosed = true
+        retireWorkspaceScans()
+        // A file change may have replaced the initial scan before this close.
+        Task { [workspaceFileIndex] in await workspaceFileIndex.clear() }
         (window as? DocumentWindow)?.discardRestoredContent()
         outlineListFocus.cancel()
         stopWorkspaceEvents()

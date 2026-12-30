@@ -63,7 +63,7 @@ public final class EditorTextView: NSTextView {
 
     var selectionBeforeMark: NSRange?
     var markedInsertion: MarkedInsertion?
-    var markedBackspace: MarkedBackspace?
+    var markedBackspace: MarkedInputOwner?
     var inputUndoManager: UndoManager?
     var markedStorageGeneration: UInt64 = 0
     var markedLines: EditorPresentedLines.Mark?
@@ -210,7 +210,7 @@ public final class EditorTextView: NSTextView {
            owningSystem.applyMultiCursorInsert(text) {
             return
         }
-        withMarkedInsertion(replacing: replacementRange) {
+        withCommittedText(replacing: replacementRange) {
             super.insertText(string, replacementRange: replacementRange)
         }
     }

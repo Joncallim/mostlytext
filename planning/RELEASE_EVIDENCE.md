@@ -28,6 +28,24 @@ app, each of six heading edits per launch restored the expected pixels.
 Colour could still take 1.509 seconds to return over the virtual display.
 Keep the delay visible at candidate review.
 
+### Long Markdown edits · 30 December 2026
+
+[Build 9](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-8203073075)
+showed a multi-second gap between new text and restored colour on some
+structural changes. [The range comparison](downstream/markdown-inline-ranges.md)
+measures full parser snapshots before and after removing repeated copies
+when collecting inline Markdown ranges. All nine comparisons preserved the
+trees, ranges and sampled captures. This does not establish the cause of
+the historical read abort in #19.
+
+The [development display comparison](downstream/markdown-inline-ranges.md#what-was-visible-in-the-editor)
+found all five colour returns earlier. One large edit still took 1.78 s to
+regain colour, and readmission took about 4.2 s including the two-second
+delay. A stale painted paragraph at the limit led to a bounded redraw
+after retirement, including when a composition ends by conversion.
+Keep the original display misses and repeat input through visible colour
+on the next signed candidate.
+
 ### Editing and external files · 27 December 2026
 
 In the [unwrapped editor measurements](downstream/evidence/hidden-editor-2026-12-24/position-and-layout.md#input-through-the-displayed-frame),
@@ -58,6 +76,13 @@ to update dependent records after their requirements pass. Follow the
 [two-candidate sequence](RELEASE_SEQUENCE.md) and rerun all affected proofs.
 Public promotion still needs separate approval.
 
+### Filtering a scrolled list · 30 December 2026
+
+[Private build 9](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8203846297)
+could open an offscreen file or insert a hidden snippet after filtering.
+The [picker regression and installed checks](downstream/picker-filter-visibility.md)
+also cover the command palette. A signed rerun is still required.
+
 ### Verifying the ordinary export panels
 
 The [first dispatch on 3134dad2](https://github.com/Joncallim/mostlytext/actions/runs/51011336021)
@@ -69,6 +94,18 @@ Pass that value as `reviewed_product_tree` on a main dispatch. Pull requests
 cannot choose a different pin. The event revision, committed tree, clean
 product inputs and retained receipt must agree at each step. A changed tree
 requires review. The hosted test does not qualify a signed installer.
+
+### Opening one very tall paragraph · 30 December 2026
+
+[Private build 9](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-8203073075)
+needed about 13 seconds for both panes of one 53,000-line paragraph
+to appear together. With [the revised layout](downstream/literal-preview-layout.md)
+the same top section appeared after 2.31 seconds in the combined
+development app. Each figure is one sampled observation in a populated
+guest, including the opening request and screen transport. The visible
+text in the compared areas matched pixel for pixel. Keep the original
+delay and repeat on the next signed candidate. This comparison does
+not measure typing or highlighting latency.
 
 > Backlog cutover, 3 November 2026: the 17 open engineering issues now live in
 > `Joncallim/mostlytext`; [the transfer map](ISSUE_TRANSFER_MAP.md) resolves old

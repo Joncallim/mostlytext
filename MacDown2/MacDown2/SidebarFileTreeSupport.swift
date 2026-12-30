@@ -11,6 +11,7 @@ struct FileTreeRowView: View {
     let model: FileTreeModel
     let isRenaming: Bool
     let opensOnSingleClick: Bool
+    let select: (URL) -> Void
     let activate: (URL) -> Void
     @Environment(\.windowCoordinator) private var coordinator
     let didCreate: (URL, Bool, FileTreeOperationContext) -> Void
@@ -66,19 +67,35 @@ struct FileTreeRowView: View {
         .padding(.leading, CGFloat(row.depth) * 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+        // The drag provider owns the filename's hit area. Forward a
+        // completed click to the same list selection as the row margin.
+        // Starting a drag must leave the current editor alone.
         .simultaneousGesture(
-            TapGesture(count: opensOnSingleClick ? 1 : 2).onEnded {
-                if !row.entry.isDirectory || row.entry.isPackage {
+            TapGesture().onEnded {
+                guard !isRenaming else { return }
+                if opensOnSingleClick, !row.entry.isDirectory || row.entry.isPackage {
                     activate(row.entry.url)
+                } else {
+                    select(row.entry.url)
                 }
             }
         )
-        // `body` can be evaluated many times while a row is merely visible.
-        // Issuing a trusted drag token there both mutates the registry and
-        // leaves short-lived entries behind without the user ever dragging.
-        // Cache one token for this displayed row instead; the fallback is
-        // deliberately untrusted until the row appears.
-        .draggable(dragPayload ?? FileTreeInternalDrag.untrustedPayload(for: row.entry.url))
+        .simultaneousGesture(
+            TapGesture(count: 2).onEnded {
+                guard !isRenaming, !opensOnSingleClick, !row.entry.isDirectory || row.entry.isPackage else { return }
+                activate(row.entry.url)
+            }
+        )
+        // With a row tap gesture in a selectable List, draggable never
+        // starts the drag. Offer the same typed item when the drag begins.
+        // Only a displayed row owns a token. Never issue one in body.
+        .onDrag {
+            let provider = NSItemProvider()
+            if let dragPayload {
+                provider.register(dragPayload)
+            }
+            return provider
+        }
         .onAppear(perform: refreshDragPayload)
         .onChange(of: row.entry.url) { _, _ in refreshDragPayload() }
         .onChange(of: model.root) { _, _ in refreshDragPayload() }
@@ -87,49 +104,10 @@ struct FileTreeRowView: View {
                 FileTreeInternalDrag.revoke(dragPayload)
             }
         }
-        .dropDestination(for: FileTreeInternalDrag.self, action: { items, _ in
+        .dropDestination(for: SidebarFileDrop.self) { items, _ in
             guard !row.entry.isPackage else { return false }
-            let destination = destinationDirectory
-            let context = model.beginOperation()
-            Task {
-                for item in items where item.url != destination {
-                    do {
-                        guard let source = FileTreeInternalDrag.trustedURL(from: item, for: model) else {
-                            if model.isCurrent(context) {
-                                model.recordOperationError(FileTreeOperationError.untrustedMove)
-                            }
-                            continue
-                        }
-                        let move = try SidebarMove(from: source, coordinator: coordinator)
-                        try await move.perform {
-                            try await model.move(source, intoDirectory: destination, context: context)
-                        }
-                    } catch {
-                        if model.isCurrent(context) {
-                            model.recordOperationError(error)
-                        }
-                    }
-                }
-            }
-            return true
-        })
-        .dropDestination(for: URL.self, action: { urls, _ in
-            guard !row.entry.isPackage else { return false }
-            let destination = destinationDirectory
-            let context = model.beginOperation()
-            Task {
-                for source in urls where source.standardizedFileURL != destination {
-                    do {
-                        _ = try await model.copyExternal(source, intoDirectory: destination, context: context)
-                    } catch {
-                        if model.isCurrent(context) {
-                            model.recordOperationError(error)
-                        }
-                    }
-                }
-            }
-            return !urls.isEmpty
-        })
+            return SidebarFileDrop.receive(items, into: destinationDirectory, model: model, coordinator: coordinator)
+        }
         .contextMenu {
             Button("New File") { create(in: destinationDirectory, isDirectory: false) }
                 .accessibilityIdentifier("newFileButton")
