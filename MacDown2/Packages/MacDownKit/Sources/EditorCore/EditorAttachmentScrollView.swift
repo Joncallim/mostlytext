@@ -79,10 +79,10 @@ final class EditorAttachmentScrollView: NSScrollView {
         let clip = contentView
         let prior = clip.bounds
         let end = view.frame.maxY
+        // Tiling and constraining the clip can synchronously navigate, even
+        // to the same coordinates, or replace the document entirely.
         super.setFrameSize(newSize)
 
-        /// Tiling and constraining the clip can synchronously navigate, even
-        /// to the same coordinates, or replace the document entirely.
         func isCurrent() -> Bool {
             frame.size == newSize && contentView === clip && documentView === view &&
                 ownsActiveEnd(view, system) && system.editRevision == revision &&
