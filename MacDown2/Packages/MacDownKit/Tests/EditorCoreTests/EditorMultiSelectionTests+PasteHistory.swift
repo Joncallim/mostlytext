@@ -3,17 +3,21 @@ import AppKit
 import Testing
 
 extension EditorMultiSelectionTests {
-    enum ReplaySelection: CaseIterable { case firstOverscroll, original, moveToStart, navigateDuringEdit }
+    enum ReplaySelection: CaseIterable {
+        case firstOverscroll, original, selectAgain, moveToEnd, moveToStart, navigateDuringEdit
+    }
 
     @Test("Redo after typing over a large paste reveals the original insertion", arguments: ReplaySelection.allCases)
     func pasteHistoryRevealsClosingLine(_ replay: ReplaySelection) async throws {
         let before = "# Desk test\r\n\r\nCafé cafe\u{301} — 你好 👨‍🚀\r\n\r\n~~~swift\r\nlet value = \"λ\"\r\n~~~\r\n"
+        let text = pasteSource(repetitions: 1152)
+        let original = NSRange(location: 0, length: before.utf16.count)
+        let native = NSApplication.shared.isActive ? original : try inactiveUndoSelection(before, paste: text)
         let mounted = mountHistoryWindow(before, replay: replay)
         defer { EditorViewRealMountSupport.close(mounted) }
         let system = try #require(mounted.store.existingSystem(for: mounted.identity))
         let view = system.textView
         try #require(mounted.window.makeFirstResponder(view))
-        let text = pasteSource(repetitions: 1152)
         let manager = system.undoManager
         manager.groupsByEvent = false
         defer { manager.groupsByEvent = true }
@@ -29,6 +33,7 @@ extension EditorMultiSelectionTests {
             try requireVisible(range, in: system, stage: "Settled \(operation)")
         }
         view.selectAll(nil)
+        try #require(system.selectedRange == original)
         manager.beginUndoGrouping()
         paste(text, into: view)
         manager.endUndoGrouping()
@@ -43,11 +48,9 @@ extension EditorMultiSelectionTests {
         await system.frameSyncTask?.value
         try #require(system.text.utf8.elementsEqual(before.utf8))
         try #require(mounted.document.text.utf8.elementsEqual(before.utf8))
-        try #require(system.selectedRange == NSRange(location: 0, length: before.utf16.count))
-        if replay == .moveToStart {
-            system.selectedRange = NSRange(location: 0, length: 0)
-        }
-        let restored = system.selectedRange
+        let expected = (NSApp.isActive || mounted.window.isKeyWindow) ? original : native
+        try #require(system.selectedRange == expected)
+        let restored = selectBeforeRedo(replay, system, original)
         if replay == .navigateDuringEdit {
             try await verifyNavigationDuringRedo(in: mounted, system: system, expected: text)
             return
@@ -56,6 +59,53 @@ extension EditorMultiSelectionTests {
         try await check(text, "Redo paste after \(restored)")
         manager.redo()
         try await check(text + "z", "Redo typing")
+    }
+
+    private func selectBeforeRedo(_ replay: ReplaySelection, _ system: EditorTextSystem,
+                                  _ original: NSRange) -> NSRange {
+        switch replay {
+        case .selectAgain: system.selectedRange = original
+        case .moveToEnd: system.selectedRange = NSRange(location: NSMaxRange(original), length: 0)
+        case .moveToStart: system.selectedRange = NSRange(location: 0, length: 0)
+        case .firstOverscroll, .original, .navigateDuringEdit: break
+        }
+        return system.selectedRange
+    }
+
+    /// In the inactive package helper, AppKit can leave a caret at the end of restored text.
+    private func inactiveUndoSelection(_ source: String, paste text: String) throws -> NSRange {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 406, height: 541),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
+        defer { window.close() }
+        let view = NSTextView(usingTextLayoutManager: true)
+        view.isRichText = false
+        view.allowsUndo = true
+        window.contentView = view
+        window.makeKeyAndOrderFront(nil)
+        try #require(window.makeFirstResponder(view))
+        view.string = source
+        let manager = try #require(view.undoManager)
+        manager.groupsByEvent = false
+        let full = NSRange(location: 0, length: source.utf16.count)
+        view.selectAll(nil)
+        try #require(view.selectedRange() == full)
+        manager.beginUndoGrouping()
+        paste(text, into: view)
+        manager.endUndoGrouping()
+        try #require(view.string.utf8.elementsEqual(text.utf8))
+        manager.beginUndoGrouping()
+        view.insertText("z", replacementRange: NSRange(location: NSNotFound, length: 0))
+        manager.endUndoGrouping()
+        try #require(view.string.utf8.elementsEqual((text + "z").utf8))
+        manager.undo()
+        try #require(view.string.utf8.elementsEqual(text.utf8))
+        manager.undo()
+        try #require(view.string.utf8.elementsEqual(source.utf8))
+        let restored = view.selectedRange()
+        try #require(restored == full || restored == NSRange(location: NSMaxRange(full), length: 0))
+        return restored
     }
 
     private func mountHistoryWindow(_ before: String, replay: ReplaySelection) -> EditorViewRealMountSupport.Mounted {

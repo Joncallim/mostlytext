@@ -316,3 +316,25 @@ extension EditorSourceRevealTests {
         system.invalidateRevealedEnd()
     }
 }
+
+extension EditorSourceRevealTests {
+    @Test("The visible tail stays inside both highlight queries when the editor scrolls past the end")
+    func visibleTailWithAnInset() async throws {
+        try await withWindow { system, scroll, tail in
+            system.apply(.default)
+            let view = system.textView
+            try #require(view.textContainerOrigin.y >= scroll.contentView.bounds.height)
+            system.scrollToVisible(utf16Range: tail)
+            scroll.layoutSubtreeIfNeeded()
+            let anchor = NSRange(location: tail.location, length: 0)
+            let caret = try #require(system.insertionRect(anchor, in: scroll))
+            let clip = scroll.contentView.bounds
+            try #require(caret.minY >= clip.minY && caret.maxY <= clip.maxY)
+            let measured = system.highlightViewport(limit: 65536)
+            let visible = try #require(system.visibleUTF16Range)
+            #expect(NSIntersectionRange(visible, tail) == tail)
+            #expect(measured == visible)
+            #expect(system.highlightViewport(limit: visible.length - 1) == nil)
+        }
+    }
+}
