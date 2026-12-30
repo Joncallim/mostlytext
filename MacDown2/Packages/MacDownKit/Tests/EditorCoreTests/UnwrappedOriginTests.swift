@@ -144,6 +144,43 @@ struct UnwrappedOriginTests {
         #expect(mounted.document.text.utf8.elementsEqual(source.utf8))
     }
 
+    @Test(arguments: [NSScroller.Style.legacy, .overlay])
+    func historyKeepsThePrimaryVisibleOnAnUnwrappedRow(style: NSScroller.Style) async throws {
+        let (system, mounted) = mountLongLines(style: style)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let source = mounted.document.text
+        let first = NSRange(location: 0, length: 4)
+        let last = NSRange(location: 2205, length: 4)
+        try #require((source as NSString).substring(with: last) == "last")
+        let before = EditorSelectionSet(ranges: [first, last], primaryIndex: 1)
+        let edited = NSMutableString(string: source)
+        edited.replaceCharacters(in: last, with: "Z")
+        edited.replaceCharacters(in: first, with: "Z")
+        let after = EditorSelectionSet(
+            ranges: [NSRange(location: 1, length: 0), NSRange(location: 2203, length: 0)],
+            primaryIndex: 1
+        )
+        system.selectionSet = before
+        try #require(system.selectionSet == before)
+        try press(system.textView, key: 6, text: "Z", modifiers: .shift)
+        await system.frameSyncTask?.value
+        mounted.window.displayIfNeeded()
+        try #require(system.selectionSet == after && system.text.utf8.elementsEqual((edited as String).utf8))
+        try checkInsertion(at: after.primaryRange.location, system: system)
+
+        system.undoManager.undo()
+        await system.frameSyncTask?.value
+        mounted.window.displayIfNeeded()
+        try #require(system.selectionSet == before && system.text.utf8.elementsEqual(source.utf8))
+        try checkInsertion(at: last.location, system: system)
+
+        system.undoManager.redo()
+        await system.frameSyncTask?.value
+        mounted.window.displayIfNeeded()
+        try #require(system.selectionSet == after && system.text.utf8.elementsEqual((edited as String).utf8))
+        try checkInsertion(at: after.primaryRange.location, system: system)
+    }
+
     private func mountLongLines(
         style: NSScroller.Style, saved: NSRange? = nil, input: String? = nil
     ) -> (EditorTextSystem, EditorViewRealMountSupport.Mounted) {
