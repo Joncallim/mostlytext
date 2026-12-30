@@ -561,3 +561,10 @@ Its copy formatter also walks these runs. Removing a coordinate can
 join otherwise identical neighbors. Exercise both on the actual parser
 and keep the original result if run boundaries would be lost. Preserve
 the same text, label order, count and destination.
+
+The first display change produced one label (“leftright”) for both
+adjacent links and adjacent images. The mounted loader also received a
+single label instead of “left” and “right”. Removing a single key can
+coalesce neighbors. Compare the resulting run count before using the
+display copy and use the original attributed content on any change.
+This also preserves the boundaries of other equal neighboring spans.

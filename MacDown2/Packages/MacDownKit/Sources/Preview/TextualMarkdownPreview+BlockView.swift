@@ -62,9 +62,12 @@ struct BlockView: View {
         let source: any MarkupParser
 
         func attributedString(for input: String) throws -> AttributedString {
-            var display = try source.attributedString(for: input)
+            let original = try source.attributedString(for: input)
+            var display = original
             display.markdownSourcePosition = nil
-            return display
+            // Removing a single key can join runs but cannot split them.
+            // Textual needs a separate run for each image and copied link.
+            return display.runs.count == original.runs.count ? display : original
         }
     }
 
