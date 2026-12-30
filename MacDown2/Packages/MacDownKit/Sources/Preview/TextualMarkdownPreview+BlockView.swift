@@ -176,22 +176,30 @@ private struct OversizeTextView: View {
 
     var body: some View {
         let chunks = OversizeTextChunker.displayChunks(source, locale: locale)
-        // A single fallback can cover tens of thousands of lines within
-        // one Markdown block. Keep the block as the scroll anchor and defer
-        // measuring its distant text until it approaches the viewport.
-        LazyVStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(chunks.enumerated()), id: \.offset) { index, chunk in
-                Text(verbatim: chunk)
-                    .font(.system(.body, design: .monospaced))
-                    .onAppear {
-                        PreviewPagingProbe.shared.appearedLiteralPiece(
-                            index,
-                            in: blockID,
-                            sourceIdentity: sourceIdentity
-                        )
+        // A one-line remainder after much taller pieces can leave a gap
+        // before the next heading when a lazy stack estimates the entire
+        // block. Measure both sides of that final boundary immediately.
+        let split = chunks.count > 3 ? chunks.count - 2 : 0
+        VStack(alignment: .leading, spacing: 0) {
+            if split > 0 {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(0 ..< split, id: \.self) { index in
+                        piece(chunks[index], at: index)
                     }
+                }
+            }
+            ForEach(split ..< chunks.count, id: \.self) { index in
+                piece(chunks[index], at: index)
             }
         }
+    }
+
+    private func piece(_ chunk: String, at index: Int) -> some View {
+        Text(verbatim: chunk)
+            .font(.system(.body, design: .monospaced))
+            .onAppear {
+                PreviewPagingProbe.shared.appearedLiteralPiece(index, in: blockID, sourceIdentity: sourceIdentity)
+            }
     }
 }
 
