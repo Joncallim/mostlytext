@@ -32,7 +32,7 @@ Binding shortcuts:
 - Paragraph — `⌃⌘0`
 - Heading 1…6 — `⌃⌘1…6`
 
-`⌘E` is intentionally **not** taken: the existing editor uses AppKit's standard `NSTextFinder` responder-chain behavior, whose Find group includes “Use Selection for Find”. E10 leaves the entire SwiftUI `.textEditing` command group untouched.
+Keep `⌘E` for Use Selection for Find. The [30 December repair](selection-for-find-2026-12-30.md) revisits the original assumption that the app installs the AppKit Find group.
 
 ### 1.2 Plain-text formatting menu
 
