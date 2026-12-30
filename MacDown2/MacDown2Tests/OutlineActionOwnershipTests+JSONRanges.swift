@@ -60,11 +60,12 @@ extension OutlineActionOwnershipTests {
         return nil
     }
 
-    @Test(arguments: ["json", "md"])
+    @Test(arguments: ["json", "jsonSidebar", "md"])
     func disclosureDoesNotActivateTheTitle(_ format: String) async throws {
-        let json = format == "json"
+        let json = format != "md"
+        let inPreview = format == "json"
         let text = json ? #"{"records":[10,20]}"# : "# Parent\n\n## Child\n"
-        try await withEditor("toggle." + format, text: text) { coordinator, owner, system, _, _ in
+        try await withEditor(json ? "toggle.json" : "toggle.md", text: text) { coordinator, owner, system, _, _ in
             let outline = owner.outlineController
             let window = try #require(owner.window)
             let tab = try #require(owner.model.tabStore.activeTabID)
@@ -83,13 +84,17 @@ extension OutlineActionOwnershipTests {
             if json {
                 try await waitFor { preview()?.numberOfRows == 4 }
             }
-            let table = try #require(json ? preview() : sidebar)
-            let row = json ? 0 : table.selectedRow
+            let table = try #require(inPreview ? preview() : sidebar)
+            let row = inPreview ? 0 : table.selectedRow
             table.scrollRowToVisible(row)
             let frame = table.rect(ofRow: row)
             try await waitFor { table.visibleRect.intersects(frame) }
-            let region = table.convert(frame, to: nil)
-            let arrow = try await disclosureCenter(in: region, table: table, window: window)
+            // Both root rows start with a 12-point disclosure cell.
+            // Use the live cell, excluding the list's outer gutter.
+            try await waitFor { table.view(atColumn: 0, row: row, makeIfNecessary: false) != nil }
+            let cell = try #require(table.view(atColumn: 0, row: row, makeIfNecessary: false))
+            let region = cell.convert(cell.bounds, to: nil)
+            let arrow = NSPoint(x: region.minX + 6, y: region.midY)
             try clickOutlineContent(at: arrow, window: window)
             try await waitFor {
                 json ? !outline.jsonCollapsedItemIDs.isEmpty : !outline.collapsedItemIDs.isEmpty
@@ -102,22 +107,6 @@ extension OutlineActionOwnershipTests {
             #expect(system.text.utf8.elementsEqual(text.utf8))
             #expect(!system.undoManager.canUndo)
         }
-    }
-
-    private func disclosureCenter(in region: NSRect, table: NSTableView, window: NSWindow) async throws -> NSPoint {
-        @MainActor func disclosure() -> NSPoint? {
-            for case let node as any NSAccessibilityProtocol in HeadingNativeHarness.nodes(in: table)
-                where node.accessibilityRole() == .button {
-                let bounds = window.convertFromScreen(node.accessibilityFrame())
-                let center = NSPoint(x: bounds.midX, y: bounds.midY)
-                if region.contains(center) {
-                    return center
-                }
-            }
-            return nil
-        }
-        try await waitFor { disclosure() != nil }
-        return try #require(disclosure())
     }
 
     private func clickOutlineContent(at location: NSPoint, window: NSWindow) throws {
