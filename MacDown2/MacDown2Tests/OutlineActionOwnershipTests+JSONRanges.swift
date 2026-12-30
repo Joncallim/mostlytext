@@ -90,6 +90,66 @@ extension OutlineActionOwnershipTests {
         #expect(JSONOutlinePage(outline).index == 0)
     }
 
+    @Test func choosingARangeRetiresTheFileBeforeReturn() async throws {
+        let text = "[" + (0 ..< 512).map(String.init).joined(separator: ",") + "]"
+        try await withEditor("list.json", text: text) { coordinator, owner, system, _, file in
+            let outline = owner.outlineController
+            let window = try #require(owner.window)
+            try await waitFor { !outline.jsonItems.isEmpty }
+            coordinator.focusOutline(in: owner)
+            try await waitFor { window.firstResponder is NSTableView }
+            owner.fileTreeModel.selectedURL = file
+            outline.jsonSelectedItemID = nil
+            try #require(owner.fileTreeModel.selectedURL == file)
+            let before = system.selectedRange
+            JSONOutlinePage(outline).choose(1, in: outline)
+            try #require(owner.fileTreeModel.selectedURL == nil)
+            #expect(system.selectedRange == before)
+            #expect(outline.jsonSelectedItemID == "$[255]")
+            let sidebar = SidebarView(
+                model: owner.model, outlineController: outline, fileTreeModel: owner.fileTreeModel,
+                folderSearchModel: owner.folderSearchModel
+            )
+            _ = sidebar.handleSidebarReturn()
+            try await waitFor { system.selectedRange == (text as NSString).range(of: "255") }
+            #expect(coordinator.controllers.count == 1)
+            #expect(system.text == text)
+        }
+    }
+
+    @Test func collapsingOnALaterRangeKeepsTheParentVisibleWithoutAJump() async throws {
+        let numbers = (0 ..< 255).map(String.init).joined(separator: ",")
+        let text = #"{"a":[\#(numbers)],"b":[9919,7799],"tail":3}"#
+        try await withEditor("page.json", text: text) { _, owner, system, _, _ in
+            let window = try #require(owner.window)
+            let outline = owner.outlineController
+            let tab = try #require(owner.model.tabStore.activeTabID)
+            owner.model.tabStore.setPreviewLayout(.defaultMode, for: tab)
+            try await waitFor { !outline.jsonItems.isEmpty }
+            outline.activateJSON("$.b[0]")
+            let value = (text as NSString).range(of: "9919")
+            try await waitFor { system.selectedRange == value }
+            @MainActor func preview() -> NSTableView? {
+                let right = system.textView.convert(system.textView.visibleRect, to: nil).maxX
+                return outlineTable(in: window.contentView, after: right)
+            }
+            try await waitFor { preview()?.numberOfRows == 5 }
+            let table = try #require(preview())
+            try await waitFor { table.view(atColumn: 0, row: 1, makeIfNecessary: false) != nil }
+            let cell = try #require(table.view(atColumn: 0, row: 1, makeIfNecessary: false))
+            let region = cell.convert(cell.bounds, to: nil)
+            let arrow = NSPoint(x: region.minX + 14 + 6, y: region.midY)
+            try clickOutlineContent(at: arrow, window: window)
+            try await waitFor { outline.jsonCollapsedItemIDs.contains("$.b") }
+            #expect(outline.jsonSelectedItemID == "$.b")
+            #expect(JSONOutlinePage(outline).index == 1)
+            try await waitFor { preview()?.numberOfRows == 3 }
+            #expect(system.selectedRange == value)
+            #expect(system.text == text)
+            #expect(!system.undoManager.canUndo)
+        }
+    }
+
     private func outlineTable(in view: NSView?, after edge: CGFloat) -> NSTableView? {
         guard let view, !view.isHiddenOrHasHiddenAncestor, !view.visibleRect.isEmpty else { return nil }
         if let table = view as? NSTableView, table.convert(table.visibleRect, to: nil).minX >= edge - 1 {
