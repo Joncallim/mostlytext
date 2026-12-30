@@ -75,64 +75,57 @@ Jumping to the last heading with the whole fallback inside a lazy stack
 left its viewport blank above the heading. A heading by itself is
 insufficient evidence of a correct landing.
 
-Use the exact same display chunks. Keep the final two pieces in normal
-layout so the one-line remainder and the end of its preceding piece
-contribute their actual height independently of the long interior.
-Keep short fallbacks entirely eager. Only the longer prefix may use a
-lazy stack. Do not guess a font height or convert a Swift string index
-to a displayed line. The first layout must still be bounded. Look for
-gaps immediately above the tail and while crossing this boundary, and
-reject the approach if a jump or subsequent scroll shows a gap or
-clips content. Check the constrained case in both directions, twice,
-including after changing the viewport width and replacing the first
-and final marker with equal-length text through the live split editor.
-A detached editor rejects navigation based on newer model text, so an
-out-of-band model rewrite cannot prove selection after an edit.
+Measuring the last two pieces separately kept the one-line remainder
+and the end of the preceding piece together. A compressed text view
+still replaced the final line of a full piece with an ellipsis. Giving
+each piece its intrinsic vertical extent at the proposed wrap width
+restored the line.
 
-## Short pieces next to the end
+## Why counting text failed
 
-A two-piece ending was insufficient when a one-line remainder preceded
-an indivisible over-limit character. Its translated omission label and
-the text following it each occupied little space. A jump to the last
-heading displayed both of those, with a gap where the lines above the
-label should have been. In the ordinary file, a compressed text view
-also replaced the line before a piece boundary with an ellipsis.
+* A single oversized character can leave a short piece, the translated
+  omission notice, then another short piece before the final heading.
+  Measuring only the last two left the short piece above the notice
+  out of view. Covering at least 16,384 displayed UTF-16 units fixed
+  that input.
+* One character with 16,383 combining marks filled that entire budget.
+  The line above it disappeared. Counting Swift characters instead
+  restored that line, both when the character fit exactly and when
+  adding one more mark made the omission notice appear.
 
-Use the available wrap width and the text's intrinsic vertical extent.
-Measure at least the last two pieces. Walk back over the **displayed**
-strings until the ending contains one chunk budget in UTF-16 units or
-reaches the beginning. The final piece added is itself bounded by one
-chunk. The amount of text laid out eagerly is thus bounded by two
-chunk budgets even if a substituted character occupied most of a source
-piece. This is a cost bound, not a conversion from characters to pixels.
-Defer only the preceding pieces and preserve the same seam between
-display strings. Keep a last piece and its neighbour inside the viewport
-test in both the ordinary and omission cases. Also read the two lines
-straddling an interior transition in one clip. This contract concerns
-mounts and actual text. Partitioning the source is still linear.
+## Measure how much of the ending actually fits
 
-## A character that fills an entire piece
+The count of Swift characters can also be misleading. On a variant
+with 8,192 zero-width spaces, the line below the omission marker
+filled the count budget while using very little vertical space. The
+last heading was readable but the lines above it were missing.
 
-The line above one character with 16,383 combining marks was missing on
-the jump to the final heading. With 16,384 marks it was present. The
-first character used a whole piece in UTF-16 but only one position on
-the line. The second used the translated omission notice. A budget in
-code units alone could not distinguish those cases from a tall piece.
+Use the height already available outside the Preview scroll view.
+Pass it only to the oversized fallback through SwiftUI's environment.
+Keep two pieces in normal layout initially. Measure their actual
+combined height with the existing geometry API. If their height is
+less than the viewport, double the number of measured pieces until
+one viewport is covered or all of the text is measured. Keep a
+single lazy stack for the prefix. Do not add placeholder heights,
+change any scroll target or synthesize a scroll event.
 
-Keep the existing 16,384 UTF-16 unit limit on each displayed piece.
-For the ending, measure at least two pieces and continue until they
-contain 8,192 Swift characters, or until the beginning. This is the
-number of supplementary characters in one full piece. Count the
-display strings themselves, including line breaks and translated
-messages. Ordinary paragraphs still measure the last two pieces.
-With longer clusters this can require more work than the earlier
-two-piece UTF-16 budget. Preserve the lines first. Never cut a cluster
-or replace an exact fit with the omission message to meet a budget.
+The measured count belongs to one oversized block in one source
+revision and only grows. A width or font change can request more
+context. Ignore a stale measurement after growth. Reset for a
+replacement source. A larger ending cannot recursively request
+the same count, and growth has at most logarithmically many steps.
+A short block or exceptionally compact input can need all pieces.
+Each individual text view is still capped at 16,384 UTF-16 units.
+There is no assumed conversion from encoded length to lines, or
+fixed total character bound on a screenful. The mounted test
+limits the number of pieces appearing in tall, regular paragraphs
+and checks the compact endings directly in the viewport.
 
-Each displayed piece contributes at least one character. After the
-first two, stop as soon as the target is reached. The ending can never
-have more than two piece budgets in characters, though an unusually
-dense run of combining marks can cost much more in code units. This
-bounds the initial text by character count without pretending to predict
-pixel height. Keep all three native cases and the previous checks for
-the content above, below and across boundaries.
+Test the constrained case in both directions, twice, including after
+changing the viewport width and replacing the first and final marker
+with equal-length text in the live split editor. A detached editor
+rejects navigation based on newer model text. An out-of-band rewrite
+cannot prove selection after an edit. Read both sides of a transition
+inside the paragraph in one clip too. Partitioning still scans the
+source. This work changes how many pieces need text layout, without
+changing source splitting or the per-piece limit.
