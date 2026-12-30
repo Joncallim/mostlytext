@@ -32,7 +32,7 @@ struct JSONOutlineRowView: View {
         outlineController.jsonCurrentItemID == item.id
     }
 
-    private func toggleCollapsed() {
+    func toggleCollapsed() {
         if isCollapsed {
             outlineController.jsonCollapsedItemIDs.remove(item.id)
         } else {

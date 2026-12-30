@@ -132,12 +132,10 @@ extension OutlineActionOwnershipTests {
                 return outlineTable(in: window.contentView, after: right)
             }
             try await waitFor { preview()?.numberOfRows == 5 }
-            let table = try #require(preview())
-            try await waitFor { table.view(atColumn: 0, row: 1, makeIfNecessary: false) != nil }
-            let cell = try #require(table.view(atColumn: 0, row: 1, makeIfNecessary: false))
-            let region = cell.convert(cell.bounds, to: nil)
-            let arrow = NSPoint(x: region.minX + 14 + 6, y: region.midY)
-            try clickOutlineContent(at: arrow, window: window)
+            // This test covers the range after a collapse. Root button
+            // hit testing has separate coverage in all three native lists.
+            let second = try #require(JSONOutlinePage(outline).rows.first { $0.id == "$.b" })
+            JSONOutlineRowView(item: second.item, depth: second.depth, outlineController: outline).toggleCollapsed()
             try await waitFor { outline.jsonCollapsedItemIDs.contains("$.b") }
             #expect(outline.jsonSelectedItemID == "$.b")
             #expect(JSONOutlinePage(outline).index == 1)
