@@ -12,6 +12,7 @@ import Themes
 /// splitting a large view's supporting code into its own file.
 struct BlockView: View {
     let block: PreviewBlock
+    let sourceIdentity: String
     let theme: PreviewTheme
     let linkResolver: PreviewLinkResolver
     let resourceImageLoader: PreviewResourceImageLoader?
@@ -77,7 +78,7 @@ struct BlockView: View {
                 // Oversize blocks skip Textual entirely: it has no size limit
                 // of its own and is documented to freeze/crash on inputs
                 // around 100 KB (see ``PreviewBlock/oversizeByteThreshold``).
-                OversizeTextView(source: block.source)
+                OversizeTextView(source: block.source, blockID: block.id, sourceIdentity: sourceIdentity)
             } else if let mermaidFenceSource = block.mermaidFenceSource, let mermaidFenceView {
                 mermaidFenceView(mermaidFenceSource)
             } else if let d2FenceSource = block.d2FenceSource, let d2FenceView {
@@ -169,14 +170,23 @@ struct BlockView: View {
 
 private struct OversizeTextView: View {
     let source: String
+    let blockID: UUID
+    let sourceIdentity: String
     @Environment(\.locale) private var locale
 
     var body: some View {
         let chunks = OversizeTextChunker.displayChunks(source, locale: locale)
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(chunks.enumerated()), id: \.offset) { _, chunk in
+            ForEach(Array(chunks.enumerated()), id: \.offset) { index, chunk in
                 Text(verbatim: chunk)
                     .font(.system(.body, design: .monospaced))
+                    .onAppear {
+                        PreviewPagingProbe.shared.appearedLiteralPiece(
+                            index,
+                            in: blockID,
+                            sourceIdentity: sourceIdentity
+                        )
+                    }
             }
         }
     }
