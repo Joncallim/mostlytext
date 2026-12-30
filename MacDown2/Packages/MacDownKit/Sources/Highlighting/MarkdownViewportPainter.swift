@@ -14,6 +14,7 @@ final class MarkdownViewportPainter {
     private var scrollObserver: NSObjectProtocol?
     private(set) var refreshScheduled = false
     private var editedRange: NSRange?
+    private(set) var jumpTicket: MarkdownParseAuthority.Ticket?
     private var editTicket: MarkdownParseAuthority.Ticket?
     /// Keep the active clip tall enough between the plain and styled
     /// redraw. Only the final pass can correct a displaced caret.
@@ -62,6 +63,7 @@ final class MarkdownViewportPainter {
     func didEdit(newRange: NSRange, delta: Int) {
         guard isActive else { return }
         pendingInsertion = nil
+        jumpTicket = nil
         editTicket = session.paintTicket
         let postLength = textSystem.textView.textStorage?.length ?? 0
         let (oldLength, overflow) = newRange.length.subtractingReportingOverflow(delta)
@@ -140,6 +142,7 @@ final class MarkdownViewportPainter {
     /// plain fallback. Invalidations during editing still need a deferred turn.
     func refreshAfterPublication(_ publication: MarkdownViewportSession.Publication) {
         guard isActive else { return }
+        jumpTicket = nil
         switch publication {
         case .invalidated:
             // A queued redraw can measure the edit before the session's
@@ -170,6 +173,12 @@ final class MarkdownViewportPainter {
         }
     }
 
+    func scheduleJumpRefresh() {
+        guard isActive else { return }
+        jumpTicket = session.paintTicket
+        scheduleRefresh(redrawVisibleText: true)
+    }
+
     func scheduleRefresh(redrawVisibleText: Bool = false) {
         guard isActive else { return }
         needsViewportRedraw = needsViewportRedraw || redrawVisibleText
@@ -187,6 +196,7 @@ final class MarkdownViewportPainter {
     func tearDown() {
         guard isActive else { return }
         isActive = false
+        jumpTicket = nil
         pendingInsertion = nil
         pendingCoverage = nil
         styler.deactivate()
@@ -231,6 +241,10 @@ final class MarkdownViewportPainter {
         lastPaintedRange = visible
         validationPassCount += 1
         if needsViewportRedraw, let storage = textSystem.textView.textStorage {
+            // A pending coverage check can reach this point before the
+            // queued jump. Claim both requests on the actual redraw.
+            let jump = jumpTicket
+            jumpTicket = nil
             needsViewportRedraw = false
             // Notify TextKit about presentation only, using the same mechanism
             // as full-mode recovery but limiting it to the bounded viewport.
@@ -250,7 +264,27 @@ final class MarkdownViewportPainter {
             storage.beginEditing()
             storage.edited(.editedAttributes, range: visible, changeInLength: 0)
             storage.endEditing()
+            if let jump, jump == session.paintTicket {
+                finishJumpLayout(viewport)
+            }
         }
+    }
+
+    /// The attribute edit retires the layout of the redrawn paragraphs.
+    /// A point lookup at either edge can then start from a fresh estimate.
+    /// Rebuild just this bounded span before returning to the jump caller.
+    private func finishJumpLayout(_ viewport: MarkdownViewportSession.PaintViewport) {
+        guard isActive, let visible = viewport.range, lastPaintedRange == visible,
+              !textSystem.isDetachedFromEditorView, let window = textSystem.textView.window,
+              session.ownsPaint(viewport) else { return }
+        let content = textSystem.contentStorage
+        let root = content.documentRange.location
+        guard let start = content.location(root, offsetBy: visible.location),
+              let end = content.location(start, offsetBy: visible.length),
+              let range = NSTextRange(location: start, end: end),
+              session.ownsPaint(viewport), isActive, !textSystem.isDetachedFromEditorView,
+              textSystem.textView.window === window else { return }
+        textSystem.layoutManager.ensureLayout(for: range)
     }
 
     /// Undo and Redo can move the bottom TextKit fragment without changing

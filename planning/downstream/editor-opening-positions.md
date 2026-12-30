@@ -196,3 +196,23 @@ earlier in a 526-point viewport. The editor's first visible line
 was in the preceding paragraph. Ordinary scrolling targets that
 block and can leave the final heading off screen. Use an explicit
 jump to check heading placement. Repeat on the next signed app.
+
+## Delayed navigation and the next keystroke
+
+The [first hosted run of the JSON and navigation changes](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8227964221)
+missed the start of the test's own queue blocker. No file request
+had been issued. A two-second race to start a helper task tests
+runner availability instead of the user's interaction.
+
+Run the arrangement inside the first operation for the same file.
+Wait up to the existing two seconds for the real Recent Files or
+Preview request to enqueue, choose the newer tab and confirm keyboard
+focus before returning. Drain the pending request even if that choice
+fails. Verify the actual keystroke, original document, disk bytes
+and a later requested focus change for all four combinations of
+entry point and existing or new editor.
+
+Delaying only the test's first operation beyond two seconds isolates
+the setup dependency. A controlled delay cannot tell us what delayed
+the hosted job. Keep the original failure and repeat the normal
+suite on the new head. No production timeout or open path changes.

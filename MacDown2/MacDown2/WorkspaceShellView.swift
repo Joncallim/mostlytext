@@ -87,6 +87,7 @@ struct WorkspaceShellView: View {
             .frame(minWidth: DocumentSplit.minimumWidth)
         }
         .navigationSplitViewStyle(.balanced)
+        .environment(fileTreeModel)
         .focusedSceneValue(\.previewLayout, activePreviewLayout)
         .task(id: themeController.current) {
             highlightStore.applyThemeToAll(themeController.current)

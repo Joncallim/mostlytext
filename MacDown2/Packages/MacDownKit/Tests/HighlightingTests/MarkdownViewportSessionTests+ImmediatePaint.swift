@@ -242,6 +242,51 @@ extension MarkdownViewportSessionTests {
         #expect(readback.ranges == [first, second])
     }
 
+    @Test func settledJumpDuringMeasurementOwnsTheActualRedraw() async throws {
+        let fixture = makePaintFixture()
+        let session = fixture.session
+        let scroll = fixture.scroll
+        let system = fixture.system
+        let painter = MarkdownViewportPainter(textSystem: system, session: session) { _ in
+            [.foregroundColor: NSColor.systemRed]
+        }
+        defer {
+            scroll.onNextRead = nil
+            painter.tearDown()
+            session.tearDown()
+            fixture.window.close()
+        }
+        session.begin()
+        await session.waitForPendingParse()
+        let first = try #require(system.visibleUTF16Range)
+        let storage = try #require(system.textView.textStorage)
+        let readback = PresentationNotificationReadback()
+        let observer = readback.observe(storage)
+        defer { NotificationCenter.default.removeObserver(observer) }
+        painter.refreshAfterPublication(.parsed)
+        try #require(painter.hasPendingCoverageCheck)
+        let clip = scroll.contentView
+        clip.postsBoundsChangedNotifications = false
+        clip.setBoundsOrigin(NSPoint(x: 0, y: 550))
+        let second = try #require(system.visibleUTF16Range)
+        try #require(NSIntersectionRange(first, second).length == 0)
+        // A jump can settle inside the view lookup for a paint already
+        // under way. The coverage check and queued jump task both run later.
+        var queued = false
+        scroll.onNextRead = {
+            painter.scheduleJumpRefresh()
+            queued = painter.jumpTicket != nil
+        }
+        painter.paintVisible()
+        try #require(queued && painter.refreshScheduled)
+        try #require(readback.ranges == [first, second])
+        #expect(painter.jumpTicket == nil)
+        try await waitForViewportWork(while: painter.hasPendingCoverageCheck || painter.refreshScheduled)
+        #expect(!painter.hasPendingCoverageCheck && !painter.refreshScheduled)
+        #expect(readback.ranges == [first, second])
+        #expect(system.visibleUTF16Range == second)
+    }
+
     private struct PaintFixture {
         let system: EditorTextSystem
         let scroll: ViewportReadCounter
