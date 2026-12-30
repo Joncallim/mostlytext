@@ -9,7 +9,7 @@ import Workspace
 @MainActor
 struct OversizePreviewLayoutTests {
     enum Ending: CaseIterable, Sendable {
-        case ordinary, exactFit, omission, zeroWidthSpaces
+        case ordinary, exactFit, omission, zeroWidthSpaces, repeatedOmissions
     }
 
     @Test(.timeLimit(.minutes(1)), arguments: Ending.allCases)
@@ -37,11 +37,25 @@ struct OversizePreviewLayoutTests {
                 shows("Amber basket", with: "Orchard Index", excluding: "River basket", in: scroll)
         }
         // A full 16 Ki-unit piece spans many screens. Leave room for prefetch.
-        let additionalPieces = ending == .ordinary ? 0 : 2
+        let additionalPieces = switch ending {
+        case .ordinary: 0
+        case .repeatedOmissions: 6
+        default: 2
+        }
         #expect(probe.realizedLiteralPieceCount <= 4 + additionalPieces)
         try await checkEnds(of: source, in: mounted, editor: editor, revised: false)
         #expect(editor.text.utf8.elementsEqual(source.utf8))
 
+        try await editAndCheck(source, in: mounted, editor: editor, checkResize: ending == .repeatedOmissions)
+    }
+
+    private func editAndCheck(
+        _ source: String, in mounted: HeadingNativeHarness.Mounted, editor: EditorTextSystem, checkResize: Bool
+    ) async throws {
+        let controller = mounted.fixture.controller
+        let id = mounted.fixture.tabID
+        let parser = controller.parseStore.session(for: id.uuidString)
+        let previousRevision = try #require(parser.document).revision
         let revised = source.replacingOccurrences(of: "Amber", with: "River")
             .replacingOccurrences(of: "Copper", with: "Violet")
         #expect(revised.utf8.count == source.utf8.count)
@@ -51,6 +65,10 @@ struct OversizePreviewLayoutTests {
         controller.model.tabStore.setPreviewLayout(.defaultMode, for: id)
         try await HeadingNativeHarness.wait(in: mounted, stage: "split before replacing") {
             editor.textView.window === mounted.window && editor.canApplyCommandEdit
+        }
+        if checkResize {
+            try await checkEnds(of: source, in: mounted, editor: editor, revised: false)
+            #expect(parser.document?.revision == previousRevision)
         }
         for (original, updated) in [("Copper", "Violet"), ("Amber", "River")] {
             let range = (editor.text as NSString).range(of: original, options: .literal)
@@ -76,7 +94,11 @@ struct OversizePreviewLayoutTests {
         let body = rows.joined(separator: "\n") + "\n"
         let cluster = "e" + String(repeating: "\u{0301}", count: ending == .exactFit ? 16383 : 16384)
         let padding = ending == .zeroWidthSpaces ? String(repeating: "\u{200B}", count: 8192) : ""
-        let extra = ending == .ordinary ? "" : cluster + "\n" + padding + "Silver meadow\n"
+        // Three omission lines leave seven short pieces. Reaching the
+        // preceding full piece needs both expansions, from two to four
+        // pieces, then four to eight.
+        let lines = String(repeating: cluster + "\n", count: ending == .repeatedOmissions ? 3 : 1)
+        let extra = ending == .ordinary ? "" : lines + padding + "Silver meadow\n"
         return "## Orchard Index\n\nAmber basket\n" + body + "Copper garden\n" + extra + "\n## Harbour Marker\n"
     }
 
