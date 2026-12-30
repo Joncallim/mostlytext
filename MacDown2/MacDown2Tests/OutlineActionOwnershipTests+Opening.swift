@@ -32,8 +32,8 @@ extension OutlineActionOwnershipTests {
         }
     }
 
-    @Test(arguments: ["md", "json"])
-    func outlineRowsRespondAboveAndBelowTheTitle(_ format: String) async throws {
+    @Test(arguments: ["md", "json"], [0.5, 0.18, 0.82])
+    func outlineRowsRespondAboveAndBelowTheTitle(_ format: String, fraction: Double) async throws {
         let json = format == "json"
         let source = json ? #"{"Apple":41,"Orchard":"bright"}"# : "# Orchard\n\n# Harbour\n"
         let expected = (source as NSString).range(of: json ? #""bright""# : "# Harbour")
@@ -59,14 +59,12 @@ extension OutlineActionOwnershipTests {
             try await waitFor { table.visibleRect.contains(table.rect(ofRow: row)) }
             // Changing list selection alone is keyboard navigation, not activation.
             #expect(system.selectedRange == NSRange(location: 0, length: 0))
-            for fraction in [0.5, 0.18, 0.82] {
-                system.selectedRange = NSRange(location: 0, length: 0)
-                try click(table, row: row, fraction: fraction, in: window)
-                try await waitFor { system.selectedRange == expected }
-                #expect(system.text.utf8.elementsEqual(source.utf8))
-                #expect(owner.model.activeDocument?.state == .clean)
-                #expect(!system.undoManager.canUndo)
-            }
+            system.selectedRange = NSRange(location: 0, length: 0)
+            try click(table, row: row, fraction: CGFloat(fraction), in: window)
+            try await waitFor { system.selectedRange == expected }
+            #expect(system.text.utf8.elementsEqual(source.utf8))
+            #expect(owner.model.activeDocument?.state == .clean)
+            #expect(!system.undoManager.canUndo)
         }
     }
 
