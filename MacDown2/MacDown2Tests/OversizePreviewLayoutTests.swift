@@ -8,17 +8,9 @@ import Workspace
 
 @MainActor
 struct OversizePreviewLayoutTests {
-    @Test(.timeLimit(.minutes(1)), arguments: [false, true])
-    func firstDisplayAndBothLandings(oversizedGrapheme: Bool) async throws {
-        // Twelve tall pieces followed by a one-line remainder. With the
-        // optional grapheme, two more short pieces follow that remainder.
-        var rows = Array(repeating: "ordinary paragraph", count: 12 * 862 - 1)
-        rows[11 * 862 - 2] = "Crossing the river"
-        rows[11 * 862 - 1] = "Reaching the shore"
-        rows[12 * 862 - 2] = "Golden yellow bird"
-        let body = rows.joined(separator: "\n") + "\n"
-        let extra = oversizedGrapheme ? "e" + String(repeating: "\u{0301}", count: 16384) + "\nSilver meadow\n" : ""
-        let source = "## Orchard Index\n\nAmber basket\n" + body + "Copper garden\n" + extra + "\n## Harbour Marker\n"
+    @Test(.timeLimit(.minutes(1)), arguments: [0, 16383, 16384])
+    func firstDisplayAndBothLandings(combiningMarks: Int) async throws {
+        let source = paragraph(combiningMarks: combiningMarks)
         let mounted = try await HeadingNativeHarness.mount(source: source, layout: .editorOnly, sidebarVisible: false)
         defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
         let controller = mounted.fixture.controller
@@ -41,7 +33,7 @@ struct OversizePreviewLayoutTests {
                 shows("Amber basket", with: "Orchard Index", excluding: "River basket", in: scroll)
         }
         // A full 16 Ki-unit piece spans many screens. Leave room for prefetch.
-        let additionalPieces = oversizedGrapheme ? 2 : 0
+        let additionalPieces = combiningMarks == 0 ? 0 : 2
         #expect(probe.realizedLiteralPieceCount <= 4 + additionalPieces)
         try await checkEnds(of: source, in: mounted, editor: editor, revised: false)
         #expect(editor.text.utf8.elementsEqual(source.utf8))
@@ -67,6 +59,20 @@ struct OversizePreviewLayoutTests {
         }
         try await checkEnds(of: revised, in: mounted, editor: editor, revised: true)
         #expect(controller.model.activeDocument?.text.utf8.elementsEqual(revised.utf8) == true)
+    }
+
+    private func paragraph(combiningMarks: Int) -> String {
+        // Twelve tall pieces followed by a one-line remainder. With the
+        // extra line, one character either fits exactly or needs the
+        // omission notice. Both occupy only one line above Silver meadow.
+        var rows = Array(repeating: "ordinary paragraph", count: 12 * 862 - 1)
+        rows[11 * 862 - 2] = "Crossing the river"
+        rows[11 * 862 - 1] = "Reaching the shore"
+        rows[12 * 862 - 2] = "Golden yellow bird"
+        let body = rows.joined(separator: "\n") + "\n"
+        let cluster = "e" + String(repeating: "\u{0301}", count: combiningMarks)
+        let extra = combiningMarks == 0 ? "" : cluster + "\nSilver meadow\n"
+        return "## Orchard Index\n\nAmber basket\n" + body + "Copper garden\n" + extra + "\n## Harbour Marker\n"
     }
 
     private func checkEnds(
