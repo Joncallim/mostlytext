@@ -89,3 +89,34 @@ edit and the remembered selections in split, editor-only and Preview-only
 layouts. Relaunch with one clean file missing. Compare saved offsets,
 visible content and disk bytes. Keep first failures and track hosted
 checks, the next signed run and release approval separately.
+
+## When a wrap changes just before an offscreen jump
+
+The combined Debug package run on the development Mac exposed a second
+assumption. After inserting a long prefix, a request from Preview or
+from a multi-selection can need the new layout immediately. The previous
+caret at the end had incidentally kept the last paragraph available.
+Moving it to the start exposed a real miss. A test of syntax colouring
+found it before it could even check the final colour.
+
+Keep `MarkdownViewportPainterTests.editBeforePaintedViewportClearsShiftedOffscreenAttributes`
+intact. It was the sole failure in 1,868 tests and also failed alone.
+The fixture inserts 800 x characters at offset 3. The new target starts
+at 2,991. In three runs the mounted editor stopped at 2,883, both
+immediately and after parsing. Removing the painter before the edit
+still missed the last span. Moving the caret there after the edit
+did not help. Starting it at the end did, as did completing layout
+before the reveal. This is separate from the heading jump and is not
+evidence of a parser crash.
+
+Keep ownership in the existing synchronous source reveal. Test the
+smallest layout operation that resolves the current wrapped paragraphs
+before the destination is read. Preserve the large-document relocation
+and the existing selection, focus, marked-text, revision and attachment
+guards. Check ownership after operations that can cause callbacks. A
+newer navigation must always win. Do not force layout of all paragraphs,
+introduce a timer, impose extra work on ordinary typing, or change
+the cursor to make a scroll work. Verify with a mounted editor without
+the painter, with the original painter test, and with both selection
+history and Preview in the combined build. Compare the exact source,
+selection and visible range against the result of the requested edit.
