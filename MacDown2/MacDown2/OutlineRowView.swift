@@ -87,7 +87,7 @@ struct OutlineRowView: View {
                 .lineLimit(1)
         }
         .padding(.leading, CGFloat(depth) * 14)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .simultaneousGesture(TapGesture().onEnded { outlineController.activate(item.id, from: revision) })
     }
