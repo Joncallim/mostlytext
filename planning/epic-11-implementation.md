@@ -311,6 +311,40 @@ formatter and outline separately in Release. Check the actual app by
 editing a key, waiting for the updated outline and restoring the source.
 A model callback alone cannot establish when the editor updated.
 
+### Keeping large outlines usable
+
+On private build 9 the same keystroke in both visible outlines of a
+10 MiB record set took 7.32–10.45 seconds to appear with 53,304 rows.
+With one array collapsed it took 3.42–5.33 seconds. Faster string
+scanning still left both lists rebuilding tens of thousands of native
+rows. Clicking the Preview disclosure arrow also selected 10,485,705
+units of source and returned focus to the editor. See the
+[installed comparison](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-8218037892).
+The scanner and the two views have distinct costs.
+
+Keep the complete immutable JSON analysis and the controller's path IDs,
+source ranges, collapse set and revision checks. Only the presentation
+changes. Follow the Markdown range control in the sidebar and offer the
+same access in Preview. Cap each native table at 256 JSON rows plus its
+controls. Recompute the visible sequence when collapse or analysis
+changes. Prefer a visible selection and allow an explicit range choice.
+Keep the last partial range reachable, clamp on shrink, and never
+activate a node to change ranges. Small outlines need no extra control.
+A stale row must not act on a new revision.
+
+A disclosure button and the adjacent title must have disjoint hit areas.
+A button only expands or collapses. A title or Return continues to use the
+existing source navigation, revision checks and editor ownership. Check
+both Markdown and JSON because they previously installed the same tap
+gesture over the button.
+
+First mount a split JSON window and check both native tables, exact jump
+to the last element and collapse. Mount the actual row with a physical
+button click and a positive title click. Exercise full-height title
+clicks and Return with the opening-position changes. Remeasure the
+ordinary app with all three sizes and verify saved bytes. A pass in a
+development build leaves signed acceptance open.
+
 ## 7. Dependency and release evidence
 
 Every new grammar or renderer dependency requires exact version/revision, license/notice, transitive dependency inventory, resource-bundle ownership, archive inclusion, known maintenance/security risk, and a reproducible package resolution. No unpinned range may remain in the final implementation PR.
