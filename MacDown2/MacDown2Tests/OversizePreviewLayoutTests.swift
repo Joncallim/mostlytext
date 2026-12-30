@@ -10,7 +10,9 @@ import Workspace
 struct OversizePreviewLayoutTests {
     @Test(.timeLimit(.minutes(1)))
     func firstDisplayDoesNotRealizeTheWholeLiteralAndBothHeadingsRemainReachable() async throws {
-        let body = String(repeating: "ordinary paragraph\n", count: 12000)
+        // Twelve tall pieces, then just the trailing marker. A poor height
+        // estimate can leave that short final piece outside the clip.
+        let body = String(repeating: "ordinary paragraph\n", count: 12 * 862 - 1)
         let source = "## Orchard Index\n\nAmber basket\n" + body + "Copper garden\n\n## Harbour Marker\n"
         let mounted = try await HeadingNativeHarness.mount(source: source, layout: .editorOnly, sidebarVisible: false)
         defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
@@ -33,8 +35,7 @@ struct OversizePreviewLayoutTests {
             return probe.realizedLiteralPieceCount > 0 &&
                 shows("Amber basket", with: "Orchard Index", excluding: "River basket", in: scroll)
         }
-        // This paragraph fills fourteen 16 Ki-unit pieces. Even one full
-        // piece spans many screens. Leave room for prefetch on either side.
+        // A full 16 Ki-unit piece spans many screens. Leave room for prefetch.
         #expect(probe.realizedLiteralPieceCount <= 4)
         try await checkEnds(of: source, in: mounted, editor: editor, revised: false)
         #expect(editor.text.utf8.elementsEqual(source.utf8))
@@ -42,8 +43,19 @@ struct OversizePreviewLayoutTests {
         let revised = source.replacingOccurrences(of: "Amber", with: "River")
             .replacingOccurrences(of: "Copper", with: "Violet")
         #expect(revised.utf8.count == source.utf8.count)
-        mounted.window.setContentSize(.init(width: 660, height: 520))
-        controller.model.tabStore.updateActiveDocument { $0.updatingText(revised) }
+        // Change the width and edit through the mounted editor. An out-of-band
+        // model update in Preview Only leaves a detached, older text system.
+        mounted.window.setContentSize(.init(width: 880, height: 540))
+        controller.model.tabStore.setPreviewLayout(.defaultMode, for: id)
+        try await HeadingNativeHarness.wait(in: mounted, stage: "split before replacing") {
+            editor.textView.window === mounted.window && editor.canApplyCommandEdit
+        }
+        for (original, updated) in [("Copper", "Violet"), ("Amber", "River")] {
+            let range = (editor.text as NSString).range(of: original, options: .literal)
+            try #require(range.location != NSNotFound)
+            editor.textView.insertText(updated, replacementRange: range)
+        }
+        try #require(editor.text.utf8.elementsEqual(revised.utf8))
         try await HeadingNativeHarness.wait(in: mounted, stage: "replace same length") {
             parser.publishedText == revised && !parser.isParsing
         }
