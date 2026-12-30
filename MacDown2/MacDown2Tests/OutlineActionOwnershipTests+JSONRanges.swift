@@ -3,7 +3,6 @@ import EditorCore
 import JSONSupport
 @testable import MacDown2
 import OutlineUI
-import SwiftUI
 import Testing
 import Workspace
 
@@ -65,50 +64,63 @@ extension OutlineActionOwnershipTests {
     func disclosureDoesNotActivateTheTitle(_ format: String) async throws {
         let json = format == "json"
         let text = json ? #"{"records":[10,20]}"# : "# Parent\n\n## Child\n"
-        try await withEditor("toggle." + format, text: text) { _, owner, system, _, _ in
+        try await withEditor("toggle." + format, text: text) { coordinator, owner, system, _, _ in
             let outline = owner.outlineController
+            let window = try #require(owner.window)
+            let tab = try #require(owner.model.tabStore.activeTabID)
+            owner.model.tabStore.setPreviewLayout(.defaultMode, for: tab)
             try await waitFor { json ? !outline.jsonItems.isEmpty : !outline.items.isEmpty }
-            let row: AnyView
-            if json {
-                let item = try #require(outline.jsonItems.first)
-                row = AnyView(JSONOutlineRowView(item: item, depth: 0, outlineController: outline))
-            } else {
-                let item = try #require(outline.items.first)
-                row = AnyView(OutlineRowView(item: item, depth: 0, outlineController: outline))
-            }
-            let host = NSHostingView(rootView: row.frame(width: 200, height: 32))
-            let panel = NSWindow(contentRect: NSRect(x: 60, y: 100, width: 200, height: 32),
-                                 styleMask: [.titled], backing: .buffered, defer: false)
-            panel.isReleasedWhenClosed = false
-            panel.contentView = host
-            defer { panel.close() }
-            panel.makeKeyAndOrderFront(nil)
-            try await waitFor { panel.isKeyWindow && !host.visibleRect.isEmpty }
-            let original = NSRange(location: 3, length: 0)
+            let original = NSRange(location: 0, length: 0)
             system.selectedRange = original
-            try clickOutlineContent(at: 6, in: host, window: panel)
+            coordinator.focusOutline(in: owner)
+            try await waitFor { window.firstResponder is NSTableView }
+            let sidebar = try #require(window.firstResponder as? NSTableView)
+            try await waitFor { sidebar.selectedRow >= 0 }
+            @MainActor func preview() -> NSTableView? {
+                let right = system.textView.convert(system.textView.visibleRect, to: nil).maxX
+                return outlineTable(in: window.contentView, after: right)
+            }
+            if json {
+                try await waitFor { preview()?.numberOfRows == 4 }
+            }
+            let table = try #require(json ? preview() : sidebar)
+            let row = json ? 0 : table.selectedRow
+            table.scrollRowToVisible(row)
+            let frame = table.rect(ofRow: row)
+            try await waitFor { table.visibleRect.intersects(frame) }
+            let region = table.convert(frame, to: nil)
+            let arrow = try await disclosureCenter(in: region, table: table, window: window)
+            try clickOutlineContent(at: arrow, window: window)
             try await waitFor {
                 json ? !outline.jsonCollapsedItemIDs.isEmpty : !outline.collapsedItemIDs.isEmpty
             }
-            // A completed click must leave the insertion point alone. A
-            // positive title click on the same row still has to navigate.
             try await waitFor { outline.pendingJumpLineRange == nil && outline.pendingJSONJumpSourceRange == nil }
             #expect(system.selectedRange == original)
-            #expect(outline.jsonSelectedItemID == nil && outline.selectedItemID == nil)
             let target = (text as NSString).range(of: json ? text : "# Parent")
-            if !panel.isKeyWindow {
-                panel.makeKeyAndOrderFront(nil)
-            }
-            try await waitFor { panel.isKeyWindow }
-            try clickOutlineContent(at: 100, in: host, window: panel)
+            try clickOutlineContent(at: NSPoint(x: region.midX, y: region.midY), window: window)
             try await waitFor { system.selectedRange == target }
             #expect(system.text.utf8.elementsEqual(text.utf8))
             #expect(!system.undoManager.canUndo)
         }
     }
 
-    private func clickOutlineContent(at offset: CGFloat, in view: NSView, window: NSWindow) throws {
-        let location = view.convert(NSPoint(x: offset, y: view.bounds.midY), to: nil)
+    private func disclosureCenter(in region: NSRect, table: NSTableView, window: NSWindow) async throws -> NSPoint {
+        @MainActor func disclosure() -> NSPoint? {
+            for case let node as any NSAccessibilityProtocol in HeadingNativeHarness.nodes(in: table)
+                where node.accessibilityRole() == .button {
+                let bounds = window.convertFromScreen(node.accessibilityFrame())
+                let center = NSPoint(x: bounds.midX, y: bounds.midY)
+                if region.contains(center) {
+                    return center
+                }
+            }
+            return nil
+        }
+        try await waitFor { disclosure() != nil }
+        return try #require(disclosure())
+    }
+
+    private func clickOutlineContent(at location: NSPoint, window: NSWindow) throws {
         let time = ProcessInfo.processInfo.systemUptime
         func event(_ type: NSEvent.EventType) throws -> NSEvent {
             try #require(NSEvent.mouseEvent(
