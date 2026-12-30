@@ -42,17 +42,17 @@ extension WindowCoordinator {
         guard let window = system.textView.window, window.isKeyWindow, window.attachedSheet == nil,
               window.firstResponder === system.textView, system.canApplyCommandEdit,
               let query = selectedPhrase(in: system) else { return }
-        model.query = query
+        model.useSelectionForFind(query.text, range: query.range)
         pasteboard.clearContents()
-        pasteboard.setString(query, forType: .string)
+        pasteboard.setString(query.text, forType: .string)
     }
 
-    private func selectedPhrase(in system: EditorTextSystem) -> String? {
+    private func selectedPhrase(in system: EditorTextSystem) -> (text: String, range: NSRange)? {
         let selection = system.selectionSet.primaryRange
         guard selection.length > 0, let storage = system.textView.textStorage,
               selection.location >= 0, selection.location <= storage.length,
               selection.length <= storage.length - selection.location else { return nil }
-        return (storage.string as NSString).substring(with: selection)
+        return ((storage.string as NSString).substring(with: selection), selection)
     }
 
     /// Shows the Find bar for the key window's active tab, or hides it if
@@ -74,7 +74,7 @@ extension WindowCoordinator {
             guard let window = origin, window.isKeyWindow, window.attachedSheet == nil,
                   system.canApplyCommandEdit, !FindQueryInput.isComposing(in: window) else { return }
             if let selection = selectedPhrase(in: system) {
-                model.query = selection
+                model.query = selection.text
             }
             model.pendingRevealNavigationToken = folderSearchNavigationDidChange()
             model.isActive = true
