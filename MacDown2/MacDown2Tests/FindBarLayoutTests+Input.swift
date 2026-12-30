@@ -370,8 +370,8 @@ extension FindBarLayoutTests {
         defer { test.close() }
         let board = NSPasteboard.withUniqueName()
         defer { board.releaseGlobally() }
-        let domain = NSRange(location: 0, length: 13)
-        let target = NSRange(location: 5, length: scoped ? 3 : 8)
+        let domain = NSRange(location: 5, length: 13)
+        let target = NSRange(location: scoped ? 10 : 5, length: 8)
         let find = test.find
         if scoped {
             test.editor.selectedRange = domain
