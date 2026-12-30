@@ -1,4 +1,5 @@
 import AppKit
+import CommandBridge
 import FileCore
 import Foundation
 @testable import MacDown2
@@ -221,5 +222,39 @@ extension LaunchRestoreSettlingTests {
         #expect(WindowCoordinator.tabHost(retired) == nil)
         #expect(coordinator.controllerForDocument(url: second) == nil)
         return retired
+    }
+
+    func whileCommandIsReading(
+        _ receiver: CommandApplicationReceiver, request: CommandOpenRequest,
+        gate: FolderSearchGate, mailbox: CommandReplyMailbox, run: () async throws -> Void
+    ) async throws {
+        let finished = AsyncStream<Void>.makeStream()
+        try receiver.submit(
+            CommandValidatedInput(request: request, bytes: nil),
+            subscriber: UUID(),
+            mailbox: mailbox,
+            retaining: {
+                // Only the read hook can signal entry. Even a successful
+                // command that skipped the hook must fail setup.
+                gate.release()
+                finished.continuation.yield(())
+                finished.continuation.finish()
+            }
+        )
+        do {
+            var reads = gate.entered.makeAsyncIterator()
+            try #require(await reads.next() != nil)
+            try await run()
+        } catch {
+            // The receiver owns its own task. Prevent late windows, then
+            // drain it independently of a cancelled test before removing files.
+            receiver.suspendAdmission()
+            gate.release()
+            let drained = await Task {
+                await FolderSearchGate.waitForEntry(finished.stream, timeout: .seconds(5))
+            }.value
+            #expect(drained)
+            throw error
+        }
     }
 }

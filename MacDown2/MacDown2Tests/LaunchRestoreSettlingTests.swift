@@ -239,41 +239,34 @@ extension LaunchRestoreSettlingTests {
             let receiver = coordinator.makeCommandReceiver()
             let request = try CommandOpenRequest(paths: [clean.path], wait: true)
             let mailbox = CommandReplyMailbox()
-            try receiver.submit(
-                CommandValidatedInput(request: request, bytes: nil),
-                subscriber: UUID(),
-                mailbox: mailbox,
-                // A command that finishes without entering the read hook
-                // must fail setup, even when the mailbox reports success.
-                retaining: { gate.release() }
-            )
-            var reads = gate.entered.makeAsyncIterator()
-            try #require(await reads.next() != nil)
-            if atomic {
-                let before = WindowCoordinator.openSerializationKey(for: clean)
-                try Data("updated".utf8).write(to: clean, options: .atomic)
-                try #require(WindowCoordinator.openSerializationKey(for: clean) != before)
+            try await whileCommandIsReading(receiver, request: request, gate: gate, mailbox: mailbox) {
+                if atomic {
+                    let before = WindowCoordinator.openSerializationKey(for: clean)
+                    try Data("updated".utf8).write(to: clean, options: .atomic)
+                    try #require(WindowCoordinator.openSerializationKey(for: clean) != before)
+                }
+                let winner = try await restoreWhileCommandIsHeld(
+                    coordinator, url: clean, gate: gate, atomic: atomic
+                )
+                #expect(mailbox.snapshot?.events.isEmpty != false)
+                gate.release()
+                await coordinator.awaitLaunchRestore()
+                let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+                while mailbox.snapshot?.events.isEmpty != false, ContinuousClock.now < deadline {
+                    try await Task.sleep(for: .milliseconds(10))
+                }
+                let events = mailbox.snapshot?.events
+                try #require(events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
+                #expect(coordinator.controllers.count == 2)
+                #expect(await coordinator.saveSession())
+                let target = try #require(coordinator.controllerForDocument(url: clean))
+                if let winner {
+                    #expect(target === winner)
+                }
+                #expect(target.model.activeDocument?.text == (atomic ? "updated" : "other"))
+                target.window?.close()
+                #expect(mailbox.snapshot?.events.last == .finished(requestID: request.id))
             }
-            let winner = try await restoreWhileCommandIsHeld(
-                coordinator, url: clean, gate: gate, atomic: atomic
-            )
-            #expect(mailbox.snapshot?.events.isEmpty != false)
-            gate.release()
-            await coordinator.awaitLaunchRestore()
-            let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-            while mailbox.snapshot?.events.isEmpty != false, ContinuousClock.now < deadline {
-                try await Task.sleep(for: .milliseconds(10))
-            }
-            #expect(mailbox.snapshot?.events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
-            #expect(coordinator.controllers.count == 2)
-            #expect(await coordinator.saveSession())
-            let target = try #require(coordinator.controllerForDocument(url: clean))
-            if let winner {
-                #expect(target === winner)
-            }
-            #expect(target.model.activeDocument?.text == (atomic ? "updated" : "other"))
-            target.window?.close()
-            #expect(mailbox.snapshot?.events.last == .finished(requestID: request.id))
         }
     }
 

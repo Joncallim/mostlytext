@@ -299,3 +299,12 @@ Keep a one-minute guard on the whole test, the separate two-second
 restore admission bound and both five-second checks. Keep the real
 file, same-file and atomic replacement paths, restore winner,
 acceptance and close receipt checks. No product deadlines change.
+
+The command runs in a separate task. Cancelling the test or failing
+an assertion after the read must not let that task publish a window
+during fixture teardown. On error stop accepting new windows before
+releasing the read, then wait for the handler completion signal, even
+if the test task was cancelled. Bound cleanup to five seconds. In an
+isolated test copy interrupt the two cases after entry, once with
+task cancellation. Observe the command handler returning before
+teardown and check that no late file window appears.
