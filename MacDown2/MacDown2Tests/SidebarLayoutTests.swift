@@ -24,11 +24,15 @@ struct SidebarLayoutTests {
             fileTreeModel: FileTreeModel(preferences: .isolated(), supportedExtensions: []),
             folderSearchModel: FolderSearchModel(index: WorkspaceFileIndex())
         )
-        let host = NSHostingController(rootView: sidebar.markdownOutlineContent
-            .lineLimit(1).environment(\.locale, Locale(identifier: "pl")))
+        // Use a sidebar-sized font with the single-line limit inherited
+        // from the list. Check that wrapping is needed.
+        let host = NSHostingController(rootView: VStack {
+            sidebar.markdownOutlineContent
+        }.font(.system(size: 15)).lineLimit(1).environment(\.locale, Locale(identifier: "pl")))
         let wide = host.sizeThatFits(in: CGSize(width: 336, height: 500))
         let narrow = host.sizeThatFits(in: CGSize(width: 96, height: 500))
         #expect(wide.height > 0)
+        #expect(wide.width > 96)
         #expect(narrow.width <= 96)
         #expect(narrow.height > wide.height)
     }
