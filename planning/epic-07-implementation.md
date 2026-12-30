@@ -1,5 +1,8 @@
 # EPIC-07 Implementation Plan — Native Markdown preview: Textual rendering, split view, scroll sync
 
+> **30 December 2026.** The [mixed Markdown repair](markdown-preview-interval-2026-12-30.md) updates the parse schedule and evidence. The 150 ms targets still apply.
+
+
 > **Issue:** #8 — [EPIC-07] Native Markdown preview
 > **High-level spec:** `planning/epics/EPIC-07-native-preview.md` (scope/acceptance are binding, including the #28 amendments).
 > **Branch:** `epic/07-native-preview` → PR into `master`.

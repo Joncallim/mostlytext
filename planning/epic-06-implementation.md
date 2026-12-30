@@ -1,5 +1,8 @@
 # EPIC-06 Implementation Plan — Markdown engine: swift-markdown parse actor, debounce, front matter, source-range index
 
+> **30 December 2026.** The [mixed Markdown repair](markdown-preview-interval-2026-12-30.md) updates the parse schedule and evidence. The 150 ms targets still apply.
+
+
 > **Issue:** #7 — [EPIC-06] Markdown engine
 > **High-level spec:** `planning/epics/EPIC-06-markdown-engine.md` (scope/acceptance are binding, including the #28 amendments).
 > **Branch:** `epic/06-markdown-engine` → PR into `master`.
