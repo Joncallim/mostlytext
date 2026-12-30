@@ -84,6 +84,7 @@ extension SidebarView {
                     model: fileTreeModel,
                     isRenaming: fileTreeModel.renamingURL == row.entry.url,
                     opensOnSingleClick: fileTreeModel.preferences.opensOnSingleClick,
+                    select: selectFileTreeRow,
                     activate: activateFileTreeURL,
                     didCreate: createdItem
                 )
@@ -179,46 +180,9 @@ extension SidebarView {
         }
         .font(.caption)
         .foregroundStyle(.secondary)
-        .dropDestination(for: URL.self) { urls, _ in
+        .dropDestination(for: SidebarFileDrop.self) { items, _ in
             guard let root = fileTreeModel.root else { return false }
-            let context = fileTreeModel.beginOperation()
-            Task {
-                for url in urls {
-                    do {
-                        _ = try await fileTreeModel.copyExternal(url, intoDirectory: root, context: context)
-                    } catch {
-                        if fileTreeModel.isCurrent(context) {
-                            fileTreeModel.recordOperationError(error)
-                        }
-                    }
-                }
-            }
-            return !urls.isEmpty
-        }
-        .dropDestination(for: FileTreeInternalDrag.self) { items, _ in
-            guard let root = fileTreeModel.root else { return false }
-            let context = fileTreeModel.beginOperation()
-            Task {
-                for item in items {
-                    guard let source = FileTreeInternalDrag.trustedURL(from: item, for: fileTreeModel) else {
-                        if fileTreeModel.isCurrent(context) {
-                            fileTreeModel.recordOperationError(FileTreeOperationError.untrustedMove)
-                        }
-                        continue
-                    }
-                    do {
-                        let move = try SidebarMove(from: source, coordinator: coordinator)
-                        try await move.perform {
-                            try await fileTreeModel.move(source, intoDirectory: root, context: context)
-                        }
-                    } catch {
-                        if fileTreeModel.isCurrent(context) {
-                            fileTreeModel.recordOperationError(error)
-                        }
-                    }
-                }
-            }
-            return !items.isEmpty
+            return SidebarFileDrop.receive(items, into: root, model: fileTreeModel, coordinator: coordinator)
         }
         // Keep the root header discoverable without collapsing its action
         // menu into the header's accessibility identifier.

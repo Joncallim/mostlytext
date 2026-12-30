@@ -1,6 +1,7 @@
 import AppKit
 import EditorCore
 import Neon
+import Observation
 
 /// Bounded mounted Markdown owner. The production store opts in; callers that
 /// build this highlighter directly retain their explicit opt-in choice.
@@ -94,16 +95,52 @@ extension NeonSyntaxHighlighter {
             guard stopViewport() else { return }
             let limit = policyProvider(languageID)?.reduceAboveUTF16Units
                 ?? HighlightingSizePolicy.markdown.reduceAboveUTF16Units
-            setMode(.reduced(.documentTooLarge(limitUTF16Units: limit)))
             let clearGeneration = generation
-            DispatchQueue.main.async { [weak self] in
-                guard let self, !isTornDown, generation == clearGeneration else { return }
-                clearHighlighterPresentation()
+            setMode(.reduced(.documentTooLarge(limitUTF16Units: limit)))
+            DispatchQueue.main.async { [weak self, weak storage] in
+                guard let storage else { return }
+                self?.clearRetiredViewport(in: storage, generation: clearGeneration)
             }
             return
         }
         guard let storage else { return }
         viewportSession?.didEdit(range: range, delta: delta, postSource: storage.mutableString)
         viewportPainter?.didEdit(newRange: range, delta: delta)
+    }
+
+    /// Switching to plain text can change the mode without installing a
+    /// successor. Only the retired writer's generation may finish its clear.
+    private func clearRetiredViewport(in storage: NSTextStorage, generation expected: UInt64) {
+        let view = textSystem.textView
+        func stillRetired() -> Bool {
+            !isTornDown && generation == expected && viewportSession == nil &&
+                highlighter == nil && view.textStorage === storage
+        }
+        guard stillRetired() else { return }
+        clearHighlighterPresentation()
+        let visible = view.hasMarkedText() ? nil : textSystem.highlightViewport(limit: MarkdownSectionCache.windowLimit)
+        guard stillRetired() else { return }
+        if view.hasMarkedText() {
+            // The clear spares marked ranges. Retry once composition settles,
+            // independently of the retired session's detached callbacks.
+            let settled: @MainActor @Sendable () -> Void = { [weak self, weak storage] in
+                guard let storage else { return }
+                self?.clearRetiredViewport(in: storage, generation: expected)
+            }
+            withObservationTracking {
+                _ = textSystem.composition.settlement
+            } onChange: {
+                DispatchQueue.main.async(execute: settled)
+            }
+            return
+        }
+
+        // Dropping rendering attributes can leave cached lines on screen.
+        // Republish only the visible slice, outside the character edit.
+        guard let visible, visible.location >= 0, visible.location <= storage.length,
+              visible.length <= storage.length - visible.location else { return }
+        storage.beginEditing()
+        storage.edited(.editedAttributes, range: visible, changeInLength: 0)
+        storage.endEditing()
     }
 }

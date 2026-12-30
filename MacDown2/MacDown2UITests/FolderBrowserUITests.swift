@@ -26,9 +26,10 @@ final class FolderBrowserUITests: XCTestCase {
     func testCreateFileKeepsRenameInTheOpenedTab() throws {
         let folder = try temporaryDirectory()
         let seed = try temporaryFile(named: "seed.md")
-        let app = launch(folder: folder, opening: seed)
+        let (app, session) = launch(folder: folder, opening: seed)
         defer {
             app.terminate()
+            try? FileManager.default.removeItem(at: session)
             try? FileManager.default.removeItem(at: folder)
             try? FileManager.default.removeItem(at: seed.deletingLastPathComponent())
         }
@@ -75,6 +76,56 @@ final class FolderBrowserUITests: XCTestCase {
         XCTAssertTrue(app.menuItems["Open Another Folder…"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.menuItems["New File"].exists)
         XCTAssertTrue(app.menuItems["New Folder"].exists)
+
+        // The second new document is still open. Drag the actual renamed
+        // row, then make sure Save follows it instead of recreating B.md.
+        app.menuItems["New Folder"].click()
+        try checkMoveOfRenamedDocument(app, in: folder, session: session)
+    }
+
+    private func checkMoveOfRenamedDocument(_ app: XCUIApplication, in folder: URL, session: URL) throws {
+        let rename = app.textFields["fileTreeRenameField"]
+        XCTAssertTrue(rename.waitForExistence(timeout: 8))
+        rename.click()
+        rename.typeKey("a", modifierFlags: .command)
+        rename.typeText("Archive")
+        app.typeKey(.return, modifierFlags: [])
+
+        let elements = app.descendants(matching: .any)
+        let destination = elements.matching(identifier: "fileRow-Archive").firstMatch
+        let source = elements.matching(identifier: "fileRow-B.md").firstMatch
+        XCTAssertTrue(destination.waitForExistence(timeout: 8))
+        XCTAssertTrue(source.waitForExistence(timeout: 8))
+        source.click(forDuration: 0.2, thenDragTo: destination)
+
+        let old = folder.appendingPathComponent("B.md")
+        let moved = folder.appendingPathComponent("Archive/B.md")
+        // Disk publication precedes rebinding the open document. Wait
+        // for both, so a slow directory refresh cannot redirect Save.
+        let snapshot = session.appendingPathComponent("session.json")
+        let move = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard FileManager.default.fileExists(atPath: moved.path), !FileManager.default.fileExists(atPath: old.path),
+                  let data = try? Data(contentsOf: snapshot),
+                  let state = try? JSONDecoder().decode(MovedDocument.self, from: data),
+                  let target = state.tabs.first(where: { $0.id == state.activeTabID })?.fileURL
+            else { return false }
+            return target.resolvingSymlinksInPath().path == moved.resolvingSymlinksInPath().path
+        }, object: nil)
+        guard XCTWaiter().wait(for: [move], timeout: 8) == .completed else {
+            return XCTFail("Dragging the renamed row did not move B.md into Archive")
+        }
+        XCTAssertEqual(try Data(contentsOf: moved), Data())
+        let editor = app.textViews.firstMatch
+        editor.click()
+        editor.typeText("Moved")
+        app.typeKey("s", modifierFlags: .command)
+        let saved = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (try? Data(contentsOf: moved)) == Data("Moved".utf8)
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [saved], timeout: 8), .completed)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: old.path))
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent("A.md")), Data())
+        XCTAssertFalse(app.alerts["Folder Operation Failed"].exists)
     }
 
     func testSidebarOffersFinderRevealWithoutInAppTrash() throws {
@@ -82,14 +133,36 @@ final class FolderBrowserUITests: XCTestCase {
         let seed = try temporaryFile(named: "seed.md")
         let file = folder.appendingPathComponent("delete-me.md")
         try Data("delete me".utf8).write(to: file)
-        let app = launch(folder: folder, opening: seed)
+        let (app, session) = launch(folder: folder, opening: seed)
         defer {
             app.terminate()
+            try? FileManager.default.removeItem(at: session)
             try? FileManager.default.removeItem(at: folder)
             try? FileManager.default.removeItem(at: seed.deletingLastPathComponent())
         }
 
         let row = app.descendants(matching: .any).matching(identifier: "fileRow-delete-me.md").firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
+        // Give the editor focus first. Clicking the name used to leave
+        // Return editing the old tab instead of opening the selected file.
+        let editor = app.textViews.firstMatch
+        let seedLoaded = NSPredicate(format: "value == %@", "seed")
+        guard XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: seedLoaded, object: editor)],
+                               timeout: 8) == .completed else { return XCTFail("Seed did not open") }
+        editor.click()
+        let name = row.staticTexts.firstMatch
+        guard name.waitForExistence(timeout: 5) else { return XCTFail("Missing filename") }
+        name.click()
+        XCTAssertEqual(editor.value as? String, "seed")
+        app.typeKey(.return, modifierFlags: [])
+        let opened = NSPredicate(format: "value == %@", "delete me")
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: opened, object: editor)],
+                                        timeout: 8), .completed)
+        app.typeKey("w", modifierFlags: .command)
+        let returned = XCTNSPredicateExpectation(predicate: seedLoaded, object: editor)
+        XCTAssertEqual(XCTWaiter().wait(for: [returned], timeout: 8), .completed)
+        XCTAssertEqual(try Data(contentsOf: seed), Data("seed".utf8))
+
         XCTAssertTrue(row.waitForExistence(timeout: 8))
         row.rightClick()
         let reveal = app.menuItems["fileTreeRevealInFinderAction"]
@@ -99,7 +172,7 @@ final class FolderBrowserUITests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
     }
 
-    private func launch(folder: URL, opening file: URL) -> XCUIApplication {
+    private func launch(folder: URL, opening file: URL) -> (XCUIApplication, URL) {
         let session = FileManager.default.temporaryDirectory.appendingPathComponent(
             UUID().uuidString,
             isDirectory: true
@@ -112,7 +185,7 @@ final class FolderBrowserUITests: XCTestCase {
             "-openFolder", folder.path,
         ]
         app.launch()
-        return app
+        return (app, session)
     }
 
     private func temporaryDirectory() throws -> URL {
@@ -130,4 +203,14 @@ final class FolderBrowserUITests: XCTestCase {
         try Data("seed".utf8).write(to: file)
         return file
     }
+}
+
+private struct MovedDocument: Decodable {
+    struct Tab: Decodable {
+        let id: UUID
+        let fileURL: URL?
+    }
+
+    let activeTabID: UUID
+    let tabs: [Tab]
 }

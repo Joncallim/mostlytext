@@ -155,8 +155,9 @@ extension WindowCoordinator {
             }
             return
         }
-        guard let controller = await prepareWindowForOpen(model, folder: folder, shouldContinue: shouldContinue)
-        else { return }
+        guard let controller = await prepareWindowForOpen(
+            makeWindowController(model: model), folder: folder, shouldContinue: shouldContinue
+        ) else { return }
         // A folder rebuild can also suspend. No await is allowed between
         // this last ownership check, admission and publishing the window.
         if let existing = liveController(for: url) {
@@ -186,12 +187,21 @@ extension WindowCoordinator {
         return lease
     }
 
-    private func prepareWindowForOpen(
-        _ model: WorkspaceModel, folder: FolderOpenContext, shouldContinue: (@MainActor () -> Bool)?
+    func prepareWindowForOpen(
+        _ controller: WindowController, folder: FolderOpenContext, shouldContinue: (@MainActor () -> Bool)?
     ) async -> WindowController? {
-        let controller = makeWindowController(model: model)
+        var openingRequest: UInt?
         if let root = folder.root {
-            await controller.setFileTreeRoot(root, accessURL: folder.accessURL)
+            if folder.selectionURL != nil, folder.renameURL == nil, let shouldContinue {
+                let selection = SelectedFolder(root, accessURL: folder.accessURL)
+                openingRequest = await controller.bindOpeningFolder(selection, whileCurrent: shouldContinue)
+                guard openingRequest != nil else {
+                    controller.window?.close()
+                    return nil
+                }
+            } else {
+                await controller.setFileTreeRoot(root, accessURL: folder.accessURL)
+            }
             guard shouldContinue?() ?? true,
                   await folder.selectRow(in: controller, whileCurrent: { shouldContinue?() ?? true })
             else {
@@ -202,7 +212,7 @@ extension WindowCoordinator {
         if shouldContinue != nil {
             await afterFolderSearchRootRebuild?()
         }
-        guard shouldContinue?() ?? true else {
+        guard shouldContinue?() ?? true, openingRequest.map(controller.startOpeningIndex(for:)) ?? true else {
             controller.window?.close()
             return nil
         }

@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 @testable import EditorCore
 import Foundation
 import SwiftUI
@@ -76,7 +77,13 @@ struct EditorCompositionModelReplacementTests {
             model.text = replacement
         }
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+        let before = system.composition.settlement
+        var completions = 0
+        system.compositionEndedObserver = { completions += 1 }
         system.textView.insertText("你好", replacementRange: unset)
+        let expected = replacement == nil ? 1 : 0
+        #expect(completions == expected)
+        #expect(system.composition.settlement == before + UInt(expected))
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
         if let replacement {
             #expect(system.text == replacement)
@@ -105,5 +112,46 @@ struct EditorCompositionModelReplacementTests {
         let result = commitComposition(replacingModelWith: nil)
 
         #expect(result == "hello你好 world", "model after commit: \(result)")
+    }
+
+    @Test(arguments: ["日", "に", "日本", "🕊️\r\n語"])
+    func convertingMarkedTextSettlesOnceAndPublishesOneEdit(_ converted: String) throws {
+        let source = "👩🏻‍💻\r\n"
+        let model = CompositionReplacementModel(source)
+        let (system, window) = mountCompositionEditor(model)
+        defer { window.orderOut(nil) }
+        let view = system.textView
+        try #require(window.makeFirstResponder(view))
+        let unset = NSRange(location: NSNotFound, length: 0)
+        system.selectedRange = NSRange(location: source.utf16.count, length: 0)
+        let before = system.composition.settlement
+        var writes: [String] = []
+        var changes = 0
+        var settled: [String] = []
+        let observer = model.$text.dropFirst().sink { writes.append($0) }
+        let notification = NotificationCenter.default.publisher(for: NSText.didChangeNotification, object: view)
+            .sink { _ in changes += 1 }
+        defer { observer.cancel(); notification.cancel() }
+        system.compositionEndedObserver = { [weak view] in
+            if let view {
+                #expect(!view.hasMarkedText())
+                settled.append(view.string)
+            }
+        }
+        view.setMarkedText("に", selectedRange: NSRange(location: 1, length: 0), replacementRange: unset)
+        try #require(view.hasMarkedText())
+        #expect(settled.isEmpty)
+        view.insertText(converted, replacementRange: unset)
+        view.unmarkText()
+        let expected = source + converted
+        #expect(!view.hasMarkedText())
+        #expect(system.text.utf8.elementsEqual(expected.utf8))
+        #expect(system.lineIndex == EditorLineIndex(text: expected as NSString))
+        #expect(system.selectedRange == NSRange(location: expected.utf16.count, length: 0))
+        #expect(model.text.utf8.elementsEqual(expected.utf8))
+        #expect(writes == [expected])
+        #expect(changes == 1)
+        #expect(settled == [expected])
+        #expect(system.composition.settlement == before + 1)
     }
 }

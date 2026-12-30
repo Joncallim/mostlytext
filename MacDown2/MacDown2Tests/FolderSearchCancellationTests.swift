@@ -146,7 +146,15 @@ struct FolderSearchCancellationTests {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try "one".write(to: root.appendingPathComponent("one.md"), atomically: true, encoding: .utf8)
         try "two".write(to: root.appendingPathComponent("two.md"), atomically: true, encoding: .utf8)
-        defer { try? FileManager.default.removeItem(at: root) }
+        defer {
+            // AppKit can add later tabs to this window if its file disappears while it is still open.
+            for controller in coordinator.controllers {
+                controller.close()
+                #expect(controller.isClosed)
+                #expect(controller.window?.isVisible != true)
+            }
+            try? FileManager.default.removeItem(at: root)
+        }
 
         let olderGate = FolderSearchGate()
         let newerGate = FolderSearchGate()

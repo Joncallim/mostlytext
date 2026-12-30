@@ -1,4 +1,5 @@
 import Foundation
+@testable import Highlighting
 import SwiftTreeSitter
 import SwiftTreeSitterLayer
 import Testing
@@ -9,6 +10,45 @@ import TreeSitterMarkdownResources
 
 @Suite("Moved Markdown injection capture coverage", .serialized)
 struct MarkdownInjectionCoverageTests {
+    /// Independent offsets catch truncating, joining or shifting disjoint inline ranges.
+    /// The opt-in count matches the number of inline ranges in the 1 MB highlight fixture.
+    @Test @MainActor func separatedUnicodeParagraphsKeepEveryInlineRange() throws {
+        let large = ProcessInfo.processInfo.environment["MACDOWN_VIEWPORT_BUDGET_BENCH"] == "1"
+        let count = large ? 46512 : 256
+        let paragraph = "📝 **café** and `x`"
+        let block = paragraph + "\n\n"
+        let stride = block.utf16.count
+        let width = paragraph.utf16.count
+        let source = String(repeating: block, count: count)
+        let registry = GrammarRegistry()
+        let start = ContinuousClock.now
+        let snapshot = try MarkdownSectionParser.snapshot(source: source, registry: registry)
+        let elapsed = ContinuousClock.now - start
+        let inline = try #require(snapshot.sublayerSnapshots.first?.rootSnapshot.tree)
+        let ranges = inline.includedRanges
+        try #require(ranges.count == count)
+        let mismatch = ranges.indices.first { index in
+            ranges[index].bytes.range != NSRange(location: index * stride, length: width)
+        }
+        #expect(mismatch == nil)
+        let cache = try MarkdownSectionCache(source: source, snapshot: snapshot)
+        for index in [0, count / 2, count - 1] {
+            let span = NSRange(location: index * stride, length: width)
+            let actual = try cache.tokens(in: span)
+            let expected = try snapshot.highlights(in: span, provider: source.predicateTextProvider)
+            // Derive the two expected styles from this literal, independently of the parser.
+            let bold = NSRange(location: span.location + 3, length: 8)
+            let code = NSRange(location: span.location + 16, length: 3)
+            #expect(actual.contains { $0.name == "markup.bold" && $0.range == bold })
+            #expect(actual.contains { $0.name == "markup.raw" && $0.range == code })
+            #expect(actual.map(\.name) == expected.map(\.name))
+            #expect(actual.map(\.range) == expected.map(\.range))
+        }
+        if large {
+            print("MARKDOWN_INLINE ranges=\(count) utf16=\(source.utf16.count) snapshot=\(elapsed)")
+        }
+    }
+
     @Test(arguments: ["\n", "\r\n", "\r"])
     func newlineReplacementKeepsTheRemainingInlineParagraph(ending: String) throws {
         let root = try LanguageConfiguration(tree_sitter_markdown(), name: "Markdown",
