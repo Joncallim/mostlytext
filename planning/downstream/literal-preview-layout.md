@@ -64,3 +64,27 @@ the time of an individual layout operation.
    integration with the other fixes and repeat on the next signed app.
    Any first failure stays visible. This change does not authorize
    publication.
+
+## What the mounted comparison changed
+
+The original eager stack mounted fourteen pieces on first display with
+12,000 repeated lines. A single lazy stack mounted a bounded subset and
+could reach both surrounding headings. That test missed an important
+detail. In a second fixture twelve tall pieces precede a one-line tail.
+Jumping to the last heading with the whole fallback inside a lazy stack
+left its viewport blank above the heading. A heading by itself is
+insufficient evidence of a correct landing.
+
+Use the exact same display chunks. Keep the final two pieces in normal
+layout so the one-line remainder and the end of its preceding piece
+contribute their actual height independently of the long interior.
+Keep short fallbacks entirely eager. Only the longer prefix may use a
+lazy stack. Do not guess a font height or convert a Swift string index
+to a displayed line. The first layout must still be bounded. Look for
+gaps immediately above the tail and while crossing this boundary, and
+reject the approach if a jump or subsequent scroll shows a gap or
+clips content. Check the constrained case in both directions, twice,
+including after changing the viewport width and replacing the first
+and final marker with equal-length text through the live split editor.
+A detached editor rejects navigation based on newer model text, so an
+out-of-band model rewrite cannot prove selection after an edit.
