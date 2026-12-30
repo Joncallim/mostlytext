@@ -15,6 +15,7 @@ struct LicenseNoticesTests {
         let narrow = host.sizeThatFits(in: CGSize(width: 448, height: 320))
         #expect(wide.height > 0)
         #expect(narrow.width <= 448)
+        #expect(narrow.height > wide.height)
         // A title and two choices should need at most three rows.
         #expect(narrow.height <= 3 * wide.height)
         #expect(host.sizeThatFits(in: CGSize(width: 728, height: 320)) == wide)
