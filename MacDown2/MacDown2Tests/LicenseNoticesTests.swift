@@ -173,9 +173,9 @@ struct LicenseNoticesTests {
         view.setSelectedRange(match)
         view.scrollRangeToVisible(match)
 
-        func visible() -> Bool {
+        func visible(_ range: NSRange) -> Bool {
             scroll.layoutSubtreeIfNeeded()
-            let screen = view.firstRect(forCharacterRange: match, actualRange: nil)
+            let screen = view.firstRect(forCharacterRange: range, actualRange: nil)
             let rect = view.convert(window.convertFromScreen(screen), from: nil)
             return !rect.isEmpty && view.visibleRect.contains(rect)
         }
@@ -187,14 +187,17 @@ struct LicenseNoticesTests {
             scroll.viewDidEndLiveResize()
         }
 
-        try #require(visible())
+        try #require(visible(match))
         resize(width: 446, height: 230)
         #expect(view.selectedRange() == match)
-        #expect(visible())
-        view.scrollRangeToVisible(NSRange(location: 0, length: 0))
-        try #require(!visible())
+        #expect(visible(match))
+        let first = NSRange(location: 0, length: 1)
+        view.scrollRangeToVisible(first)
+        try #require(visible(first))
+        try #require(!visible(match))
         resize(width: 726, height: 498)
-        #expect(!visible())
+        #expect(visible(first))
+        #expect(!visible(match))
         #expect(view.selectedRange() == match)
     }
 
