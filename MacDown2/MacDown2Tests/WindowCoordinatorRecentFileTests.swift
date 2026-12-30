@@ -189,7 +189,7 @@ extension DocumentWindowSettingsTests {
         let queue = coordinator.documentOpens
         var opening: Task<Void, Never>?
         var enqueued = false
-        var selected: (WindowController, WorkspaceTab, NSWindow)?
+        var selected: NewerTab?
         // Run the arrangement inside the first operation. Starting the
         // fixture is not a race with the real file-open deadline.
         await queue.run(key: WindowCoordinator.openSerializationKey(for: url)) {
@@ -204,17 +204,23 @@ extension DocumentWindowSettingsTests {
         }
         await opening?.value
         try #require(opening != nil && enqueued)
-        let (owner, tab, window) = try #require(selected)
+        let choice = try #require(selected)
         let target = try #require(coordinator.controllerForDocument(url: url))
-        try verifyTyping(in: window, owner: owner, tab: tab, target: target, url: url)
+        try verifyTyping(in: choice.window, owner: choice.owner, tab: choice.tab, target: target, url: url)
         let later = recent ? coordinator.openRecentFile(url) : coordinator.openPreviewDocument(url)
         await later?.value
         #expect(target.window?.isKeyWindow == true)
     }
 
+    private struct NewerTab {
+        let owner: WindowController
+        let tab: WorkspaceTab
+        let window: NSWindow
+    }
+
     private func selectNewerTab(
         _ coordinator: WindowCoordinator, relativeTo host: WindowController
-    ) async -> (WindowController, WorkspaceTab, NSWindow)? {
+    ) async -> NewerTab? {
         coordinator.newDocument(addAsTab: true, relativeTo: host.window)
         guard let owner = coordinator.controllers.first(where: { $0 !== host }) else { return nil }
         await coordinator.pendingNewDocumentTasks[ObjectIdentifier(owner)]?.value
@@ -224,7 +230,7 @@ extension DocumentWindowSettingsTests {
         for _ in 0 ..< 100 where !window.isKeyWindow {
             try? await Task.sleep(for: .milliseconds(10))
         }
-        return window.isKeyWindow ? (owner, tab, window) : nil
+        return window.isKeyWindow ? NewerTab(owner: owner, tab: tab, window: window) : nil
     }
 
     private func verifyTyping(
