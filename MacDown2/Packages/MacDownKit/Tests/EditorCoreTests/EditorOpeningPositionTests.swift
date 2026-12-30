@@ -23,3 +23,43 @@ struct EditorOpeningPositionTests {
         #expect(!reused.undoManager.canUndo)
     }
 }
+
+extension EditorOpeningPositionTests {
+    @Test(arguments: [false, true])
+    func jumpingPastANewlyWrappedParagraphPreservesTheEditCaret(typeAtSelection: Bool) throws {
+        let initial = "# Heading\n\n**bold** paragraph\n\n"
+            + String(repeating: "padding paragraph\n", count: 120)
+            + "**tailbold**\n"
+        let mounted = EditorViewRealMountSupport.mount(
+            initialText: initial, contentRect: NSRect(x: 0, y: 0, width: 500, height: 250)
+        )
+        defer {
+            EditorViewRealMountSupport.close(mounted)
+            mounted.store.evictAll()
+        }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        let view = system.textView
+        try #require(view.window === mounted.window)
+        try #require(system.selectedRange == NSRange(location: 0, length: 0))
+        system.scrollToVisible(utf16Range: (initial as NSString).range(of: "**bold**"))
+        let insertion = NSRange(location: 3, length: 0)
+        let prefix = String(repeating: "x", count: 800)
+        if typeAtSelection {
+            system.selectedRange = insertion
+            view.insertText(prefix, replacementRange: NSRange(location: NSNotFound, length: 0))
+        } else {
+            view.insertText(prefix, replacementRange: insertion)
+        }
+
+        let expected = (initial as NSString).replacingCharacters(in: insertion, with: prefix)
+        let tail = (expected as NSString).range(of: "**tailbold**")
+        let selection = system.selectionSet
+        system.scrollToVisible(utf16Range: tail)
+        let visible = try #require(system.visibleUTF16Range)
+        #expect(NSIntersectionRange(visible, tail) == tail)
+        #expect(system.selectionSet == selection)
+        #expect(system.sourceReveal == nil)
+        #expect(view.string.utf8.elementsEqual(expected.utf8))
+        #expect(mounted.document.text.utf8.elementsEqual(expected.utf8))
+    }
+}
