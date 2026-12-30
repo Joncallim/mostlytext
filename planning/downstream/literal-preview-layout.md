@@ -88,3 +88,25 @@ including after changing the viewport width and replacing the first
 and final marker with equal-length text through the live split editor.
 A detached editor rejects navigation based on newer model text, so an
 out-of-band model rewrite cannot prove selection after an edit.
+
+## Short pieces next to the end
+
+A two-piece ending was insufficient when a one-line remainder preceded
+an indivisible over-limit character. Its translated omission label and
+the text following it each occupied little space. A jump to the last
+heading displayed both of those, with a gap where the lines above the
+label should have been. In the ordinary file, a compressed text view
+also replaced the line before a piece boundary with an ellipsis.
+
+Use the available wrap width and the text's intrinsic vertical extent.
+Measure at least the last two pieces. Walk back over the **displayed**
+strings until the ending contains one chunk budget in UTF-16 units or
+reaches the beginning. The final piece added is itself bounded by one
+chunk. The amount of text laid out eagerly is thus bounded by two
+chunk budgets even if a substituted character occupied most of a source
+piece. This is a cost bound, not a conversion from characters to pixels.
+Defer only the preceding pieces and preserve the same seam between
+display strings. Keep a last piece and its neighbour inside the viewport
+test in both the ordinary and omission cases. Also read the two lines
+straddling an interior transition in one clip. This contract concerns
+mounts and actual text. Partitioning the source is still linear.
