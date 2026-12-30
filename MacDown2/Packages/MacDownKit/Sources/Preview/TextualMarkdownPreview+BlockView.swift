@@ -197,6 +197,9 @@ private struct OversizeTextView: View {
     private func piece(_ chunk: String, at index: Int) -> some View {
         Text(verbatim: chunk)
             .font(.system(.body, design: .monospaced))
+            // Respect the proposed wrap width, but never compress a piece
+            // vertically. An ellipsis here can hide the last source line.
+            .fixedSize(horizontal: false, vertical: true)
             .onAppear {
                 PreviewPagingProbe.shared.appearedLiteralPiece(index, in: blockID, sourceIdentity: sourceIdentity)
             }
