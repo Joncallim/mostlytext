@@ -92,6 +92,34 @@ struct PreviewMathTransportTests {
         }
     }
 
+    @Test(arguments: [false, true])
+    func neighboringReferencesToOneDestinationKeepSeparateLabels(image: Bool) async throws {
+        let prefix = image ? "!" : ""
+        let first = prefix + "[left](/sample.png)"
+        let source = first + prefix + "[right](/sample.png)"
+        let block = try await authoredBlock(source)
+        let references = [0 ..< first.utf16.count, first.utf16.count ..< source.utf16.count].map {
+            PreviewMathInput.Reference(range: $0, destination: "/sample.png", kind: image ? .image : .link)
+        }
+        let input = try PreviewMathInput(source: source, replacements: [], references: references)
+        let prepared = PreviewMathContent(blocks: [block.id: .parsed(input)])
+        let parser = PreviewMathMarkupParser(input: input, attachments: [:])
+        let original = try parser.attributedString(for: source)
+        let displayed = try displayParser(for: block, prepared).attributedString(for: source)
+
+        // Textual loads one attachment and copies one link per attributed run.
+        func labels(_ text: AttributedString) -> [String] {
+            text.runs.compactMap { run in
+                let url = image ? run.imageURL : run.link
+                guard url?.relativeString == "/sample.png" else { return nil }
+                return scalarText(text[run.range])
+            }
+        }
+        try #require(labels(original) == ["left", "right"])
+        #expect(labels(displayed) == ["left", "right"])
+        #expect(scalarText(displayed).utf8.elementsEqual(scalarText(original).utf8))
+    }
+
     private func scalarText(_ value: some AttributedStringProtocol) -> String {
         String(String.UnicodeScalarView(value.unicodeScalars))
     }

@@ -554,3 +554,10 @@ against the original attributed result with that one key removed, for
 pending and prepared paragraphs, styled text, equations, permitted and
 refused references. Check rendered heights, selection and the actual
 jump, keeping all four inputs and the original deadlines.
+
+Two links or images can use one destination and still mean two items.
+The pinned Textual loader takes one image and label per attributed run.
+Its copy formatter also walks these runs. Removing a coordinate can
+join otherwise identical neighbors. Exercise both on the actual parser
+and keep the original result if run boundaries would be lost. Preserve
+the same text, label order, count and destination.
