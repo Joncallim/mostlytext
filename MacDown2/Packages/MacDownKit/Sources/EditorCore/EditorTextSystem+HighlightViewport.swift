@@ -1,6 +1,21 @@
 import AppKit
 
 extension EditorTextSystem {
+    /// Clip conversion gives text-view coordinates. Layout fragments start
+    /// at the text container, which can sit a full viewport below that origin
+    /// when scrolling past the end is enabled. Exclude blank space above it.
+    func paragraphEdges(in clip: NSClipView) -> (top: CGPoint, bottom: CGPoint)? {
+        let bounds = clip.bounds
+        guard !bounds.isEmpty else { return nil }
+        let origin = textView.textContainerOrigin.y
+        var top = textView.convert(bounds.origin, from: clip)
+        var bottom = textView.convert(NSPoint(x: bounds.minX, y: bounds.maxY), from: clip)
+        top.y = max(0, top.y - origin)
+        bottom.y -= origin
+        guard bottom.y > top.y else { return nil }
+        return (top, bottom)
+    }
+
     /// The current paragraphs a bounded syntax request can colour.
     package func highlightViewport(limit: Int) -> NSRange? {
         highlightViewport(limit: limit) { visibleUTF16Range }
@@ -37,8 +52,7 @@ extension EditorTextSystem {
         guard let viewport = layoutManager.textViewportLayoutController.viewportRange,
               let admitted = admittedParagraphs(in: viewport, limit: limit),
               editRevision == revision else { return nil }
-        let top = textView.convert(clip.bounds.origin, from: clip)
-        let bottom = textView.convert(NSPoint(x: clip.bounds.minX, y: clip.bounds.maxY), from: clip)
+        guard let (top, bottom) = paragraphEdges(in: clip) else { return nil }
         let root = contentStorage.documentRange.location
         var start: Int?
         var result: NSRange?

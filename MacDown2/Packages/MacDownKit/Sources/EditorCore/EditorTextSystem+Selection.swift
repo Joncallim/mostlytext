@@ -4,6 +4,7 @@ import AppKit
 @MainActor
 final class EditorInsertionReveal {
     var jump: NSRange?
+    private(set) var insertedEnd: Int?
 
     /// The first observer of the changed text can run before the
     /// coordinator advances its revision. An actual subsequent character
@@ -13,9 +14,10 @@ final class EditorInsertionReveal {
             forName: NSTextStorage.willProcessEditingNotification, object: storage, queue: nil
         ) { [weak view] _ in
             MainActor.assumeIsolated {
-                if view?.textStorage?.editedMask.contains(.editedCharacters) == true {
-                    self.jump = nil
-                }
+                guard let storage = view?.textStorage, storage.editedMask.contains(.editedCharacters) else { return }
+                self.jump = nil
+                let edit = storage.editedRange
+                self.insertedEnd = storage.changeInLength > 0 && edit.location != NSNotFound ? NSMaxRange(edit) : nil
             }
         }
         defer { NotificationCenter.default.removeObserver(token) }
@@ -171,9 +173,15 @@ public extension EditorTextSystem {
             return
         }
         guard window.firstResponder === view, contentRevision != revision,
-              !replay || storage.length > originalLength,
-              !selection.isMultiple, caret.length == 0, caret.location > before.location,
-              storage.length - caret.location == originalLength - NSMaxRange(before) else { return }
+              !selection.isMultiple, caret.length == 0 else { return }
+        if replay {
+            // The user can move the caret before Redo. The saved edit
+            // still targets its original range, not that newer selection.
+            guard storage.length > originalLength, caret.location == request.insertedEnd else { return }
+        } else {
+            guard caret.location > before.location,
+                  storage.length - caret.location == originalLength - NSMaxRange(before) else { return }
+        }
         revealSource(caret, restoring: selection)
     }
 

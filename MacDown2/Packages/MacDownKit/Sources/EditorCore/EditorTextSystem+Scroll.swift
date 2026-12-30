@@ -44,11 +44,7 @@ public extension EditorTextSystem {
     /// A highlighter can use this as a bounded paint request without copying
     /// or scanning the document. Nil means layout cannot establish authority.
     var visibleUTF16Range: NSRange? {
-        guard let scrollView else { return nil }
-        let clip = scrollView.contentView.bounds
-        guard !clip.isEmpty else { return nil }
-        let top = textView.convert(clip.origin, from: scrollView.contentView)
-        let bottom = textView.convert(NSPoint(x: clip.minX, y: clip.maxY), from: scrollView.contentView)
+        guard let scrollView, let (top, bottom) = paragraphEdges(in: scrollView.contentView) else { return nil }
         return visibleParagraphs(from: top, to: bottom)
     }
 
