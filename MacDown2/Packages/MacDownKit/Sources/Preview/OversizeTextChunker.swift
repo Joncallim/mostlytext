@@ -11,14 +11,16 @@ enum OversizeTextChunker {
     static let defaultMaxUTF16Length = 16 * 1024
 
     /// Keep the literal ending out of a lazy stack's height estimates.
-    /// A substituted grapheme can leave several tiny pieces together.
-    /// Walk the displayed strings rather than guessing from a piece count.
+    /// A single grapheme can fill a piece, or be replaced by a short
+    /// omission marker. Count displayed characters for the ending, using
+    /// one full piece of supplementary characters as the target. Each
+    /// individual text view keeps its separate UTF-16 bound.
     static func measuredStart(in pieces: [String]) -> Int {
         var start = pieces.endIndex
-        var remaining = defaultMaxUTF16Length
+        var remaining = defaultMaxUTF16Length / 2
         while start > 0, pieces.endIndex - start < 2 || remaining > 0 {
             start -= 1
-            remaining -= pieces[start].utf16.count
+            remaining -= pieces[start].count
         }
         return start
     }

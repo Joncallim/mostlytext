@@ -29,6 +29,19 @@ struct OversizeTextChunkerTests {
         #expect(length >= limit && length <= 2 * limit)
     }
 
+    @Test func aCharacterFillingAnEntirePieceStillNeedsItsPrecedingContext() {
+        let limit = OversizeTextChunker.defaultMaxUTF16Length
+        let full = String(repeating: "a", count: limit)
+        let single = "e" + String(repeating: "\u{0301}", count: limit - 1)
+        #expect(single.count == 1)
+        #expect(single.utf16.count == limit)
+        for count in [1, 2, 4] {
+            let compact = Array(repeating: single, count: count)
+            let pieces = [full, full, "previous line"] + compact + ["last line"]
+            #expect(OversizeTextChunker.measuredStart(in: pieces) == 1)
+        }
+    }
+
     @Test func emptySourceHasNoPhantomText() {
         #expect(OversizeTextChunker.chunks("").isEmpty)
     }
