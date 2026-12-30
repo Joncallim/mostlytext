@@ -12,6 +12,38 @@ import EditorCore
 /// floating-panel precedents) — there is no panel for this coordinator to
 /// create or track. Toggling is just flipping that model's own `isActive`.
 extension WindowCoordinator {
+    var canUseSelectionForFind: Bool {
+        guard let editor = keyEditorController?.activeEditorTextSystem else { return false }
+        return editor.textView.window?.firstResponder === editor.textView
+    }
+
+    func useSelectionForFind() {
+        guard let owner = keyEditorController, let tab = owner.model.tabStore.activeTab,
+              let editor = owner.editorStore.existingSystem(for: tab.id.uuidString) else { return }
+        useSelectionForFind(
+            owner.findStore.model(for: tab.id.uuidString), in: editor, pasteboard: NSPasteboard(name: .find)
+        )
+    }
+
+    /// Only the explicit Use Selection command shares text with the system
+    /// Find pasteboard. Opening the bar neither reads nor writes that board.
+    func useSelectionForFind(_ model: EditorFindModel, in system: EditorTextSystem, pasteboard: NSPasteboard) {
+        guard let window = system.textView.window, window.isKeyWindow, window.attachedSheet == nil,
+              window.firstResponder === system.textView, system.canApplyCommandEdit,
+              let query = selectedPhrase(in: system) else { return }
+        model.query = query
+        pasteboard.clearContents()
+        pasteboard.setString(query, forType: .string)
+    }
+
+    private func selectedPhrase(in system: EditorTextSystem) -> String? {
+        let selection = system.selectionSet.primaryRange
+        guard selection.length > 0, let storage = system.textView.textStorage,
+              selection.location >= 0, selection.location <= storage.length,
+              selection.length <= storage.length - selection.location else { return nil }
+        return (storage.string as NSString).substring(with: selection)
+    }
+
     /// Shows the Find bar for the key window's active tab, or hides it if
     /// already showing. A no-op with no live editor in the key window's
     /// active tab, mirroring `toggleGoToLine()`'s same guard.
@@ -36,11 +68,8 @@ extension WindowCoordinator {
         } else {
             guard let window = origin, window.isKeyWindow, window.attachedSheet == nil,
                   system.canApplyCommandEdit, !FindQueryInput.isComposing(in: window) else { return }
-            let selection = system.selectionSet.primaryRange
-            if selection.length > 0, let storage = system.textView.textStorage,
-               selection.location >= 0, selection.location <= storage.length,
-               selection.length <= storage.length - selection.location {
-                model.query = (storage.string as NSString).substring(with: selection)
+            if let selection = selectedPhrase(in: system) {
+                model.query = selection
             }
             model.pendingRevealNavigationToken = folderSearchNavigationDidChange()
             model.isActive = true

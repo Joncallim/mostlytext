@@ -249,4 +249,62 @@ extension FindBarLayoutTests {
         #expect(test.find.query == "日本")
         #expect(test.editor.text == "absent 日本")
     }
+
+    @Test(arguments: [false, true])
+    func explicitSelectionOutlivesCaretMovement(_ multiple: Bool) throws {
+        let token = "e\u{301} 🦓\r\n葉"
+        let source = "cat " + token + " suffix"
+        let test = try mountFind(source)
+        defer { test.close() }
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let phrase = (source as NSString).range(of: token)
+        let selection = multiple
+            ? EditorSelectionSet(ranges: [NSRange(location: 0, length: 3), phrase], primaryIndex: 1)
+            : EditorSelectionSet(single: phrase)
+        test.editor.selectionSet = selection
+        let before = test.editor.textView.undoManager?.canUndo
+        test.coordinator.useSelectionForFind(test.find, in: test.editor, pasteboard: board)
+        let shared = try #require(board.string(forType: .string))
+        #expect(shared.utf8.elementsEqual(token.utf8))
+        #expect(test.find.query.utf8.elementsEqual(token.utf8))
+        #expect(!test.find.isActive)
+        #expect(test.window.firstResponder === test.editor.textView)
+        #expect(test.editor.selectionSet == selection)
+        #expect(test.editor.textView.undoManager?.canUndo == before)
+
+        test.editor.selectedRange = NSRange(location: NSMaxRange(phrase), length: 0)
+        let version = board.changeCount
+        test.coordinator.useSelectionForFind(test.find, in: test.editor, pasteboard: board)
+        #expect(board.changeCount == version)
+        test.coordinator.toggleFind(test.find, in: test.editor)
+        let input = try #require(test.window.firstResponder as? NSTextView)
+        #expect(input !== test.editor.textView)
+        #expect(input.string.utf8.elementsEqual(token.utf8))
+        #expect(test.editor.text.utf8.elementsEqual(source.utf8))
+    }
+
+    @Test func selectionForFindDoesNotPublishFromAnUnfocusedOrComposingEditor() throws {
+        let test = try mountFind("cat on a mat")
+        defer { test.close() }
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let version = board.changeCount
+        test.editor.selectedRange = NSRange(location: 0, length: 3)
+        let other = NSTextField(frame: NSRect(x: 0, y: 0, width: 160, height: 24))
+        test.window.contentView?.addSubview(other)
+        try #require(test.window.makeFirstResponder(other))
+        test.coordinator.useSelectionForFind(test.find, in: test.editor, pasteboard: board)
+        #expect(test.find.query == "absent")
+        #expect(board.changeCount == version)
+        let view = test.editor.textView
+        try #require(test.window.makeFirstResponder(view))
+        view.setMarkedText("に", selectedRange: NSRange(location: 0, length: 1),
+                           replacementRange: NSRange(location: 0, length: 3))
+        try #require(view.hasMarkedText() && view.selectedRange().length == 1)
+        test.coordinator.useSelectionForFind(test.find, in: test.editor, pasteboard: board)
+        #expect(view.hasMarkedText())
+        #expect(test.find.query == "absent")
+        #expect(board.changeCount == version)
+    }
 }

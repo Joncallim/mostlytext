@@ -13659,6 +13659,35 @@
         }
       }
     },
+    "Use Selection for Find": {
+      "comment": "Edit menu command. Copies the selected editor text to Find without opening the bar.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Selection for Find"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Utiliser la sélection pour la recherche"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "選択部分を検索に使用"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Użyj zaznaczenia do wyszukiwania"
+          }
+        }
+      }
+    },
     "Version": {
       "comment": "About and offline license surface. Translation draft requires final native-language review under issue #17.",
       "localizations": {
