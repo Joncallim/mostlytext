@@ -102,7 +102,7 @@ extension OutlineActionOwnershipTests {
             outline.jsonSelectedItemID = nil
             try #require(owner.fileTreeModel.selectedURL == file)
             let before = system.selectedRange
-            JSONOutlinePage(outline).choose(1, in: outline)
+            JSONOutlinePage(outline).choose(1, in: outline, fileTree: owner.fileTreeModel)
             try #require(owner.fileTreeModel.selectedURL == nil)
             #expect(system.selectedRange == before)
             #expect(outline.jsonSelectedItemID == "$[255]")

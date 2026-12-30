@@ -132,6 +132,11 @@ struct OutlineRowView: View {
         if isCollapsed {
             outlineController.collapsedItemIDs.remove(item.id)
         } else {
+            // A collapsed descendant cannot remain the target of Return.
+            if let target = outlineController.selectedItemID ?? outlineController.currentItemID,
+               OutlineTree.item(withID: target, in: item.children) != nil {
+                outlineController.selectedItemID = item.id
+            }
             outlineController.collapsedItemIDs.insert(item.id)
         }
     }

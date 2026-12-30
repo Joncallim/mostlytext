@@ -1,3 +1,4 @@
+import FileTree
 import JSONSupport
 import OutlineUI
 import SwiftUI
@@ -9,10 +10,12 @@ struct JSONOutlinePage {
     static let size = 256
     let index: Int
     private let visible: [JSONOutlineRow]
+    private let owner: ObjectIdentifier
     private let revision: Int
     private let collapsed: Set<String>
 
     init(_ controller: OutlineController) {
+        owner = ObjectIdentifier(controller)
         revision = controller.jsonRebuildCount
         collapsed = controller.jsonCollapsedItemIDs
         let rows = JSONOutlineBuilder.visibleRows(controller.jsonItems, collapsed: collapsed)
@@ -40,10 +43,14 @@ struct JSONOutlinePage {
 
     /// Selecting a range highlights its first row in the list. Only the
     /// existing title and Return actions can move the editor's selection.
-    func choose(_ page: Int, in controller: OutlineController) {
+    func choose(_ page: Int, in controller: OutlineController, fileTree: FileTreeModel? = nil) {
         guard (0 ..< count).contains(page), page != index,
+              ObjectIdentifier(controller) == owner, fileTree?.renamingURL == nil,
               controller.jsonRebuildCount == revision,
               controller.jsonCollapsedItemIDs == collapsed else { return }
+        // Return must never open a previously selected file instead.
+        fileTree?.selectedURL = nil
+        controller.selectedItemID = nil
         controller.jsonSelectedItemID = visible[bounds(page).lowerBound].id
     }
 }
@@ -52,12 +59,13 @@ struct JSONOutlineRangePicker: View {
     let page: JSONOutlinePage
     let controller: OutlineController
     @Environment(\.locale) private var locale
+    @Environment(FileTreeModel.self) private var fileTree: FileTreeModel?
 
     var body: some View {
         if page.count > 1 {
             Picker("Outline", selection: Binding(
                 get: { page.index },
-                set: { page.choose($0, in: controller) }
+                set: { page.choose($0, in: controller, fileTree: fileTree) }
             )) {
                 ForEach(0 ..< page.count, id: \.self) { index in
                     let range = page.bounds(index)

@@ -36,6 +36,11 @@ struct JSONOutlineRowView: View {
         if isCollapsed {
             outlineController.jsonCollapsedItemIDs.remove(item.id)
         } else {
+            // A collapsed descendant cannot remain the target of Return.
+            if let target = outlineController.jsonSelectedItemID ?? outlineController.jsonCurrentItemID,
+               JSONOutlineBuilder.item(withID: target, in: item.children) != nil {
+                outlineController.jsonSelectedItemID = item.id
+            }
             outlineController.jsonCollapsedItemIDs.insert(item.id)
         }
     }
