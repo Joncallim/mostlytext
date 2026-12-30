@@ -106,11 +106,9 @@ extension OutlineActionOwnershipTests {
             try #require(owner.fileTreeModel.selectedURL == nil)
             #expect(system.selectedRange == before)
             #expect(outline.jsonSelectedItemID == "$[255]")
-            let sidebar = SidebarView(
-                model: owner.model, outlineController: outline, fileTreeModel: owner.fileTreeModel,
-                folderSearchModel: owner.folderSearchModel
-            )
-            _ = sidebar.handleSidebarReturn()
+            let table = try #require(window.firstResponder as? NSTableView)
+            try await waitFor { table.selectedRow >= 0 }
+            try pressReturn(in: window, on: table)
             try await waitFor { system.selectedRange == (text as NSString).range(of: "255") }
             #expect(coordinator.controllers.count == 1)
             #expect(system.text == text)
