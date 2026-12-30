@@ -21,8 +21,10 @@ struct PreviewMathTransportTests {
     }
 
     @Test func longParagraphKeepsSoftBreaksWithoutPerRunCoordinatesInDisplay() async throws {
-        let source = String(repeating: "abcdefghijklmn\r\na\r\n", count: 900)
-        let block = try await authoredBlock(source)
+        let document = String(repeating: "abcdefghijklmn\r\na\r\n", count: 900)
+        let block = try await authoredBlock(document)
+        let source = block.source
+        try #require(source.utf8.elementsEqual(document.utf8.dropLast(2)))
         try #require(block.lineRange == 1 ... 1800)
         let input = try PreviewMathInput(source: source, replacements: [])
         let prepared = PreviewMathContent(blocks: [block.id: .parsed(input)])
@@ -45,8 +47,9 @@ struct PreviewMathTransportTests {
         let blocks = PreviewBlock.blocks(from: document, text: source)
         try #require(blocks.count == 1)
         let block = try #require(blocks.first)
-        try #require(block.sourceAnchor != nil)
-        try #require(block.source.utf8.elementsEqual(source.utf8))
+        let anchor = try #require(block.sourceAnchor)
+        try #require(anchor.sourceSHA256 == document.sourceSHA256)
+        try #require(anchor.range == 0 ..< block.source.utf16.count)
         return block
     }
 
