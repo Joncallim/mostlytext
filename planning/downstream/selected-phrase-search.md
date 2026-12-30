@@ -190,7 +190,7 @@ temporarily shortened document frame. The selected ranges and source
 bytes were correct.
 
 Keep the transaction's reveal inside the existing source navigation
-request. For Undo or Redo of multiple targets only, finish the viewport
+request. For Undo or Redo of multiple targets, finish the viewport
 and native layout even when the paragraph did not require relocation.
 Check the actual insertion segment at the start of the author's primary
 range. Use the existing synchronous correction for any missing edge.
@@ -203,8 +203,34 @@ Moving the reveal to the end of the Undo group on its own did not fix
 either case. Finishing layout alone repaired the final paragraph and
 left the middle failure. Measuring before layout settled was also
 insufficient. Exercise the two operations together in both hosts.
-Ordinary typing, source-map jumps and the highlighter keep their
+Single-caret typing, source-map jumps and the highlighter keep their
 existing budgets and routes.
+
+## Keeping an unwrapped primary in view
+
+With wrapping off, the document frame can be narrower than the visible
+text requires. Native scrolling alone cannot reach a primary selection
+beyond that frame. A secondary selection at the left edge can also be
+the one AppKit reports first.
+
+The editor keeps the full selection while laying out the primary on the
+initial edit and on history replay. The [column correction](unwrapped-keyboard.md)
+uses the actual glyph position, ruler and scrollbar insets. Only that
+correction may move the horizontal origin for an unwrapped primary.
+It must yield to newer input, including a change in clip position during
+a bounds calculation. No delayed scroll or second attempt runs after a
+rejected measurement.
+
+The mounted test uses a 376-point window with both scroller styles.
+Select the first four characters and the word at offset 2,205 with the
+latter primary. Type Z, undo and redo. The first run on the combined
+editor put the primary glyph between x=1,221 and x=1,382, beyond a
+visible right edge of 359 or 370. All six text and selection checks
+passed while the insertion rectangles were empty. Verify the glyph and
+native insertion rectangle at offsets 2,203, 2,205 and 2,203. Interrupt
+the correction both at the clip constraint and during the final check.
+The first repair passed visibility but displaced a newer scroll at both
+points. Keep both regression checks.
 
 ## Observing the rendered Preview during replacement
 
@@ -224,3 +250,10 @@ Keep the independent five-second deadlines, fresh viewport draws, image
 and geometry comparison, three stable image observations or twelve
 native observations, focus and scroll checks. Free-form headings retain
 the accurate reader. No app code uses the image reader.
+
+The new marker check is the fourth viewport test. Run all 71 Debug or
+72 Release methods in the initial selection. When deliberately replacing
+the scroll container, require the three mounted failures and a pass for
+the independent marker check. After restoring the app, require all four
+to pass. Check the individual failures before attributing them to the
+same cause. The earlier inventory rejected the added test before launch.
