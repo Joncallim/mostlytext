@@ -84,8 +84,13 @@ extension EditorTextSystem {
     func ownsReveal(_ reveal: EditorSourceReveal) -> Bool {
         // Asking for the mounted document can synchronously change
         // focus without moving the selection. Read that boundary first.
-        guard reveal.scroll.documentView === textView,
-              scrollView === reveal.scroll, !isDetachedFromEditorView, textView.window != nil,
+        reveal.scroll.documentView === textView && ownsMountedReveal(reveal)
+    }
+
+    /// A column check has already read the mount. Reading its clip again
+    /// after validating the bounds could let a newer scroll go unnoticed.
+    func ownsMountedReveal(_ reveal: EditorSourceReveal) -> Bool {
+        guard scrollView === reveal.scroll, !isDetachedFromEditorView, textView.window != nil,
               !textView.hasMarkedText() else { return false }
         if let restored = reveal.restoredSelection, !ownsPrimary(restored) {
             return false
@@ -146,16 +151,7 @@ extension EditorTextSystem {
         guard isCurrent() else { return }
         textView.scrollRangeToVisible(clamped)
         if selection != nil, let destination, isCurrent() {
-            settleRestoredPrimary(clamped, during: destination)
-        }
-    }
-
-    func settleRestoredPrimary(_ clamped: NSRange, during destination: EditorSourceReveal) {
-        settleImmediateInsertion(clamped, during: destination)
-        // The clip may still be too narrow to reach the primary. Use the
-        // measured row and actual ruler and scroller insets before returning.
-        if textView.isHorizontallyResizable, ownsReveal(destination) {
-            revealColumn(clamped, at: clamped.location, owner: .transaction(destination))
+            settleImmediateInsertion(clamped, during: destination)
         }
     }
 
@@ -186,7 +182,18 @@ extension EditorTextSystem {
         }
         guard isCurrent(), let caret = insertionRect(target, in: scroll), isCurrent() else { return }
         let visible = clip.bounds
-        guard var origin = EditorCaretJump.correction(for: caret, in: visible), isCurrent() else { return }
+        // Only one owner may move the horizontal origin. In an unwrapped
+        // editor, the column path also covers ruler insets and a narrow frame.
+        let column = reveal.restoredSelection != nil && textView.isHorizontallyResizable
+        if column, caret.minY >= visible.minY, caret.maxY <= visible.maxY {
+            guard isCurrent(in: visible) else { return }
+            revealColumn(target, at: target.location, owner: .transaction(reveal))
+            return
+        }
+        guard var origin = EditorCaretJump.correction(for: caret, in: visible), isCurrent(in: visible) else { return }
+        if column {
+            origin.x = visible.minX
+        }
 
         // A line already partly in view needs just the missing edge, not a
         // full line of context. A distant jump keeps its normal context.
@@ -199,6 +206,9 @@ extension EditorTextSystem {
         clip.scroll(to: proposed.origin)
         guard isCurrent() else { return }
         scroll.reflectScrolledClipView(clip)
+        if column, isCurrent(in: proposed) {
+            revealColumn(target, at: target.location, owner: .transaction(reveal))
+        }
     }
 
     func ensureLayout(for range: NSRange) {

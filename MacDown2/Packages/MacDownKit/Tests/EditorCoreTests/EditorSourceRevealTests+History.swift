@@ -114,11 +114,7 @@ extension EditorSourceRevealTests {
                 scroll.onNextRead = nil
                 system.finishSourceReveal(reveal)
             }
-            if afterMeasurement {
-                system.revealColumn(target, at: target.location, owner: .transaction(reveal))
-            } else {
-                system.settleRestoredPrimary(target, during: reveal)
-            }
+            system.settleImmediateInsertion(target, during: reveal)
             let newer = try #require(moved)
             try #require(newer != .zero)
             #expect(clip.bounds.origin == newer)

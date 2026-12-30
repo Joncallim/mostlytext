@@ -69,7 +69,7 @@ extension EditorTextSystem {
                 system.selectedRange == selection && system.readingRequest == request
             case let .transaction(reveal):
                 // AppKit can report the first range while our primary is a later one.
-                reveal.restoredSelection?.primaryRange == selection && system.ownsReveal(reveal)
+                reveal.restoredSelection?.primaryRange == selection && system.ownsMountedReveal(reveal)
             }
         }
     }
