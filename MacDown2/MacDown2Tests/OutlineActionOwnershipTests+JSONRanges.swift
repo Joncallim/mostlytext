@@ -221,4 +221,64 @@ extension OutlineActionOwnershipTests {
         NSApp.postEvent(mouseUp, atStart: true)
         NSApp.postEvent(down, atStart: true)
     }
+
+    @Test(arguments: ["md", "json"])
+    func refocusingAnOutlineRevealsTheExistingReturnTarget(_ format: String) async throws {
+        let json = format == "json"
+        let numbers = (0 ..< 120).map(String.init)
+        let text = json ? "[" + numbers.joined(separator: ",") + "]" : numbers.map { "# \($0)\n" }.joined()
+        try await withEditor("scroll." + format, text: text) { coordinator, owner, system, _, _ in
+            let outline = owner.outlineController
+            let window = try #require(owner.window)
+            try await waitFor { json ? !outline.jsonItems.isEmpty : outline.items.count == 120 }
+            if json {
+                outline.jsonSelectedItemID = "$[99]"
+            } else {
+                outline.selectedItemID = outline.items[99].id
+            }
+            let before = system.selectedRange
+            coordinator.focusOutline(in: owner)
+            try await waitFor { ((window.firstResponder as? NSTableView)?.selectedRow ?? -1) >= 99 }
+            let table = try #require(window.firstResponder as? NSTableView)
+            let row = table.selectedRow
+            try #require(window.makeFirstResponder(system.textView))
+            table.scrollRowToVisible(0)
+            try await waitFor { !table.visibleRect.intersects(table.rect(ofRow: row)) }
+            coordinator.focusOutline(in: owner)
+            try await waitFor { window.firstResponder === table }
+            try await waitFor { table.visibleRect.minY <= table.rect(ofRow: row).minY + 1 &&
+                table.visibleRect.maxY >= table.rect(ofRow: row).maxY - 1
+            }
+            #expect(table.selectedRow == row)
+            #expect(system.selectedRange == before)
+            #expect(system.text == text)
+        }
+    }
+
+    @Test func choosingAnotherRangeRevealsItsStartAfterScrollingPreview() async throws {
+        let text = "[" + (0 ..< 640).map(String.init).joined(separator: ",") + "]"
+        try await withEditor("two.json", text: text) { _, owner, system, _, _ in
+            let window = try #require(owner.window)
+            let outline = owner.outlineController
+            let tab = try #require(owner.model.tabStore.activeTabID)
+            owner.model.tabStore.setPreviewLayout(.defaultMode, for: tab)
+            @MainActor func preview() -> NSTableView? {
+                let right = system.textView.convert(system.textView.visibleRect, to: nil).maxX
+                return outlineTable(in: window.contentView, after: right)
+            }
+            try await waitFor { preview()?.numberOfRows == 256 }
+            let original = try #require(preview())
+            original.scrollRowToVisible(200)
+            try await waitFor { !original.visibleRect.intersects(original.rect(ofRow: 0)) }
+            let before = system.selectedRange
+            JSONOutlinePage(outline).choose(1, in: outline, fileTree: owner.fileTreeModel)
+            #expect(outline.jsonSelectedItemID == "$[255]")
+            try await waitFor {
+                guard let table = preview(), table.numberOfRows == 256 else { return false }
+                return table.visibleRect.minY <= table.rect(ofRow: 0).minY + 1
+            }
+            #expect(system.selectedRange == before)
+            #expect(system.text == text)
+        }
+    }
 }

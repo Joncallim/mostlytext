@@ -345,6 +345,28 @@ clicks and Return with the opening-position changes. Remeasure the
 ordinary app with all three sizes and verify saved bytes. A pass in a
 development build leaves signed acceptance open.
 
+### Keeping the Return target in view
+
+On the integrated development tree `5f326908`, switching from the bottom
+of the last range to the first left Preview at record 10. With 13 files
+above the outline, Focus Outline sent Return to the correct row on the
+second range, but that row was below the bottom of the list. The sidebar
+also shortened the five-digit range label to just its first endpoint.
+
+Give each Preview range a fresh scroll origin. Keep its identity across
+unrelated editor updates on the same range. When an explicit focus
+request passes the existing checks for its document, window, responder
+and file selection, reveal the selected heading or JSON path in that
+sidebar. The list remains the only keyboard target. Do not scroll other
+windows or move the insertion point. Keep the full numeric choices
+available in the menu even when there is only space for a compact label.
+
+Check both native tables after scrolling the previous range away from
+its start. Repeat the focus shortcut with the selected row offscreen in
+Markdown and JSON. Check an unchanged selection, a collapsed parent,
+a folder above the outline, a hidden sidebar, and ordinary editing in
+the same range. Verify the label at the narrowest observed width.
+
 ## 7. Dependency and release evidence
 
 Every new grammar or renderer dependency requires exact version/revision, license/notice, transitive dependency inventory, resource-bundle ownership, archive inclusion, known maintenance/security risk, and a reproducible package resolution. No unpinned range may remain in the final implementation PR.
