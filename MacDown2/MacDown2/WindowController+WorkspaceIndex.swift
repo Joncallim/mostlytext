@@ -89,12 +89,29 @@ extension WindowController {
         }
     }
 
+    /// A refresh can outlive the opening task. Retain every in-flight
+    /// walk until its actor call returns so invalidation can stop it too.
+    private func scanWorkspace(root: URL, request: UInt, build: UInt) async {
+        let scan = Task { @MainActor [weak self, workspaceFileIndex] in
+            guard !Task.isCancelled,
+                  self?.ownsWorkspaceIndexBuild(root: root, request: request, build: build) == true else { return }
+            await workspaceFileIndex.rebuild(root: root)
+        }
+        workspaceIndexScans[build] = scan
+        defer { workspaceIndexScans[build] = nil }
+        await withTaskCancellationHandler {
+            await scan.value
+        } onCancel: {
+            scan.cancel()
+        }
+    }
+
     private func rebuildWorkspaceIndexWithMonitoring(root: URL, request: UInt, build: UInt) async
         -> WorkspaceFileIndex.State? {
         var monitoringRescans = 0
         while true {
             folderSearchModel.indexState = .building
-            await workspaceFileIndex.rebuild(root: root)
+            await scanWorkspace(root: root, request: request, build: build)
             guard ownsWorkspaceIndexBuild(root: root, request: request, build: build) else { return nil }
             // A cancelled request can return before starting a walk. Its old
             // snapshot can never establish freshness for the selected folder.
@@ -195,9 +212,13 @@ extension WindowController {
         return true
     }
 
-    func retireOpeningIndex() {
+    func retireWorkspaceScans() {
         openingIndexTask?.cancel()
         openingIndexTask = nil
+        for scan in workspaceIndexScans.values {
+            scan.cancel()
+        }
+        workspaceIndexScans.removeAll()
     }
 
     /// Ordinary folder changes wait for the index of the actual access URL.
@@ -211,7 +232,7 @@ extension WindowController {
     }
 
     private func beginFileTreeRootRequest(_ selection: SelectedFolder) -> UInt {
-        retireOpeningIndex()
+        retireWorkspaceScans()
         workspaceRootSelection = selection
         stopWorkspaceEvents()
         workspaceRootRequestGeneration &+= 1
@@ -361,7 +382,7 @@ extension WindowController {
     /// suspended walk must not reattach either to a reused path. An event
     /// for an external target can leave the original selected root intact.
     func invalidateWorkspaceIndex(keepingReview: Bool = false) {
-        retireOpeningIndex()
+        retireWorkspaceScans()
         workspaceIndexBuildGeneration &+= 1
         stopWorkspaceEvents()
         retireWorkspaceResults(keepingReview: keepingReview)
@@ -373,26 +394,5 @@ extension WindowController {
         lastWorkspaceIndexRefreshGeneration = nil
         coordinator?.closeQuickOpenIfOrigin(self)
         folderSearchModel.rootAccessWasRevoked(keepingReview: keepingReview)
-    }
-}
-
-/// Snapshot the user's directory before dispatch. Two separately valid paths
-/// are insufficient if the bookmark and the visible alias now lead apart.
-struct SelectedFolder {
-    let root: URL?
-    let access: URL?
-    let identity: FileTreeRootIdentity?
-
-    init(_ url: URL?, accessURL: URL?) {
-        root = url?.standardizedFileURL
-        access = accessURL?.standardizedFileURL
-        identity = root.flatMap { FileTreeRootIdentity(url: $0) }
-    }
-
-    var isCurrent: Bool {
-        guard let root else { return access == nil }
-        guard let identity, FileTreeRootIdentity(url: root) == identity else { return false }
-        guard let access, access != root else { return true }
-        return FileTreeRootIdentity(url: access) == identity
     }
 }

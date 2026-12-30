@@ -64,6 +64,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
     /// Identifies which overlapping index rebuild may publish completion.
     var workspaceIndexBuildGeneration: UInt = 0
     var openingIndexTask: Task<Void, Never>?
+    var workspaceIndexScans: [UInt: Task<Void, Never>] = [:]
     var lastWorkspaceIndexRefreshGeneration: UInt?
     var pendingFolderSearchRoot: URL?
     var pendingFolderSearchRootGeneration: UInt?
@@ -231,7 +232,7 @@ final class WindowController: NSWindowController, NSWindowDelegate {
 
     func windowWillClose(_: Notification) {
         isClosed = true
-        retireOpeningIndex()
+        retireWorkspaceScans()
         // A file change may have replaced the initial scan before this close.
         Task { [workspaceFileIndex] in await workspaceFileIndex.clear() }
         (window as? DocumentWindow)?.discardRestoredContent()
