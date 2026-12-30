@@ -41,7 +41,13 @@ extension EditorOpeningPositionTests {
         let view = system.textView
         try #require(view.window === mounted.window)
         try #require(system.selectedRange == NSRange(location: 0, length: 0))
-        system.scrollToVisible(utf16Range: (initial as NSString).range(of: "**bold**"))
+        // Complete the first display before editing. With an unlaid first
+        // paragraph there is no previous wrapping for the jump to reuse.
+        let first = (initial as NSString).range(of: "**bold**")
+        system.scrollToVisible(utf16Range: first)
+        view.layoutSubtreeIfNeeded()
+        let before = try #require(system.visibleUTF16Range)
+        try #require(NSIntersectionRange(before, first) == first)
         let insertion = NSRange(location: 3, length: 0)
         let prefix = String(repeating: "x", count: 800)
         if typeAtSelection {
