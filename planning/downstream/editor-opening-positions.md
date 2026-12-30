@@ -120,3 +120,79 @@ the cursor to make a scroll work. Verify with a mounted editor without
 the painter, with the original painter test, and with both selection
 history and Preview in the combined build. Compare the exact source,
 selection and visible range against the result of the requested edit.
+
+## How to repeat the check
+
+The test-only projection on the prior implementation reproduced the
+constructor and first-key faults, plus four missed activations in the
+mounted native list. The centre of each label worked. The tests on
+`81fbff21` also start with an unselected heading or JSON value. An
+arrow key should only move the list selection. Return or a click
+should navigate and select the exact source.
+
+* In Debug, run `OutlineActionOwnershipTests` with the session,
+  navigation, Outline and tab tests. The isolated macOS 26.6.2 host
+  passed 83 tests in eight suites in 166.193 seconds. The first host
+  preparation lacked local parser checkouts. Restoring the pinned
+  revisions allowed the tests to start.
+* On the combined development source (app directory Git tree
+  `7758520616ac69bfb04c26c84bd59d97a5896f94`), 115 mounted Release
+  tests in 13 suites passed in 253.930 seconds. The separate ordinary
+  Release build had no test driver. Its embedded and separately built
+  command-line tools matched byte for byte.
+* For an edit followed immediately by a source jump, run
+  `EditorOpeningPositionTests` and `MarkdownViewportPainterTests`
+  with the scrolling, jump and selection history tests. Display the
+  first paragraph, replace text at offset 3 while the insertion point
+  remains at 0, then jump to the last bold span. Compare with typing
+  at offset 3. This distinction matters. Without an initial layout
+  the old editor could pass without exercising the stale line wraps.
+* At `282c5370`, the new test was in place. On its combined build
+  both tests failed. The new test found none of the 12 requested
+  units visible. Measuring only the new frame height or the target
+  paragraph did not fix the miss. Finishing pending layout on the
+  mounted text view did. The caller checks the request again
+  before changing the scroll position in each version. The large-document path
+  still uses the existing paragraph relocation.
+* The scroll change in `c97872ba` passed all 66 focused tests in
+  seven suites (21.553 seconds) with the branch dependencies. With
+  the other proposed changes the same selection passed 73 tests in
+  seven suites (26.423 seconds). The original painter test and the
+  new test passed in both. See [the preserved comparisons](https://github.com/Joncallim/mostlytext/issues/17#issuecomment-8210864993).
+* On the combined package tree
+  `28591ada7b9aa4caca351975aeed19929afa8043`,
+  the serial EditorCore, OutlineUI, Workspace, Highlighting and
+  TextSearch selections reported 1,869 tests across 265 suites in
+  each configuration. Debug passed in 525.509 seconds with 16
+  skips. Release passed in 354.874 seconds with 15 skips. The
+  package string lookup scan passed separately in each mode with
+  the same binaries. The other optional benchmarks have their own
+  settings. A skipped method cannot establish a performance result.
+
+In the ordinary build with the first two fixes, all ten numbered
+files opened with the insertion point at zero. The first z appeared at the start. Cancel kept it.
+Undo restored the original digest and clean window title. Opening the
+same file twice did not add tabs. Command-1 through Command-8 selected
+the matching tabs, Command-9 selected the last, and Control-Tab wrapped
+in each direction. Direct file opening on a new profile left Welcome
+for the next launch. Dismissing it and declining automatic updates
+exposed the restored session.
+
+The saved order, active tab, source hashes and offsets survived
+relaunch. The three 23-unit selections at 1,645, 2,485 and 1,141
+survived split, editor-only and Preview-only layouts. Eight screenshot
+regions matched, including a restart with one clean file missing.
+Showing the hidden editor again kept its exact selection, with a
+3.4-point change in its vertical position. All ten test files matched
+the originals after returning the missing file.
+
+The upper edge, lower edge, centre and Return each selected the same
+17 units at 196,563 for the heading and eight at 63 for the JSON
+value. The arrows alone left the earlier editor selections intact.
+Collapsing and expanding an array behaved as on build 9. On the
+196,581-unit example the last heading was visible in both panes after
+each explicit jump. Command-Down alone left Preview 432.5 points
+earlier in a 526-point viewport. The editor's first visible line
+was in the preceding paragraph. Ordinary scrolling targets that
+block and can leave the final heading off screen. Use an explicit
+jump to check heading placement. Repeat on the next signed app.
