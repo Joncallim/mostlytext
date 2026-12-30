@@ -251,6 +251,7 @@ extension TextualMarkdownPreview {
         let adopted = paged && geometryAuthority.ownsFrame(frameKey)
         BlockView(
             block: block,
+            sourceIdentity: sourceIdentity,
             theme: theme,
             linkResolver: linkResolver,
             resourceImageLoader: resourceImageLoader,

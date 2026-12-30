@@ -174,6 +174,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                             )
 
                         previewBlockStack
+                            .environment(\.previewLiteralViewportHeight, viewportGeometry.size.height)
                             .padding(Self.previewPadding)
                             .frame(
                                 minWidth: 0,

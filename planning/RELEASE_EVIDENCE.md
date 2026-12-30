@@ -95,6 +95,18 @@ cannot choose a different pin. The event revision, committed tree, clean
 product inputs and retained receipt must agree at each step. A changed tree
 requires review. The hosted test does not qualify a signed installer.
 
+### Opening one very tall paragraph · 30 December 2026
+
+[Private build 9](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-8203073075)
+needed about 13 seconds for both panes of one 53,000-line paragraph
+to appear together. With [the revised layout](downstream/literal-preview-layout.md)
+the same top section appeared after 2.31 seconds in the combined
+development app. Each figure is one sampled observation in a populated
+guest, including the opening request and screen transport. The visible
+text in the compared areas matched pixel for pixel. Keep the original
+delay and repeat on the next signed candidate. This comparison does
+not measure typing or highlighting latency.
+
 > Backlog cutover, 3 November 2026: the 17 open engineering issues now live in
 > `Joncallim/mostlytext`; [the transfer map](ISSUE_TRANSFER_MAP.md) resolves old
 > numbers used by the historical evidence below. Source integration of the frozen
