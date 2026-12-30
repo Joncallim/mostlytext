@@ -36,8 +36,15 @@ structural changes. [The range comparison](downstream/markdown-inline-ranges.md)
 measures full parser snapshots before and after removing repeated copies
 when collecting inline Markdown ranges. All nine comparisons preserved the
 trees, ranges and sampled captures. This does not establish the cause of
-the historical read abort in #19. Keep the original display misses and
-repeat input through visible colour on the next signed candidate.
+the historical read abort in #19.
+
+The [development display comparison](downstream/markdown-inline-ranges.md#what-was-visible-in-the-editor)
+found all five colour returns earlier. One large edit still took 1.78 s to
+regain colour, and readmission took about 4.2 s including the two-second
+delay. A stale painted paragraph at the limit led to a bounded redraw
+after retirement, including when a composition ends by conversion.
+Keep the original display misses and repeat input through visible colour
+on the next signed candidate.
 
 ### Editing and external files · 27 December 2026
 

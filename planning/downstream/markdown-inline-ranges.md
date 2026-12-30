@@ -52,7 +52,65 @@ cache result also matched the full snapshot query for that window. This samples
 styles. It does not inspect every painted character or prove the historical
 [#19 trigger](https://github.com/Joncallim/mostlytext/issues/19).
 
+## What was visible in the editor
+
+The same macOS 26.6.2 virtual display received the same key and captured the
+same rectangle on the installed private build and an optimized development
+build with the new pins. The development tree was
+`eaaedd7152a4f35fa8f73d62384e576af20b6830` and contained other pending
+changes. This is a whole-app comparison. The isolated parser measurements
+above provide the separate evidence for the range change.
+
+| Edit | Private build 9 | Development |
+| --- | ---: | ---: |
+| Indent a middle heading | 4,077.5 ms | 1,775.3 ms |
+| Insert a newline near the end | 3,906.0 ms | 1,406.5 ms |
+| Edit the first heading in the 1 MiB file | 1,659.6 ms | 1,159.2 ms |
+| Delete from 1,100,001 to 1,100,000 UTF-16 units | 4,728.2 ms | 4,188.1 ms |
+| Undo a 16-character burst back to the limit | 5,081.6 ms | 4,191.6 ms |
+
+Each value is one observed upper bound from sending the key to completing
+the first capture with restored colour that persisted through the last
+capture. Captures include transport and display latency. All five runs
+showed updated text earlier. The two returns include the existing two-second
+re-entry delay. On burst undo, the development build initially retained the
+old colour. Only the later return after a visibly plain frame counts here.
+The development controls matched expected text, selection, CRLF and edit
+state in 21 snapshots and the expected bytes in five disk reads.
+
+### Retiring colour at the limit
+
+A separate comparison caught stale colour after leaving the supported
+range. Inserting one letter at offset 4 of a 1,100,000-unit document kept
+3,699 orange pixels in unchanged text below the edited line for over
+20 seconds on the development build. Scrolling away and returning removed
+them. The signed control went plain without scrolling. Removing rendering
+attributes alone did not reliably invalidate cached lines.
+
+The editor now tells TextKit to redraw the visible slice outside the edit.
+The existing viewport limit still bounds the notification. A switch to
+plain text can change the display mode while leaving the old writer retired.
+The clear checks ownership and storage identity on both sides of layout.
+A new highlighter or a closed editor prevents a late clear.
+
+Marked input is left intact. When a conversion commits through
+`insertText`, AppKit can publish the text once without calling `unmarkText`.
+The editor finishes the composition only if it still owns the same document
+and the composition has not settled already. This resumes waiting consumers
+without sending a second text edit. The mounted tests hold the mark across
+the first clear, then exercise explicit unmarking, conversion and teardown.
+They check unaffected paragraphs, edit count, selection, Unicode text and
+replacement of the document during composition.
+
 ## Repeat the focused checks
+
+Use `ViewportHighlighterIntegrationTests` in a mounted macOS window and
+`EditorCompositionModelReplacementTests` for conversion and stale input.
+Cross the 1,100,000-unit limit in the ordinary editor with Preview hidden.
+Inspect a second styled paragraph before scrolling, both immediately and
+after idle. Undo and save, then compare the original bytes, including
+line endings.
+
 
 From `MacDown2/Packages/MacDownKit`, use a serial optimized run on an idle Mac.
 
