@@ -106,8 +106,10 @@ public extension EditorTextSystem {
         guard selection.isMultiple, textView.window?.firstResponder === textView,
               !isDetachedFromEditorView, !textView.hasMarkedText(),
               selectionSet == selection else { return }
-        let replay = undoManager.isUndoing || undoManager.isRedoing
-        revealSource(selection.primaryRange, restoring: replay ? selection : nil)
+        // On an unwrapped row, even the initial edit can leave the primary
+        // beyond the current document width. Retain its identity through layout.
+        let followPrimary = undoManager.isUndoing || undoManager.isRedoing || textView.isHorizontallyResizable
+        revealSource(selection.primaryRange, restoring: followPrimary ? selection : nil)
     }
 
     /// A single selection is deliberate even if AppKit was already

@@ -58,12 +58,18 @@ extension EditorTextSystem {
     enum ColumnOwner {
         case keyboard(KeyboardColumnMove)
         case session(EditorReadingRequest)
+        case transaction(EditorSourceReveal)
 
         @MainActor
-        func owns(_ system: EditorTextSystem) -> Bool {
+        func owns(_ system: EditorTextSystem, selection: NSRange) -> Bool {
             switch self {
-            case let .keyboard(event): event.owns(system.textView)
-            case let .session(request): system.readingRequest == request
+            case let .keyboard(event):
+                system.selectedRange == selection && event.owns(system.textView)
+            case let .session(request):
+                system.selectedRange == selection && system.readingRequest == request
+            case let .transaction(reveal):
+                // AppKit can report the first range while our primary is a later one.
+                reveal.restoredSelection?.primaryRange == selection && system.ownsReveal(reveal)
             }
         }
     }
@@ -123,8 +129,8 @@ extension EditorTextSystem {
                 area.matches(clip.contentInsets) && (expected == nil || clip.bounds == expected) &&
                 area.viewport == scroll.bounds &&
                 textView.window === window && scrollView === scroll && !isDetachedFromEditorView &&
-                textView.isHorizontallyResizable && !textView.hasMarkedText() && selectedRange == selection &&
-                editRevision == revision && owner.owns(self)
+                textView.isHorizontallyResizable && !textView.hasMarkedText() &&
+                editRevision == revision && owner.owns(self, selection: selection)
         }
         guard ownsRequest(), containsColumn(offset, in: clip, bounds: bounds),
               ownsRequest(), let caret = insertionRect(insertion, in: scroll),

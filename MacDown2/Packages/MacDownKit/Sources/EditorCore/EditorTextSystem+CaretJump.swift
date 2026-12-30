@@ -145,8 +145,13 @@ extension EditorTextSystem {
         textView.layoutSubtreeIfNeeded()
         guard isCurrent() else { return }
         textView.scrollRangeToVisible(clamped)
-        if selection != nil, isCurrent() {
+        if selection != nil, let destination, isCurrent() {
             settleImmediateInsertion(clamped, during: destination)
+            // The clip may still be too narrow to reach the primary. Use the
+            // measured row and actual ruler and scroller insets before returning.
+            if textView.isHorizontallyResizable, isCurrent() {
+                revealColumn(clamped, at: clamped.location, owner: .transaction(destination))
+            }
         }
     }
 
