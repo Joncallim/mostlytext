@@ -1,6 +1,14 @@
 import Accessibility
 import SwiftUI
 
+/// A wheel scroll can move the keyboard choice offscreen. Publishing a different
+/// filter must reveal that choice even when the numeric index stays the same.
+/// Only observe a completed filter so a pending lookup cannot target stale rows.
+struct PickerScrollPosition<Query: Equatable>: Equatable {
+    let query: Query
+    let index: Int?
+}
+
 /// Arrow navigation keeps the search field focused. VoiceOver therefore
 /// needs the result's label at the time of the key press, even when a
 /// single match wraps to itself. Filtering and list clicks have their

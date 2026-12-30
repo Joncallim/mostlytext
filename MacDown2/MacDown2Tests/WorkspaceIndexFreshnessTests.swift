@@ -291,3 +291,103 @@ struct WorkspaceIndexFreshnessTests {
         }
     }
 }
+
+extension WorkspaceIndexFreshnessTests {
+    @Test func aNewTabCanShowTheChosenRowWhileItsFreshIndexIsHeld() async throws {
+        let root = try tempRoot(["picked.md"])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let selected = root.appendingPathComponent("picked.md")
+        let gate = IndexWalkGate()
+        let probe = IndexWalkProbe(heldRoot: root, gate: gate)
+        let fixture = try makeUnrootedController(index: probe.makeIndex())
+        defer { fixture.retire() }
+        let controller = fixture.controller
+        controller.model.setFolderRoot(root)
+        let folder = FolderOpenContext(root: root, accessURL: nil, selectionURL: selected, renameURL: nil)
+        var prepared: WindowController?
+        let open = Task { @MainActor in
+            prepared = await fixture.coordinator.prepareWindowForOpen(
+                controller,
+                folder: folder,
+                shouldContinue: { true }
+            )
+        }
+        guard await waitForWalk(gate) else {
+            gate.release()
+            await open.value
+            Issue.record("The destination index walk did not start")
+            return
+        }
+        #expect(prepared === controller)
+        #expect(controller.fileTreeModel.selectedURL == selected)
+        #expect(controller.folderSearchModel.indexState == .building)
+        #expect(controller.currentQuickOpenOrigin == nil)
+        #expect(controller.folderSearchModel.root == nil)
+        let walk = controller.openingIndexTask
+        await controller.refreshWorkspaceIndex(minInterval: 5)
+        #expect(controller.currentQuickOpenOrigin == nil)
+        #expect(probe.count == 1)
+        gate.release()
+        await open.value
+        await walk?.value
+        #expect(controller.openingIndexTask == nil)
+        #expect(prepared === controller)
+        #expect(await fixture.waitForIndexedPath("picked.md"))
+        #expect(controller.currentQuickOpenOrigin?.lexicalRoot == root.standardizedFileURL)
+        #expect(controller.folderSearchModel.root == root.standardizedFileURL)
+    }
+
+    enum Retirement: CaseIterable {
+        case close, unbind, invalidate, invalidateAndClose, refreshAndClose, refreshAndInvalidate
+    }
+
+    @Test(arguments: Retirement.allCases)
+    func aRetiredOpeningWalkCannotPublishSearchResults(_ retirement: Retirement) async throws {
+        let root = try tempRoot(["picked.md"])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let initial = IndexWalkGate()
+        let replacement = IndexWalkGate()
+        defer { initial.release(); replacement.release() }
+        let probe = IndexWalkProbe(heldRoot: root, gatesByWalk: [1: initial, 2: replacement])
+        let fixture = try makeUnrootedController(index: probe.makeIndex())
+        defer { fixture.retire() }
+        let controller = fixture.controller
+        controller.model.setFolderRoot(root)
+        let selection = SelectedFolder(root, accessURL: nil)
+        let request = await controller.bindOpeningFolder(selection, whileCurrent: { true })
+        let generation = try #require(request)
+        try #require(controller.startOpeningIndex(for: generation))
+        let task = try #require(controller.openingIndexTask)
+        try #require(await waitForWalk(initial))
+        var refresh: Task<Void, Never>?
+        if retirement == .refreshAndClose || retirement == .refreshAndInvalidate {
+            refresh = Task { await controller.refreshWorkspaceIndex() }
+            try #require(await waitForWalk(replacement))
+            initial.release()
+            await task.value
+            #expect(controller.openingIndexTask == nil)
+        }
+        let invalidateOnly = retirement == .invalidate || retirement == .refreshAndInvalidate
+        if invalidateOnly || retirement == .invalidateAndClose {
+            controller.invalidateWorkspaceIndex()
+        }
+        if retirement == .unbind {
+            await controller.setFileTreeRoot(nil)
+        } else if !invalidateOnly {
+            fixture.coordinator.removeController(controller)
+            controller.close()
+            #expect(controller.isClosed)
+            try await fixture.waitForIndexClear()
+        }
+        #expect(controller.openingIndexTask == nil)
+        initial.release()
+        replacement.release()
+        await task.value
+        await refresh?.value
+        #expect(probe.cancelledCount == probe.count)
+        #expect(await controller.workspaceFileIndex.state == .empty)
+        #expect(controller.folderSearchModel.root == nil)
+        #expect(controller.currentQuickOpenOrigin == nil)
+        #expect(controller.lastWorkspaceIndexRefreshGeneration == nil)
+    }
+}
