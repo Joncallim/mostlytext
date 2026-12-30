@@ -226,3 +226,93 @@ extension EditorSourceRevealTests {
         }
     }
 }
+
+extension EditorSourceRevealTests {
+    @Test("A replacement height pass still owns the last insertion")
+    func rescheduleFinalInsertionDuringConstraint() async throws {
+        let text = String(repeating: "short line\r\n", count: 400) + "final"
+        let system = EditorTextSystem(identity: UUID().uuidString, initialText: text, configuration: .default)
+        let scroll = EditorAttachmentScrollView(frame: NSRect(x: 0, y: 0, width: 540, height: 312))
+        let clip = ReadingClipView(frame: scroll.bounds)
+        scroll.contentView = clip
+        let window = NSWindow(contentRect: scroll.frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
+        window.contentView = scroll
+        defer {
+            clip.onConstraint = nil
+            window.orderOut(nil)
+            window.close()
+            system.prepareForDeallocation()
+        }
+        scroll.documentView = system.textView
+        system.scrollView = scroll
+        system.textView.frame = scroll.bounds
+        window.orderFront(nil)
+        try #require(window.makeFirstResponder(system.textView))
+        scroll.layoutSubtreeIfNeeded()
+        let end = NSRange(location: text.utf16.count, length: 0)
+        system.revealSelection(utf16Range: end, flash: false)
+        await system.frameSyncTask?.value
+        let rect = try #require(system.insertionRect(end, in: scroll))
+        try checkReplacement(of: rect, insertion: end, system: system, scroll: scroll, clip: clip)
+        // Model the final row moving down after its visible end was saved.
+        system.scrollOffset = rect.maxY - clip.bounds.height - 5
+        try #require(clip.bounds.maxY < rect.maxY)
+        scroll.keepVisibleEnd(end, in: clip.bounds, bottom: clip.bounds.maxY, owner: system)
+        let task = Task { @MainActor in
+            clip.onConstraint = { system.scheduleFrameHeightSync() }
+            scroll.finishInsertionLayout()
+        }
+        system.frameSyncTask = task
+        await task.value
+        try #require(clip.onConstraint == nil && task.isCancelled)
+        await system.frameSyncTask?.value
+        let final = try #require(system.insertionRect(end, in: scroll))
+        #expect(final.maxY <= clip.bounds.maxY)
+        #expect(system.selectedRange == end && system.text.utf8.elementsEqual(text.utf8))
+    }
+
+    private func checkReplacement(
+        of rect: NSRect, insertion end: NSRange, system: EditorTextSystem,
+        scroll: EditorAttachmentScrollView, clip: ReadingClipView
+    ) throws {
+        let view = try #require(system.textView as? EditorTextView)
+        let bounds = clip.bounds
+        @MainActor func measure(_ generation: UInt64) {
+            let context = EditorAttachmentScrollView.RevealContext(clip: clip, generation: generation)
+            scroll.keepRevealedEnd(end, rect: rect, in: bounds, owner: system, context: context)
+        }
+        @MainActor func minimum() -> CGFloat {
+            scroll.minimumRevealedEnd(for: view, owner: system, height: rect.midY)
+        }
+        let before = scroll.rowGeneration
+        measure(before)
+        try #require(minimum() > 0)
+        clip.onRead = { system.invalidateRevealedEnd() }
+        #expect(minimum() == 0)
+        #expect(clip.onRead == nil)
+        measure(before)
+        #expect(minimum() == 0)
+        measure(scroll.rowGeneration)
+        clip.onRead = { measure(scroll.rowGeneration) }
+        #expect(minimum() == 0)
+        #expect(minimum() > 0)
+        let full = view.frame.size
+        try #require(bounds.maxY >= rect.maxY && full.height >= rect.maxY)
+        let partial = NSSize(width: full.width, height: rect.midY)
+        clip.onRead = { measure(scroll.rowGeneration) }
+        view.setFrameSize(partial)
+        #expect(clip.onRead == nil)
+        #expect(view.frame.height >= rect.maxY && clip.bounds.maxY >= rect.maxY)
+        view.setFrameSize(full)
+        measure(scroll.rowGeneration)
+        let wider = NSSize(width: full.width + 10, height: full.height)
+        clip.onRead = { view.setFrameSize(wider) }
+        view.setFrameSize(partial)
+        #expect(clip.onRead == nil)
+        #expect(view.frame.size == wider)
+        view.setFrameSize(full)
+        system.invalidateRevealedEnd()
+    }
+}

@@ -188,13 +188,16 @@ extension EditorTextSystem {
             }
             return textView.textContainer?.size.width == width && sourceReveal === reveal
         }
+        let context = EditorAttachmentScrollView.RevealContext(
+            clip: clip, generation: (scroll as? EditorAttachmentScrollView)?.rowGeneration
+        )
         guard isCurrent(), let caret = insertionRect(target, in: scroll), isCurrent() else { return }
         let visible = clip.bounds
         // Only one owner may move the horizontal origin. In an unwrapped
         // editor, the column path also covers ruler insets and a narrow frame.
         let column = reveal.restoredSelection != nil && textView.isHorizontallyResizable
         defer {
-            preserveNativeInsertion(reveal: reveal, target: target, caret: caret, clip: clip) {
+            preserveVisibleInsertion(reveal: reveal, target: target, caret: caret, context: context) {
                 isCurrent(in: $0)
             }
         }
@@ -226,19 +229,23 @@ extension EditorTextSystem {
 
     /// The correction above can be what brings the row fully into view.
     /// Capture the final bounds only if this command still owns the caret.
-    private func preserveNativeInsertion(
-        reveal: EditorSourceReveal, target: NSRange, caret: CGRect, clip: NSClipView,
-        current: (NSRect) -> Bool
+    private func preserveVisibleInsertion(
+        reveal: EditorSourceReveal, target: NSRange, caret: CGRect,
+        context: EditorAttachmentScrollView.RevealContext, current: (NSRect) -> Bool
     ) {
-        guard let selection = reveal.restoredSelection, !selection.isMultiple,
+        guard reveal.restoredSelection?.isMultiple != true,
               target.length == 0, target.location == textView.textStorage?.length,
               !textView.isHorizontallyResizable, let attachment = reveal.scroll as? EditorAttachmentScrollView
         else { return }
-        let visible = clip.bounds
+        let visible = context.clip.bounds
         let bottom = caret.maxY + textView.textContainerInset.height
         guard caret.height > 0, caret.minY >= visible.minY, caret.maxY <= visible.maxY, current(visible)
         else { return }
-        attachment.keepVisibleEnd(target, in: visible, bottom: bottom, owner: self)
+        if reveal.restoredSelection != nil {
+            attachment.keepVisibleEnd(target, in: visible, bottom: bottom, owner: self)
+        } else {
+            attachment.keepRevealedEnd(target, rect: caret, in: visible, owner: self, context: context)
+        }
     }
 
     func ensureLayout(for range: NSRange) {

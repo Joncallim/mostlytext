@@ -159,7 +159,7 @@ extension SessionViewStateRoundTripTests {
         let painter = try #require(highlighter.viewportPainter)
         await viewport.waitForPendingParse()
         try await HeadingNativeHarness.wait(in: mounted, stage: "styled last viewport") {
-            !painter.hasPendingCoverageCheck && !viewport.visibleTokens().isEmpty
+            painter.hasSettledVisibleTokens
         }
     }
 }

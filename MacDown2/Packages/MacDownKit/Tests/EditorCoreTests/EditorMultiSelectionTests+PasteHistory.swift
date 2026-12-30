@@ -262,48 +262,88 @@ extension EditorMultiSelectionTests {
     }
 }
 
-extension EditorSourceRevealTests {
-    @Test("A replacement height pass still owns the last insertion")
-    func rescheduleFinalInsertionDuringConstraint() async throws {
-        let text = String(repeating: "short line\r\n", count: 400) + "final"
-        let system = EditorTextSystem(identity: UUID().uuidString, initialText: text, configuration: .default)
-        let scroll = EditorAttachmentScrollView(frame: NSRect(x: 0, y: 0, width: 540, height: 312))
-        let clip = ReadingClipView(frame: scroll.bounds)
-        scroll.contentView = clip
-        let window = NSWindow(contentRect: scroll.frame, styleMask: [.titled], backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
-        window.animationBehavior = .none
-        window.contentView = scroll
-        defer {
-            clip.onConstraint = nil
-            window.orderOut(nil)
-            window.close()
-            system.prepareForDeallocation()
-        }
-        scroll.documentView = system.textView
-        system.scrollView = scroll
-        system.textView.frame = scroll.bounds
-        window.orderFront(nil)
-        try #require(window.makeFirstResponder(system.textView))
-        scroll.layoutSubtreeIfNeeded()
+extension EditorMultiSelectionTests {
+    enum RevealTiming: CaseIterable {
+        case beforeHeightPass, afterHeightPass, newerJump, scrolledAway, changedLayout, shortened, lostFocus
+    }
+
+    @Test("The final styled row survives an ordinary jump without a trailing newline",
+          arguments: RevealTiming.allCases)
+    func finalRowAfterJump(_ timing: RevealTiming) async throws {
+        let text = String(pasteSource(repetitions: 1152).dropLast())
+        try #require(text.hasSuffix("Tail marker ✓"))
         let end = NSRange(location: text.utf16.count, length: 0)
+        let mounted = mountHistoryWindow(text, replay: .original)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        let view = system.textView
+        let scroll = try #require(system.scrollView)
+        let storage = try #require(view.textStorage)
+        try #require(mounted.window.makeFirstResponder(view))
+        await system.frameSyncTask?.value
         system.revealSelection(utf16Range: end, flash: false)
-        await system.frameSyncTask?.value
-        let rect = try #require(system.insertionRect(end, in: scroll))
-        // Model the final row moving down after its visible end was saved.
-        system.scrollOffset = rect.maxY - clip.bounds.height - 5
-        try #require(clip.bounds.maxY < rect.maxY)
-        scroll.keepVisibleEnd(end, in: clip.bounds, bottom: clip.bounds.maxY, owner: system)
-        let task = Task { @MainActor in
-            clip.onConstraint = { system.scheduleFrameHeightSync() }
-            scroll.finishInsertionLayout()
+        if timing != .beforeHeightPass {
+            await system.frameSyncTask?.value
         }
-        system.frameSyncTask = task
-        await task.value
-        try #require(clip.onConstraint == nil && task.isCancelled)
+        let clip = scroll.contentView
+        let rect = try #require(system.insertionRect(end, in: scroll))
+        let full = view.frame.size
+        try #require(rect.height > 0 && rect.minY >= clip.bounds.minY && rect.maxY <= clip.bounds.maxY)
+        if try await supersedeJump(timing, system: system, scroll: scroll) {
+            return
+        }
+        // Let AppKit constrain the clip to the start of the last row
+        // plus the inset while the final paragraph is being restyled.
+        let smaller = ceil(rect.minY + view.textContainerInset.height)
+        try #require(smaller < rect.maxY && smaller < full.height)
+        storage.edited(.editedAttributes, range: (text as NSString).range(of: "Tail marker"), changeInLength: 0)
+        view.setFrameSize(NSSize(width: full.width, height: smaller))
+        let contracted = clip.bounds
+        if timing != .beforeHeightPass && timing != .afterHeightPass {
+            #expect(view.frame.height <= smaller + 0.5)
+        }
+        if timing == .changedLayout || timing == .lostFocus {
+            return
+        }
+        view.setFrameSize(full)
         await system.frameSyncTask?.value
-        let final = try #require(system.insertionRect(end, in: scroll))
-        #expect(final.maxY <= clip.bounds.maxY)
-        #expect(system.selectedRange == end && system.text.utf8.elementsEqual(text.utf8))
+        view.layoutSubtreeIfNeeded()
+        mounted.window.displayIfNeeded()
+        #expect(system.text.utf8.elementsEqual(text.utf8))
+        #expect(system.selectedRange == end)
+        if timing == .newerJump || timing == .scrolledAway {
+            #expect(system.topVisibleUTF16Offset == 0)
+        } else {
+            try requireVisible(end, in: system, stage: "After final row contraction to \(contracted)")
+        }
+    }
+
+    private func supersedeJump(
+        _ timing: RevealTiming, system: EditorTextSystem, scroll: NSScrollView
+    ) async throws -> Bool {
+        let clip = scroll.contentView
+        let view = system.textView
+        if timing == .scrolledAway {
+            clip.scroll(to: NSPoint(x: clip.bounds.minX, y: 0))
+            scroll.reflectScrolledClipView(clip)
+        } else if timing == .newerJump {
+            system.scrollToVisible(utf16Range: NSRange(location: 0, length: 0))
+        }
+        if timing == .shortened {
+            system.setText("Short")
+            await system.frameSyncTask?.value
+            system.syncFrameHeightToContent()
+            #expect(view.frame.height < 2 * clip.bounds.height)
+            #expect(system.text == "Short")
+            return true
+        } else if timing == .changedLayout {
+            var revised = EditorConfiguration.default
+            revised.scrollsPastEnd = false
+            revised.lineHeightMultiple += 0.1
+            system.apply(revised)
+        } else if timing == .lostFocus {
+            try #require(view.window?.makeFirstResponder(nil) == true)
+        }
+        return false
     }
 }

@@ -206,11 +206,10 @@ public final class EditorTextSystem {
     public func apply(_ configuration: EditorConfiguration) {
         let configurationChanged = configuration != lastAppliedConfiguration
         if configurationChanged {
+            invalidateRevealedEnd()
             lastAppliedConfiguration = configuration
-            // Font, insets, line height and wrap mode all change the layout height without touching the text, width
-            // or edit revision the frame-sync signature is made of: invalidate it so the next sync re-measures
-            // instead of reinstalling the old measured height (too short after a larger font, too long after a
-            // smaller).
+            // Font, insets, line height and wrapping can change the layout
+            // without changing the revision or width in the frame signature.
             lastFrameSyncSignature = nil
             editingAssistConfiguration = configuration.editingAssists
             languageEditingProfile = configuration.languageProfile
@@ -280,6 +279,7 @@ public final class EditorTextSystem {
         if let lastAppliedOverscroll, lastAppliedOverscroll == current {
             return
         }
+        invalidateRevealedEnd()
         lastAppliedOverscroll = current
 
         let overscrollHeight: CGFloat = enabled ? height : 0

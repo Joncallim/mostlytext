@@ -404,3 +404,42 @@ draft's ID and recovery epoch and the exact recovered UTF-8 bytes.
 Relaunch must still restore each draft once and preserve the clean
 file. These checks change only the test. They do not establish a
 missing write in the signed app.
+
+## Direct navigation to the last character
+
+A direct, nonanimated jump in a document ending in a character
+does not restore a pasted selection and has no final empty line.
+It can therefore miss both existing protections. The first broad
+[Release test](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-8223147037)
+clipped 11.055 points from the insertion after the jump, typing and
+Undo. The text and selection matched. This was one failure in 211
+tests, on tree `9106722aab0db95ad2f3461cb2494e42c56562ea`.
+The same case passed in the 315-test Debug run.
+
+A separate optimized trace on the same split-window sequence showed
+the first cut *before* typing. The jump exposed the bottom of the
+insertion at 178048.055 with a clip ending at 178056. A height change
+from 178056 to 178036.855 pulled that bound back to 178037 before the
+height pass. Undo recovered the frame but left the clip at 178037.
+The trailing CRLF control stayed visible throughout.
+
+Keep ownership with the existing source reveal and its mounted scroll
+view. Record only a single, fully visible end insertion in a focused,
+wrapped editor. During a same-width contraction the frame setter may
+protect that measured row. Never seek into the text, grow the document,
+retain a previous document height or schedule another scroll. A new edit,
+selection, navigation, attachment, changed layout settings or language
+must supersede the measurement. A user who scrolls away must stay there.
+Preserve the separate rules for native Paste, Redo and empty lines.
+
+Exercise a last-paragraph style change and temporary contraction on
+both sides of the existing height pass. Verify ordinary navigation, a
+newer jump and direct clip movement. Check text, selection, geometry,
+loss of ownership and a real shrink. Repeat the original split-window
+sequence with the current parser and syntax presentation.
+
+The first [hosted bundle link](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8227684640)
+also failed because the app test materialised the internal Neon token
+type. Keep the exact coverage and nonempty token check in Highlighting.
+The app test can read its Boolean result. The separately linked app
+test bundle must build without a new package dependency.

@@ -33,6 +33,11 @@ final class EditorAttachmentScrollView: NSScrollView {
         }
     }
 
+    private(set) var rowGeneration: UInt64 = 0
+    private var revealedRow: RevealedRow? {
+        didSet { rowGeneration &+= 1 }
+    }
+
     private var insertionEdge: InsertionEdge?
     private var insertionGeneration: UInt64 = 0
     private var reader: ClampedReader?
@@ -111,6 +116,7 @@ final class EditorAttachmentScrollView: NSScrollView {
     }
 
     func cancelResizeCorrection() {
+        revealedRow = nil
         insertionEdge = nil
         resizeGeneration &+= 1
         reader = nil
@@ -305,5 +311,75 @@ final class EditorAttachmentScrollView: NSScrollView {
         let start = storage.offset(from: storage.documentRange.location, to: fragment.rangeInElement.location)
         return start >= 0 && start <= edge && row.upperBound == length - start &&
             NSLocationInRange(edge - start, row)
+    }
+}
+
+extension EditorAttachmentScrollView {
+    /// A direct jump has no Paste/Redo layout to finish. Store just the
+    /// measured row. A style pass may shorten the frame through it even
+    /// after the height meter has finished, before the next keystroke.
+    private struct RevealedRow {
+        let revision: UInt64
+        let owner: ObjectIdentifier
+        let clip: ObjectIdentifier
+        let bounds: NSRect
+        let width: CGFloat
+        let top: CGFloat
+        let bottom: CGFloat
+    }
+
+    var activeRowGeneration: UInt64? {
+        revealedRow == nil ? nil : rowGeneration
+    }
+
+    struct RevealContext {
+        let clip: NSClipView
+        let generation: UInt64?
+    }
+
+    func keepRevealedEnd(
+        _ insertion: NSRange, rect: NSRect, in bounds: NSRect, owner: EditorTextSystem, context: RevealContext
+    ) {
+        let view = owner.textView
+        let size = view.frame.size
+        guard window?.firstResponder === view, view.selectedRanges.count == 1,
+              owner.canApplyCommandEdit, !owner.isApplyingMultiRangeTransaction,
+              context.generation == rowGeneration else { return }
+        resizePrimary = insertion
+        revealedRow = RevealedRow(
+            revision: owner.contentRevision, owner: ObjectIdentifier(owner), clip: ObjectIdentifier(context.clip),
+            bounds: bounds, width: size.width, top: rect.minY,
+            bottom: min(ceil(rect.maxY), bounds.maxY, size.height)
+        )
+    }
+
+    fileprivate func forgetRevealedEnd() {
+        revealedRow = nil
+    }
+
+    func minimumRevealedEnd(for view: EditorTextView, owner: EditorTextSystem, height: CGFloat) -> CGFloat {
+        guard let row = revealedRow else { return 0 }
+        let generation = rowGeneration
+        guard row.revision == owner.contentRevision, row.owner == ObjectIdentifier(owner),
+              let clip = view.superview, row.clip == ObjectIdentifier(clip), clip.bounds == row.bounds,
+              view.frame.width == row.width, height >= row.top, !view.isHorizontallyResizable,
+              view.window?.firstResponder === view, owner.scrollView === self,
+              owner.canApplyCommandEdit, !owner.isApplyingMultiRangeTransaction,
+              resizePrimary == view.selectedRange(), view.selectedRanges.count == 1
+        else {
+            if generation == rowGeneration {
+                revealedRow = nil
+            }
+            return 0
+        }
+        // Reading clip bounds can synchronously install a new presentation.
+        return generation == rowGeneration && row.revision == owner.contentRevision ? row.bottom : 0
+    }
+}
+
+package extension EditorTextSystem {
+    /// Presentation changes can replace the line metrics at the same edit revision.
+    func invalidateRevealedEnd() {
+        (scrollView as? EditorAttachmentScrollView)?.forgetRevealedEnd()
     }
 }

@@ -116,6 +116,9 @@ public final class NeonSyntaxHighlighter: SyntaxHighlighting {
     // MARK: - SyntaxHighlighting
 
     public func applyTheme(_ theme: Theme) {
+        if theme != currentTheme {
+            textSystem.invalidateRevealedEnd()
+        }
         currentTheme = theme
         applyChrome(theme: theme)
         highlighter?.invalidate(.all)
@@ -124,6 +127,7 @@ public final class NeonSyntaxHighlighter: SyntaxHighlighting {
 
     public func applyFont(_ font: NSFont) {
         guard font != baseFont else { return }
+        textSystem.invalidateRevealedEnd()
         baseFont = font
         highlighter?.invalidate(.all)
         viewportSession?.invalidatePresentation()
@@ -131,6 +135,7 @@ public final class NeonSyntaxHighlighter: SyntaxHighlighting {
 
     public func setLanguage(_ highlightLanguageID: String?) {
         guard languageID != highlightLanguageID else { return }
+        textSystem.invalidateRevealedEnd()
         languageID = highlightLanguageID
         configure(languageID: highlightLanguageID)
     }
@@ -142,6 +147,7 @@ public final class NeonSyntaxHighlighter: SyntaxHighlighting {
 
     public func tearDown() {
         guard !isTornDown else { return }
+        textSystem.invalidateRevealedEnd()
         isTornDown = true
         restoreTask?.cancel()
         restoreTask = nil

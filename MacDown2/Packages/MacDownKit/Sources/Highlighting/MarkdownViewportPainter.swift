@@ -23,6 +23,12 @@ final class MarkdownViewportPainter {
         pendingCoverage != nil
     }
 
+    /// The app test host can observe the published viewport without
+    /// linking the parser's token representation into its own bundle.
+    var hasSettledVisibleTokens: Bool {
+        !hasPendingCoverageCheck && !session.visibleTokens().isEmpty
+    }
+
     private var needsViewportRedraw = false
     private var isActive = true
     private var lastPaintedRange: NSRange?

@@ -22,33 +22,37 @@ public final class EditorTextView: NSTextView {
     override public func setFrameSize(_ newSize: NSSize) {
         var size = newSize
         let current = frame.size
-        if size.width == current.width, size.height < current.height, !checkingLastRow,
-           let system = owningSystem, !system.isDetachedFromEditorView, window != nil {
-            let revision = system.contentRevision
+        let system = owningSystem
+        let revision = system?.contentRevision
+        let attachment = system?.scrollView as? EditorAttachmentScrollView
+        let generation = attachment?.rowGeneration
+        let contracting = size.width == current.width && size.height < current.height
+        if size.width != current.width {
+            system?.invalidateRevealedEnd()
+        }
+        if contracting, !checkingLastRow, let system, !system.isDetachedFromEditorView, window != nil {
             checkingLastRow = true
             let minimum = system.visibleEmptyRowExtent
             checkingLastRow = false
-            // The lookup may have delivered a more recent resize.
             guard frame.size == current, system.contentRevision == revision else { return }
             if let minimum {
                 size.height = max(size.height, min(current.height, minimum))
             }
         }
-        // The last-row lookup can itself resize the view. This floor needs
-        // no layout and protects those nested calls as well as the outer one.
-        if size.width == current.width, size.height < current.height, let system = owningSystem {
-            let attachment = system.scrollView as? EditorAttachmentScrollView
-            let floor = max(
-                system.redrawScrollerFloor, system.savedColumnFloor(for: size),
-                attachment?.minimumVisibleEnd(for: self, owner: system) ?? 0
-            )
-            if floor > 0 {
-                size.height = max(size.height, min(current.height, floor))
+        if contracting, size.height < current.height, let system {
+            let floor = system.insertionFloor(for: self, proposed: size)
+            size.height = max(size.height, min(current.height, floor))
+        }
+        let paragraph = system?.restoredParagraph
+        let prior = paragraph?.beforeContraction(from: current, to: size)
+        // Reading bounds can install another insertion or complete a newer resize.
+        if contracting {
+            guard frame.size == current, owningSystem === system, system?.contentRevision == revision,
+                  attachment === (system?.scrollView as? EditorAttachmentScrollView) else { return }
+            if let active = attachment?.activeRowGeneration, active != generation {
+                return
             }
         }
-        let paragraph = owningSystem?.restoredParagraph
-        let prior = paragraph?.beforeContraction(from: current, to: size)
-        guard paragraph == nil || frame.size == current else { return }
         super.setFrameSize(size)
         paragraph?.acceptContraction(from: prior)
     }
