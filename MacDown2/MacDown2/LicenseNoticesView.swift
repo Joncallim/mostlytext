@@ -132,6 +132,10 @@ struct LicenseTextView: NSViewRepresentable {
 
     static func makeScrollView(text: String, label: String) -> NSScrollView {
         let scroll = LicenseScrollView(frame: NSRect(x: 0, y: 0, width: 700, height: 500))
+        NotificationCenter.default.addObserver(
+            scroll, selector: #selector(LicenseScrollView.readerDidScroll(_:)),
+            name: NSScrollView.didLiveScrollNotification, object: scroll
+        )
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
         scroll.borderType = .bezelBorder
@@ -172,6 +176,11 @@ struct LicenseTextView: NSViewRepresentable {
 /// Only follow a result the reader could see at the start of the drag.
 private final class LicenseScrollView: NSScrollView {
     private var visibleMatch: NSRange?
+
+    /// AppKit distinguishes user scrolling from clip changes due to rewrapping.
+    @objc func readerDidScroll(_: Notification) {
+        visibleMatch = nil
+    }
 
     override func viewWillStartLiveResize() {
         super.viewWillStartLiveResize()

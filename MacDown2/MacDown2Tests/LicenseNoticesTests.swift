@@ -113,14 +113,19 @@ struct LicenseNoticesTests {
         try operation(bundle)
     }
 
-    @Test func openFindBarAndTextFitAfterNarrowingTheWindow() throws {
-        let host = NSHostingView(rootView: LicenseNoticesView())
-        host.sizingOptions = []
+    private func makeWindow(width: CGFloat, height: CGFloat) -> NSWindow {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 760, height: 600),
+            contentRect: NSRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.titled, .resizable], backing: .buffered, defer: false
         )
         window.isReleasedWhenClosed = false
+        return window
+    }
+
+    @Test func openFindBarAndTextFitAfterNarrowingTheWindow() throws {
+        let host = NSHostingView(rootView: LicenseNoticesView())
+        host.sizingOptions = []
+        let window = makeWindow(width: 760, height: 600)
         defer { window.close() }
         window.contentView = host
         host.layoutSubtreeIfNeeded()
@@ -160,11 +165,7 @@ struct LicenseNoticesTests {
         let lines = String(repeating: String(repeating: "0123456789 ", count: 7) + "\n", count: 44)
         let source = lines + "Graphviz\n" + lines
         let scroll = LicenseTextView.makeScrollView(text: source, label: "Notices")
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 726, height: 498),
-            styleMask: [.titled, .resizable], backing: .buffered, defer: false
-        )
-        window.isReleasedWhenClosed = false
+        let window = makeWindow(width: 726, height: 498)
         defer { window.close() }
         window.contentView = scroll
         let view = try #require(scroll.documentView as? NSTextView)
