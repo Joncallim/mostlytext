@@ -10,6 +10,115 @@ extension ViewportHighlighterIntegrationTests {
         let prefix = "## Origin\n\n" + String(repeating: "plain words\n\n", count: 120)
         let padding = String(repeating: "0123456789", count: 10) + "\n"
         let source = prefix + "## Destination\n\n```\n" + String(repeating: padding, count: 10000) + "```\n"
+        try await withPaintedOrigin(source) { system, highlighter, headingColour in
+            let scroll = try #require(system.textView.enclosingScrollView)
+            let session = try #require(highlighter.viewportSession)
+            let storage = try #require(system.textView.textStorage)
+            let readback = PresentationNotificationReadback()
+            let observer = readback.observe(storage)
+            defer { NotificationCenter.default.removeObserver(observer) }
+            let target = prefix.utf16.count + 3
+            try #require(foreground(in: system, at: target) == nil)
+            let caret = NSRange(location: prefix.utf16.count - 1, length: 0)
+            // Model the last reflow finishing without another clip bounds change.
+            // No edit, manual paint or user scroll may be needed for the heading.
+            scroll.contentView.postsBoundsChangedNotifications = false
+            let visible = try await checkJump(in: system, to: caret, headingAt: target, colour: headingColour)
+            let top = NSRange(location: 0, length: 0)
+            let returned = try await checkJump(in: system, to: top, headingAt: 3, colour: headingColour)
+            // Correct attributes alone can leave TextKit drawing cached plain glyphs.
+            #expect(readback.ranges == [visible, returned])
+            #expect(system.textView.string == source)
+            #expect(session.fullParseCount == 1)
+        }
+    }
+
+    enum CapEdit: CaseIterable {
+        case typing, switchToPlain, composition, replaceComposition, closeDuringComposition
+
+        var marksText: Bool {
+            self == .composition || self == .replaceComposition || self == .closeDuringComposition
+        }
+
+        @MainActor
+        func finish(in view: NSTextView) {
+            if self == .replaceComposition {
+                view.insertText("日", replacementRange: NSRange(location: NSNotFound, length: 0))
+            } else {
+                view.unmarkText()
+            }
+        }
+    }
+
+    @Test(.timeLimit(.minutes(2)), arguments: CapEdit.allCases)
+    func crossingTheLimitRedrawsAlreadyVisibleParagraphs(_ edit: CapEdit) async throws {
+        let prefix = "## Alpha 🦋\r\n\r\nA **different** paragraph.\r\n\r\n```\n"
+        let line = String(repeating: "x", count: 99) + "\n"
+        let room = NeonSyntaxHighlighter.viewportMaxUTF16Units - prefix.utf16.count
+        let source = prefix + String(repeating: line, count: room / 100) + String(repeating: "x", count: room % 100)
+        try await withPaintedOrigin(source) { system, highlighter, _ in
+            let storage = try #require(system.textView.textStorage)
+            let original = (source as NSString).range(of: "different")
+            let colour = try await waitForForeground(in: system, at: original.location)
+            try #require(colour != nil)
+            let readback = PresentationNotificationReadback()
+            let observer = readback.observe(storage)
+            defer { NotificationCenter.default.removeObserver(observer) }
+            let before = highlighter.presentationClearCount
+            let insertion = NSRange(location: 4, length: 0)
+            system.textView.setSelectedRange(insertion)
+            let character = edit.marksText ? "に" : "x"
+            if edit.marksText {
+                system.textView.setMarkedText(character, selectedRange: NSRange(location: 1, length: 0),
+                                              replacementRange: insertion)
+                try #require(system.textView.hasMarkedText())
+            } else {
+                system.textView.insertText(character, replacementRange: insertion)
+                if edit == .switchToPlain {
+                    highlighter.setLanguage(nil)
+                }
+            }
+            let notifications = readback.ranges.count
+            try await waitForViewportWork(while: highlighter.presentationClearCount == before)
+            try #require(highlighter.presentationClearCount == before + 1)
+            let moved = NSRange(location: original.location + 1, length: original.length)
+            #expect(highlighter.state.isReduced == (edit != .switchToPlain))
+            if edit.marksText {
+                try #require(system.textView.hasMarkedText())
+                #expect(readback.ranges.count == notifications)
+                if edit == .closeDuringComposition {
+                    await verifyCloseBeforeUnmark(system, highlighter)
+                    return
+                }
+                edit.finish(in: system.textView)
+                try await waitForViewportWork(while: readback.ranges.count == notifications)
+                #expect(!system.textView.hasMarkedText())
+            }
+            #expect(foreground(in: system, at: moved.location) == nil)
+            // The editor can still display a cached, coloured line after its
+            // rendering attributes are gone. The newly plain paragraph must
+            // be redrawn before the user moves the viewport.
+            #expect(readback.ranges.contains { NSIntersectionRange($0, moved) == moved })
+            #expect(readback.ranges.allSatisfy { $0.length <= MarkdownSectionCache.windowLimit })
+            let committed = edit == .replaceComposition ? "日" : character
+            #expect(storage.string == (source as NSString).replacingCharacters(in: insertion, with: committed))
+            #expect(system.selectedRange == NSRange(location: 5, length: 0))
+        }
+    }
+
+    private func verifyCloseBeforeUnmark(_ system: EditorTextSystem, _ highlighter: NeonSyntaxHighlighter) async {
+        highlighter.tearDown()
+        let retired = highlighter.presentationClearCount
+        system.textView.unmarkText()
+        await withCheckedContinuation { done in
+            DispatchQueue.main.async { done.resume() }
+        }
+        #expect(highlighter.presentationClearCount == retired)
+    }
+
+    private func withPaintedOrigin(
+        _ source: String, perform: (EditorTextSystem, NeonSyntaxHighlighter, NSColor) async throws -> Void
+    ) async throws {
         let identity = UUID().uuidString
         var configuration = EditorConfiguration.default
         configuration.scrollsPastEnd = false
@@ -42,23 +151,7 @@ extension ViewportHighlighterIntegrationTests {
             try #require(ContinuousClock.now < deadline)
             try await Task.sleep(for: .milliseconds(1))
         }
-        let storage = try #require(system.textView.textStorage)
-        let readback = PresentationNotificationReadback()
-        let observer = readback.observe(storage)
-        defer { NotificationCenter.default.removeObserver(observer) }
-        let target = prefix.utf16.count + 3
-        try #require(foreground(in: system, at: target) == nil)
-        let caret = NSRange(location: prefix.utf16.count - 1, length: 0)
-        // Model the last reflow finishing without another clip bounds change.
-        // No edit, manual paint or user scroll may be needed for the heading.
-        scroll.contentView.postsBoundsChangedNotifications = false
-        let visible = try await checkJump(in: system, to: caret, headingAt: target, colour: headingColour)
-        let top = NSRange(location: 0, length: 0)
-        let returned = try await checkJump(in: system, to: top, headingAt: 3, colour: headingColour)
-        // Correct attributes alone can leave TextKit drawing cached plain glyphs.
-        #expect(readback.ranges == [visible, returned])
-        #expect(system.textView.string == source)
-        #expect(session.fullParseCount == 1)
+        try await perform(system, highlighter, headingColour)
     }
 
     private func checkJump(in system: EditorTextSystem, to caret: NSRange,
