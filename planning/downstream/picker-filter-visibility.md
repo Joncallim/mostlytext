@@ -50,6 +50,14 @@ root, access and build checks govern publication. Recheck while holding
 the walk across activation, a root change and closure. Verify the selected
 document, the search state and the final ownership of results in each case.
 
+Cancelling a window task must also stop its active directory walk.
+The index owns a detached worker. Cancel that specific worker when the
+caller retires and discard even a partial result returned without an
+error. A newer generation must stay untouched. Clear the closed window's
+own index even if a file change has already started a replacement walk.
+The test observes cancellation inside the worker and checks the actor's
+final state after releasing held scans.
+
 ## Recheck
 
 Run `QuickOpenStaleOriginTests` on macOS with a real window. The scroll

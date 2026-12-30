@@ -67,6 +67,7 @@ final class IndexWalkProbe: @unchecked Sendable {
     private let lock = NSLock()
     private var walkCount = 0
     private var completedWalkCount = 0
+    private var cancelledWalkCount = 0
     private var heldRoot: URL?
     private let unavailableRoot: URL?
     private let unavailableWalkNumber: Int?
@@ -80,6 +81,10 @@ final class IndexWalkProbe: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return walkCount
+    }
+
+    var cancelledCount: Int {
+        lock.withLock { cancelledWalkCount }
     }
 
     var completedCount: Int {
@@ -126,6 +131,9 @@ final class IndexWalkProbe: @unchecked Sendable {
             lock.unlock()
             if shouldHold {
                 selectedGate?.blockUntilReleased()
+                if Task.isCancelled {
+                    lock.withLock { cancelledWalkCount += 1 }
+                }
             }
             let result = try DirectoryWalker().walk(root: root, excludedDirectoryNames: excluded)
             lock.lock()

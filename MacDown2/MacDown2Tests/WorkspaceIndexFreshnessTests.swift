@@ -337,12 +337,18 @@ extension WorkspaceIndexFreshnessTests {
         #expect(controller.folderSearchModel.root == root.standardizedFileURL)
     }
 
-    @Test(arguments: [false, true])
-    func aRetiredOpeningWalkCannotPublishSearchResults(close: Bool) async throws {
+    enum Retirement: CaseIterable {
+        case close, unbind, invalidate, invalidateAndClose, refreshAndClose
+    }
+
+    @Test(arguments: Retirement.allCases)
+    func aRetiredOpeningWalkCannotPublishSearchResults(_ retirement: Retirement) async throws {
         let root = try tempRoot(["picked.md"])
         defer { try? FileManager.default.removeItem(at: root) }
-        let gate = IndexWalkGate()
-        let probe = IndexWalkProbe(heldRoot: root, gate: gate)
+        let initial = IndexWalkGate()
+        let replacement = IndexWalkGate()
+        defer { initial.release(); replacement.release() }
+        let probe = IndexWalkProbe(heldRoot: root, gatesByWalk: [1: initial, 2: replacement])
         let fixture = try makeUnrootedController(index: probe.makeIndex())
         defer { fixture.retire() }
         let controller = fixture.controller
@@ -351,22 +357,39 @@ extension WorkspaceIndexFreshnessTests {
         let request = await controller.bindOpeningFolder(selection, whileCurrent: { true })
         let generation = try #require(request)
         try #require(controller.startOpeningIndex(for: generation))
-        guard let task = controller.openingIndexTask, await waitForWalk(gate) else {
-            gate.release()
-            Issue.record("Missing initial scan")
-            return
+        let task = try #require(controller.openingIndexTask)
+        try #require(await waitForWalk(initial))
+        var refresh: Task<Void, Never>?
+        if retirement == .refreshAndClose {
+            refresh = Task { await controller.refreshWorkspaceIndex() }
+            try #require(await waitForWalk(replacement))
+            initial.release()
+            await task.value
+            #expect(controller.openingIndexTask == nil)
         }
-        if close {
+        if retirement == .invalidate || retirement == .invalidateAndClose {
+            controller.invalidateWorkspaceIndex()
+        }
+        if retirement == .unbind {
+            await controller.setFileTreeRoot(nil)
+        } else if retirement != .invalidate {
             fixture.coordinator.removeController(controller)
             controller.close()
             #expect(controller.isClosed)
-        } else {
-            await controller.setFileTreeRoot(nil)
+            for _ in 0 ..< 100 {
+                if await controller.workspaceFileIndex.state == .empty {
+                    break
+                }
+                try await Task.sleep(for: .milliseconds(10))
+            }
         }
         #expect(controller.openingIndexTask == nil)
-        gate.release()
+        initial.release()
+        replacement.release()
         await task.value
-        #expect(task.isCancelled)
+        await refresh?.value
+        #expect(probe.cancelledCount == probe.count)
+        #expect(await controller.workspaceFileIndex.state == .empty)
         #expect(controller.folderSearchModel.root == nil)
         #expect(controller.currentQuickOpenOrigin == nil)
         #expect(controller.lastWorkspaceIndexRefreshGeneration == nil)
