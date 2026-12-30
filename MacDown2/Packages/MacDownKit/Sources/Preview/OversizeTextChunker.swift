@@ -10,21 +10,6 @@ enum OversizeTextChunker {
     /// bounding-rect work becomes superlinear in the native acceptance ladder.
     static let defaultMaxUTF16Length = 16 * 1024
 
-    /// Keep the literal ending out of a lazy stack's height estimates.
-    /// A single grapheme can fill a piece, or be replaced by a short
-    /// omission marker. Count displayed characters for the ending, using
-    /// one full piece of supplementary characters as the target. Each
-    /// individual text view keeps its separate UTF-16 bound.
-    static func measuredStart(in pieces: [String]) -> Int {
-        var start = pieces.endIndex
-        var remaining = defaultMaxUTF16Length / 2
-        while start > 0, pieces.endIndex - start < 2 || remaining > 0 {
-            start -= 1
-            remaining -= pieces[start].count
-        }
-        return start
-    }
-
     /// Targets the limit without splitting a grapheme. A single overlong
     /// grapheme must exceed it to preserve exact source; use ``displayChunks``
     /// for the hard rendering bound and its visible omission fallback.

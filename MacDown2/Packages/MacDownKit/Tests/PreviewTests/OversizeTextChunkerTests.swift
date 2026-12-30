@@ -4,42 +4,18 @@ import Testing
 
 @Suite("OversizeTextChunker")
 struct OversizeTextChunkerTests {
-    @Test func measuredEndingUsesDisplayedLengthEvenAfterAnOmission() {
+    @Test(arguments: [16383, 16384])
+    func exactFitAndOmittedCharactersPreserveTheirNeighbours(markCount: Int) {
         let limit = OversizeTextChunker.defaultMaxUTF16Length
-        let full = String(repeating: "f", count: limit)
-        let compact = String(repeating: "𝄞", count: limit / 2)
-        #expect(OversizeTextChunker.measuredStart(in: []) == 0)
-        #expect(OversizeTextChunker.measuredStart(in: [full]) == 0)
-        #expect(OversizeTextChunker.measuredStart(in: [full, full]) == 0)
-        #expect(OversizeTextChunker.measuredStart(in: [full, full, full]) == 1)
-        #expect(OversizeTextChunker.measuredStart(in: [full, compact, "tail"]) == 1)
-
-        let paragraph = String(repeating: "ordinary paragraph\n", count: 12 * 862 - 1)
-        let grapheme = "e" + String(repeating: "\u{0301}", count: limit)
-        let source = "Amber basket\n" + paragraph + "Copper garden\n" + grapheme + "\nSilver meadow"
+        let cluster = "e" + String(repeating: "\u{0301}", count: markCount)
+        let padding = String(repeating: "\u{200B}", count: limit / 2)
+        let tail = "\n" + padding + "Silver meadow"
+        let source = "Copper garden\n" + cluster + tail
         let pieces = OversizeTextChunker.displayChunks(source, locale: Locale(identifier: "en"))
-        let split = OversizeTextChunker.measuredStart(in: pieces)
-        let suffix = pieces[split...]
-        #expect(split == 11)
-        #expect(suffix.count == 4)
-        #expect(suffix.first?.hasSuffix("ordinary paragraph") == true)
-        #expect(suffix.contains("Copper garden"))
-        #expect(suffix.last == "\nSilver meadow")
-        let length = suffix.reduce(0) { $0 + $1.utf16.count }
-        #expect(length >= limit && length <= 2 * limit)
-    }
-
-    @Test func aCharacterFillingAnEntirePieceStillNeedsItsPrecedingContext() {
-        let limit = OversizeTextChunker.defaultMaxUTF16Length
-        let full = String(repeating: "a", count: limit)
-        let single = "e" + String(repeating: "\u{0301}", count: limit - 1)
-        #expect(single.count == 1)
-        #expect(single.utf16.count == limit)
-        for count in [1, 2, 4] {
-            let compact = Array(repeating: single, count: count)
-            let pieces = [full, full, "previous line"] + compact + ["last line"]
-            #expect(OversizeTextChunker.measuredStart(in: pieces) == 1)
-        }
+        let middle = markCount == limit ? "[Preview omitted one oversized grapheme]" : cluster
+        #expect(pieces.map { Array($0.utf8) } == ["Copper garden", middle, tail].map { Array($0.utf8) })
+        #expect(pieces.allSatisfy { $0.utf16.count <= limit })
+        #expect(OversizeTextChunker.chunks(source).joined().utf8.elementsEqual(source.utf8))
     }
 
     @Test func emptySourceHasNoPhantomText() {
