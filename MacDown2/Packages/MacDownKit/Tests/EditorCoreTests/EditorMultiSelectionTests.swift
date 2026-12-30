@@ -161,7 +161,15 @@ struct EditorMultiSelectionTests {
         #expect(system.text == "dog dog dog")
     }
 
-    private func paste(_ text: String, into view: NSTextView) {
+    func pasteSource(repetitions: Int) -> String {
+        let row = "A **bold** span, a value of `ten`, "
+            + "and a note in multiple scripts. こんにちは 🌕 café e\u{301}.\r\n\r\n"
+            + "~~~javascript\r\nconst interval = x => x * 3;\r\n~~~\r\n\r\n"
+        return "# After changes\r\n\r\n" + String(repeating: row, count: repetitions)
+            + "## End of test\r\n\r\nTail marker ✓\r\n"
+    }
+
+    func paste(_ text: String, into view: NSTextView) {
         let pasteboard = NSPasteboard.general
         let original = pasteboard.changeCount
         let savedItems: [[NSPasteboard.PasteboardType: Data]] = pasteboard.pasteboardItems?.map { item in
@@ -293,11 +301,7 @@ extension EditorMultiSelectionTests {
             let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
             defer { withExtendedLifetime(coordinator) {} }
             try #require(window.makeFirstResponder(view))
-            let row = "A **bold** span, a value of `ten`, "
-                + "and a note in multiple scripts. こんにちは 🌕 café e\u{301}.\r\n\r\n"
-                + "~~~javascript\r\nconst interval = x => x * 3;\r\n~~~\r\n\r\n"
-            let text = "# After changes\r\n\r\n" + String(repeating: row, count: target == .short ? 1 : 1152)
-                + "## End of test\r\n\r\nTail marker ✓\r\n"
+            let text = pasteSource(repetitions: target == .short ? 1 : 1152)
             let tail = NSRange(location: text.utf16.count, length: 0)
             let before = system.text
             view.selectAll(nil)
@@ -344,7 +348,7 @@ extension EditorMultiSelectionTests {
         let system = support.makeSystem(text: "tea")
         let view = try #require(system.textView as? EditorTextView)
         let storage = try #require(view.textStorage)
-        let paste = EditorPasteReveal()
+        let paste = EditorInsertionReveal()
         let item = NSRange(location: 0, length: 1)
         paste.trackEdits(in: view, storage: storage) {
             paste.jump = item

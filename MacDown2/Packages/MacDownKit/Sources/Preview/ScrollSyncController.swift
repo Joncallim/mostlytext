@@ -134,7 +134,7 @@ public final class ScrollSyncController {
     /// merely confirms a preview-driven scroll already in flight.
     public func editorDidScroll(toLine line: Int) {
         guard !isJumping, let blockIndex = blockIndex(forLine: line) else { return }
-        lastVisibleSourceLine = line
+        rememberEditorProgress(line)
 
         // Sticky-plus-recent-history: see `isSuppressedEcho` for why an exact
         // match against the latch alone is not enough.

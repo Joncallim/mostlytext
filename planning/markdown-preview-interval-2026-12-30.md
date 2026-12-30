@@ -160,3 +160,221 @@ so later writes invalidate a jump even at the same length. Attribute
 changes alone leave it valid. Conversely, a selection change during
 Paste must cancel the older reload position without cancelling the new
 insertion.
+
+## Paste, Redo and the first replacement layout
+
+A development Release window (tree `ae9af8a9e79a1d7b0649d13753267566513177d5`)
+kept the first insertion visible after the paste repair. In Split, the
+editor reached the end while Preview stayed at the beginning until the next
+edit. Type one character, undo twice and redo once. The first Redo restored
+the right bytes with the insertion at y 5,707 outside y 153–680. The next
+paste and Redo without intervening typing kept the caret visible but still
+left Preview at the start. Keep these observations separate from the
+original signed paste result.
+
+### Mapping ownership
+
+On the mounted window, replace a short document with 900 CRLF headings,
+then move to section 810 in the same main-actor turn. Before the new parse,
+the editor's first visible line was 1,608. The controller held line 2 for a
+short first document and no line for a blank one. After the parse the
+rendered viewport still showed the top in both cases. The published map
+clamps a new offset to the old last line. With no blocks there was no
+destination to remember. A line number cannot be recovered later from an
+already clamped position.
+
+Resolve the current paragraph against the editor's incremental line index.
+If the published source length or local line differs, or blocks are absent,
+carry the new line through the existing layout path without sending it to the
+old blocks. A block's local pixel offset belongs to its old source. Respect
+explicit navigation, composition, restoration and real layout ownership.
+Require the same behavior for a replacement with the same UTF-16 length and
+different line breaks. Check both the new source and the rendered heading
+after the layout settles.
+
+### Native history
+
+AppKit replays registered character edits without calling the paste entry
+point. Retain native undo grouping, text and selection. A Redo of a growing
+insertion can use the same synchronous reveal as a paste when the same
+mounted editor still owns the caret. Do not infer a paste from a localized
+action name. A newer source jump inside a Redo callback must also win. In
+the failing mounted control, a jump to zero left offset 160,879 at the top.
+Check the binding, editor, selection and insertion geometry after paste,
+typing, both undos and both redos. Verify a live jump separately and repeat
+the original steps with keyboard shortcuts on the ordinary Release window.
+
+### First frame and jump checks
+
+On the real EditorView mount, enabling scroll past end before the first
+nonzero frame sometimes displaced the insertion after Paste, typing or Undo.
+The trace showed a 541-point shift in a 541-point window. The text container
+adds the view height to its vertical inset with this option. Refresh that
+configured inset at the real height before the native insertion reveal.
+The app's standard document editor disables the option. Exercise both paths.
+An initial version introduced the inset on a manually attached view. It
+moved both test jumps to 180.5 instead of the top. Limit the refresh to a
+previously configured attachment and check command ownership after layout.
+
+The combined Debug test host passed 38 tests in three suites with no skips
+on source tree `2dc729542628c756e0d031169fe4b6dc86b463f9`. The eight new
+cases cover the original selection, a moved selection, a newer jump during
+Redo, the overscrolling mount, a short prior document, a blank one, changed
+line breaks at the same length and a different block structure at the same
+line count. Check the old displayed frame first. Verify the rendered
+replacement headings in addition to the source position. This does not
+measure arbitrary reading offsets within an oversized replacement block.
+
+### Last-row paint in the styled window
+
+On the same split-window keyboard sequence the proposed Release app
+(`2dc72954` tree) kept the original Paste and Redo visible. Undo of typing
+clipped the last row three times. In the first case the 19.2-point
+insertion extended to y 688.06 with an editor bottom at 677. Reading the
+scroll bar alone missed this failure.
+
+In the application window test, jump to the end of wrapped Markdown and
+type one character. The baseline document frame decreased by one line
+while the insertion stayed at the same height. Undo returned the old frame
+but left the clip too high. This happened with and without a trailing CRLF.
+The viewport painter already guards this interval on sources that exceed
+the whole-document measurement threshold. Measured documents can also
+lose their last line here. Extend the same ownership to a visible end
+insertion inside a painted edit, retaining all the revision, selection,
+focus, composition, viewport and lifetime checks. No new deferred scroll.
+
+At `70804de0` the ordinary Release app passed the original 14 checkpoints
+at 1,024 × 687. Clipboard bytes, selection, complete caret geometry, the
+tail marker, both scroll bars, the clean return and disk bytes agreed.
+The first wider Debug run also exposed a test assumption. A reused large-file
+test expected the previous frame height exactly. A measured document can
+legitimately require a taller height from live layout. Keep the original
+large-file assertion. Exercise measured cancellation separately by checking
+that a superseding navigation revokes the pending redraw and releases its
+height constraint. In that run the first jump on a document without a final
+newline also clipped the insertion before typing. Keep that failure distinct
+from the edit and check the rendered row after highlighting settles.
+
+### Resize during a redraw
+
+The initial layout check now waits for the actual highlight session and
+its coverage check as well as Preview and the frame update. It passed
+on the unchanged product code in the separate run. The timing of the
+first jump failure was not instrumented. Its cause remains unassigned.
+
+Independent review identified a second overlap. Shrinking the viewport
+from 541 to 507 points at the last insertion worked without a redraw in
+flight. Holding a redraw over that same change left the bottom at
+178,047.5 under an insertion ending at 178,067.26. The resize waited for
+the redraw while the redraw required the old bounds. Transfer a current
+insertion to the height-only resize before tiling. Preserve the existing
+navigation and selection guards and abandon that transfer if another
+redraw starts during layout.
+
+Focused independent source review covered live line selection, old
+Preview positions, native history and first-window insets, final-row
+paint and resize ownership. The reviewers rechecked the changed paths
+after the reported interactions were addressed. The execution evidence
+comes from the disposable Mac.
+
+### Editor reports across a transaction
+
+One mounted Debug run on tree `241093c0` missed the five-second wait
+for the replacement Preview. The diagnostic captured the new revision and
+17,100 published bytes. It did not timestamp the map becoming ready.
+On an instrumented run the four 900-heading layouts had their new maps in
+1.07 to 1.14 seconds. All four then showed the matching rendered headings.
+The instrumented observation allowed extra time and is diagnostic only.
+The committed wait stays at five seconds. The cause of the first timeout
+is still unknown.
+
+A cold review led to two more failures in a real split window. The first
+test had checked the correct heading after an equal-length replacement.
+Short headings hid a 400-point offset inherited from the previous paragraph.
+An editor report at a different line within that paragraph can be suppressed
+as an echo. Preserve echo suppression but drop the old offset when the line
+changes after the Preview request. The controller test also verifies a
+replacement that retains a single tall block and the same line count.
+
+Select words in sections 50 and 232, then scroll to section 120 without
+moving the selection. Replacing the two words brought the editor back to
+line 87. Preview stayed on line 227. Both an equal-length edit and a shorter
+edit failed. The editing guard suppressed an intermediate move and the
+last reveal of the primary selection alike. Undo and Redo were already
+correct in this test. Retain their source, selection and rendered heading
+checks. A first repair passed 42 tests in three suites.
+
+The first version also reported a position for an edit that did not
+scroll. In a mounted 122-line block this dropped the 115.88-point offset
+the reader had selected in Preview. The coordinator now records clip
+notifications during editing. After all replacements and history writes,
+report a settled position only if the clip notified the same coordinator,
+the replacement generation still belongs to the edit and the active
+selection and responder match. No new timer, deferred reveal or history
+operation is involved.
+
+The independent follow-up reviewed the stationary clip. The Debug host
+passed 43 tests in three suites on tree `d332624d`. The ordinary Release
+window then missed two of 14 observations. After Redo the correct text and
+selection returned, but the insertion was at y = 685.86–705.06 and the
+pane ended at 677. It was still clipped at the delayed check. Preview
+showed the tail. Seven instrumented Redos passed, including four after
+zooming from a smaller window. They cannot establish the order on the
+first failing run.
+
+A mounted regression makes the last paragraph temporarily lose two rows
+of height during layout. AppKit constrains the clip when the frame shrinks
+and leaves it there when the height returns. With a status row appearing
+afterwards, the last insertion ended at 177,271.76 while the pane ended
+at 177,213.50 in both failing runs. A first fix passed that order. Two more
+controls failed when the status row appeared first or a partial insertion
+had needed correction in the original command.
+
+Preserve the measured, visible end of a single wrapped insertion through
+the temporary contraction. Capture it after the command corrects the
+scroll. A height correction may take it over only at its own destination.
+The height constraint cannot grow a frame. It expires at the next height
+check and requires the same editor, content, selection and width. The
+viewport must also match, subject to the growth check below. An explicit
+jump to the start during this sequence still wins.
+
+The first correction for the status row still missed the case that started
+partly clipped. A local layout probe found that the frame grew from
+177,262.80 to 177,294.50 points. AppKit moved the clip down to the new
+end before the temporary contraction. An independently suggested case
+also failed when the status row disappeared, the document contracted and
+recovered, then the status row returned. Keep the insertion visible as the
+document grows only when a same-sized clip has moved down with it to the
+new end. Recheck the original height-only transition against the actual
+bounds after tiling. Keep the jump-away control. The probe is excluded
+from the product and tests.
+
+In the expansion and return case the first repair kept the clip from
+moving up during the temporary shrink. The insertion nevertheless moved
+down again as the last paragraph settled. It ended at 177,285.51 in a
+pane ending at 177,269. The pending insertion now receives one final
+measurement in the existing height pass. Only the same visible-end
+request, editor, view, selection and position may complete it. Jumping
+to the start and scrolling the clip directly both supersede that check.
+This adds no timer and does not move the reader after ordinary typing.
+
+During review, a mounted constraint callback rescheduled the existing
+height pass. The cancelled pass discarded the pending insertion. Its
+successor left the row five points below the clip. The cancelled pass
+now leaves a valid request with its successor and checks cancellation
+before applying any pending file reload. The independent recheck covered
+both resize orders and cancellation.
+
+The combined Debug host passed 45 tests in three suites with no skips, using
+the original five-second layout check. The ordinary Release app on
+integration tree `ec863f2e0c02e070f2b94d8d7931079ac2734464` (executable SHA-256
+`ca3821d4f9715b683e73454a19c1d9d8964d95f2f8756c97fd309a22aba8bf5e`)
+also passed the 14-step Paste and native history sequence twice.
+One window opened at 900 × 652 points and was enlarged. The other opened
+at the target size. Both measured 1,024 × 687 points and the initial
+editor pane was 438 × 541.
+The status bar left 524 points of editor height after Paste. At each
+return to the end the full insertion fit inside the editor, both panes
+showed the end and the text and selection agreed. The small source file
+was unchanged after undoing the whole edit and quitting. Both hosts ran
+in the disposable macOS guest. The installed signed build is unchanged.

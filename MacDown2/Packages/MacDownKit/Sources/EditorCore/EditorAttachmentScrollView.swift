@@ -11,6 +11,30 @@ final class EditorAttachmentScrollView: NSScrollView {
         let revision: UInt64
     }
 
+    private struct InsertionEdge {
+        let revision: UInt64
+        let size: NSSize
+        let bottom: CGFloat
+        let bounds: NSRect
+
+        func minimum(for frame: NSSize, in visible: NSRect) -> CGFloat? {
+            guard size.width == frame.width else { return nil }
+            if bounds == visible {
+                return bottom
+            }
+            // Finishing layout can grow the document and move the clip
+            // down with it. Protect only the new end, never a reader
+            // who moved up or stopped short of it.
+            guard frame.height > size.height, visible.size == bounds.size,
+                  visible.minX == bounds.minX, visible.minY > bounds.minY,
+                  visible.minY < frame.height, visible.maxY + 0.5 >= frame.height
+            else { return nil }
+            return frame.height
+        }
+    }
+
+    private var insertionEdge: InsertionEdge?
+    private var insertionGeneration: UInt64 = 0
     private var reader: ClampedReader?
     private var resizePrimary: NSRange?
     private var resizeGeneration: UInt64 = 0
@@ -32,7 +56,62 @@ final class EditorAttachmentScrollView: NSScrollView {
         reflectScrolledClipView(clip)
     }
 
+    /// After native Paste or Redo the last fragment can briefly become
+    /// unavailable while its style settles. Only protect a previously
+    /// visible insertion. Never move the reader or grow the document.
+    func keepVisibleEnd(_ insertion: NSRange, in bounds: NSRect, bottom: CGFloat, owner: EditorTextSystem) {
+        let size = owner.textView.frame.size
+        resizePrimary = insertion
+        insertionGeneration &+= 1
+        insertionEdge = InsertionEdge(
+            revision: owner.contentRevision, size: size, bottom: min(bottom, bounds.maxY, size.height),
+            bounds: bounds
+        )
+    }
+
+    /// The frame setter must not ask TextKit for new layout.
+    func minimumVisibleEnd(for view: EditorTextView, owner: EditorTextSystem) -> CGFloat {
+        guard let edge = insertionEdge, edge.revision == owner.contentRevision,
+              let visible = view.superview?.bounds,
+              view.window?.firstResponder === view, owner.scrollView === self,
+              !owner.isDetachedFromEditorView, !owner.isPerformingProgrammaticTextUpdate,
+              !owner.isApplyingMultiRangeTransaction, !view.hasMarkedText(),
+              resizePrimary == view.selectedRange(), view.selectedRanges.count == 1
+        else { return 0 }
+        return edge.minimum(for: view.frame.size, in: visible) ?? 0
+    }
+
+    /// Retire only the pending Paste or history insertion. After a
+    /// temporary expansion, the final row can move again as TextKit
+    /// finishes measuring the document. Never follow a reader away.
+    func finishInsertionLayout() {
+        guard insertionEdge != nil else { return }
+        let generation = insertionGeneration
+        defer {
+            // A native bounds read can replace the current height pass.
+            // Its successor must still see an otherwise valid request.
+            if !Task.isCancelled, generation == insertionGeneration {
+                insertionEdge = nil
+            }
+        }
+        guard let view = documentView as? EditorTextView, let system = view.owningSystem,
+              let insertion = resizePrimary else { return }
+        let clip = contentView
+        let visible = clip.bounds
+        func isCurrent() -> Bool {
+            contentView === clip && documentView === view && ownsActiveEnd(view, system) &&
+                minimumVisibleEnd(for: view, owner: system) > 0 && clip.bounds == visible &&
+                generation == insertionGeneration && insertionEdge != nil && !Task.isCancelled
+        }
+        guard isCurrent(), let caret = system.insertionRect(insertion, in: self),
+              caret.height > 0, caret.height <= visible.height, caret.maxY > visible.maxY,
+              isCurrent() else { return }
+        let desired = min(caret.minY, ceil(caret.maxY - visible.height))
+        _ = correctHeight(desired, in: visible, clip: clip, view: view, current: isCurrent)
+    }
+
     func cancelResizeCorrection() {
+        insertionEdge = nil
         resizeGeneration &+= 1
         reader = nil
         resizePrimary = nil
@@ -64,12 +143,14 @@ final class EditorAttachmentScrollView: NSScrollView {
             return
         }
         let previous = reader
+        let insertion = insertionEdge
         cancelResizeCorrection()
         let generation = resizeGeneration
         guard newSize.width == oldSize.width, newSize.height > 0, oldSize.height > 0,
               let view = documentView as? EditorTextView, let system = view.owningSystem,
               ownsActiveEnd(view, system), let primary = activePrimary(view),
-              isOnFinalRow(primary, in: system), resizeGeneration == generation
+              isOnFinalRow(primary, in: system), resizeGeneration == generation,
+              system.transferRedrawToResize(), resizeGeneration == generation
         else {
             super.setFrameSize(newSize)
             return
@@ -78,6 +159,9 @@ final class EditorAttachmentScrollView: NSScrollView {
         let revision = system.editRevision
         let clip = contentView
         let prior = clip.bounds
+        let edge = insertion.flatMap {
+            $0.revision == revision ? $0.minimum(for: view.frame.size, in: prior) : nil
+        }
         let end = view.frame.maxY
         // Tiling and constraining the clip can synchronously navigate, even
         // to the same coordinates, or replace the document entirely.
@@ -85,13 +169,31 @@ final class EditorAttachmentScrollView: NSScrollView {
 
         func isCurrent() -> Bool {
             frame.size == newSize && contentView === clip && documentView === view &&
-                ownsActiveEnd(view, system) && system.editRevision == revision &&
+                ownsActiveEnd(view, system) && system.redrawAnchor == nil && system.editRevision == revision &&
                 activePrimary(view) == primary && generation == resizeGeneration
         }
 
-        let current = clip.bounds
+        let change = HeightChange(prior: prior, end: end, edge: edge, previous: previous)
+        finishHeightChange(change, in: clip, view: view, owner: system, isCurrent: isCurrent)
+    }
+
+    private struct HeightChange {
+        let prior: NSRect
+        let end: CGFloat
+        let edge: CGFloat?
+        let previous: ClampedReader?
+    }
+
+    private func finishHeightChange(
+        _ change: HeightChange, in clip: NSClipView, view: EditorTextView, owner system: EditorTextSystem,
+        isCurrent: () -> Bool
+    ) {
+        let revision = system.editRevision
+        guard let primary = resizePrimary else { return }
+        let prior = change.prior, current = clip.bounds
+        let end = change.edge ?? change.end
         guard current.height > 0, current.width == prior.width, isCurrent() else { return }
-        let held = readerTop(previous, revision: revision, prior: prior, current: current, end: end)
+        let held = readerTop(change.previous, revision: revision, prior: prior, current: current, end: end)
         // AppKit can pass through a page that fits, or through the exact
         // scroll limit, before reaching the final height. Keep the reader's
         // top while it is indistinguishable from that limit.
@@ -101,16 +203,37 @@ final class EditorAttachmentScrollView: NSScrollView {
                 reader = ClampedReader(top: held, viewport: visible, revision: revision)
             }
         }
-        guard current.height < prior.height, samePosition(prior, current),
-              let desired = held ?? endOffset(prior: prior, current: current, end: end, view: view),
-              desired > current.minY else { return }
+        let destination: CGFloat? = if current.height < prior.height, samePosition(prior, current),
+                                       let desired = held ?? endOffset(
+                                           prior: prior,
+                                           current: current,
+                                           end: end,
+                                           view: view
+                                       ),
+                                       desired > current.minY {
+            correctHeight(desired, in: current, clip: clip, view: view, current: isCurrent)
+        } else {
+            current.height > prior.height && current.minY <= prior.minY ? current.minY : nil
+        }
+        guard let edge = change.edge, held == nil, let destination, isCurrent() else { return }
+        let settled = clip.bounds
+        guard abs(settled.minY - destination) <= 0.5, settled.minX == prior.minX,
+              settled.size == current.size, settled.maxY + 0.5 >= edge, settled.minY < edge,
+              isCurrent() else { return }
+        keepVisibleEnd(primary, in: settled, bottom: edge, owner: system)
+    }
+
+    private func correctHeight(
+        _ desired: CGFloat, in current: NSRect, clip: NSClipView, view: EditorTextView, current isCurrent: () -> Bool
+    ) -> CGFloat? {
         let bounds = current.offsetBy(dx: 0, dy: desired - current.minY)
         let targetY = clip.constrainBoundsRect(bounds).minY
-        guard targetY > current.minY, clip.bounds == current, isCurrent() else { return }
+        guard targetY > current.minY, clip.bounds == current, isCurrent() else { return nil }
         clip.scroll(to: NSPoint(x: current.minX, y: targetY))
         if contentView === clip, documentView === view {
             reflectScrolledClipView(clip)
         }
+        return targetY
     }
 
     private func readerTop(
@@ -143,8 +266,7 @@ final class EditorAttachmentScrollView: NSScrollView {
         window?.firstResponder === view && view.owningSystem === system && system.scrollView === self &&
             system.canApplyCommandEdit && !system.isApplyingMultiRangeTransaction &&
             !system.isRestoringReadingPosition && system.pendingExternalViewport == nil &&
-            system.pendingScrollOffset == nil && system.sourceReveal == nil && system.pendingCaretJump == nil &&
-            system.redrawAnchor == nil
+            system.pendingScrollOffset == nil && system.sourceReveal == nil && system.pendingCaretJump == nil
     }
 
     private func activePrimary(_ view: NSTextView) -> NSRange? {

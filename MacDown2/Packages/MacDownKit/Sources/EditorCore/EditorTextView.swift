@@ -37,7 +37,11 @@ public final class EditorTextView: NSTextView {
         // The last-row lookup can itself resize the view. This floor needs
         // no layout and protects those nested calls as well as the outer one.
         if size.width == current.width, size.height < current.height, let system = owningSystem {
-            let floor = max(system.redrawScrollerFloor, system.savedColumnFloor(for: size))
+            let attachment = system.scrollView as? EditorAttachmentScrollView
+            let floor = max(
+                system.redrawScrollerFloor, system.savedColumnFloor(for: size),
+                attachment?.minimumVisibleEnd(for: self, owner: system) ?? 0
+            )
             if floor > 0 {
                 size.height = max(size.height, min(current.height, floor))
             }
@@ -247,7 +251,7 @@ public final class EditorTextView: NSTextView {
             super.paste(sender)
             return
         }
-        owningSystem.withNativePaste(in: self) { super.paste(sender) }
+        owningSystem.withNativeInsertion(in: self) { super.paste(sender) }
     }
 
     /// Option-click add/remove caret (§6.10, Slice 3b-ii). A plain

@@ -1,6 +1,7 @@
 import EditorCore
 import FileCore
 import Highlighting
+import Preview
 import SwiftUI
 import Themes
 
@@ -183,8 +184,23 @@ extension DocumentEditorSplitView {
     /// `pendingJumpLineRange`) with a stale one, leaving the *previous*
     /// heading bolded after a jump landed correctly.
     func handleEditorScroll(utf16Offset: Int) {
-        guard let sourceMap = parseSession.document?.sourceMap else { return }
-        scrollController.editorDidScroll(toLine: sourceMap.line(atUTF16Offset: utf16Offset))
+        guard PreviewRouter.previewKind(for: document.format) == .markdown,
+              let editor = editorStore.existingSystem(for: identity),
+              editor.canApplyCommandEdit, !editor.isRestoringReadingPosition, editor.textView.window != nil,
+              let length = editor.textView.textStorage?.length, editor.lineIndex.utf16Length == length,
+              (0 ... length).contains(utf16Offset) else { return }
+        // A missing fragment during attachment also reports zero.
+        guard utf16Offset > 0 || editor.viewportSnapshot().topVisibleUTF16Offset == 0 else { return }
+        // The visible paragraph belongs to the live storage. Mapping it
+        // through the last parse would clamp a large paste to the old EOF.
+        // Even a replacement of identical length can move the line breaks.
+        let line = editor.lineIndex.line(atUTF16Offset: utf16Offset)
+        if let parsed = parseSession.document?.sourceMap, parsed.utf16Length == length,
+           parsed.line(atUTF16Offset: utf16Offset) == line, !scrollController.map.entries.isEmpty {
+            scrollController.editorDidScroll(toLine: line)
+        } else {
+            scrollController.retainEditorLineForNextLayout(line)
+        }
         guard !scrollController.isJumping else { return }
         outlineController.referenceOffsetDidChange(utf16Offset)
     }

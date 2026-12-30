@@ -121,7 +121,7 @@ public final class EditorTextSystem {
     var pendingCaretJump: EditorCaretJump?
     weak var redrawAnchor: EditorRedrawAnchor?
     var sourceReveal: EditorSourceReveal?
-    weak var pendingPasteReveal: EditorPasteReveal?
+    weak var pendingInsertionReveal: EditorInsertionReveal?
     var pendingExternalViewport: EditorViewportSnapshot?
     var pendingExternalViewportRevision: UInt64?
     /// The gutter, status bar and Go to Line use the incremental
@@ -262,12 +262,14 @@ public final class EditorTextSystem {
             }
         }
 
-        // Always apply overscroll, even when the configuration hasn't changed.
-        // The correct padding depends on the scroll view's frame, which is not
-        // known when the text system is first created (either here or in
-        // `EditorView.makeNSView`). Re-applying is cheap because it de-duplicates
-        // by the current frame height and enabled flag.
+        // The attachment starts with a zero frame. Recheck even when the
+        // configuration has not changed, once the view has a real height.
         applyOverscroll(configuration.scrollsPastEnd)
+    }
+
+    func refreshConfiguredOverscroll() {
+        guard lastAppliedOverscroll?.enabled == true else { return }
+        applyOverscroll(true)
     }
 
     private func applyOverscroll(_ enabled: Bool) {

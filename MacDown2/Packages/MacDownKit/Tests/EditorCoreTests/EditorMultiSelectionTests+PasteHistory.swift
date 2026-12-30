@@ -1,0 +1,309 @@
+import AppKit
+@testable import EditorCore
+import Testing
+
+extension EditorMultiSelectionTests {
+    enum ReplaySelection: CaseIterable { case firstOverscroll, original, moveToStart, navigateDuringEdit }
+
+    @Test("Redo after typing over a large paste reveals the original insertion", arguments: ReplaySelection.allCases)
+    func pasteHistoryRevealsClosingLine(_ replay: ReplaySelection) async throws {
+        let before = "# Desk test\r\n\r\nCafé cafe\u{301} — 你好 👨‍🚀\r\n\r\n~~~swift\r\nlet value = \"λ\"\r\n~~~\r\n"
+        let mounted = mountHistoryWindow(before, replay: replay)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        let view = system.textView
+        try #require(mounted.window.makeFirstResponder(view))
+        let text = pasteSource(repetitions: 1152)
+        let manager = system.undoManager
+        manager.groupsByEvent = false
+        defer { manager.groupsByEvent = true }
+        func check(_ expected: String, _ operation: String) async throws {
+            let range = NSRange(location: expected.utf16.count, length: 0)
+            if operation == "Paste" || operation.hasPrefix("Redo paste") {
+                try requireVisible(range, in: system, stage: "Immediately after \(operation)")
+            }
+            await system.frameSyncTask?.value
+            view.layoutSubtreeIfNeeded()
+            try #require(system.text.utf8.elementsEqual(expected.utf8))
+            try #require(mounted.document.text.utf8.elementsEqual(expected.utf8))
+            try requireVisible(range, in: system, stage: "Settled \(operation)")
+        }
+        view.selectAll(nil)
+        manager.beginUndoGrouping()
+        paste(text, into: view)
+        manager.endUndoGrouping()
+        try await check(text, "Paste")
+        manager.beginUndoGrouping()
+        view.insertText("z", replacementRange: NSRange(location: NSNotFound, length: 0))
+        manager.endUndoGrouping()
+        try await check(text + "z", "Typing")
+        manager.undo()
+        try await check(text, "Undo typing")
+        manager.undo()
+        await system.frameSyncTask?.value
+        try #require(system.text.utf8.elementsEqual(before.utf8))
+        try #require(mounted.document.text.utf8.elementsEqual(before.utf8))
+        try #require(system.selectedRange == NSRange(location: 0, length: before.utf16.count))
+        if replay == .moveToStart {
+            system.selectedRange = NSRange(location: 0, length: 0)
+        }
+        let restored = system.selectedRange
+        if replay == .navigateDuringEdit {
+            try await verifyNavigationDuringRedo(in: mounted, system: system, expected: text)
+            return
+        }
+        manager.redo()
+        try await check(text, "Redo paste after \(restored)")
+        manager.redo()
+        try await check(text + "z", "Redo typing")
+    }
+
+    private func mountHistoryWindow(_ before: String, replay: ReplaySelection) -> EditorViewRealMountSupport.Mounted {
+        var configuration = EditorConfiguration.default
+        configuration.scrollsPastEnd = replay == .firstOverscroll
+        return EditorViewRealMountSupport.mount(
+            initialText: before,
+            contentRect: NSRect(x: 0, y: 0, width: 406, height: 541), configuration: configuration
+        )
+    }
+
+    private func requireVisible(_ range: NSRange, in system: EditorTextSystem, stage: String) throws {
+        let scroll = try #require(system.scrollView)
+        try #require(system.selectedRange == range)
+        let caret = try #require(system.insertionRect(range, in: scroll))
+        let visible = scroll.contentView.bounds
+        #expect(caret.height > 0 && caret.minY >= visible.minY && caret.maxY <= visible.maxY,
+                "\(stage) insertion \(caret), clip \(visible), inset \(system.textView.textContainerInset)")
+    }
+
+    private func verifyNavigationDuringRedo(
+        in mounted: EditorViewRealMountSupport.Mounted, system: EditorTextSystem, expected text: String
+    ) async throws {
+        let manager = system.undoManager
+        let scroll = try #require(system.scrollView)
+        let relay = RedoNavigation()
+        system.textChangeObserver = { _ in
+            guard manager.isRedoing, !relay.ran else { return }
+            relay.ran = true
+            system.scrollToVisible(utf16Range: NSRange(location: 0, length: 0))
+        }
+        defer { system.textChangeObserver = nil }
+        manager.redo()
+        await system.frameSyncTask?.value
+        try #require(relay.ran)
+        #expect(system.text.utf8.elementsEqual(text.utf8))
+        #expect(mounted.document.text.utf8.elementsEqual(text.utf8))
+        #expect(system.selectedRange == NSRange(location: text.utf16.count, length: 0))
+        #expect(system.topVisibleUTF16Offset == 0)
+        #expect(scroll.contentView.bounds.minY <= 1)
+    }
+
+    @MainActor
+    private final class RedoNavigation {
+        var ran = false
+    }
+}
+
+extension EditorMultiSelectionTests {
+    @Test("A status row that appears during a redraw keeps the visible end on screen", arguments: [false, true])
+    func resizeAtRedrawEnd(holdRedraw: Bool) async throws {
+        let source = pasteSource(repetitions: 1152)
+        let mounted = mountHistoryWindow(source, replay: .original)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        let scroll = try #require(system.scrollView as? EditorAttachmentScrollView)
+        try #require(mounted.window.makeFirstResponder(system.textView))
+        let end = NSRange(location: source.utf16.count, length: 0)
+        await system.frameSyncTask?.value
+        system.revealSelection(utf16Range: end, flash: false)
+        let before = scroll.contentView.bounds
+        let first = try #require(system.insertionRect(end, in: scroll))
+        try #require(first.minY > before.maxY - 44 && first.maxY <= before.maxY)
+        let range = try #require(system.visibleUTF16Range)
+        var anchor: EditorRedrawAnchor?
+        if holdRedraw {
+            anchor = system.visibleInsertion(after: end, in: range)
+            try #require(anchor != nil)
+        }
+        let old = scroll.frame.size
+        scroll.setFrameSize(NSSize(width: old.width, height: old.height - 34))
+        if let anchor {
+            #expect(system.redrawAnchor == nil)
+            system.restoreDisplacedInsertion(anchor) { true }
+        }
+        let after = scroll.contentView.bounds
+        try #require(after.height < before.height && after.width == before.width)
+        #expect(system.selectedRange == end)
+        let rect = try #require(system.insertionRect(end, in: scroll))
+        #expect(
+            rect.minY >= after.minY && rect.maxY <= after.maxY,
+            "Caret \(rect) after resizing from \(before) to \(after)"
+        )
+    }
+}
+
+extension EditorSourceRevealTests {
+    @Test("A second scroll interrupts capture on an individually measured last row")
+    func reentrantMeasuredInsertion() async throws {
+        try await withWindow(repetitions: 890) { system, scroll, _ in
+            let view = system.textView
+            try #require(view.window?.makeFirstResponder(view) == true)
+            system.setText(String(view.string.dropLast()))
+            let end = system.lineIndex.utf16Length
+            try #require(end > 1 && end < ContentHeightMeter.estimationThreshold)
+            let insertion = NSRange(location: end, length: 0)
+            system.revealSelection(utf16Range: insertion, flash: false)
+            let range = try #require(system.visibleUTF16Range)
+            let edit = NSRange(location: end - 1, length: 1)
+            let anchor = try #require(system.visibleInsertion(after: edit, in: range))
+            scroll.onNextRead = { system.cancelPendingExternalViewport() }
+            withExtendedLifetime(anchor) {
+                #expect(system.activeRedrawHeight == 0)
+                #expect(system.redrawAnchor == nil)
+            }
+            #expect(scroll.onNextRead == nil)
+            scroll.onNextRead = { system.cancelPendingExternalViewport() }
+            #expect(system.visibleInsertion(after: edit, in: range) == nil)
+            #expect(scroll.onNextRead == nil)
+        }
+    }
+}
+
+extension EditorMultiSelectionTests {
+    enum EndPlacement: CaseIterable { case original, statusFirst, corrected, taller, moved, scrolled }
+
+    @Test("A transient height loss after Redo does not hide the last insertion", arguments: EndPlacement.allCases)
+    func redoBeforeFinalLayout(_ placement: EndPlacement) async throws {
+        let before = "# Desk test\r\n\r\nCafé cafe\u{301} — 你好 👨‍🚀\r\n\r\n~~~swift\r\nlet value = \"λ\"\r\n~~~\r\n"
+        let mounted = mountHistoryWindow(before, replay: .original)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        let text = pasteSource(repetitions: 1152)
+        let end = NSRange(location: text.utf16.count, length: 0)
+        let scroll = try #require(system.scrollView as? EditorAttachmentScrollView)
+        let view = system.textView
+        let manager = system.undoManager
+        try #require(mounted.window.makeFirstResponder(view))
+        manager.groupsByEvent = false
+        defer { manager.groupsByEvent = true }
+        view.selectAll(nil)
+        manager.beginUndoGrouping()
+        paste(text, into: view)
+        manager.endUndoGrouping()
+        await system.frameSyncTask?.value
+        manager.undo()
+        await system.frameSyncTask?.value
+        try #require(system.text.utf8.elementsEqual(before.utf8))
+        manager.redo()
+        try requireVisible(end, in: system, stage: "Redo before layout")
+        if placement == .corrected {
+            try recoverPartiallyClipped(end, in: system, scroll: scroll)
+        }
+        if placement == .moved {
+            system.scrollToVisible(utf16Range: NSRange(location: 0, length: 0))
+            try #require(system.topVisibleUTF16Offset == 0)
+        }
+        mounted.window.displayIfNeeded()
+        system.layoutManager.textViewportLayoutController.layoutViewport()
+        try contractLastParagraph(in: system, scroll: scroll, text: text, placement: placement)
+        if placement == .scrolled {
+            let clip = scroll.contentView
+            clip.scroll(to: NSPoint(x: clip.bounds.minX, y: 0))
+            scroll.reflectScrolledClipView(clip)
+            try #require(system.topVisibleUTF16Offset == 0)
+        }
+        await system.frameSyncTask?.value
+        view.layoutSubtreeIfNeeded()
+        mounted.window.displayIfNeeded()
+        #expect(system.text.utf8.elementsEqual(text.utf8))
+        #expect(system.selectedRange == end)
+        if placement == .moved || placement == .scrolled {
+            #expect(system.topVisibleUTF16Offset == 0)
+        } else {
+            try requireVisible(end, in: system, stage: "After layout and status bar")
+        }
+    }
+
+    private func recoverPartiallyClipped(_ end: NSRange, in system: EditorTextSystem, scroll: NSScrollView) throws {
+        let rect = try #require(system.insertionRect(end, in: scroll))
+        system.scrollOffset = rect.maxY - scroll.contentView.bounds.height - 4
+        try #require(scroll.contentView.bounds.maxY < rect.maxY)
+        let owner = try #require(system.beginSourceReveal(at: end.location, restoring: system.selectionSet))
+        system.settleImmediateInsertion(end, during: owner)
+        system.finishSourceReveal(owner)
+        try requireVisible(end, in: system, stage: "Synchronous correction")
+    }
+
+    private func contractLastParagraph(
+        in system: EditorTextSystem,
+        scroll: NSScrollView,
+        text: String,
+        placement: EndPlacement
+    ) throws {
+        // Model two rows of temporary shrink while the final fragment is
+        // invalid, followed by a status row. AppKit performs the clamp.
+        let view = system.textView
+        let storage = try #require(view.textStorage)
+        let tail = (text as NSString).range(of: "Tail marker")
+        let old = view.frame.size
+        let size = scroll.frame.size
+        let shorter = NSSize(width: size.width, height: size.height - 17)
+        if placement == .statusFirst {
+            scroll.setFrameSize(shorter)
+        } else if placement == .taller || placement == .scrolled {
+            scroll.setFrameSize(NSSize(width: size.width, height: size.height + 17))
+        }
+        storage.edited(.editedAttributes, range: tail, changeInLength: 0)
+        view.setFrameSize(.init(width: old.width, height: old.height - 38.5))
+        view.setFrameSize(old)
+        if placement != .statusFirst {
+            scroll.setFrameSize(placement == .taller || placement == .scrolled ? size : shorter)
+        }
+    }
+}
+
+extension EditorSourceRevealTests {
+    @Test("A replacement height pass still owns the last insertion")
+    func rescheduleFinalInsertionDuringConstraint() async throws {
+        let text = String(repeating: "short line\r\n", count: 400) + "final"
+        let system = EditorTextSystem(identity: UUID().uuidString, initialText: text, configuration: .default)
+        let scroll = EditorAttachmentScrollView(frame: NSRect(x: 0, y: 0, width: 540, height: 312))
+        let clip = ReadingClipView(frame: scroll.bounds)
+        scroll.contentView = clip
+        let window = NSWindow(contentRect: scroll.frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
+        window.contentView = scroll
+        defer {
+            clip.onConstraint = nil
+            window.orderOut(nil)
+            window.close()
+            system.prepareForDeallocation()
+        }
+        scroll.documentView = system.textView
+        system.scrollView = scroll
+        system.textView.frame = scroll.bounds
+        window.orderFront(nil)
+        try #require(window.makeFirstResponder(system.textView))
+        scroll.layoutSubtreeIfNeeded()
+        let end = NSRange(location: text.utf16.count, length: 0)
+        system.revealSelection(utf16Range: end, flash: false)
+        await system.frameSyncTask?.value
+        let rect = try #require(system.insertionRect(end, in: scroll))
+        // Model the final row moving down after its visible end was saved.
+        system.scrollOffset = rect.maxY - clip.bounds.height - 5
+        try #require(clip.bounds.maxY < rect.maxY)
+        scroll.keepVisibleEnd(end, in: clip.bounds, bottom: clip.bounds.maxY, owner: system)
+        let task = Task { @MainActor in
+            clip.onConstraint = { system.scheduleFrameHeightSync() }
+            scroll.finishInsertionLayout()
+        }
+        system.frameSyncTask = task
+        await task.value
+        try #require(clip.onConstraint == nil && task.isCancelled)
+        await system.frameSyncTask?.value
+        let final = try #require(system.insertionRect(end, in: scroll))
+        #expect(final.maxY <= clip.bounds.maxY)
+        #expect(system.selectedRange == end && system.text.utf8.elementsEqual(text.utf8))
+    }
+}

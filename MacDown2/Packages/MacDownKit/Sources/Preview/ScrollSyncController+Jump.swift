@@ -21,6 +21,17 @@ public struct PreviewBlockTarget: Equatable {
 // MARK: - Outline "reveal heading" jump
 
 public extension ScrollSyncController {
+    /// A different editor line can still fall inside the same block.
+    /// Suppress the immediate echo as usual, but never reapply an earlier
+    /// line's pixel offset to that new line at the next layout. While the
+    /// editor fulfills a Preview request, its clip can still be settling.
+    internal func rememberEditorProgress(_ line: Int) {
+        if targetSourceLine == nil, lastVisibleSourceLine != line {
+            lastPreviewLocalOffset = nil
+        }
+        lastVisibleSourceLine = line
+    }
+
     internal func rememberPreviewProgress(offset: Double, blockIndex: Int) {
         let blockHeight = height(for: blockIndex)
         lastPreviewLocalOffset = blockHeight > 0
@@ -125,6 +136,15 @@ public extension ScrollSyncController {
 
     var acceptsInitialPosition: Bool {
         lastVisibleSourceLine == nil && pendingHeadingJump == nil && !isJumping
+    }
+
+    /// Until the new blocks arrive, only the source line is meaningful.
+    /// A previous block's pixel offset cannot describe the new paragraph.
+    /// Let the normal content-change path resolve the line on its own map.
+    func retainEditorLineForNextLayout(_ line: Int) {
+        guard line > 0, !isJumping, pendingHeadingJump == nil, targetSourceLine == nil else { return }
+        lastVisibleSourceLine = line
+        lastPreviewLocalOffset = nil
     }
 
     /// Use the restored editor only before either pane navigates. The map

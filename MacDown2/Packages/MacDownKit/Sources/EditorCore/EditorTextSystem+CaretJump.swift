@@ -193,6 +193,11 @@ extension EditorTextSystem {
         // Only one owner may move the horizontal origin. In an unwrapped
         // editor, the column path also covers ruler insets and a narrow frame.
         let column = reveal.restoredSelection != nil && textView.isHorizontallyResizable
+        defer {
+            preserveNativeInsertion(reveal: reveal, target: target, caret: caret, clip: clip) {
+                isCurrent(in: $0)
+            }
+        }
         if column, caret.minY >= visible.minY, caret.maxY <= visible.maxY {
             guard isCurrent(in: visible) else { return }
             revealColumn(target, at: target.location, owner: .transaction(reveal))
@@ -217,6 +222,23 @@ extension EditorTextSystem {
         if column, isCurrent(in: proposed) {
             revealColumn(target, at: target.location, owner: .transaction(reveal))
         }
+    }
+
+    /// The correction above can be what brings the row fully into view.
+    /// Capture the final bounds only if this command still owns the caret.
+    private func preserveNativeInsertion(
+        reveal: EditorSourceReveal, target: NSRange, caret: CGRect, clip: NSClipView,
+        current: (NSRect) -> Bool
+    ) {
+        guard let selection = reveal.restoredSelection, !selection.isMultiple,
+              target.length == 0, target.location == textView.textStorage?.length,
+              !textView.isHorizontallyResizable, let attachment = reveal.scroll as? EditorAttachmentScrollView
+        else { return }
+        let visible = clip.bounds
+        let bottom = caret.maxY + textView.textContainerInset.height
+        guard caret.height > 0, caret.minY >= visible.minY, caret.maxY <= visible.maxY, current(visible)
+        else { return }
+        attachment.keepVisibleEnd(target, in: visible, bottom: bottom, owner: self)
     }
 
     func ensureLayout(for range: NSRange) {

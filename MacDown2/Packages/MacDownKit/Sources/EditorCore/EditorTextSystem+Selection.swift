@@ -1,14 +1,14 @@
 import AppKit
 
-/// Lives only on the stack of a native single-selection paste.
+/// Scoped to one native Paste or Redo on a single selection.
 @MainActor
-final class EditorPasteReveal {
+final class EditorInsertionReveal {
     var jump: NSRange?
 
     /// The first observer of the changed text can run before the
     /// coordinator advances its revision. An actual subsequent character
     /// edit invalidates that jump, including an equal-length replacement.
-    func trackEdits(in view: EditorTextView, storage: NSTextStorage, _ paste: () -> Void) {
+    func trackEdits(in view: EditorTextView, storage: NSTextStorage, _ perform: () -> Void) {
         let token = NotificationCenter.default.addObserver(
             forName: NSTextStorage.willProcessEditingNotification, object: storage, queue: nil
         ) { [weak view] _ in
@@ -19,7 +19,7 @@ final class EditorPasteReveal {
             }
         }
         defer { NotificationCenter.default.removeObserver(token) }
-        paste()
+        perform()
     }
 }
 
@@ -135,35 +135,43 @@ public extension EditorTextSystem {
         revealSource(selection.primaryRange, restoring: followPrimary ? selection : nil)
     }
 
-    /// AppKit delivers text changes during paste. A jump, replacement
+    /// AppKit delivers text changes during Paste and Redo. A jump, replacement
     /// or detachment inside that callback supersedes this reveal even
     /// if the next caret is at the same offset in the same window.
-    internal func withNativePaste(in view: EditorTextView, _ paste: () -> Void) {
+    internal func withNativeInsertion(in view: EditorTextView, replay: Bool = false, _ perform: () -> Void) {
         guard let scroll = scrollView, let window = view.window, window.firstResponder === view,
               !view.hasMarkedText(), !selectionSet.isMultiple, !isDetachedFromEditorView,
               let storage = view.textStorage else {
-            paste()
+            perform()
             return
         }
         let originalLength = storage.length
         let before = view.selectedRange()
         let revision = contentRevision
-        let request = EditorPasteReveal()
-        pendingPasteReveal = request
-        request.trackEdits(in: view, storage: storage, paste)
-        guard pendingPasteReveal === request, self === view.owningSystem,
+        let request = EditorInsertionReveal()
+        pendingInsertionReveal = request
+        request.trackEdits(in: view, storage: storage, perform)
+        guard pendingInsertionReveal === request, self === view.owningSystem,
               scrollView === scroll, view.window === window, !isDetachedFromEditorView,
               !view.hasMarkedText(), view.textStorage === storage else { return }
 
+        // The first command can precede SwiftUI's first update at the
+        // actual window height. Resolve its inset before measuring the row.
+        if contentRevision != revision, window.firstResponder === view {
+            refreshConfiguredOverscroll()
+        }
         let selection = selectionSet
         let caret = selection.primaryRange
-        guard pendingPasteReveal === request else { return }
-        pendingPasteReveal = nil
+        guard pendingInsertionReveal === request, scrollView === scroll, view.window === window,
+              self === view.owningSystem, !isDetachedFromEditorView, view.textStorage === storage,
+              !view.hasMarkedText() else { return }
+        pendingInsertionReveal = nil
         if let jump = request.jump {
             revealSource(jump, restoring: nil)
             return
         }
         guard window.firstResponder === view, contentRevision != revision,
+              !replay || storage.length > originalLength,
               !selection.isMultiple, caret.length == 0, caret.location > before.location,
               storage.length - caret.location == originalLength - NSMaxRange(before) else { return }
         revealSource(caret, restoring: selection)

@@ -222,7 +222,20 @@ public extension EditorTextSystem {
         if keepRanges {
             guard textView.isEditable, !textView.hasMarkedText(), !history.adoptPendingReplacement() else { return }
         }
+        let generation = history.replacementGeneration
+        let observer = textView.delegate as? EditorView.Coordinator
+        let scrollRevision = observer?.editScrollRevision
         perform(transaction, descending: ordered, selectionToRestore: keepRanges ? before : nil)
+        // Preview ignores intermediate reports while an edit is running.
+        // The reveal of the primary range happens inside that same interval.
+        // Read the actual viewport after all replacements and history writes.
+        if let observer, observer.editScrollRevision != scrollRevision,
+           let result = transaction.resultingSelection, result.isMultiple,
+           history.replacementGeneration == generation, canApplyCommandEdit,
+           textView.window?.firstResponder === textView, selectionSet == result,
+           textView.delegate === observer, observer.system === self {
+            observer.reportSettledReadingPosition(in: self)
+        }
     }
 
     private func perform(

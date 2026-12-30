@@ -100,11 +100,11 @@ public extension EditorTextSystem {
     /// source map can lag a deletion, so clamp to the live storage first.
     /// The same path reveals the primary hit of a multi-selection.
     func scrollToVisible(utf16Range range: NSRange) {
-        // A native Paste can still scroll to its caret after the final
+        // AppKit can still scroll to its caret after the final
         // change notification. Settle a new source jump after that
         // scroll, in the same synchronous command.
-        if let paste = pendingPasteReveal {
-            paste.jump = range
+        if let insertion = pendingInsertionReveal {
+            insertion.jump = range
             return
         }
         revealSource(range, restoring: nil)
@@ -239,15 +239,15 @@ public extension EditorTextSystem {
 
     /// New input supersedes both late jump corrections and disk reload passes.
     /// Keep unrelated session offsets and frame-height synchronization intact.
-    internal func cancelPendingExternalViewport(keepingPaste: Bool = false) {
+    internal func cancelPendingExternalViewport(keepingInsertion: Bool = false) {
         columnMove = nil
         (scrollView as? EditorAttachmentScrollView)?.cancelResizeCorrection()
         restoredViewport = nil
         redrawAnchor = nil
         pendingCaretJump = nil
         sourceReveal = nil
-        if !keepingPaste {
-            pendingPasteReveal = nil
+        if !keepingInsertion {
+            pendingInsertionReveal = nil
         }
         guard pendingExternalViewport != nil || isRestoringReadingPosition else { return }
         readingRequest = nil
@@ -271,7 +271,7 @@ public extension EditorTextSystem {
         else { return }
         // A selection change inside Paste invalidates the *older*
         // reload. Navigation and model replacement cancel both.
-        cancelPendingExternalViewport(keepingPaste: true)
+        cancelPendingExternalViewport(keepingInsertion: true)
     }
 
     /// Restore by source location after layout, or bound the saved clip offset.
@@ -345,8 +345,11 @@ public extension EditorTextSystem {
             }
             guard !Task.isCancelled, let self else { return }
             syncFrameHeightToContent()
+            guard !Task.isCancelled else { return }
+            (scrollView as? EditorAttachmentScrollView)?.finishInsertionLayout()
             let request = readingRequest
-            guard canSettleReadingPosition() else { return }
+            guard !Task.isCancelled, canSettleReadingPosition(), !Task.isCancelled,
+                  request == readingRequest else { return }
             let needsExternalViewportSettle = applyPendingExternalViewport()
             guard !Task.isCancelled, request == readingRequest else { return }
             let externalViewportRevision = pendingExternalViewportRevision

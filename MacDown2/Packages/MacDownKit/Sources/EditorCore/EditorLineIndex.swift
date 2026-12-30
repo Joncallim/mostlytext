@@ -7,15 +7,10 @@ import Foundation
 /// gutter, status bar, Go to Line/Column, and logical-line commands
 /// (Duplicate/Move/Sort/Join/Trim).
 ///
-/// Unlike `MarkdownEngine.SourceMap` (which this type's line/column
-/// convention otherwise matches: UTF-16 internally, character counts for
-/// user-facing display), `EditorLineIndex` treats a bare `\r` as a line
-/// terminator in its own right — E22's Go to Line/Column acceptance
-/// criterion is "correct for LF/CRLF/CR," and `SourceMap` only truly
-/// distinguishes LF/CRLF (a lone `\r` never starts a new line under its
-/// `\n`-only scan). `SourceMap` is Markdown-parse-debounced and rebuilt
-/// wholesale on every reparse; `EditorLineIndex` is edited incrementally on
-/// every keystroke and must never rescan more than the affected span.
+/// Uses the same UTF-16 coordinates and LF, CRLF and CR rules as
+/// MarkdownEngine.SourceMap. The parser rebuilds that map after a
+/// debounce. The editor updates this index on every edit and must
+/// never rescan more than the affected span.
 public struct EditorLineIndex: Sendable, Equatable {
     /// UTF-16 offset at which each 1-based logical line starts.
     /// `lineStartOffsets[0]` is line 1 and is always 0. Count == lineCount.
