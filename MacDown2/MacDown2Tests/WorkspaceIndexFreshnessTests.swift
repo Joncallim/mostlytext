@@ -76,6 +76,44 @@ struct WorkspaceIndexFreshnessTests {
         return root
     }
 
+    @Test func aNewTabCanShowTheChosenRowWhileItsFreshIndexIsHeld() async throws {
+        let root = try tempRoot(["picked.md"])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let selected = root.appendingPathComponent("picked.md")
+        let gate = IndexWalkGate()
+        let probe = IndexWalkProbe(heldRoot: root, gate: gate)
+        let fixture = try makeUnrootedController(index: probe.makeIndex())
+        defer { fixture.retire() }
+        let controller = fixture.controller
+        controller.model.setFolderRoot(root)
+        let folder = FolderOpenContext(root: root, accessURL: nil, selectionURL: selected, renameURL: nil)
+        var prepared: WindowController?
+        let open = Task { @MainActor in
+            prepared = await fixture.coordinator.prepareWindowForOpen(
+                controller,
+                folder: folder,
+                shouldContinue: { true }
+            )
+        }
+        guard await waitForWalk(gate) else {
+            gate.release()
+            await open.value
+            Issue.record("The destination index walk did not start")
+            return
+        }
+        #expect(prepared === controller)
+        #expect(controller.fileTreeModel.selectedURL == selected)
+        #expect(controller.folderSearchModel.indexState == .building)
+        #expect(controller.currentQuickOpenOrigin == nil)
+        #expect(controller.folderSearchModel.root == nil)
+        gate.release()
+        await open.value
+        #expect(prepared === controller)
+        #expect(await fixture.waitForIndexedPath("picked.md"))
+        #expect(controller.currentQuickOpenOrigin?.lexicalRoot == root.standardizedFileURL)
+        #expect(controller.folderSearchModel.root == root.standardizedFileURL)
+    }
+
     @Test func sameRootActivationSupersessionPublishesSearchOnlyAfterTheCurrentBuildIsReady() async throws {
         let root = try tempRoot(["a.md"])
         defer { try? FileManager.default.removeItem(at: root) }

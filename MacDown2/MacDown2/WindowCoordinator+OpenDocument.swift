@@ -155,8 +155,9 @@ extension WindowCoordinator {
             }
             return
         }
-        guard let controller = await prepareWindowForOpen(model, folder: folder, shouldContinue: shouldContinue)
-        else { return }
+        guard let controller = await prepareWindowForOpen(
+            makeWindowController(model: model), folder: folder, shouldContinue: shouldContinue
+        ) else { return }
         // A folder rebuild can also suspend. No await is allowed between
         // this last ownership check, admission and publishing the window.
         if let existing = liveController(for: url) {
@@ -186,10 +187,9 @@ extension WindowCoordinator {
         return lease
     }
 
-    private func prepareWindowForOpen(
-        _ model: WorkspaceModel, folder: FolderOpenContext, shouldContinue: (@MainActor () -> Bool)?
+    func prepareWindowForOpen(
+        _ controller: WindowController, folder: FolderOpenContext, shouldContinue: (@MainActor () -> Bool)?
     ) async -> WindowController? {
-        let controller = makeWindowController(model: model)
         if let root = folder.root {
             await controller.setFileTreeRoot(root, accessURL: folder.accessURL)
             guard shouldContinue?() ?? true,
