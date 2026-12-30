@@ -110,14 +110,17 @@ public extension PreviewBlock {
     /// unique per block and stable across re-evaluations of the same text.
     private static func stableID(source: String, lineRange: ClosedRange<Int>) -> UUID {
         var hasher = SHA256()
-        hasher.update(data: Data("\(lineRange.lowerBound):\(lineRange.upperBound)\n".utf8))
-        hasher.update(data: Data(source.utf8))
-        let bytes = Array(hasher.finalize().prefix(16))
-        return UUID(uuid: (
-            bytes[0], bytes[1], bytes[2], bytes[3],
-            bytes[4], bytes[5], bytes[6], bytes[7],
-            bytes[8], bytes[9], bytes[10], bytes[11],
-            bytes[12], bytes[13], bytes[14], bytes[15]
-        ))
+        var prefix = "\(lineRange.lowerBound):\(lineRange.upperBound)\n"
+        var body = source
+        prefix.withUTF8 { hasher.update(bufferPointer: UnsafeRawBufferPointer($0)) }
+        body.withUTF8 { hasher.update(bufferPointer: UnsafeRawBufferPointer($0)) }
+        return hasher.finalize().withUnsafeBytes { bytes in
+            UUID(uuid: (
+                bytes[0], bytes[1], bytes[2], bytes[3],
+                bytes[4], bytes[5], bytes[6], bytes[7],
+                bytes[8], bytes[9], bytes[10], bytes[11],
+                bytes[12], bytes[13], bytes[14], bytes[15]
+            ))
+        }
     }
 }

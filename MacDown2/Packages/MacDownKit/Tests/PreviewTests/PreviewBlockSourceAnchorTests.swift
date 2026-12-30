@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import MarkdownEngine
 @testable import Preview
@@ -57,5 +58,23 @@ struct PreviewBlockSourceAnchorTests {
             sourceAnchor: anchor
         )
         #expect(wrongLength.sourceAnchor == nil)
+    }
+
+    @Test func lineAndExactByteIdentityMatchesThePreviousSlicer() async throws {
+        let text = "Caf\u{e9}\r\n\r\nCafe\u{301}\r\n\r\nCaf\u{e9}\r\n\r\n😀\u{0}🌊\r\n"
+        let document = try await ParseEngine().parse(text, revision: 1)
+        let blocks = PreviewBlock.blocks(from: document, text: text)
+        try #require(blocks.count == 4)
+        for block in blocks {
+            let range = block.lineRange
+            // The earlier implementation used these exact two Data values.
+            var old = SHA256()
+            old.update(data: Data("\(range.lowerBound):\(range.upperBound)\n".utf8))
+            old.update(data: Data(block.source.utf8))
+            let prefix = Array(old.finalize().prefix(16))
+            var bytes = block.id.uuid
+            #expect(withUnsafeBytes(of: &bytes) { $0.elementsEqual(prefix) })
+        }
+        #expect(Set(blocks.map(\.id)).count == 4)
     }
 }
