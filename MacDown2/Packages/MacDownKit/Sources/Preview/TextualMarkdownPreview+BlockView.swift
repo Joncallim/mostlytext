@@ -179,7 +179,7 @@ private struct OversizeTextView: View {
         // A one-line remainder after much taller pieces can leave a gap
         // before the next heading when a lazy stack estimates the entire
         // block. Measure both sides of that final boundary immediately.
-        let split = chunks.count > 3 ? chunks.count - 2 : 0
+        let split = OversizeTextChunker.measuredStart(in: chunks)
         VStack(alignment: .leading, spacing: 0) {
             if split > 0 {
                 LazyVStack(alignment: .leading, spacing: 0) {

@@ -4,6 +4,31 @@ import Testing
 
 @Suite("OversizeTextChunker")
 struct OversizeTextChunkerTests {
+    @Test func measuredEndingUsesDisplayedLengthEvenAfterAnOmission() {
+        let limit = OversizeTextChunker.defaultMaxUTF16Length
+        let full = String(repeating: "f", count: limit)
+        let compact = String(repeating: "𝄞", count: limit / 2)
+        #expect(OversizeTextChunker.measuredStart(in: []) == 0)
+        #expect(OversizeTextChunker.measuredStart(in: [full]) == 0)
+        #expect(OversizeTextChunker.measuredStart(in: [full, full]) == 0)
+        #expect(OversizeTextChunker.measuredStart(in: [full, full, full]) == 1)
+        #expect(OversizeTextChunker.measuredStart(in: [full, compact, "tail"]) == 1)
+
+        let paragraph = String(repeating: "ordinary paragraph\n", count: 12 * 862 - 1)
+        let grapheme = "e" + String(repeating: "\u{0301}", count: limit)
+        let source = "Amber basket\n" + paragraph + "Copper garden\n" + grapheme + "\nSilver meadow"
+        let pieces = OversizeTextChunker.displayChunks(source, locale: Locale(identifier: "en"))
+        let split = OversizeTextChunker.measuredStart(in: pieces)
+        let suffix = pieces[split...]
+        #expect(split == 11)
+        #expect(suffix.count == 4)
+        #expect(suffix.first?.hasSuffix("ordinary paragraph") == true)
+        #expect(suffix.contains("Copper garden"))
+        #expect(suffix.last == "\nSilver meadow")
+        let length = suffix.reduce(0) { $0 + $1.utf16.count }
+        #expect(length >= limit && length <= 2 * limit)
+    }
+
     @Test func emptySourceHasNoPhantomText() {
         #expect(OversizeTextChunker.chunks("").isEmpty)
     }
