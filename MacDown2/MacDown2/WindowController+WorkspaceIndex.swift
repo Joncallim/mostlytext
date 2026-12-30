@@ -37,7 +37,7 @@ extension WindowController {
     /// Real changes always request a fresh snapshot, superseding older walks.
     func refreshWorkspaceIndex(minInterval: TimeInterval = 0) async {
         let request = workspaceRootRequestGeneration
-        guard workspaceTreeRootAppliedGeneration == request,
+        guard !isClosed, !Task.isCancelled, workspaceTreeRootAppliedGeneration == request,
               let root = fileTreeModel.rootAccessURL
         else { return }
         guard fileTreeModel.selectedRootIsCurrent else {
@@ -96,6 +96,12 @@ extension WindowController {
             folderSearchModel.indexState = .building
             await workspaceFileIndex.rebuild(root: root)
             guard ownsWorkspaceIndexBuild(root: root, request: request, build: build) else { return nil }
+            // A cancelled request can return before starting a walk. Its old
+            // snapshot can never establish freshness for the selected folder.
+            guard !Task.isCancelled else {
+                retireWorkspaceResults(keepingReview: true)
+                return nil
+            }
             let monitoring = await workspaceFileIndex.monitoringSnapshot()
             guard ownsWorkspaceIndexBuild(root: root, request: request, build: build) else { return nil }
             guard case .ready = monitoring.state else {
@@ -167,8 +173,9 @@ extension WindowController {
     }
 
     private func currentOpeningFolder(_ request: UInt) -> Bool {
-        !isClosed && workspaceRootRequestGeneration == request && workspaceTreeRootAppliedGeneration == request &&
-            workspaceRootSelection?.isCurrent == true && fileTreeModel.selectedRootIsCurrent
+        !isClosed && !Task.isCancelled && workspaceRootRequestGeneration == request &&
+            workspaceTreeRootAppliedGeneration == request && workspaceRootSelection?.isCurrent == true &&
+            fileTreeModel.selectedRootIsCurrent
     }
 
     func startOpeningIndex(for request: UInt) -> Bool {
@@ -244,7 +251,7 @@ extension WindowController {
         shouldContinue: (@MainActor () -> Bool)? = nil
     ) async {
         func admitted() -> Bool {
-            !isClosed && workspaceRootRequestGeneration == request
+            !isClosed && !Task.isCancelled && workspaceRootRequestGeneration == request
                 && selection.isCurrent && (shouldContinue?() ?? true)
         }
         await beforeRootRebuild?()
