@@ -246,9 +246,9 @@ This file is generated from `compliance/inventory.json` by
 | swift-markdown | 72e0f162 | Apache-2.0 |
 | SwiftSoup | 2.13.9 | MIT |
 | SwiftTreeSitter | 7cf83c59 | BSD-3-Clause |
-| SwiftUIMath | a54c917b | MIT |
+| SwiftUIMath | b0c9b5f9 | MIT |
 | TCMalloc size-class generation adapted by Go | 49b02736109f9fe3383971e62bda2192ae86a36d | BSD-3-Clause |
-| Textual | d50e97cd | MIT |
+| Textual | 4eff8944 | MIT |
 | Thomas Pornin’s ecGFp5 source adaptation in Go’s P-224 routines | 82325b965f0c4043815e513954a426ba50de903b | MIT |
 | tree-sitter (runtime) | 0.25.10+mostlytext.1884982a | MIT |
 | tree-sitter-bash | 0.25.1 | MIT |
@@ -24005,14 +24005,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## SwiftUIMath
 
-- Version: a54c917b
+- Version: b0c9b5f9
 - Upstream: https://github.com/Joncallim/swiftui-math
-- Revision: `a54c917bf4592e665110559c984ddaae2a8a3eb8`
+- Revision: `b0c9b5f9da12078d3be397575a8c9a2f86cc9584`
 - Licence: MIT
 - Copyright (c) 2026 Guille Gonzalez
 - Copyright (c) 2023 Computer Inspirations (SwiftMath)
 - Copyright (c) 2013 MathChat (iosMath)
-- Local modifications: Narrow child of upstream 0.1.0: preserve authored TeX comments and control-word boundaries, expose existing parser diagnostics with original-body UTF-16 cursors and required inspection limits, and reject truncated optional alignment and mismatched radical degrees safely. All fonts, licences, original tests and unrelated files are unchanged. Validated-body child adds an opaque exact-byte token, raw-body view/metrics overloads and mode/limit-aware lock-owned bounded atom/display caches that preserve automatic memory-pressure eviction. No font, licence or other renderer source changes. Fitted-rendering child caches whole inline widths independently and exposes a fixed-width canvas using the same selected layout as bounds. Bundled font and licence bytes remain identical.
+- Local modifications: Narrow child of upstream 0.1.0: preserve authored TeX comments and control-word boundaries, expose existing parser diagnostics with original-body UTF-16 cursors and required inspection limits, and reject truncated optional alignment and mismatched radical degrees safely. All fonts, licences, original tests and unrelated files are unchanged. Validated-body child adds an opaque exact-byte token, raw-body view/metrics overloads and mode/limit-aware lock-owned bounded atom/display caches that preserve automatic memory-pressure eviction. No font, licence or other renderer source changes. Fitted-rendering child caches whole inline widths independently and exposes a fixed-width canvas using the same selected layout as bounds. Bundled font and licence bytes remain identical. Literal Unicode math symbols and text are retained. Monochrome validation rejects unsupported input with the original position so callers can show the source.
 
 ### swiftui-math--LICENSE.txt
 
@@ -24088,9 +24088,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Textual
 
-- Version: d50e97cd
+- Version: 4eff8944
 - Upstream: https://github.com/Joncallim/textual
-- Revision: `d50e97cdba4024f881ae7d33268ba2d16253c1ad`
+- Revision: `4eff8944fba8c766d65758ffa85aeb5c410f9ebd`
 - Licence: MIT
 - Copyright (c) 2024 Guille Gonzalez
 
