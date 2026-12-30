@@ -2,9 +2,7 @@ import AppKit
 import SwiftUI
 
 struct LicenseNoticesView: View {
-    private enum Document: Hashable { case product, thirdParty }
-
-    @State private var selected: Document = .product
+    @State private var selected: LicenseDocumentPicker.Document = .product
     @State private var findRequest = 0
     private let content: LicenseNoticesContent?
 
@@ -15,12 +13,7 @@ struct LicenseNoticesView: View {
     var body: some View {
         VStack(spacing: 12) {
             if let content {
-                Picker("License document", selection: $selected) {
-                    Text("MostlyText license").tag(Document.product)
-                    Text("Third-party notices").tag(Document.thirdParty)
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("licenses.documentPicker")
+                LicenseDocumentPicker(selected: $selected)
 
                 LicenseTextView(
                     text: selected == .product ? content.productLicense : content.thirdPartyNotices,
@@ -39,6 +32,21 @@ struct LicenseNoticesView: View {
         .focusedSceneValue(\.licenseFindAction, content.map { _ in
             LicenseFindAction(perform: { findRequest += 1 })
         })
+    }
+}
+
+struct LicenseDocumentPicker: View {
+    enum Document: Hashable { case product, thirdParty }
+
+    @Binding var selected: Document
+
+    var body: some View {
+        Picker("License document", selection: $selected) {
+            Text("MostlyText license").tag(Document.product)
+            Text("Third-party notices").tag(Document.thirdParty)
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("licenses.documentPicker")
     }
 }
 

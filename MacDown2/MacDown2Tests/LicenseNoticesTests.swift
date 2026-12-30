@@ -1,11 +1,25 @@
 import AppKit
 import Foundation
 @testable import MacDown2
+import SwiftUI
 import Testing
 
 @Suite("Bundled license surface")
 @MainActor
 struct LicenseNoticesTests {
+    @Test func polishDocumentTitleDoesNotBreakIntoIndividualLetters() {
+        let host = NSHostingController(rootView: LicenseDocumentPicker(selected: .constant(.thirdParty))
+            .environment(\.locale, Locale(identifier: "pl")))
+        // Leave the licence window's 16-point margins on both sides.
+        let wide = host.sizeThatFits(in: CGSize(width: 728, height: 320))
+        let narrow = host.sizeThatFits(in: CGSize(width: 448, height: 320))
+        #expect(wide.height > 0)
+        #expect(narrow.width <= 448)
+        // A title and two choices should need at most three rows.
+        #expect(narrow.height <= 3 * wide.height)
+        #expect(host.sizeThatFits(in: CGSize(width: 728, height: 320)) == wide)
+    }
+
     @Test func bundledTextsMatchTheCanonicalTrackedFilesExactly() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

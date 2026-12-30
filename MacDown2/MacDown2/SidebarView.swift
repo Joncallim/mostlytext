@@ -265,7 +265,7 @@ struct SidebarView: View {
 
     /// The Markdown heading outline (D8, unchanged by E11).
     @ViewBuilder
-    private var markdownOutlineContent: some View {
+    var markdownOutlineContent: some View {
         switch outlineController.availability {
         case .notParsed:
             EmptyView()
