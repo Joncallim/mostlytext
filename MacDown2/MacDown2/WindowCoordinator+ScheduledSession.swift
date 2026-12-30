@@ -6,6 +6,10 @@ struct SessionEditRefresh {
     // Preserve a first publication deadline across a stale capture or
     // a cleanup barrier. Only verified publication or an uncertain
     // competing handoff can retire that priority.
+    // A timer may outlive its window, including when an explicit
+    // writer defers it. Only a fresh structural request can drop
+    // a window from that pending save.
+    var requiredWindows: Set<UUID> = []
     var structuralChange = false
     var requested = false
     // A waiting timer can yield to an explicit publication. Once it
@@ -29,6 +33,9 @@ extension WindowCoordinator {
     func scheduleSaveSession() {
         sessionPublicationOrder.invalidateCapturedSnapshots()
         saveTask?.cancel()
+        // A close during Quit changes which windows may participate
+        // even if that attempt fails and the next edit must retry.
+        editRefresh.requiredWindows = Set(controllers.map(\.commandDocumentLifetime))
         guard !terminationSaveInProgress else { return }
         editRefresh.structuralChange = true
         armSessionSave()
@@ -38,6 +45,7 @@ extension WindowCoordinator {
     /// save has already captured. Let the writer validate it as usual.
     func requestSessionRefresh(for controller: WindowController) {
         guard owns(controller), !terminationSaveInProgress else { return }
+        editRefresh.requiredWindows.insert(controller.commandDocumentLifetime)
         editRefresh.requested = true
         resumeSessionRefresh(restartDelay: true)
     }
@@ -53,6 +61,18 @@ extension WindowCoordinator {
         }
         guard !controllers.contains(where: \.model.hasPendingRecoveryCleanup) else { return }
         armSessionSave()
+    }
+
+    /// Check after any launch restoration, immediately before capture.
+    /// A cancelled timer no longer owns the scheduler's pending work.
+    func canCaptureScheduledSession() -> Bool {
+        guard !Task.isCancelled else { return false }
+        let live = controllers.lazy.filter { !$0.isClosed }.map(\.commandDocumentLifetime)
+        guard editRefresh.requiredWindows.isSubset(of: live) else {
+            retireSessionRefresh()
+            return false
+        }
+        return true
     }
 
     private func armSessionSave() {
@@ -83,9 +103,10 @@ extension WindowCoordinator {
         }
     }
 
-    /// Called synchronously with a verified publication, or when an
-    /// uncertain stdin handoff disallows any older pending write.
+    /// Retire verified or obsolete work, including a pending write
+    /// disallowed by an uncertain stdin handoff.
     func retireSessionRefresh() {
+        editRefresh.requiredWindows.removeAll()
         editRefresh.structuralChange = false
         editRefresh.requested = false
         if editRefresh.waiting {

@@ -6,6 +6,21 @@ import Testing
 @testable import Workspace
 
 extension WindowCoordinatorSaveAsPublicationTests {
+    @Test func deliberatelyClosingTheLastCleanWindowPublishesAnEmptySession() async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        _ = try fixture.openDraft("A", clean: true)
+        fixture.sessions.acceptsWrites = true
+        try #require(await fixture.coordinator.saveSession())
+        try #require(fixture.sessions.loadSession()?.tabs.count == 1)
+        let owner = try #require(fixture.coordinator.controllers.first)
+        defer { owner.close() }
+        fixture.coordinator.removeController(owner)
+        await fixture.coordinator.awaitScheduledSessionSaveForTesting()
+        #expect(fixture.sessions.emptyWrites == 1)
+        #expect(fixture.sessions.loadSession()?.tabs.isEmpty == true)
+    }
+
     @Test func refusedSaveAsSessionKeepsTheCloseSheetOwnerUntilRetry() async throws {
         let fixture = try WindowSessionFixture()
         defer { fixture.finish() }

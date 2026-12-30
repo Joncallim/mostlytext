@@ -4,6 +4,58 @@ import Foundation
 import Testing
 
 extension SessionViewStateRoundTripTests {
+    @Test func theFirstEditAfterFailedQuitSavesTheSurvivingWindow() async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        _ = try fixture.openDraft("A", clean: true)
+        let survivor = try fixture.openDraft("B")
+        let coordinator = fixture.coordinator
+        let closing = try #require(coordinator.controllers.first)
+        let remaining = try #require(coordinator.controllers.last)
+        defer { closing.close() }
+        fixture.sessions.acceptsWrites = true
+        try #require(await coordinator.saveSession())
+        coordinator.scheduleSaveSession()
+        coordinator.afterSessionRecoveryPersisted = {
+            coordinator.afterSessionRecoveryPersisted = nil
+            coordinator.removeController(closing)
+            fixture.sessions.acceptsWrites = false
+        }
+
+        let quit = await coordinator.saveSessionForTermination()
+        try #require(!quit.persisted)
+        try #require(fixture.sessions.loadSession()?.tabs.count == 2)
+        fixture.sessions.acceptsWrites = true
+        survivor.tabStore.updateActiveDocument { $0.edited(text: "another edit") }
+        coordinator.requestSessionRefresh(for: remaining)
+        await coordinator.awaitScheduledSessionSaveForTesting()
+        #expect(fixture.sessions.loadSession()?.tabs.map(\.fileURL) == [fixture.url("B")])
+        let document = try #require(survivor.activeDocument)
+        let saved = try await document.recoveryBuffer.load(for: document.id, epoch: document.recoveryEpoch)
+        #expect(saved?.isExactlyEqual(to: "another edit") == true)
+    }
+
+    @Test func aPendingEditCannotSilentlyDropAnotherWindow() async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let first = try fixture.openDraft("A")
+        _ = try fixture.openDraft("B")
+        let coordinator = fixture.coordinator
+        let owner = try #require(coordinator.controllers.first)
+        defer { owner.close() }
+        fixture.sessions.acceptsWrites = true
+        try #require(await coordinator.saveSession())
+        let before = try #require(fixture.sessions.loadSession())
+        try #require(before.tabs.count == 2)
+        coordinator.requestSessionRefresh(for: owner)
+        coordinator.controllers.removeAll { $0.model === first }
+        await coordinator.awaitScheduledSessionSaveForTesting()
+        #expect(fixture.sessions.loadSession()?.tabs.map(\.fileURL) == before.tabs.map(\.fileURL))
+        coordinator.scheduleSaveSession()
+        await coordinator.awaitScheduledSessionSaveForTesting()
+        #expect(fixture.sessions.loadSession()?.tabs.map(\.fileURL) == [fixture.url("B")])
+    }
+
     @Test func failedCleanupDuringRecoveryKeepsTheTerminationRetryOwner() async throws {
         try await quitDuringSave(releaseBeforeCommit: true)
     }
