@@ -129,3 +129,67 @@ cannot prove selection after an edit. Read both sides of a transition
 inside the paragraph in one clip too. Partitioning still scans the
 source. This work changes how many pieces need text layout, without
 changing source splitting or the per-piece limit.
+
+## Comparing the two apps
+
+The installed app was private 1.0.0 (9). The new app was an isolated
+Release build with the pending editor, sidebar and file changes too.
+Its `MacDown2` Git tree was `257f8f508262d1d5468e2208041324b8e10228ec`.
+The comparison used one Apple silicon guest running macOS 26.6.2.
+Neither app was modified between launch and capture.
+
+Open `First.md` in split view. Use UTF-8 without a byte-order mark,
+LF endings and a final newline. Write `## Final` on its own line
+then 53,000 lines of `ordinary paragraph`. This is 1,007,009 bytes
+and the same number of UTF-16 units. The SHA-256 digest is
+`3cf551d4f3512687a5531f42073453fee93c1478c925a6ffbb3fa9d44c6400ad`.
+Time from the request to open to the first captured image whose
+top section of both panes matches the final one. At twice the
+logical resolution the rectangle runs from (48, 100) up to but
+excluding (1224, 297). Compare the red, green and blue bytes.
+
+| App | First matching frame | Elapsed | Later differences there |
+| --- | ---: | ---: | ---: |
+| Private build 9 | 82 of 99 | 13.024 s | 0 |
+| Development | 20 of 102 | 2.310 s | 0 |
+
+Both final regions have SHA-256
+`0adf467705963dc7ff0c49c00d1deab4e87ba0b798af7d962ed319c16a8394fb`.
+These are single observations including transport, with no control
+for warm caches. They measure neither a complete document paint
+nor a keystroke. They cannot attribute the whole improvement to
+one change.
+
+Move the heading to the end and repeat. On the development build
+activating the heading text selected eight units starting at zero
+in the first file and at 1,007,000 in the second. A shorter example
+selected 17 units at 196,563. Typing one character after the heading
+prefix changed the editor digest and marked each file dirty. Undo
+restored all three original digests, insertion points and clean
+titles. The six originals in the test folder kept their exact bytes.
+Check adjacent lines at the narrower width too. In the short example
+we could read “Golden yellow bird” and “Copper garden” together with
+the ending heading. The default insertion point on first open and
+the area around a sidebar label need separate input checks.
+
+Run `OversizePreviewLayoutTests` in the mounted app test host with
+`HeadingPreviewAppTests`, `MathPreviewLiveSourceTests`,
+`DiagramPreviewRecoveryTests` and `SecuredHTMLPreviewNativeTests`.
+The four-ending Debug run passed 23 tests. The Release run added
+a fifth ending requiring repeated expansion, a resize before editing,
+and `LargeMarkdownPreviewAppTests`. All 24 passed in 75.556 seconds.
+The latter includes the separate 1 MiB document with many short
+blocks. An earlier first-render timeout while running concurrent
+builds remains recorded despite a pass when isolated. Repeat the
+comparison with the next signed app.
+
+The first Debug package run in the guest lacked Xcode's catalog
+compiler. The first optimized package build omitted test access for
+`TextFilters`. Keep both failures. With the lockfile enforced and
+`-Xswiftc -enable-testing` for that test build, all 1,089 tests in
+156 suites selected by `ExportDiagramIntegrationTests|ExportServiceTests|PreviewTests|OutlineUITests|MarkdownEngineTests`
+passed serially in the guest. The one catalog test excluded there
+(`onlyTheGeneratedOmissionUsesTheViewLanguage`) passed on the Mac
+with all 12 `OversizeTextChunkerTests` from the same Release build.
+These overlapping selections are separate observations. The packaged
+app contains none of the test drivers.
