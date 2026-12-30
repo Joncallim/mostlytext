@@ -12,6 +12,7 @@ import Themes
 /// splitting a large view's supporting code into its own file.
 struct BlockView: View {
     let block: PreviewBlock
+    let sourceIdentity: String
     let theme: PreviewTheme
     let linkResolver: PreviewLinkResolver
     let resourceImageLoader: PreviewResourceImageLoader?
@@ -77,7 +78,7 @@ struct BlockView: View {
                 // Oversize blocks skip Textual entirely: it has no size limit
                 // of its own and is documented to freeze/crash on inputs
                 // around 100 KB (see ``PreviewBlock/oversizeByteThreshold``).
-                OversizeTextView(source: block.source)
+                OversizeTextView(source: block.source, blockID: block.id, sourceIdentity: sourceIdentity)
             } else if let mermaidFenceSource = block.mermaidFenceSource, let mermaidFenceView {
                 mermaidFenceView(mermaidFenceSource)
             } else if let d2FenceSource = block.d2FenceSource, let d2FenceView {
@@ -167,18 +168,73 @@ struct BlockView: View {
     }
 }
 
+extension EnvironmentValues {
+    /// Viewport measured outside Preview's scroll content.
+    @Entry var previewLiteralViewportHeight: CGFloat = 0
+}
+
 private struct OversizeTextView: View {
     let source: String
+    let blockID: UUID
+    let sourceIdentity: String
     @Environment(\.locale) private var locale
 
     var body: some View {
-        let chunks = OversizeTextChunker.displayChunks(source, locale: locale)
+        LiteralPieces(
+            chunks: OversizeTextChunker.displayChunks(source, locale: locale),
+            blockID: blockID,
+            sourceIdentity: sourceIdentity
+        )
+        .id("\(blockID):\(sourceIdentity)")
+    }
+}
+
+private struct LiteralPieces: View {
+    let chunks: [String]
+    let blockID: UUID
+    let sourceIdentity: String
+    @Environment(\.previewLiteralViewportHeight) private var viewportHeight
+    @State private var measuredCount = 2
+
+    var body: some View {
+        let measured = min(measuredCount, chunks.count)
+        let split = chunks.count - measured
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(chunks.enumerated()), id: \.offset) { _, chunk in
-                Text(verbatim: chunk)
-                    .font(.system(.body, design: .monospaced))
+            if split > 0 {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(0 ..< split, id: \.self) { index in
+                        piece(chunks[index], at: index)
+                    }
+                }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(split ..< chunks.count, id: \.self) { index in
+                    piece(chunks[index], at: index)
+                }
+            }
+            .onGeometryChange(for: Int?.self) { [viewportHeight] geometry in
+                // A short ending below a lazy stack of tall pieces can leave
+                // a blank gap above a landing. Measure enough real text to
+                // cover the viewport. Neither byte nor glyph counts give height.
+                let height = geometry.size.height
+                guard split > 0, height > 0, height < viewportHeight else { return nil }
+                return measured + min(measured, split)
+            } action: { next in
+                guard let next, next > measuredCount else { return }
+                measuredCount = next
             }
         }
+    }
+
+    private func piece(_ chunk: String, at index: Int) -> some View {
+        Text(verbatim: chunk)
+            .font(.system(.body, design: .monospaced))
+            // Respect the proposed wrap width, but never compress a piece
+            // vertically. An ellipsis here can hide the last source line.
+            .fixedSize(horizontal: false, vertical: true)
+            .onAppear {
+                PreviewPagingProbe.shared.appearedLiteralPiece(index, in: blockID, sourceIdentity: sourceIdentity)
+            }
     }
 }
 
