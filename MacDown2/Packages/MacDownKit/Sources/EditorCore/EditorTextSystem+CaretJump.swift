@@ -37,9 +37,11 @@ final class EditorCaretJump {
 final class EditorSourceReveal {
     let scroll: NSScrollView
     let revision: UInt64
+    let restoredSelection: EditorSelectionSet?
     weak var observer: EditorView.Coordinator?
 
-    init(scroll: NSScrollView, revision: UInt64) {
+    init(scroll: NSScrollView, revision: UInt64, restoring selection: EditorSelectionSet? = nil) {
+        restoredSelection = selection
         self.scroll = scroll
         self.revision = revision
     }
@@ -48,14 +50,16 @@ final class EditorSourceReveal {
 extension EditorTextSystem {
     /// Reserve this reveal before the first viewport read. Resolving
     /// visible fragments can itself call back into the editor.
-    func beginSourceReveal(at offset: Int) -> EditorSourceReveal? {
+    func beginSourceReveal(
+        at offset: Int, restoring selection: EditorSelectionSet? = nil
+    ) -> EditorSourceReveal? {
         // Reapplying the frame can synchronously start a newer navigation
         // even when the meter measured the document paragraph by paragraph.
         guard let length = textView.textStorage?.length, length > 0,
               offset <= length, let scrollView,
               !isDetachedFromEditorView, textView.window != nil, !textView.hasMarkedText()
         else { return nil }
-        let reveal = EditorSourceReveal(scroll: scrollView, revision: editRevision)
+        let reveal = EditorSourceReveal(scroll: scrollView, revision: editRevision, restoring: selection)
         sourceReveal = reveal
         return reveal
     }
@@ -86,9 +90,20 @@ extension EditorTextSystem {
     }
 
     func ownsReveal(_ reveal: EditorSourceReveal) -> Bool {
-        reveal.scroll.documentView === textView && textView.window != nil && !textView.hasMarkedText() &&
-            scrollView === reveal.scroll && !isDetachedFromEditorView &&
-            editRevision == reveal.revision && sourceReveal === reveal
+        // Asking for the mounted document can synchronously change
+        // focus without moving the selection. Read that boundary first.
+        reveal.scroll.documentView === textView && ownsMountedReveal(reveal)
+    }
+
+    /// A column check has already read the mount. Reading its clip again
+    /// after validating the bounds could let a newer scroll go unnoticed.
+    func ownsMountedReveal(_ reveal: EditorSourceReveal) -> Bool {
+        guard scrollView === reveal.scroll, !isDetachedFromEditorView, textView.window != nil,
+              !textView.hasMarkedText() else { return false }
+        if let restored = reveal.restoredSelection, !ownsPrimary(restored) {
+            return false
+        }
+        return editRevision == reveal.revision && sourceReveal === reveal
     }
 
     func finishSourceReveal(_ reveal: EditorSourceReveal?) {
@@ -105,11 +120,57 @@ extension EditorTextSystem {
         observer.onScrollChange?(top)
     }
 
+    /// AppKit can return the first selected word even when an edit
+    /// started on a later one. The complete set identifies that primary.
+    private func ownsPrimary(_ selection: EditorSelectionSet) -> Bool {
+        selectionSet == selection && textView.window?.firstResponder === textView
+    }
+
+    func revealSource(_ range: NSRange, restoring selection: EditorSelectionSet?) {
+        cancelPendingExternalViewport()
+        let revision = editRevision
+        let clamped = clampedToLiveText(range)
+        let destination = beginSourceReveal(at: clamped.location, restoring: selection)
+        defer { finishSourceReveal(destination) }
+        func isCurrent() -> Bool {
+            destination.map(ownsReveal) ?? (selection == nil && editRevision == revision)
+        }
+        let relocated = destination.map { locateDistantParagraph(at: clamped.location, for: $0) } ?? false
+        guard isCurrent() else { return }
+        syncFrameHeightToContent()
+        guard isCurrent() else { return }
+        retainNavigationFrame(to: clamped.location)
+        guard isCurrent() else { return }
+        textView.scrollRangeToVisible(clamped)
+
+        // The first reveal can replace estimates for thousands of paragraphs.
+        // Correct once inside this command. Every layout or frame change can
+        // synchronously trigger newer navigation or tear down the mount.
+        // Undo can replace an entire viewport of wrapped text even
+        // below the document size threshold for distant relocation.
+        guard relocated || selection != nil, isCurrent() else { return }
+        layoutManager.textViewportLayoutController.layoutViewport()
+        guard isCurrent() else { return }
+        retainNavigationFrame(to: clamped.location)
+        guard isCurrent() else { return }
+        // NSTextView may still have an outstanding layout after the
+        // controller updated its fragments. Finish that before the final scroll.
+        textView.layoutSubtreeIfNeeded()
+        guard isCurrent() else { return }
+        textView.scrollRangeToVisible(clamped)
+        if selection != nil, let destination, isCurrent() {
+            settleImmediateInsertion(clamped, during: destination)
+        }
+    }
+
     /// Tiling can replace the wrap estimate during a native scroll. Asking
     /// AppKit to repeat it can also leave a fractional edge clipped. Use the
     /// measured insertion for one synchronous correction while we own it.
+    /// For a restored group, measure only the start of the primary
+    /// range. Its paragraph can be visible while its wrapped row is not.
     func settleImmediateInsertion(_ target: NSRange, during reveal: EditorSourceReveal?) {
-        guard target.length == 0, let reveal, sourceReveal === reveal else { return }
+        guard let reveal, sourceReveal === reveal,
+              target.length == 0 || reveal.restoredSelection?.primaryRange == target else { return }
         let scroll = reveal.scroll
         let clip = scroll.contentView
         let width = textView.textContainer?.size.width
@@ -120,11 +181,27 @@ extension EditorTextSystem {
             if let measured, clip.bounds != measured {
                 return false
             }
-            return selectedRange == target && textView.textContainer?.size.width == width && sourceReveal === reveal
+            if let restored = reveal.restoredSelection {
+                guard restored.primaryRange == target, ownsPrimary(restored) else { return false }
+            } else if selectedRange != target {
+                return false
+            }
+            return textView.textContainer?.size.width == width && sourceReveal === reveal
         }
         guard isCurrent(), let caret = insertionRect(target, in: scroll), isCurrent() else { return }
         let visible = clip.bounds
-        guard var origin = EditorCaretJump.correction(for: caret, in: visible), isCurrent() else { return }
+        // Only one owner may move the horizontal origin. In an unwrapped
+        // editor, the column path also covers ruler insets and a narrow frame.
+        let column = reveal.restoredSelection != nil && textView.isHorizontallyResizable
+        if column, caret.minY >= visible.minY, caret.maxY <= visible.maxY {
+            guard isCurrent(in: visible) else { return }
+            revealColumn(target, at: target.location, owner: .transaction(reveal))
+            return
+        }
+        guard var origin = EditorCaretJump.correction(for: caret, in: visible), isCurrent(in: visible) else { return }
+        if column {
+            origin.x = visible.minX
+        }
 
         // A line already partly in view needs just the missing edge, not a
         // full line of context. A distant jump keeps its normal context.
@@ -137,6 +214,9 @@ extension EditorTextSystem {
         clip.scroll(to: proposed.origin)
         guard isCurrent() else { return }
         scroll.reflectScrolledClipView(clip)
+        if column, isCurrent(in: proposed) {
+            revealColumn(target, at: target.location, owner: .transaction(reveal))
+        }
     }
 
     func ensureLayout(for range: NSRange) {

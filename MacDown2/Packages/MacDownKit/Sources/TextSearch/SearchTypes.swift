@@ -11,18 +11,10 @@ public struct SearchOptions: Sendable, Equatable {
     /// applies on top of the full match list, not something the bulk-match
     /// call needs to know about.
     public var wraps: Bool
-    /// Advisory to the caller that only the current selection should be
-    /// searched. `TextSearchEngine.matches` has no notion of "the
-    /// document" or "the selection" — a caller that wants selection-only
-    /// search runs `matches` against the FULL text (so `isWholeWord`'s
-    /// boundary check still sees the true surrounding context) and then
-    /// filters the result down to matches fully contained in the selection,
-    /// rather than searching a pre-sliced substring (boundary-unsafe for
-    /// `isWholeWord` — see `EditorFindModel.updateMatches`'s own inline
-    /// comment for the empirically-reproduced bug this avoids). This flag
-    /// exists so UI state (the search bar's "In Selection" toggle) round-trips
-    /// through one `SearchOptions` value rather than needing a second,
-    /// parallel piece of state.
+    /// The editor supplies its retained selection separately, in full
+    /// document coordinates. Whole-word checks need the text outside it.
+    /// The single-buffer and folder APIs without an explicit range always
+    /// search the entire buffer.
     public var searchesSelectionOnly: Bool
 
     public init(

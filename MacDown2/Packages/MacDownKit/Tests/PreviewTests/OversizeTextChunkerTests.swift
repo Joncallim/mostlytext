@@ -4,6 +4,20 @@ import Testing
 
 @Suite("OversizeTextChunker")
 struct OversizeTextChunkerTests {
+    @Test(arguments: [16383, 16384])
+    func exactFitAndOmittedCharactersPreserveTheirNeighbours(markCount: Int) {
+        let limit = OversizeTextChunker.defaultMaxUTF16Length
+        let cluster = "e" + String(repeating: "\u{0301}", count: markCount)
+        let padding = String(repeating: "\u{200B}", count: limit / 2)
+        let tail = "\n" + padding + "Silver meadow"
+        let source = "Copper garden\n" + cluster + tail
+        let pieces = OversizeTextChunker.displayChunks(source, locale: Locale(identifier: "en"))
+        let middle = markCount == limit ? "[Preview omitted one oversized grapheme]" : cluster
+        #expect(pieces.map { Array($0.utf8) } == ["Copper garden", middle, tail].map { Array($0.utf8) })
+        #expect(pieces.allSatisfy { $0.utf16.count <= limit })
+        #expect(OversizeTextChunker.chunks(source).joined().utf8.elementsEqual(source.utf8))
+    }
+
     @Test func emptySourceHasNoPhantomText() {
         #expect(OversizeTextChunker.chunks("").isEmpty)
     }

@@ -14,7 +14,7 @@ from preview_compiled_inputs import PHASES, capture as capture_compiled, check_h
 
 # Pin independently of runtime discovery. The suite contract compares this
 # with the selected Swift methods, including one Release-only measurement.
-INITIAL_TESTS = {"Debug": 70, "Release": 71}
+INITIAL_TESTS = {"Debug": 71, "Release": 72}
 
 if sys.flags.optimize:
     raise SystemExit("Optimized Python is refused before Preview diagnostic preparation")
@@ -99,7 +99,9 @@ if args.verify:
                     or proof['actual_owned_app_matches_captured_executable'] is not True):
                 raise SystemExit('Compiled phase was omitted, changed or retargeted')
             count = (INITIAL_TESTS[args.configuration] if phase == 'initial' else
-                     1 if phase == 'selection' else 3 if args.pair == 'viewport' else 4)
+                     1 if phase == 'selection' else 4)
+            # Replacing the scroll container must still fail the three native
+            # behaviors. The independent marker comparison must still pass.
             failed = (3 if args.pair == 'viewport' else 1) if phase.endswith('-mutant') else 0
             wanted = {'totalTestCount': count, 'passedTests': count - failed, 'failedTests': failed,
                       'skippedTests': 0, 'expectedFailures': 0}
