@@ -66,3 +66,32 @@ Undo, rapid replacement, tab changes, Preview and exported links in the
 ordinary development app. Repeat installed checks on a fresh signed build.
 Keep private build 9 unchanged. Neither the update feed nor the public
 downloads are part of this repair.
+
+## Time spent slicing
+
+On the disposable Mac the first foreground trial with overlap gave five
+model times of 129–135 ms. A second trial, after preserving the quiet
+period through parser errors, took 132–277 ms. Two edits missed. The
+last waited 233 ms to receive a document. Slicing alone varied from
+26 to 46 ms across those five edits.
+
+Preserve the existing ID calculation on exactly the same bytes. Pass
+the two UTF-8 buffers directly to CryptoKit during their scoped lifetimes
+and read the UUID from the same first 16 digest bytes. Avoid per-block
+Data and Array copies. Do not cache across documents or change anchor
+authority. On the development Mac the isolated comparison matched every
+one of the 26,814 prior IDs eight times. Check both text forms and the
+line numbers in a regression. Re-measure the complete model.
+
+For serial timings, run from the repository root on a quiet Mac.
+
+```sh
+swift test --package-path MacDown2/Packages/MacDownKit --force-resolved-versions -c release --no-parallel --filter 'ParseEnginePerformanceTests|PreviewPerformanceTests'
+```
+
+The tests use a 1,000,022-byte ASCII document with 3,831 headings, SHA-256
+`0df4b002cde409a4f9bdb2c6e7306289cee7f2011406e779c3f285edf06c3848`.
+The first test measures a complete parse. The second includes the
+100 ms publication interval and source slicing on the main actor after
+an edit. Run the broader suites separately to investigate contention.
+Keep slow runs and cold starts in the record.

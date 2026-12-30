@@ -464,7 +464,7 @@ xcodebuild -project MacDown2.xcodeproj -scheme macdown2 -destination 'platform=m
 xcodebuild -project MacDown2.xcodeproj -scheme MacDown2 -destination 'platform=macOS' build build-for-testing
 swiftformat --lint MacDown2 && swiftlint lint --strict MacDown2
 # Locally on macOS 26 (release budget + UI test — recorded on the PR):
-swift test -c release --filter PreviewPerformanceTests
+swift test --package-path Packages/MacDownKit --force-resolved-versions -c release --no-parallel --filter PreviewPerformanceTests
 xcodebuild -project MacDown2.xcodeproj -scheme MacDown2 -destination 'platform=macOS' test -only-testing:MacDown2UITests/PreviewLayoutUITests
 ```
 

@@ -422,7 +422,7 @@ cd ../.. && xcodegen generate                                        # unchanged
 xcodebuild -project MacDown2.xcodeproj -scheme MacDown2 -destination 'platform=macOS' build
 swiftformat --lint MacDown2 && swiftlint lint --strict MacDown2
 # Locally, release timing for the PR record:
-swift test -c release --filter ParseEnginePerformanceTests
+swift test --package-path Packages/MacDownKit --force-resolved-versions -c release --no-parallel --filter ParseEnginePerformanceTests
 ```
 
 ## 10. Open decisions (flag on the PR — do not silently resolve)
