@@ -8,9 +8,13 @@ import Workspace
 
 @MainActor
 struct OversizePreviewLayoutTests {
-    @Test(.timeLimit(.minutes(1)), arguments: [0, 16383, 16384])
-    func firstDisplayAndBothLandings(combiningMarks: Int) async throws {
-        let source = paragraph(combiningMarks: combiningMarks)
+    enum Ending: CaseIterable, Sendable {
+        case ordinary, exactFit, omission, zeroWidthSpaces
+    }
+
+    @Test(.timeLimit(.minutes(1)), arguments: Ending.allCases)
+    func firstDisplayAndBothLandings(ending: Ending) async throws {
+        let source = paragraph(ending: ending)
         let mounted = try await HeadingNativeHarness.mount(source: source, layout: .editorOnly, sidebarVisible: false)
         defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
         let controller = mounted.fixture.controller
@@ -33,7 +37,7 @@ struct OversizePreviewLayoutTests {
                 shows("Amber basket", with: "Orchard Index", excluding: "River basket", in: scroll)
         }
         // A full 16 Ki-unit piece spans many screens. Leave room for prefetch.
-        let additionalPieces = combiningMarks == 0 ? 0 : 2
+        let additionalPieces = ending == .ordinary ? 0 : 2
         #expect(probe.realizedLiteralPieceCount <= 4 + additionalPieces)
         try await checkEnds(of: source, in: mounted, editor: editor, revised: false)
         #expect(editor.text.utf8.elementsEqual(source.utf8))
@@ -61,7 +65,7 @@ struct OversizePreviewLayoutTests {
         #expect(controller.model.activeDocument?.text.utf8.elementsEqual(revised.utf8) == true)
     }
 
-    private func paragraph(combiningMarks: Int) -> String {
+    private func paragraph(ending: Ending) -> String {
         // Twelve tall pieces followed by a one-line remainder. With the
         // extra line, one character either fits exactly or needs the
         // omission notice. Both occupy only one line above Silver meadow.
@@ -70,8 +74,9 @@ struct OversizePreviewLayoutTests {
         rows[11 * 862 - 1] = "Reaching the shore"
         rows[12 * 862 - 2] = "Golden yellow bird"
         let body = rows.joined(separator: "\n") + "\n"
-        let cluster = "e" + String(repeating: "\u{0301}", count: combiningMarks)
-        let extra = combiningMarks == 0 ? "" : cluster + "\nSilver meadow\n"
+        let cluster = "e" + String(repeating: "\u{0301}", count: ending == .exactFit ? 16383 : 16384)
+        let padding = ending == .zeroWidthSpaces ? String(repeating: "\u{200B}", count: 8192) : ""
+        let extra = ending == .ordinary ? "" : cluster + "\n" + padding + "Silver meadow\n"
         return "## Orchard Index\n\nAmber basket\n" + body + "Copper garden\n" + extra + "\n## Harbour Marker\n"
     }
 
