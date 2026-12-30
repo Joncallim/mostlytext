@@ -605,6 +605,45 @@ Then run the original mounted optimized lifecycle and full-parse oracle.
 This is a color correctness requirement independent of the deferred
 50 ms goal and of the historical #19 read failure.
 
+### Colour across a final jump when the clip does not move
+
+A jump should display the right colours the first time. Returning to
+the top should do the same. Keep the existing visible-paragraph budget
+and one redraw for each stable jump. Do not scroll the reader back,
+reparse the source or add a timer.
+
+The [hosted failure and controlled comparisons](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-8230284604)
+show why a settled scroll position alone is insufficient. Extra layout
+after the one redraw could expose a preceding paragraph. Asking TextKit
+for the preceding fragment first could reverse that difference. On the
+combined source even the lower edge on return moved. The readings agreed
+inside the attribute transaction. The first request for layout after
+that transaction changed what the next caller saw. The hosted log
+records only the ranges, so the original ordering remains unknown.
+
+Use the final jump signal already installed by the large Markdown
+highlighter. Let the existing painter coalesce the request. Immediately
+after the outer text storage edit ends, finish layout of precisely the
+paragraphs just redrawn. In the controlled run, measuring only the first
+or last fragment did not keep both ends stable. Do not extend that
+range into a neighbouring paragraph. Recheck the paint owner, storage,
+revision, visible rectangle, editor attachment and composition before
+requesting layout. An edit or replacement publication takes precedence.
+Keep this work out of ordinary typing, scrolling and parser callbacks.
+
+A jump can settle as another paint measures the new position. Let
+whichever call actually sends the redraw claim the jump. Taking it
+when the queued task starts leaves the sole redraw unclaimed if the
+other call is still reading layout. Test the interruption in that read
+and check that draining the queue does not send a duplicate.
+
+Keep both exact notification checks, including the return journey, the
+same selection, unchanged source and a single full parse. Exercise a real
+change of visible paragraphs without another bounds notification. Prove
+that the newly exposed heading is visible before checking its colour.
+Also check a superseded request and a closed editor. This corrects a
+drawing failure and does not settle the input latency target.
+
 ### Long-distance navigation before input
 
 The separate ten-edit run failed the `end-word` accent bitmap on both
