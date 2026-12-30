@@ -55,7 +55,10 @@ The index owns a detached worker. Cancel that specific worker when the
 caller retires and discard even a partial result returned without an
 error. A newer generation must stay untouched. Clear the closed window's
 own index even if a file change has already started a replacement walk.
-The test observes cancellation inside the worker and checks the actor's
+Track each scan, including the one started by a file change. Invalidation
+must stop that scan even if the window stays open and the opening task
+has already finished. The test observes cancellation inside the worker
+and checks the actor's
 final state after releasing held scans. A switch cancelled before the next
 walk starts must also abandon the pending folder. It cannot credit the
 previous folder's last ready snapshot to the new request. A subsequent

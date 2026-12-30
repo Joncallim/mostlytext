@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 @testable import MacDown2
+import Testing
 @testable import TextSearch
 import Workspace
 
@@ -53,6 +54,16 @@ struct ControllerFixture {
             try? await Task.sleep(for: .milliseconds(10))
         }
         return false
+    }
+
+    func waitForIndexClear() async throws {
+        for _ in 0 ..< 100 {
+            if await controller.workspaceFileIndex.state == .empty {
+                return
+            }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        Issue.record("The closed window retained an index")
     }
 
     func retire() {

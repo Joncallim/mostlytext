@@ -338,7 +338,7 @@ extension WorkspaceIndexFreshnessTests {
     }
 
     enum Retirement: CaseIterable {
-        case close, unbind, invalidate, invalidateAndClose, refreshAndClose
+        case close, unbind, invalidate, invalidateAndClose, refreshAndClose, refreshAndInvalidate
     }
 
     @Test(arguments: Retirement.allCases)
@@ -360,28 +360,24 @@ extension WorkspaceIndexFreshnessTests {
         let task = try #require(controller.openingIndexTask)
         try #require(await waitForWalk(initial))
         var refresh: Task<Void, Never>?
-        if retirement == .refreshAndClose {
+        if retirement == .refreshAndClose || retirement == .refreshAndInvalidate {
             refresh = Task { await controller.refreshWorkspaceIndex() }
             try #require(await waitForWalk(replacement))
             initial.release()
             await task.value
             #expect(controller.openingIndexTask == nil)
         }
-        if retirement == .invalidate || retirement == .invalidateAndClose {
+        let invalidateOnly = retirement == .invalidate || retirement == .refreshAndInvalidate
+        if invalidateOnly || retirement == .invalidateAndClose {
             controller.invalidateWorkspaceIndex()
         }
         if retirement == .unbind {
             await controller.setFileTreeRoot(nil)
-        } else if retirement != .invalidate {
+        } else if !invalidateOnly {
             fixture.coordinator.removeController(controller)
             controller.close()
             #expect(controller.isClosed)
-            for _ in 0 ..< 100 {
-                if await controller.workspaceFileIndex.state == .empty {
-                    break
-                }
-                try await Task.sleep(for: .milliseconds(10))
-            }
+            try await fixture.waitForIndexClear()
         }
         #expect(controller.openingIndexTask == nil)
         initial.release()
