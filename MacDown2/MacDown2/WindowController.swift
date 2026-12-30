@@ -97,11 +97,9 @@ final class WindowController: NSWindowController, NSWindowDelegate {
         editorStore = EditorTextSystemStore()
         findStore = EditorFindModelStore()
         highlightStore = SyntaxHighlightStore(registry: grammarRegistry)
-        // 100 ms debounce + ≤50 ms parse/slice/render pipeline = the 150 ms
-        // keystroke-to-preview budget (plan D8). The package default stays at
-        // 150 ms so other consumers of `MarkdownParseStore` keep the
-        // conservative, E06-tested value; this is the one call site that
-        // opts into the tighter production budget.
+        // E07 targets 150 ms from edit through Preview model assembly.
+        // Large documents may start parsing within the 100 ms publication
+        // delay. Other store consumers retain the 150 ms package default.
         parseStore = MarkdownParseStore(debounce: .milliseconds(100))
         jsonAnalysisStore = JSONAnalysisStore(debounce: .milliseconds(100))
         outlineController = OutlineController()
