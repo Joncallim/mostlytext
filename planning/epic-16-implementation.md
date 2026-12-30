@@ -13,6 +13,32 @@ encoding and search resources, with explicit unreviewed language deltas.
 Final E16 follows private candidate 1/native verification; no final freeze is
 claimed by interim source checks.
 
+### Narrow licence windows and empty outlines
+
+People using Polish should be able to read both the name of the licence
+control and the message shown when a document has no headings. On private
+build 9 the title had only 13.5 points of width at the minimum window size.
+It broke into individual letters and ended in an ellipsis. The 140-point
+sidebar shortened the empty state even though there was space below it.
+
+On [main at a150ed99](https://github.com/Joncallim/mostlytext/commit/a150ed992c3e19f8a98eeec0bc3cfa8a60f7a69c)
+the two long options still compete with the title on a single row. Keep
+the existing segmented picker when it fits. If it would compress, use
+the same two choices in a native radio group. Measure the available width
+with the actual labels. The licence window owns the selection and Find
+request across a resize. Keep the text view in place. Let the sidebar's
+empty message wrap just like its unsupported format message.
+
+Use the existing labels, documents, menus and keyboard actions. Keep the
+minimum size and leave the legal texts, navigation and stored data alone.
+The risks are losing focus or selection on resize, duplicate controls
+for VoiceOver and less room to read. Check both widths in each language,
+including a selected search result, document switching, copying and
+reading to the end. Recheck the empty state with the sidebar narrowed.
+These layout checks for [#3](https://github.com/Joncallim/mostlytext/issues/3)
+and [#14](https://github.com/Joncallim/mostlytext/issues/14) do not freeze
+the catalogue or replace final candidate testing.
+
 ### Counts in Settings, Snippets, Preview and Commands
 
 The first compiled check on [#3](https://github.com/Joncallim/mostlytext/issues/3#issuecomment-8118491283)
