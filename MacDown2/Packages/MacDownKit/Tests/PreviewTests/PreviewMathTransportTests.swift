@@ -8,6 +8,35 @@ import Textual
 struct PreviewMathTransportTests {
     private let namespace = String(repeating: "B", count: 32)
 
+    private func displayParser(
+        for block: PreviewBlock, _ content: PreviewMathContent
+    ) -> any MarkupParser {
+        BlockView(
+            block: block, sourceIdentity: "display", theme: .default(for: .light),
+            linkResolver: .init(), resourceImageLoader: nil, resourceLoadID: nil, mathContent: content,
+            onMathSourceAction: nil, onHeadingAction: nil, mermaidFenceView: nil, d2FenceView: nil,
+            graphvizFenceView: nil
+        ).parser
+    }
+
+    @Test func longParagraphKeepsSoftBreaksWithoutPerRunCoordinatesInDisplay() throws {
+        let source = String(repeating: "abcdefghijklmn\r\na\r\n", count: 900)
+        let block = PreviewBlock(kind: .paragraph, source: source, lineRange: 1 ... 1800)
+        let input = try PreviewMathInput(source: source, replacements: [])
+        let prepared = PreviewMathContent(blocks: [block.id: .parsed(input)])
+        let parser = PreviewMathMarkupParser(input: input, attachments: [:])
+        var expected = try parser.attributedString(for: source)
+        try #require(expected.runs.count > 1800)
+        try #require(expected.runs.contains { $0.markdownSourcePosition != nil })
+        expected.markdownSourcePosition = nil
+
+        for content in [PreviewMathContent.pending, prepared] {
+            let displayed = try displayParser(for: block, content).attributedString(for: source)
+            #expect(displayed.runs.allSatisfy { $0.markdownSourcePosition == nil })
+            #expect(displayed == expected)
+        }
+    }
+
     private func scalarText(_ value: some AttributedStringProtocol) -> String {
         String(String.UnicodeScalarView(value.unicodeScalars))
     }

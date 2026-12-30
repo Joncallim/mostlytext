@@ -523,3 +523,34 @@ first tail request with the 328-point origin. After explicit viewport
 layout, queries at 1049801, 524900 and zero used the measured paragraphs
 without fallback. All four answers matched the point lookup. This was
 a diagnostic observation on the private Mac, not a latency measurement.
+
+### A long paragraph before the edit
+
+The window should show a paragraph made of many short lines promptly.
+In the [hosted Debug suite](https://github.com/Joncallim/mostlytext/actions/runs/52841338323/job/163575506179)
+the 1,800-line case missed its initial five-second check. Parsing had
+published revision 2 and 17,100 bytes when the test reported the problem.
+The edit had not happened. The other three cases reached section 804.
+Keep that failure separate from the earlier wait after replacement.
+
+On the disposable Mac, two equal-size paragraphs with 900 and 1,800
+lines spent 0.63 and 3.15 seconds in the layout call. In a separate
+sample, 140 of the 176 initial wait stacks from layout included
+SwiftUI replacing line break modes in attributed text. Per-run source
+coordinates meant that hundreds of otherwise identical sets of
+attributes had distinct values. An isolated text view with all 3,599
+runs took 671 and 318 ms with those coordinates, and 48 ms without
+them. Its measured height was 4,128 points in each case. This identifies
+expensive work on the same input. There was no stack sample on the
+hosted runner.
+
+Keep original positions through every link, image and equation check.
+Only the display copy that enters Textual can drop the Markdown parser's
+line and column metadata. The editor, export, parsed source, hit targets,
+attachment identifiers and reference permissions must remain unchanged.
+Do not drop attributes early, normalize line breaks or introduce another
+parse. Preserve literal fallback on refusal. Compare the display copy
+against the original attributed result with that one key removed, for
+pending and prepared paragraphs, styled text, equations, permitted and
+refused references. Check rendered heights, selection and the actual
+jump, keeping all four inputs and the original deadlines.

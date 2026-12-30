@@ -56,7 +56,7 @@ struct BlockView: View {
               frameID: mathContent?.id, guarded: usesSourceGuard)
     }
 
-    private var parser: any MarkupParser {
+    var parser: any MarkupParser {
         if let input = preparedInput {
             return PreviewMathMarkupParser(input: input, attachments: mathContent?.attachments ?? [:],
                                            baseURL: linkResolver.baseURL)
