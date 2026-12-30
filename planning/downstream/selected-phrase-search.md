@@ -278,3 +278,24 @@ existing five-second close check, all retirement, visibility, group and
 session checks, and require the second file to be absent during the
 close. No production scheduling, file handling or user timeout changes.
 Repeat with the held reader and with an unmodified restore.
+
+## Waiting for a command to read its file before dismissing Welcome
+
+[The next run on 8d40da23](https://github.com/Joncallim/mostlytext/actions/runs/52671315961/job/163003067119)
+passed the deferred close. The same suite raised two failures, both
+at line 247 in the two variants of the waiting command case. Neither
+reached the welcome window dismissal. The initial two seconds include
+the command queue, unsaved session restore and a real read. The log
+does not identify which operation took the time or establish that the
+read completed later.
+
+For a controlled check, hold an earlier operation on the command's
+file for three seconds before allowing the command to continue.
+Separately omit the test hook without preventing the command from
+completing. The delayed read must enter the hook before dismissal.
+An early return, even from a successful command, must fail setup.
+Use the existing completion callback to close the signal in that case.
+Keep a one-minute guard on the whole test, the separate two-second
+restore admission bound and both five-second checks. Keep the real
+file, same-file and atomic replacement paths, restore winner,
+acceptance and close receipt checks. No product deadlines change.
