@@ -176,7 +176,10 @@ private struct OversizeTextView: View {
 
     var body: some View {
         let chunks = OversizeTextChunker.displayChunks(source, locale: locale)
-        VStack(alignment: .leading, spacing: 0) {
+        // A single fallback can cover tens of thousands of lines within
+        // one Markdown block. Keep the block as the scroll anchor and defer
+        // measuring its distant text until it approaches the viewport.
+        LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(Array(chunks.enumerated()), id: \.offset) { index, chunk in
                 Text(verbatim: chunk)
                     .font(.system(.body, design: .monospaced))
