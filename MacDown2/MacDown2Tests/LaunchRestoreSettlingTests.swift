@@ -308,45 +308,26 @@ extension LaunchRestoreSettlingTests {
         }
     }
 
-    @Test func closingADeferredTabDoesNotReopenItWhenTheNextFileArrives() async throws {
+    @Test(.timeLimit(.minutes(1)))
+    func closingADeferredTabDoesNotReopenItWhenTheNextFileArrives() async throws {
         try await whileWelcomeIsVisible(twoClean: true) { coordinator, clean, _ in
             await coordinator.settleLaunchRestoration()
             let second = clean.deletingLastPathComponent().appendingPathComponent("second.md")
             let gate = FolderSearchGate()
-            defer { gate.release() }
             let queue = coordinator.documentOpens
             let blocked = Task { @MainActor in
                 await queue.run(key: WindowCoordinator.openSerializationKey(for: second)) { await gate.wait() }
             }
-            try #require(await FolderSearchGate.waitForEntry(gate.entered))
-            let (events, reached) = AsyncStream<Void>.makeStream()
-            queue.onEnqueue = {
-                if coordinator.controllerForDocument(url: clean) != nil {
-                    reached.yield(())
-                }
+            let retired: NSWindow
+            do {
+                try #require(await FolderSearchGate.waitForEntry(gate.entered))
+                retired = try await closeFirstAfterBothRequests(coordinator, firstURL: clean, secondURL: second)
+            } catch {
+                gate.release()
+                await blocked.value
+                await coordinator.awaitLaunchRestore()
+                throw error
             }
-            defer { queue.onEnqueue = nil }
-            coordinator.firstRunWindow?.close()
-            coordinator.firstRunWindow = nil
-            coordinator.scheduleSessionRestore { false }
-            try #require(await FolderSearchGate.waitForEntry(events))
-            let first = try #require(coordinator.controllerForDocument(url: clean))
-            let retired = try #require(first.window)
-            retired.animationBehavior = .none
-            defer {
-                if retired.isVisible {
-                    retired.close()
-                }
-            }
-            // A user close includes the asynchronous recovery retirement.
-            retired.performClose(nil)
-            let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-            while !first.isClosed, ContinuousClock.now < deadline {
-                try await Task.sleep(for: .milliseconds(10))
-            }
-            try #require(first.isClosed && coordinator.controllerForDocument(url: clean) == nil)
-            try #require(!retired.isVisible)
-            #expect(WindowCoordinator.tabHost(retired) == nil)
             gate.release()
             await blocked.value
             await coordinator.awaitLaunchRestore()

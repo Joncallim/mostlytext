@@ -1,3 +1,4 @@
+import AppKit
 import FileCore
 import Foundation
 @testable import MacDown2
@@ -176,5 +177,49 @@ extension LaunchRestoreSettlingTests {
         #expect(live.recoveryEpoch == epoch)
         #expect(live.state == .dirty)
         #expect(live.text.isExactlyEqual(to: "unsaved"))
+    }
+}
+
+extension LaunchRestoreSettlingTests {
+    /// The fixture has exactly two deferred files. The second is queued
+    /// behind a held read. Observe both requests, independent of how long
+    /// it takes to load and present the first file on this machine.
+    func closeFirstAfterBothRequests(
+        _ coordinator: WindowCoordinator, firstURL clean: URL, secondURL second: URL
+    ) async throws -> NSWindow {
+        let (requests, received) = AsyncStream<Void>.makeStream()
+        let queue = coordinator.documentOpens
+        queue.onEnqueue = { received.yield(()) }
+        defer { queue.onEnqueue = nil }
+        coordinator.firstRunWindow?.close()
+        coordinator.firstRunWindow = nil
+        coordinator.scheduleSessionRestore { false }
+        Task { @MainActor in
+            await coordinator.awaitLaunchRestore()
+            received.finish()
+        }
+        var arrivals = requests.makeAsyncIterator()
+        try #require(await arrivals.next() != nil)
+        try #require(await arrivals.next() != nil)
+        let first = try #require(coordinator.controllerForDocument(url: clean))
+        try #require(coordinator.controllerForDocument(url: second) == nil)
+        let retired = try #require(first.window)
+        retired.animationBehavior = .none
+        defer {
+            if retired.isVisible {
+                retired.close()
+            }
+        }
+        // A user close includes the asynchronous recovery retirement.
+        retired.performClose(nil)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while !first.isClosed, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(first.isClosed && coordinator.controllerForDocument(url: clean) == nil)
+        try #require(!retired.isVisible)
+        #expect(WindowCoordinator.tabHost(retired) == nil)
+        #expect(coordinator.controllerForDocument(url: second) == nil)
+        return retired
     }
 }
