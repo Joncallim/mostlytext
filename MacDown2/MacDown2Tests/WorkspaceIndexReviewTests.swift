@@ -117,7 +117,7 @@ extension WorkspaceIndexRefreshBehaviorTests {
         try #require(!search.isConfirmingReplace)
         try await waitForDismissal(origin)
         #expect(other.attachedSheet === unrelated.window)
-        #expect(search.includedResults.map(\.relativePath) == ["a.md"])
+        try #require(search.includedResults.map(\.relativePath) == ["a.md"])
         try await dismissReview(search, in: origin, locale: locale, title: "Annuler")
         #expect(search.replaceTask == nil)
         #expect(try Data(contentsOf: first) == original)
