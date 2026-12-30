@@ -12,7 +12,11 @@ struct OversizePreviewLayoutTests {
     func firstDisplayDoesNotRealizeTheWholeLiteralAndBothHeadingsRemainReachable() async throws {
         // Twelve tall pieces, then just the trailing marker. A poor height
         // estimate can leave that short final piece outside the clip.
-        let body = String(repeating: "ordinary paragraph\n", count: 12 * 862 - 1)
+        var rows = Array(repeating: "ordinary paragraph", count: 12 * 862 - 1)
+        rows[11 * 862 - 2] = "Crossing the river"
+        rows[11 * 862 - 1] = "Reaching the shore"
+        rows[12 * 862 - 2] = "Golden yellow bird"
+        let body = rows.joined(separator: "\n") + "\n"
         let source = "## Orchard Index\n\nAmber basket\n" + body + "Copper garden\n\n## Harbour Marker\n"
         let mounted = try await HeadingNativeHarness.mount(source: source, layout: .editorOnly, sidebarVisible: false)
         defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
@@ -84,6 +88,27 @@ struct OversizePreviewLayoutTests {
                 else { return false }
                 return shows(expected, with: heading, excluding: excluded, in: scroll)
             }
+            if index == 1, !revised {
+                let scroll = try #require(LargeMarkdownPreviewAppTests.previewScrollIfPresent(
+                    in: mounted,
+                    editor: editor
+                ))
+                try await checkInterior(of: scroll, in: mounted)
+            }
+        }
+    }
+
+    private func checkInterior(of scroll: NSScrollView, in mounted: HeadingNativeHarness.Mounted) async throws {
+        // Twelve equal-height groups of lines. Centre the break between
+        // the eleventh and twelfth using only the scroll view's geometry.
+        let height = try #require(scroll.documentView?.bounds.height)
+        let clip = scroll.contentView
+        clip.scroll(to: NSPoint(x: 0, y: height * 11 / 12 - clip.bounds.height / 2))
+        scroll.reflectScrolledClipView(clip)
+        try await HeadingNativeHarness.wait(in: mounted, stage: "inside literal") {
+            HeadingNativeHarness.renderedViewportTextFrame("Crossing the river", in: scroll) { lines in
+                lines.contains("Crossing the river") && lines.contains("Reaching the shore")
+            } != nil
         }
     }
 
@@ -91,7 +116,8 @@ struct OversizePreviewLayoutTests {
         _ line: String, with heading: String, excluding old: String, in scroll: NSScrollView
     ) -> Bool {
         HeadingNativeHarness.renderedViewportTextFrame(line, in: scroll) { lines in
-            lines.contains { $0.contains(heading) } && !lines.contains { $0.contains(old) }
+            lines.contains { $0.contains(heading) } && !lines.contains { $0.contains(old) } &&
+                (heading != "Harbour Marker" || lines.contains("Golden yellow bird"))
         } != nil
     }
 }
