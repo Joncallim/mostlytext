@@ -15,8 +15,8 @@ public extension EditorTextView {
         }
         // AppKit can commit the accent, then delete it with no mark.
         // Both callbacks belong to this one decision about the document.
-        let input = MarkedBackspace(system: system, storage: textStorage, delegate: delegate,
-                                    generation: markedStorageGeneration)
+        let input = MarkedInputOwner(system: system, storage: textStorage, delegate: delegate,
+                                     generation: markedStorageGeneration)
         markedBackspace = input
         withMarkedInsertion { super.keyDown(with: event) }
         markedBackspace = nil
@@ -83,9 +83,9 @@ extension EditorTextSystem {
 }
 
 extension EditorTextView {
-    /// A callback may replace the storage or reattach the editor before
-    /// AppKit sends the delete. Never carry that delete to the new content.
-    struct MarkedBackspace {
+    /// AppKit can reenter during a commit or deletion. Never carry the
+    /// operation across a replacement or to a different editor.
+    struct MarkedInputOwner {
         let system: EditorTextSystem
         let storage: NSTextStorage?
         let delegate: (any NSTextViewDelegate)?
@@ -114,6 +114,23 @@ extension EditorTextView {
             actions.groupsByEvent = false
             actions.beginUndoGrouping()
         }
+    }
+
+    /// insertText can commit a conversion without calling unmarkText.
+    /// AppKit already publishes the edit. Finish the outstanding composition
+    /// only if the same document still owns it after that callback.
+    func withCommittedText(replacing range: NSRange, _ operation: () -> Void) {
+        guard markedBackspace == nil, hasMarkedText(), let system = owningSystem else {
+            withMarkedInsertion(replacing: range, operation)
+            return
+        }
+        let input = MarkedInputOwner(system: system, storage: textStorage, delegate: delegate,
+                                     generation: markedStorageGeneration)
+        let settlement = system.composition.settlement
+        withMarkedInsertion(replacing: range, operation)
+        guard input.isCurrent(in: self), !hasMarkedText(),
+              system.composition.settlement == settlement else { return }
+        system.finishPublishedComposition()
     }
 
     func withMarkedInsertion(replacing range: NSRange? = nil, settingMark: Bool = false, _ operation: () -> Void) {

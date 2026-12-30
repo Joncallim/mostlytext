@@ -18,7 +18,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/Joncallim/SwiftTreeSitter",
-            revision: "7cf83c59f1d7b6fdbd6ae3b0e212c9824fbf103d"
+            revision: "20472eedac08e56edc53a214a3789963d1bd84a0"
         ),
     ],
     targets: [

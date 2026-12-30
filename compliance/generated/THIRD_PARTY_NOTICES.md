@@ -210,7 +210,7 @@ This file is generated from `compliance/inventory.json` by
 | mimalloc source candidate in Viz.js compiler image | Emscripten 263db4cf source reference | MIT |
 | Naoki Shibata SLEEF exponential routine attribution for Go in D2 Quick Look | early public-domain SLEEF adaptation, Go 1.24.6 | LicenseRef-SLEEF-Public-Domain |
 | Native Client error table in the D2 browser build | Go 1.24.6 / Native Client cfda5219 | BSD-3-Clause |
-| Neon | e0d2f7fb | BSD-3-Clause |
+| Neon | 7d4b09b8 | BSD-3-Clause |
 | Newer Emscripten dual-grant headers in Viz.js compiler-image candidates | Emscripten 263db4cf source reference | MIT OR NCSA |
 | nvim-treesitter Markdown highlight queries (via tree-sitter-markdown) | 2022-06 import | Apache-2.0 |
 | oss.terrastruct.com/util-go (D2 publisher-build attribution) | publisher source-build input v0.0.0-20250213174338-243d8661088a | ISC |
@@ -245,7 +245,7 @@ This file is generated from `compliance/inventory.json` by
 | swift-concurrency-extras | 1.4.1 | MIT |
 | swift-markdown | 72e0f162 | Apache-2.0 |
 | SwiftSoup | 2.13.9 | MIT |
-| SwiftTreeSitter | 7cf83c59 | BSD-3-Clause |
+| SwiftTreeSitter | 20472eed | BSD-3-Clause |
 | SwiftUIMath | b0c9b5f9 | MIT |
 | TCMalloc size-class generation adapted by Go | 49b02736109f9fe3383971e62bda2192ae86a36d | BSD-3-Clause |
 | Textual | 4eff8944 | MIT |
@@ -20286,9 +20286,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Neon
 
-- Version: e0d2f7fb
+- Version: 7d4b09b8
 - Upstream: https://github.com/Joncallim/Neon
-- Revision: `e0d2f7fb506e07d55133a319b04ee3e79ee013a8`
+- Revision: `7d4b09b85c22f353d2abfa05504cd0b88a8e9144`
 - Licence: BSD-3-Clause
 - Copyright (c) 2022, Chime
 
@@ -23961,9 +23961,9 @@ SOFTWARE.
 
 ## SwiftTreeSitter
 
-- Version: 7cf83c59
+- Version: 20472eed
 - Upstream: https://github.com/Joncallim/SwiftTreeSitter
-- Revision: `7cf83c59f1d7b6fdbd6ae3b0e212c9824fbf103d`
+- Revision: `20472eedac08e56edc53a214a3789963d1bd84a0`
 - Licence: BSD-3-Clause
 - Copyright (c) 2021, Chime
 

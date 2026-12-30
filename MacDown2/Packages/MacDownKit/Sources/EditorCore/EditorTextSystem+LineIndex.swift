@@ -121,6 +121,11 @@ extension EditorTextSystem {
         isPublishingCompositionEnd = true
         textView.didChangeText()
         isPublishingCompositionEnd = false
+        finishPublishedComposition()
+    }
+
+    /// Settle the consumers of marked input without posting a second edit.
+    func finishPublishedComposition() {
         if needsMetricsAfterComposition {
             needsMetricsAfterComposition = false
             metricsStore.resumeAfterComposition(in: self)

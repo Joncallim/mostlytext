@@ -28,6 +28,24 @@ app, each of six heading edits per launch restored the expected pixels.
 Colour could still take 1.509 seconds to return over the virtual display.
 Keep the delay visible at candidate review.
 
+### Long Markdown edits · 30 December 2026
+
+[Build 9](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-8203073075)
+showed a multi-second gap between new text and restored colour on some
+structural changes. [The range comparison](downstream/markdown-inline-ranges.md)
+measures full parser snapshots before and after removing repeated copies
+when collecting inline Markdown ranges. All nine comparisons preserved the
+trees, ranges and sampled captures. This does not establish the cause of
+the historical read abort in #19.
+
+The [development display comparison](downstream/markdown-inline-ranges.md#what-was-visible-in-the-editor)
+found all five colour returns earlier. One large edit still took 1.78 s to
+regain colour, and readmission took about 4.2 s including the two-second
+delay. A stale painted paragraph at the limit led to a bounded redraw
+after retirement, including when a composition ends by conversion.
+Keep the original display misses and repeat input through visible colour
+on the next signed candidate.
+
 ### Editing and external files · 27 December 2026
 
 In the [unwrapped editor measurements](downstream/evidence/hidden-editor-2026-12-24/position-and-layout.md#input-through-the-displayed-frame),
