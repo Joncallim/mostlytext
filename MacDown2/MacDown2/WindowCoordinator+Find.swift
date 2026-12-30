@@ -12,16 +12,27 @@ import EditorCore
 /// floating-panel precedents) — there is no panel for this coordinator to
 /// create or track. Toggling is just flipping that model's own `isActive`.
 extension WindowCoordinator {
+    private struct FindTarget {
+        let owner: WindowController
+        let id: String
+        let editor: EditorTextSystem
+    }
+
+    private var findTarget: FindTarget? {
+        guard let owner = keyEditorController, let tab = owner.model.tabStore.activeTab,
+              let editor = owner.editorStore.existingSystem(for: tab.id.uuidString) else { return nil }
+        return FindTarget(owner: owner, id: tab.id.uuidString, editor: editor)
+    }
+
     var canUseSelectionForFind: Bool {
-        guard let editor = keyEditorController?.activeEditorTextSystem else { return false }
+        guard let editor = findTarget?.editor else { return false }
         return editor.textView.window?.firstResponder === editor.textView
     }
 
     func useSelectionForFind() {
-        guard let owner = keyEditorController, let tab = owner.model.tabStore.activeTab,
-              let editor = owner.editorStore.existingSystem(for: tab.id.uuidString) else { return }
+        guard let target = findTarget else { return }
         useSelectionForFind(
-            owner.findStore.model(for: tab.id.uuidString), in: editor, pasteboard: NSPasteboard(name: .find)
+            target.owner.findStore.model(for: target.id), in: target.editor, pasteboard: NSPasteboard(name: .find)
         )
     }
 
@@ -48,14 +59,8 @@ extension WindowCoordinator {
     /// already showing. A no-op with no live editor in the key window's
     /// active tab, mirroring `toggleGoToLine()`'s same guard.
     func toggleFind() {
-        guard let originController = keyEditorController,
-              let activeTab = originController.model.tabStore.activeTab,
-              let system = originController.editorStore.existingSystem(for: activeTab.id.uuidString)
-        else { return }
-
-        let identity = activeTab.id.uuidString
-        let model = originController.findStore.model(for: identity)
-        toggleFind(model, in: system)
+        guard let target = findTarget else { return }
+        toggleFind(target.owner.findStore.model(for: target.id), in: target.editor)
     }
 
     func toggleFind(_ model: EditorFindModel, in system: EditorTextSystem) {

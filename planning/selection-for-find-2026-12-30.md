@@ -46,3 +46,15 @@ menu label to the current catalogues with review state intact. A leaked
 query, unrelated clipboard change, stale target, changed author text or
 lost focus stops the repair. Report the signed failure and the separate
 development result on #6. Repeat the installed check on a new signed build.
+
+## Search while the bar is already open
+
+Review found that a query change normally reveals the first matching
+word. That can steal the editor's selection before the next keystroke,
+even when the command itself leaves the cursor alone. Retire the prior
+search immediately and distinguish this command from a typed query.
+Recompute highlights at the chosen primary offset without a reveal.
+Repeat the command even for exactly the same phrase at a new location.
+Keep the current domain, invalidate stale answers and let normal typing,
+opening and navigation keep their existing behavior. Stop if a late
+result moves any selection or changes where the next edit lands.

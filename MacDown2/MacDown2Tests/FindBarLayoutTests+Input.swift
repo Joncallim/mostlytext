@@ -307,4 +307,37 @@ extension FindBarLayoutTests {
         #expect(test.find.query == "absent")
         #expect(board.changeCount == version)
     }
+
+    @Test func usingSelectionWithFindOpenNeverMovesTheNextEdit() async throws {
+        let source = "cat xxx cat"
+        let test = try mountFind(source)
+        defer { test.close() }
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let editor = test.editor
+        let find = test.find
+        test.coordinator.toggleFind(find, in: editor)
+        try #require(find.isActive && test.window.makeFirstResponder(editor.textView))
+        let first = NSRange(location: 0, length: 3)
+        let last = NSRange(location: 8, length: 3)
+        let primary = EditorSelectionSet(single: last)
+        for selection in [primary, EditorSelectionSet(ranges: [first, last], primaryIndex: 0), primary] {
+            editor.selectionSet = selection
+            let prior = find.searchGeneration
+            test.coordinator.useSelectionForFind(find, in: editor, pasteboard: board)
+            let limit = ContinuousClock.now.advanced(by: .seconds(3))
+            while find.searchGeneration == prior || find.isSearching || !find.matchesAreCurrent(forLiveText: source),
+                  ContinuousClock.now < limit {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            try #require(find.searchGeneration != prior && find.matchesAreCurrent(forLiveText: source))
+            #expect(find.currentMatch?.range == selection.primaryRange)
+            #expect(test.window.firstResponder === editor.textView)
+            try #require(editor.selectionSet == selection)
+        }
+        editor.textView.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(editor.text.utf8.elementsEqual("cat xxx x".utf8))
+        editor.undoManager.undo()
+        #expect(editor.text.utf8.elementsEqual(source.utf8))
+    }
 }
