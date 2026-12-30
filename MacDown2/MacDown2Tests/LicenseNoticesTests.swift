@@ -126,9 +126,13 @@ struct LicenseNoticesTests {
         host.layoutSubtreeIfNeeded()
 
         func textView(in view: NSView) -> NSTextView? {
-            if let text = view as? NSTextView { return text }
+            if let text = view as? NSTextView {
+                return text
+            }
             for child in view.subviews {
-                if let text = textView(in: child) { return text }
+                if let text = textView(in: child) {
+                    return text
+                }
             }
             return nil
         }

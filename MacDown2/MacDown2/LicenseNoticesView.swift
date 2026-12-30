@@ -41,18 +41,50 @@ struct LicenseDocumentPicker: View {
     @Binding var selected: Document
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            picker.pickerStyle(.segmented).fixedSize()
-            picker.pickerStyle(.radioGroup)
+        LicensePickerLayout {
+            Text("License document").accessibilityHidden(true)
+            Picker("License document", selection: $selected) {
+                Text("MostlyText license").tag(Document.product)
+                Text("Third-party notices").tag(Document.thirdParty)
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("licenses.documentPicker")
+        }
+    }
+}
+
+/// Move the title without replacing the native keyboard responder.
+private struct LicensePickerLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
+        arrange(subviews, width: proposal.width).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+        let layout = arrange(subviews, width: bounds.width)
+        for (view, frame) in zip(subviews, layout.frames) {
+            view.place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                proposal: ProposedViewSize(frame.size)
+            )
         }
     }
 
-    private var picker: some View {
-        Picker("License document", selection: $selected) {
-            Text("MostlyText license").tag(Document.product)
-            Text("Third-party notices").tag(Document.thirdParty)
+    private func arrange(_ views: Subviews, width: CGFloat?) -> (size: CGSize, frames: [CGRect]) {
+        guard views.count == 2 else { return (.zero, []) }
+        let title = views[0].sizeThatFits(.unspecified)
+        let picker = views[1].sizeThatFits(.unspecified)
+        let inline = title.width + 8 + picker.width
+        if let width, width < inline {
+            let compact = views[1].sizeThatFits(ProposedViewSize(width: width, height: nil))
+            let frame = CGRect(origin: CGPoint(x: (width - compact.width) / 2, y: title.height + 4), size: compact)
+            let label = CGRect(origin: CGPoint(x: (width - title.width) / 2, y: 0), size: title)
+            return (CGSize(width: width, height: frame.maxY), [label, frame])
         }
-        .accessibilityIdentifier("licenses.documentPicker")
+        let height = max(title.height, picker.height)
+        let label = CGRect(origin: CGPoint(x: 0, y: (height - title.height) / 2), size: title)
+        let frame = CGRect(origin: CGPoint(x: title.width + 8, y: (height - picker.height) / 2), size: picker)
+        return (CGSize(width: inline, height: height), [label, frame])
     }
 }
 
@@ -69,6 +101,14 @@ struct LicenseTextView: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
+    }
+
+    /// AppKit can report the previous width as the minimum while its Find
+    /// bar is open. Let the same scroll view follow the window instead.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView _: NSScrollView, context _: Context) -> CGSize? {
+        guard let width = proposal.width, width.isFinite,
+              let height = proposal.height, height.isFinite else { return nil }
+        return CGSize(width: width, height: height)
     }
 
     func makeNSView(context: Context) -> NSScrollView {
