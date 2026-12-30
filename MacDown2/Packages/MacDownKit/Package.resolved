@@ -1,5 +1,5 @@
 {
-  "originHash" : "9c1a1f74e2890f84250bfdf04b96251ab70108ec80430995ca4373abdc3f9fe3",
+  "originHash" : "17404b33723a63badce77e64f7e3130d776872a05fba2efbe91b9dd3f2ba9175",
   "pins" : [
     {
       "identity" : "neon",
@@ -57,7 +57,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Joncallim/swift-markdown",
       "state" : {
-        "revision" : "72e0f16233a46b247c115ef5e678a0671f7e64eb"
+        "revision" : "e3599775e30927d82e83bf1b309ef81ebac2fbf3"
       }
     },
     {

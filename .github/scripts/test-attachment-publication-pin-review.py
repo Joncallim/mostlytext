@@ -39,7 +39,7 @@ class ExactPinReviewTests(unittest.TestCase):
         self.apply_reviewed_updates(self.after)
         model_changed, recorded = module.reviewed_model_pin_delta(self.before, self.after)
         self.assertTrue(model_changed)
-        self.assertEqual(set(recorded), {"neon", "sparkle", "swifttreesitter", "swiftui-math", "tree-sitter"})
+        self.assertEqual(set(recorded), {"neon", "sparkle", "swift-markdown", "swifttreesitter", "swiftui-math", "tree-sitter"})
         for name, (owner, previous, candidate) in module.REVIEWED_INDEPENDENT_PIN_UPDATES.items():
             expected_before = None if previous is None else (owner, previous)
             self.assertEqual(recorded[name], {"original": expected_before, "candidate": (owner, candidate)})
@@ -72,6 +72,17 @@ class ExactPinReviewTests(unittest.TestCase):
         for changed in cases:
             with self.subTest(changed=changed), self.assertRaises(SystemExit):
                 module.reviewed_model_pin_delta(self.before, changed)
+
+    def test_parser_update_alone_does_not_qualify_a_model_repair(self):
+        current = copy.deepcopy(self.before)
+        parser = next(item for item in current if item["identity"] == "swift-markdown")
+        parser["state"]["revision"] = "e3599775e30927d82e83bf1b309ef81ebac2fbf3"
+        changed, independent = module.reviewed_model_pin_delta(self.before, current)
+        self.assertFalse(changed)
+        self.assertEqual(set(independent), {"swift-markdown"})
+        parser["state"]["revision"] = "d" * 40
+        with self.assertRaisesRegex(SystemExit, "swift-markdown"):
+            module.reviewed_model_pin_delta(self.before, current)
 
     def test_previous_query_checkpoint_is_not_the_current_reviewed_graph(self):
         previous = copy.deepcopy(self.after)
@@ -118,7 +129,7 @@ class ExactPinReviewTests(unittest.TestCase):
         self.apply_reviewed_updates(current)
         model_changed, independent = module.reviewed_model_pin_delta(self.before, current)
         self.assertFalse(model_changed)
-        self.assertEqual(set(independent), {"neon", "sparkle", "swifttreesitter", "swiftui-math", "tree-sitter"})
+        self.assertEqual(set(independent), {"neon", "sparkle", "swift-markdown", "swifttreesitter", "swiftui-math", "tree-sitter"})
 
 
 if __name__ == "__main__":

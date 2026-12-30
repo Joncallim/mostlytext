@@ -105,30 +105,27 @@ public actor ParseEngine: ParseExecuting {
             )
         }
 
-        // swift-markdown 0.8.0 always enables GFM; only directives are optional.
-        var parseOptions: ParseOptions = []
-        if options.blockDirectives {
-            parseOptions.insert(.parseBlockDirectives)
-        }
-        let document = Document(parsing: bodyText, options: parseOptions)
-
+        // Read the default whole-body structure once. Preview and Export
+        // deliberately interpret directives as ordinary Markdown. Only the
+        // optional block view uses the editable directive tree.
+        let factualDocument = ParsedStructure(parsing: bodyText)
         let fallbackRange = 1 ... max(1, sourceMap.lineCount)
         let converter = BlockConverter(bodyLineOffset: bodyLineOffset)
-        var result = converter.convert(document, parentRange: fallbackRange)
+        let result: MarkdownConversionResult
         if options.blockDirectives {
+            let directives = Document(parsing: bodyText, options: [.parseBlockDirectives])
             result = DirectiveSourceCoverage.preservingVisibleContent(
-                result,
+                converter.convert(ParsedStructure(directives), parentRange: fallbackRange),
                 body: bodyText,
                 offset: bodyLineOffset
             ) {
-                converter.convert(Document(parsing: bodyText), parentRange: fallbackRange)
+                converter.convert(factualDocument, parentRange: fallbackRange)
             }
+        } else {
+            result = converter.convert(factualDocument, parentRange: fallbackRange)
         }
 
         let fingerprint = MarkdownSourceFingerprint.sha256(text)
-        // Native Preview/Export deliberately interpret directives as ordinary Markdown.
-        // Their source authority uses whole-body CommonMark scope, not independently parsed directive runs.
-        let factualDocument = options.blockDirectives ? Document(parsing: bodyText) : document
         let facts = sourceFacts(
             factualDocument,
             original: text,
@@ -151,9 +148,9 @@ public actor ParseEngine: ParseExecuting {
     }
 
     private nonisolated func sourceFacts(
-        _ document: Document, original: String, sourceMap: SourceMap, bodyLineOffset: Int, fingerprint: String
+        _ document: ParsedStructure, original: String, sourceMap: SourceMap, bodyLineOffset: Int, fingerprint: String
     ) -> MarkdownSourceFacts? {
-        guard !containsNUL(original), let references = document.parserReferenceDefinitions else { return nil }
+        guard !containsNUL(original), let references = document.references else { return nil }
         let definitions = references.map { reference in
             MarkdownSourceReferenceDefinition(source: reference.source, useRanges: reference.useRanges.map { range in
                 MarkdownSourcePoint(line: range.lowerBound.line + bodyLineOffset, column: range.lowerBound.column) ..<
@@ -161,7 +158,7 @@ public actor ParseEngine: ParseExecuting {
             })
         }
         return MarkdownSourceFactProjection.project(
-            source: .init(text: original, map: sourceMap, sha256: fingerprint), root: document as any Markup,
+            source: .init(text: original, map: sourceMap, sha256: fingerprint), root: document.root,
             referenceDefinitions: definitions,
             reversedChildren: { $0.children.reversed() },
             describe: { sourceNode($0, bodyLineOffset: bodyLineOffset) }
@@ -176,7 +173,9 @@ public actor ParseEngine: ParseExecuting {
         } ?? text.utf8.contains(0)
     }
 
-    private nonisolated func sourceNode(_ node: any Markup, bodyLineOffset: Int) -> MarkdownSourceNode {
+    private nonisolated func sourceNode(
+        _ node: ParsedStructure.Node, bodyLineOffset: Int
+    ) -> MarkdownSourceNode {
         func ranged(_ kind: MarkdownSourceNode.Kind) -> MarkdownSourceNode {
             let range = node.range.map {
                 MarkdownSourcePoint(line: $0.lowerBound.line + bodyLineOffset, column: $0.lowerBound.column) ..<
@@ -185,22 +184,22 @@ public actor ParseEngine: ParseExecuting {
             return MarkdownSourceNode(kind: kind, range: range)
         }
 
-        switch node {
-        case is Text:
+        switch node.kind {
+        case .text:
             return ranged(.text)
-        case is Paragraph, is Heading, is Table.Cell:
+        case .paragraph, .heading, .cell:
             return MarkdownSourceNode(kind: .container, range: nil)
-        case is CodeBlock, is HTMLBlock:
+        case .code, .htmlBlock:
             return MarkdownSourceNode(kind: .opaque, range: nil)
-        case is InlineCode, is InlineHTML:
+        case .literal:
             return ranged(.literal)
-        case let image as Image:
-            return ranged(.image(source: image.source, title: image.title))
-        case let link as Link:
-            return ranged(.link(destination: link.destination, title: link.title))
-        case is SoftBreak, is LineBreak:
+        case let .image(source, title):
+            return ranged(.image(source: source, title: title))
+        case let .link(destination, title):
+            return ranged(.link(destination: destination, title: title))
+        case .lineBreak:
             return MarkdownSourceNode(kind: .lineBreak, range: nil)
-        case is InlineMarkup:
+        case .inline:
             return ranged(.inline)
         default:
             return MarkdownSourceNode(kind: .other, range: nil)
@@ -239,32 +238,27 @@ private struct BlockConverter {
 
     let bodyLineOffset: Int
 
-    func convert(_ document: Document, parentRange: ClosedRange<Int>) -> MarkdownConversionResult {
+    func convert(_ document: ParsedStructure, parentRange: ClosedRange<Int>) -> MarkdownConversionResult {
         // Append in document order without allocating a heading list per child.
         var headings: [HeadingItem] = []
         let bodyRange = min(parentRange.upperBound, bodyLineOffset + 1) ... parentRange.upperBound
-        let blocks = convertChildren(of: document, within: bodyRange, depth: 0, headings: &headings)
+        let blocks = convertChildren(of: document.root, within: bodyRange, depth: 0, headings: &headings)
         return MarkdownConversionResult(blocks: blocks, headings: headings)
     }
 
     private func convertChildren(
-        of parent: any Markup, within range: ClosedRange<Int>, depth: Int, headings: inout [HeadingItem]
+        of parent: ParsedStructure.Node, within range: ClosedRange<Int>,
+        depth: Int, headings: inout [HeadingItem]
     ) -> [MarkdownBlock] {
         // A single, ranged block has no sibling overlap to repair. A nested
         // fence can still extend past its parent. Tables need header repair.
-        if parent.childCount == 1, let block = parent.child(at: 0) as? BlockMarkup,
-           !(block is Table), let reported = originalLineRange(for: block) {
+        if parent.children.count == 1, let block = parent.children.first,
+           block.isBlock, let reported = originalLineRange(for: block) {
             let end = depth > 0 ? min(range.upperBound, reported.upperBound) : reported.upperBound
             let bounds = reported.lowerBound ... max(reported.lowerBound, end)
             return [convert(block, range: bounds, depth: depth, headings: &headings)]
         }
-        var children: [BlockMarkup] = []
-        children.reserveCapacity(parent.childCount)
-        for child in parent.children {
-            if let block = child as? BlockMarkup {
-                children.append(block)
-            }
-        }
+        let children = parent.children.filter(\.isBlock)
         let ranges = resolvedRanges(of: children, within: range, clampsToParent: depth > 0)
         var blocks: [MarkdownBlock] = []
         blocks.reserveCapacity(children.count)
@@ -275,32 +269,54 @@ private struct BlockConverter {
     }
 
     private func convert(
-        _ node: BlockMarkup,
+        _ node: ParsedStructure.Node,
         range: ClosedRange<Int>,
         depth: Int,
         headings: inout [HeadingItem]
     ) -> MarkdownBlock {
-        if node is Paragraph {
+        let kind: BlockKind
+        switch node.kind {
+        case .paragraph:
             return MarkdownBlock(kind: .paragraph, lineRange: range)
-        }
-        if let heading = node as? Heading {
-            let level = heading.level
-            headings.append(HeadingItem(level: level, title: heading.plainText, lineRange: range))
+        case let .heading(level, title):
+            headings.append(HeadingItem(level: level, title: title, lineRange: range))
             return MarkdownBlock(kind: .heading(level: level), lineRange: range)
+        case let .code(info, code):
+            let language = info.flatMap { languageToken(from: $0) }
+            return MarkdownBlock(kind: .codeBlock(language: language), lineRange: range, codeContent: code)
+        case let .table(columns, _):
+            return MarkdownBlock(kind: .table(columnCount: columns), lineRange: range)
+        default:
+            kind = structuralKind(for: node.kind)
         }
-        if let code = node as? CodeBlock {
-            let language = code.language.flatMap { languageToken(from: $0) }
-            return MarkdownBlock(kind: .codeBlock(language: language), lineRange: range, codeContent: code.code)
-        }
-        // The table head and body are not BlockMarkup. The independent
-        // source-fact walk still visits every cell for Preview and Export.
-        if let table = node as? Table {
-            return MarkdownBlock(kind: .table(columnCount: table.maxColumnCount), lineRange: range)
-        }
-        let children = depth < Self.maxDepth && !node.isEmpty
+        let children = depth < Self.maxDepth && !node.children.isEmpty
             ? convertChildren(of: node, within: range, depth: depth + 1, headings: &headings)
             : []
-        return MarkdownBlock(kind: remainingKind(for: node), lineRange: range, children: children)
+        return MarkdownBlock(kind: kind, lineRange: range, children: children)
+    }
+
+    private func structuralKind(for kind: ParsedStructure.Kind) -> BlockKind {
+        switch kind {
+        case let .orderedList(start):
+            .orderedList(startIndex: start)
+        case .unorderedList:
+            .unorderedList
+        case let .listItem(checkbox):
+            .listItem(taskState: checkbox.map { $0 == .checked ? .checked : .unchecked })
+        case .blockQuote:
+            .blockQuote
+        case .thematicBreak:
+            .thematicBreak
+        case .htmlBlock:
+            .htmlBlock
+        case let .otherBlock(name):
+            .custom(name)
+        case .document:
+            .custom("Document")
+        default:
+            // Inline nodes and table internals are excluded by convertChildren.
+            .custom(String(describing: kind))
+        }
     }
 
     /// Line ranges for sibling blocks, repaired where swift-markdown 0.8 reports
@@ -311,7 +327,7 @@ private struct BlockConverter {
     /// table starts at its header row, and an overlap is clamped to the line
     /// before the next sibling.
     private func resolvedRanges(
-        of children: [BlockMarkup],
+        of children: [ParsedStructure.Node],
         within parent: ClosedRange<Int>,
         clampsToParent: Bool
     ) -> [ClosedRange<Int>] {
@@ -323,14 +339,7 @@ private struct BlockConverter {
         bounds.reserveCapacity(children.count)
         var following: Int?
         for child in children.reversed() {
-            var range = originalLineRange(for: child)
-            // A table's reported range starts at the preceding paragraph's first
-            // line. Its real first line is its header row: one line per body row,
-            // one delimiter line, then the header.
-            if let table = child as? Table, let reported = range {
-                let start = max(reported.lowerBound, reported.upperBound - (table.body.childCount + 1))
-                range = start ... reported.upperBound
-            }
+            let range = originalLineRange(for: child)
             bounds.append((range, following))
             following = range?.lowerBound ?? following
         }
@@ -356,34 +365,12 @@ private struct BlockConverter {
         return resolved
     }
 
-    private func remainingKind(for node: BlockMarkup) -> BlockKind {
-        switch node {
-        case let orderedList as OrderedList:
-            return .orderedList(startIndex: Int(orderedList.startIndex))
-        case is UnorderedList:
-            return .unorderedList
-        case let listItem as ListItem:
-            let taskState: BlockKind.TaskState? = listItem.checkbox.map {
-                $0 == .checked ? .checked : .unchecked
-            }
-            return .listItem(taskState: taskState)
-        case is BlockQuote:
-            return .blockQuote
-        case is ThematicBreak:
-            return .thematicBreak
-        case is HTMLBlock:
-            return .htmlBlock
-        default:
-            return .custom(String(describing: type(of: node)))
-        }
-    }
-
     private func languageToken(from infoString: String) -> String? {
         let token = infoString.split(separator: " ", omittingEmptySubsequences: true).first
         return token.map { String($0).lowercased() }
     }
 
-    private func originalLineRange(for node: Markup) -> ClosedRange<Int>? {
+    private func originalLineRange(for node: ParsedStructure.Node) -> ClosedRange<Int>? {
         guard let range = node.range else { return nil }
         let startLine = max(1, range.lowerBound.line + bodyLineOffset)
         // swift-markdown SourceRange upperBound is exclusive. When it sits at
@@ -392,6 +379,11 @@ private struct BlockConverter {
         // newline reports upperBound.line == lowerBound.line).
         let rawEndLine = range.upperBound.line
         let endLine = max(startLine, (range.upperBound.column == 1 ? rawEndLine - 1 : rawEndLine) + bodyLineOffset)
+        // The parser may include a preceding paragraph in a table's range.
+        // Start at the header, one delimiter and the body rows before the end.
+        if case let .table(_, rows) = node.kind {
+            return max(startLine, endLine - (rows + 1)) ... endLine
+        }
         return startLine ... endLine
     }
 }

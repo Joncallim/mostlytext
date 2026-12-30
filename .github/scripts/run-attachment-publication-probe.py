@@ -51,6 +51,9 @@ def owners(pins):
 # fitted-equation (#398) changes. The retired-highlighter evidence records
 # the Neon delta and original BSD text. None identifies a Textual model repair.
 REVIEWED_INDEPENDENT_PIN_UPDATES = {
+    # swift-markdown PR #1 adds the editor structure view. Textual still owns attachments.
+    "swift-markdown": ("https://github.com/Joncallim/swift-markdown",
+                       "72e0f16233a46b247c115ef5e678a0671f7e64eb", "e3599775e30927d82e83bf1b309ef81ebac2fbf3"),
     "tree-sitter": ("https://github.com/Joncallim/tree-sitter",
                     "5ce80b6f0e29096a5f06826a3ba610c4e89bc255", "1884982a418525e2e251ba331da929fccd354f3f"),
     "neon": ("https://github.com/Joncallim/Neon",

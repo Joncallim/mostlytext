@@ -243,7 +243,7 @@ This file is generated from `compliance/inventory.json` by
 | Swift Argument Parser | 1.8.2 | Apache-2.0 WITH Swift-exception |
 | swift-cmark (cmark-gfm) | ff6d22e5 | BSD-2-Clause AND MIT |
 | swift-concurrency-extras | 1.4.1 | MIT |
-| swift-markdown | 72e0f162 | Apache-2.0 |
+| swift-markdown | e3599775 | Apache-2.0 |
 | SwiftSoup | 2.13.9 | MIT |
 | SwiftTreeSitter | 20472eed | BSD-3-Clause |
 | SwiftUIMath | b0c9b5f9 | MIT |
@@ -23652,9 +23652,9 @@ SOFTWARE.
 
 ## swift-markdown
 
-- Version: 72e0f162
+- Version: e3599775
 - Upstream: https://github.com/Joncallim/swift-markdown
-- Revision: `72e0f16233a46b247c115ef5e678a0671f7e64eb`
+- Revision: `e3599775e30927d82e83bf1b309ef81ebac2fbf3`
 - Licence: Apache-2.0
 - Copyright (c) 2021 Apple Inc. and the Swift project authors
 
