@@ -257,3 +257,24 @@ the scroll container, require the three mounted failures and a pass for
 the independent marker check. After restoring the app, require all four
 to pass. Check the individual failures before attributing them to the
 same cause. The earlier inventory rejected the added test before launch.
+
+## Holding the next file while closing a restored tab
+
+[The first run on 78d20092](https://github.com/Joncallim/mostlytext/actions/runs/52647511381/job/162924560991)
+reported one failure in 1,123 app tests. The wait for the next queue
+entry expired in `closingADeferredTabDoesNotReopenItWhenTheNextFileArrives`.
+The test had yet to attempt a close. Its two-second wait included the
+launch delay, reading the first file and presenting its window. An
+isolated test copy holding an earlier reader on the first file for
+three seconds failed at this same wait. The hosted log gives no timing
+for the individual operations.
+
+Use the two existing per-file queue admissions to identify the second
+request. Keep the second file blocked throughout the first real window
+close. If restore finishes without both admissions, finish the stream
+and fail. A test-wide deadline guards cancellation if restore stalls.
+Release the held reader and drain launch work on failure. Retain the
+existing five-second close check, all retirement, visibility, group and
+session checks, and require the second file to be absent during the
+close. No production scheduling, file handling or user timeout changes.
+Repeat with the held reader and with an unmodified restore.
