@@ -12,7 +12,7 @@ import Workspace
 @MainActor
 @Suite("Outline actions in the mounted workspace")
 struct OutlineActionOwnershipTests {
-    private func waitFor(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+    func waitFor(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
         while !condition(), ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(10))
@@ -20,7 +20,7 @@ struct OutlineActionOwnershipTests {
         try #require(condition(), sourceLocation: sourceLocation)
     }
 
-    private func withEditor(
+    func withEditor(
         _ name: String, text: String,
         run: @MainActor (WindowCoordinator, WindowController, EditorTextSystem, String, URL) async throws -> Void
     ) async throws {
