@@ -362,4 +362,38 @@ extension FindBarLayoutTests {
         editor.undoManager.undo()
         #expect(editor.text.utf8.elementsEqual(source.utf8))
     }
+
+    @Test(arguments: [false, true])
+    func usingSelectedRowsPreservesOverlapsOrAnExistingScope(scoped: Bool) async throws {
+        let source = "cat\r\ncat\r\ncat\r\ncat"
+        let test = try mountFind(source)
+        defer { test.close() }
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let domain = NSRange(location: 0, length: 13)
+        let target = NSRange(location: 5, length: scoped ? 3 : 8)
+        let find = test.find
+        if scoped {
+            test.editor.selectedRange = domain
+        }
+        find.options.searchesSelectionOnly = scoped
+        test.coordinator.toggleFind(find, in: test.editor)
+        let limit = ContinuousClock.now.advanced(by: .seconds(3))
+        while !find.matchesAreCurrent(forLiveText: source), ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(find.matchesAreCurrent(forLiveText: source) && test.window
+            .makeFirstResponder(test.editor.textView))
+        test.editor.selectedRange = target
+        test.coordinator.useSelectionForFind(find, in: test.editor, pasteboard: board)
+        while !find.matchesAreCurrent(forLiveText: source), ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(find.matchesAreCurrent(forLiveText: source))
+        #expect(find.currentMatch?.range == target)
+        #expect(test.editor.selectedRange == target)
+        if scoped {
+            #expect(find.matchCount == 3 && find.searchDomain == domain)
+        }
+    }
 }
