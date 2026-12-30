@@ -2,7 +2,7 @@ import AppKit
 
 // MARK: - Line-reordering transform commands (EPIC-22 §6.13, Slice 4c-i)
 
-/// Thin adapters wiring `EditorLineTransforms`' pure logic to the live text
+/// Thin adapters wiring the line commands to the live text
 /// system: fetch the live text/line-index/selection, delegate, apply. Not
 /// format-restricted (mirrors Add/Remove Cursor Above/Below and Select
 /// Next/All Occurrence, §6.9/§6.10) — these are general editing commands,
@@ -25,12 +25,12 @@ public extension EditorTextSystem {
 
     @discardableResult
     func moveLinesUp() -> Bool {
-        performLineTransform(EditorLineTransforms.moveLinesUpTransaction, movingLines: true)
+        performLineTransform(EditorLineTransforms.moveLinesUpTransaction, preservingSelection: true)
     }
 
     @discardableResult
     func moveLinesDown() -> Bool {
-        performLineTransform(EditorLineTransforms.moveLinesDownTransaction, movingLines: true)
+        performLineTransform(EditorLineTransforms.moveLinesDownTransaction, preservingSelection: true)
     }
 
     @discardableResult
@@ -38,27 +38,31 @@ public extension EditorTextSystem {
         performLineTransform(EditorLineTransforms.joinLinesTransaction)
     }
 
+    @discardableResult
+    func sortLines() -> Bool {
+        performLineTransform(EditorTextTransforms.sortLinesTransaction, preservingSelection: true)
+    }
+
+    @discardableResult
+    func dedupeLines() -> Bool {
+        performLineTransform(EditorTextTransforms.dedupeLinesTransaction, preservingSelection: true)
+    }
+
+    /// Native history sees only the edited blocks. Save the actual selections
+    /// when a command moves them or leaves a separate group untouched.
     private func performLineTransform(
         _ transform: (NSString, EditorLineIndex, EditorSelectionSet) -> EditorEditTransaction?,
-        movingLines: Bool = false
+        preservingSelection: Bool = false
     ) -> Bool {
         guard canApplyCommandEdit else { return false }
-        if movingLines, !textView.isEditable || history.adoptPendingReplacement() {
+        if preservingSelection, !textView.isEditable || history.adoptPendingReplacement() {
             return false
         }
         guard let text = assistTextSource else { return false }
         let generation = history.replacementGeneration
         let before = selectionSet
         guard let transaction = transform(text, lineIndex, before) else { return false }
-        if movingLines {
-            history.recordLineMoveSelection(before, onUndo: true)
-            guard history.replacementGeneration == generation else { return false }
-        }
-        apply(transaction)
-        guard history.replacementGeneration == generation else { return false }
-        if movingLines {
-            history.recordLineMoveSelection(selectionSet, onUndo: false)
-        }
-        return true
+        apply(transaction, reportsInvalidAsAssertionFailure: true, preservingSelection: preservingSelection)
+        return history.replacementGeneration == generation
     }
 }

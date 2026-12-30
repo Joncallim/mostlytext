@@ -132,11 +132,14 @@ class SuiteContract(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_result_policy(changed, self.functions, self.viewport_count)
 
-    def test_fresh_clipboard_positive_is_required_in_each_unaffected_list(self):
+    def test_every_mutation_keeps_its_unaffected_controls(self):
         rows = [n for n in ast.walk(self.experiments) if isinstance(n, ast.Dict)
                 and any(isinstance(k, ast.Constant) and k.value == 'revision-mutant' for k in n.keys)]
         self.assertEqual(len(rows), 1)
         values = ast.literal_eval(rows[0])
+        marker = 'renderedMarkerNeedsTheExactEditedRowAndItsNeighbour'
+        self.assertIn(marker, viewport_functions())
+        self.assertEqual(values['viewport-mutant'], [marker])
         for pair in ['revision-mutant', 'disappear-mutant']:
             self.assertEqual(set(values[pair]), self.functions - ({'aNewParsedRevisionReplacesTheLoadWithoutAnotherModelEdit'} if pair == 'revision-mutant' else {'hidingDuringAParsedFrameReplacementRevokesTheRetainedLoader'}))
 

@@ -50,24 +50,81 @@ public enum TextSearchEngine {
         return try literalMatches(in: text, query: query, options: options, matchLimit: matchLimit)
     }
 
+    /// The editor owns the range. Start matching there so an earlier
+    /// occurrence cannot consume its beginning. Retain the full string
+    /// for word boundaries, lookarounds and real line endings.
+    package static func editorMatches(
+        in text: String, query: String, options: SearchOptions,
+        domain: NSRange?, preferredLiteral: NSRange?
+    ) throws(SearchQueryError) -> [SearchMatch] {
+        guard domain != nil || preferredLiteral != nil else {
+            return try matches(in: text, query: query, options: options)
+        }
+        guard !query.isEmpty else { return [] }
+        guard let scope = EditorScope(text: text, domain: domain, preferred: preferredLiteral) else {
+            return []
+        }
+        if options.isRegex {
+            return try regexMatches(
+                in: text, pattern: query, options: options, matchLimit: nil,
+                deadline: ContinuousClock.now.advanced(by: regexMatchBudget), domain: scope.range
+            )
+        }
+        return try literalMatches(in: text, query: query, options: options, matchLimit: nil, scope: scope)
+    }
+
+    private struct EditorScope {
+        let range: NSRange
+        let preferred: NSRange?
+
+        init?(text: String, domain: NSRange?, preferred: NSRange?) {
+            let count = (text as NSString).length
+            // An expired start is not a zero-width insertion point at EOF.
+            let start = domain?.location ?? 0
+            guard start >= 0, start < count || (start == count && (domain?.length ?? 0) == 0) else {
+                return nil
+            }
+            let length = min(count - start, max(0, domain?.length ?? count))
+            range = NSRange(location: start, length: length)
+            self.preferred = domain == nil ? preferred : nil
+        }
+
+        /// When two literal hits overlap, reserve the user's chosen hit
+        /// only if the matcher itself can admit it under these options.
+        func eligibleStart(in text: CFString, needle: CFString, words: NSString?) -> Int? {
+            guard let preferred, preferred.location >= 0, preferred.location < range.length,
+                  preferred.length > 0, preferred.length <= range.length - preferred.location,
+                  preferred.length == CFStringGetLength(needle),
+                  CFStringCompareWithOptions(
+                      text, needle, CFRange(location: preferred.location, length: preferred.length), []
+                  ) == .compareEqualTo else { return nil }
+            if let words, !TextSearchEngine.isWholeWordMatch(preferred, in: words) {
+                return nil
+            }
+            return preferred.location
+        }
+    }
+
     // MARK: - Literal
 
     private static func literalMatches(
         in text: String,
         query: String,
         options: SearchOptions,
-        matchLimit: Int?
+        matchLimit: Int?,
+        scope: EditorScope? = nil
     ) throws(SearchQueryError) -> [SearchMatch] {
         guard !Task.isCancelled else { throw .cancelled }
         let source = text as CFString
         let needle = query as CFString
-        let count = CFStringGetLength(source)
+        let count = scope.map { NSMaxRange($0.range) } ?? CFStringGetLength(source)
         // Reuse the bridged strings for every hit, especially dense single-letter searches.
         // Core Foundation compares literally unless compareNonliteral is requested.
         let flags: CFStringCompareFlags = options.isCaseSensitive ? [] : .compareCaseInsensitive
         let wordSource = options.isWholeWord ? text as NSString : nil
         var results = [SearchMatch]()
-        var offset = 0
+        let preferred = scope?.eligibleStart(in: source, needle: needle, words: wordSource)
+        var offset = scope?.range.location ?? 0
         var found = CFRange()
         var attempts = 0
         while offset < count {
@@ -79,16 +136,44 @@ public enum TextSearchEngine {
             }
             let remaining = CFRange(location: offset, length: count - offset)
             guard CFStringFindWithOptions(source, needle, remaining, flags, &found) else { break }
+            if let preferred, found.location < preferred, found.location + found.length > preferred {
+                offset = preferred
+                continue
+            }
             let range = NSRange(location: found.location, length: found.length)
             offset = found.location + max(found.length, 1)
             attempts += 1
             if let wordSource, !isWholeWordMatch(range, in: wordSource) {
+                if scope != nil, options.searchesSelectionOnly {
+                    offset = try nextWordCandidate(after: range, in: wordSource)
+                }
                 continue
             }
             results.append(SearchMatch(range: range))
         }
         guard !Task.isCancelled else { throw .cancelled }
         return results
+    }
+
+    /// A rejected occurrence owns no text. A valid match may start inside
+    /// it, but never immediately after a word scalar. Skip a long unbroken
+    /// word once instead of comparing the same long prefix at every unit.
+    private static func nextWordCandidate(
+        after rejected: NSRange, in text: NSString
+    ) throws(SearchQueryError) -> Int {
+        var start = rejected.location
+        let end = NSMaxRange(rejected)
+        while start < end {
+            if Task.isCancelled {
+                throw .cancelled
+            }
+            guard let scalar = scalar(startingAt: start, in: text) else { return end }
+            start += scalar.utf16.count
+            if !isWordScalar(scalar) {
+                break
+            }
+        }
+        return start
     }
 
     private static let wordCharacters = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "_"))
@@ -147,7 +232,8 @@ public enum TextSearchEngine {
         pattern: String,
         options: SearchOptions,
         matchLimit: Int?,
-        deadline: ContinuousClock.Instant
+        deadline: ContinuousClock.Instant,
+        domain: NSRange? = nil
     ) throws(SearchQueryError) -> [SearchMatch] {
         // `^`/`$` match at every line boundary, as in every code editor; without
         // this they only matched at the start/end of the whole document, so
@@ -170,7 +256,13 @@ public enum TextSearchEngine {
         }
 
         let nsText = text as NSString
-        let fullRange = NSRange(location: 0, length: nsText.length)
+        // Keep the real end. A greedy expression that extends beyond the
+        // selection must not produce a shorter, replaceable partial hit.
+        let start = domain?.location ?? 0
+        let searchRange = NSRange(location: start, length: nsText.length - start)
+        let end = domain.map(NSMaxRange) ?? nsText.length
+        let flags: NSRegularExpression.MatchingOptions = start == 0
+            ? [.reportProgress] : [.reportProgress, .withTransparentBounds, .withoutAnchoringBounds]
         var results: [SearchMatch] = []
         var wasCancelled = false
         var timedOut = false
@@ -179,7 +271,7 @@ public enum TextSearchEngine {
         // is the only chance to honour cancellation or expiry, so both are
         // handled *before*
         // `guard let match` (a progress call carries no match).
-        regex.enumerateMatches(in: text, options: [.reportProgress], range: fullRange) { match, _, stop in
+        regex.enumerateMatches(in: text, options: flags, range: searchRange) { match, _, stop in
             if Task.isCancelled {
                 wasCancelled = true
                 stop.pointee = true
@@ -191,10 +283,15 @@ public enum TextSearchEngine {
                 return
             }
             guard let match else { return }
+            if match.range.location > end {
+                stop.pointee = true
+                return
+            }
             // Admitted (CRLF-normalised) BEFORE it is charged against the cap: raw matches that normalisation later
             // drops must not use up the limit, or `(?=\n)|X` over `\r\n\r\nX` with limit 2 never reached X and the
             // folder search's remaining+1 completeness probe reported a false "complete".
-            guard let admitted = admittingCRLFPairsWhole(match.range, after: results.last, in: nsText) else { return }
+            guard let admitted = admittingCRLFPairsWhole(match.range, after: results.last, in: nsText),
+                  admitted.range.location >= start, NSMaxRange(admitted.range) <= end else { return }
             results.append(admitted)
             if let matchLimit, results.count >= matchLimit {
                 stop.pointee = true

@@ -230,7 +230,7 @@ extension LaunchRestoreSettlingTests {
         try await run(coordinator, clean, root.appendingPathComponent("Recovery"))
     }
 
-    @Test(arguments: [false, true])
+    @Test(.timeLimit(.minutes(1)), arguments: [false, true])
     func dismissalRacingARealWaitingCommandKeepsOneEditorAndOneLifetime(_ atomic: Bool) async throws {
         try await whileWelcomeIsVisible { coordinator, clean, _ in
             let gate = FolderSearchGate()
@@ -239,37 +239,34 @@ extension LaunchRestoreSettlingTests {
             let receiver = coordinator.makeCommandReceiver()
             let request = try CommandOpenRequest(paths: [clean.path], wait: true)
             let mailbox = CommandReplyMailbox()
-            try receiver.submit(
-                CommandValidatedInput(request: request, bytes: nil),
-                subscriber: UUID(),
-                mailbox: mailbox
-            )
-            try #require(await FolderSearchGate.waitForEntry(gate.entered))
-            if atomic {
-                let before = WindowCoordinator.openSerializationKey(for: clean)
-                try Data("updated".utf8).write(to: clean, options: .atomic)
-                try #require(WindowCoordinator.openSerializationKey(for: clean) != before)
+            try await whileCommandIsReading(receiver, request: request, gate: gate, mailbox: mailbox) {
+                if atomic {
+                    let before = WindowCoordinator.openSerializationKey(for: clean)
+                    try Data("updated".utf8).write(to: clean, options: .atomic)
+                    try #require(WindowCoordinator.openSerializationKey(for: clean) != before)
+                }
+                let winner = try await restoreWhileCommandIsHeld(
+                    coordinator, url: clean, gate: gate, atomic: atomic
+                )
+                #expect(mailbox.snapshot?.events.isEmpty != false)
+                gate.release()
+                await coordinator.awaitLaunchRestore()
+                let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+                while mailbox.snapshot?.events.isEmpty != false, ContinuousClock.now < deadline {
+                    try await Task.sleep(for: .milliseconds(10))
+                }
+                let events = mailbox.snapshot?.events
+                try #require(events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
+                #expect(coordinator.controllers.count == 2)
+                #expect(await coordinator.saveSession())
+                let target = try #require(coordinator.controllerForDocument(url: clean))
+                if let winner {
+                    #expect(target === winner)
+                }
+                #expect(target.model.activeDocument?.text == (atomic ? "updated" : "other"))
+                target.window?.close()
+                #expect(mailbox.snapshot?.events.last == .finished(requestID: request.id))
             }
-            let winner = try await restoreWhileCommandIsHeld(
-                coordinator, url: clean, gate: gate, atomic: atomic
-            )
-            #expect(mailbox.snapshot?.events.isEmpty != false)
-            gate.release()
-            await coordinator.awaitLaunchRestore()
-            let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-            while mailbox.snapshot?.events.isEmpty != false, ContinuousClock.now < deadline {
-                try await Task.sleep(for: .milliseconds(10))
-            }
-            #expect(mailbox.snapshot?.events == [.accepted(requestID: request.id, openedCount: 1, failures: [])])
-            #expect(coordinator.controllers.count == 2)
-            #expect(await coordinator.saveSession())
-            let target = try #require(coordinator.controllerForDocument(url: clean))
-            if let winner {
-                #expect(target === winner)
-            }
-            #expect(target.model.activeDocument?.text == (atomic ? "updated" : "other"))
-            target.window?.close()
-            #expect(mailbox.snapshot?.events.last == .finished(requestID: request.id))
         }
     }
 
@@ -308,45 +305,33 @@ extension LaunchRestoreSettlingTests {
         }
     }
 
-    @Test func closingADeferredTabDoesNotReopenItWhenTheNextFileArrives() async throws {
+    @Test(.timeLimit(.minutes(1)))
+    func closingADeferredTabDoesNotReopenItWhenTheNextFileArrives() async throws {
         try await whileWelcomeIsVisible(twoClean: true) { coordinator, clean, _ in
             await coordinator.settleLaunchRestoration()
             let second = clean.deletingLastPathComponent().appendingPathComponent("second.md")
             let gate = FolderSearchGate()
-            defer { gate.release() }
             let queue = coordinator.documentOpens
             let blocked = Task { @MainActor in
                 await queue.run(key: WindowCoordinator.openSerializationKey(for: second)) { await gate.wait() }
             }
-            try #require(await FolderSearchGate.waitForEntry(gate.entered))
-            let (events, reached) = AsyncStream<Void>.makeStream()
-            queue.onEnqueue = {
-                if coordinator.controllerForDocument(url: clean) != nil {
-                    reached.yield(())
-                }
+            let retired: NSWindow
+            do {
+                try #require(await FolderSearchGate.waitForEntry(gate.entered))
+                retired = try await closeFirstAfterBothRequests(coordinator, firstURL: clean, secondURL: second)
+            } catch {
+                gate.release()
+                await blocked.value
+                await coordinator.awaitLaunchRestore()
+                throw error
             }
-            defer { queue.onEnqueue = nil }
-            coordinator.firstRunWindow?.close()
-            coordinator.firstRunWindow = nil
-            coordinator.scheduleSessionRestore { false }
-            try #require(await FolderSearchGate.waitForEntry(events))
-            let first = try #require(coordinator.controllerForDocument(url: clean))
-            let retired = try #require(first.window)
-            retired.animationBehavior = .none
+            // The second arrival could reopen an orphan no longer owned
+            // by a controller. Keep cleanup alive through the last check.
             defer {
                 if retired.isVisible {
                     retired.close()
                 }
             }
-            // A user close includes the asynchronous recovery retirement.
-            retired.performClose(nil)
-            let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-            while !first.isClosed, ContinuousClock.now < deadline {
-                try await Task.sleep(for: .milliseconds(10))
-            }
-            try #require(first.isClosed && coordinator.controllerForDocument(url: clean) == nil)
-            try #require(!retired.isVisible)
-            #expect(WindowCoordinator.tabHost(retired) == nil)
             gate.release()
             await blocked.value
             await coordinator.awaitLaunchRestore()

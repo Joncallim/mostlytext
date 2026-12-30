@@ -42,16 +42,10 @@ extension EditorTextView {
     /// geometry math this codebase has already been burned by once
     /// (§6.8/§6.9's own invisibles coordinate-space bug).
     ///
-    /// Not viewport-pre-filtered before calling `firstRect` for each
-    /// secondary caret, unlike `drawInvisibles`'s bounded fragment walk:
-    /// `EditorTextViewSecondaryCaretTests`'s 100-caret stress test measures
-    /// this directly against the §11 performance budget rather than
-    /// pre-emptively adding an unverified viewport heuristic: this method
-    /// is called once per real display pass (not once per keystroke on an
-    /// otherwise-unrelated part of the document), and it costs one call to
-    /// an already-fast, layout-caching API per caret. If a future, much
-    /// larger cursor count is found to actually violate the budget, add
-    /// the filter then, informed by a real measurement rather than a guess.
+    /// Looking up a distant insertion rectangle can lay out its whole
+    /// paragraph. Across a large replacement those measurements can move
+    /// the primary by many screens during drawing, after it was revealed.
+    /// Leave the edit targets alone and only resolve visible paragraphs.
     func drawSecondaryCarets(in dirtyRect: NSRect) {
         guard let owningSystem else { return }
         let selection = owningSystem.selectionSet
@@ -64,8 +58,12 @@ extension EditorTextView {
             .map(\.element.location)
         guard !secondaryOffsets.isEmpty, let window else { return }
 
+        let span = caretParagraphs(in: owningSystem)
         let color = insertionPointColor ?? .labelColor
         for offset in secondaryOffsets {
+            if let span, offset < span.location || offset > span.upperBound {
+                continue
+            }
             var actualRange = NSRange(location: NSNotFound, length: 0)
             let screenRect = firstRect(
                 forCharacterRange: NSRange(location: offset, length: 0),
@@ -77,6 +75,25 @@ extension EditorTextView {
             color.setFill()
             NSBezierPath(rect: viewRect).fill()
         }
+    }
+
+    /// Keep a known upper edge even if the lower edge is blank space
+    /// beyond the last fragment. The final paragraph may itself exceed
+    /// the highlighter's separate limit on discovering the end of text.
+    /// Keep both insertions at a paragraph boundary. If neither edge is
+    /// known, keep the native lookup for every caret.
+    func caretParagraphs(in system: EditorTextSystem) -> NSRange? {
+        let rect = visibleRect.offsetBy(dx: -textContainerOrigin.x, dy: -textContainerOrigin.y)
+        guard !rect.isEmpty else { return nil }
+        let layout = system.layoutManager
+        let start = layout.documentRange.location
+        let first = layout.textLayoutFragment(for: CGPoint(x: 0, y: max(0, rect.minY)))
+        let last = layout.textLayoutFragment(for: CGPoint(x: 0, y: max(0, rect.maxY)))
+        let length = textStorage?.length ?? 0
+        let lower = first.map { layout.offset(from: start, to: $0.rangeInElement.location) } ?? 0
+        let upper = last.map { layout.offset(from: start, to: $0.rangeInElement.endLocation) } ?? length
+        guard lower >= 0, lower <= upper, upper <= length else { return nil }
+        return NSRange(location: lower, length: upper - lower)
     }
 
     /// AppKit can show just the primary when a search selects both
