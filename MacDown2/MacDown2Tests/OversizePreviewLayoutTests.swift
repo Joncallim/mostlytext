@@ -8,16 +8,17 @@ import Workspace
 
 @MainActor
 struct OversizePreviewLayoutTests {
-    @Test(.timeLimit(.minutes(1)))
-    func firstDisplayDoesNotRealizeTheWholeLiteralAndBothHeadingsRemainReachable() async throws {
-        // Twelve tall pieces, then just the trailing marker. A poor height
-        // estimate can leave that short final piece outside the clip.
+    @Test(.timeLimit(.minutes(1)), arguments: [false, true])
+    func firstDisplayAndBothLandings(oversizedGrapheme: Bool) async throws {
+        // Twelve tall pieces followed by a one-line remainder. With the
+        // optional grapheme, two more short pieces follow that remainder.
         var rows = Array(repeating: "ordinary paragraph", count: 12 * 862 - 1)
         rows[11 * 862 - 2] = "Crossing the river"
         rows[11 * 862 - 1] = "Reaching the shore"
         rows[12 * 862 - 2] = "Golden yellow bird"
         let body = rows.joined(separator: "\n") + "\n"
-        let source = "## Orchard Index\n\nAmber basket\n" + body + "Copper garden\n\n## Harbour Marker\n"
+        let extra = oversizedGrapheme ? "e" + String(repeating: "\u{0301}", count: 16384) + "\nSilver meadow\n" : ""
+        let source = "## Orchard Index\n\nAmber basket\n" + body + "Copper garden\n" + extra + "\n## Harbour Marker\n"
         let mounted = try await HeadingNativeHarness.mount(source: source, layout: .editorOnly, sidebarVisible: false)
         defer { MathPreviewLiveSourceTests.dispose(mounted.fixture) }
         let controller = mounted.fixture.controller
@@ -40,7 +41,8 @@ struct OversizePreviewLayoutTests {
                 shows("Amber basket", with: "Orchard Index", excluding: "River basket", in: scroll)
         }
         // A full 16 Ki-unit piece spans many screens. Leave room for prefetch.
-        #expect(probe.realizedLiteralPieceCount <= 4)
+        let additionalPieces = oversizedGrapheme ? 2 : 0
+        #expect(probe.realizedLiteralPieceCount <= 4 + additionalPieces)
         try await checkEnds(of: source, in: mounted, editor: editor, revised: false)
         #expect(editor.text.utf8.elementsEqual(source.utf8))
 
@@ -74,6 +76,7 @@ struct OversizePreviewLayoutTests {
             (1, "Harbour Marker", "Copper garden", "Violet garden"),
             (0, "Orchard Index", "Amber basket", "River basket"),
         ]
+        let checksRemainder = source.contains("Silver meadow")
         for (index, heading, original, replacement) in ends {
             let start = ContinuousClock.now
             mounted.fixture.controller.outlineController.activate(index)
@@ -86,7 +89,8 @@ struct OversizePreviewLayoutTests {
                       editor.selectedRange.location == selection.location,
                       let scroll = LargeMarkdownPreviewAppTests.previewScrollIfPresent(in: mounted, editor: editor)
                 else { return false }
-                return shows(expected, with: heading, excluding: excluded, in: scroll)
+                return shows(expected, with: heading, excluding: excluded, in: scroll,
+                             checkRemainder: index == 1 && checksRemainder)
             }
             if index == 1, !revised {
                 let scroll = try #require(LargeMarkdownPreviewAppTests.previewScrollIfPresent(
@@ -113,14 +117,15 @@ struct OversizePreviewLayoutTests {
     }
 
     private func shows(
-        _ line: String, with heading: String, excluding old: String, in scroll: NSScrollView
+        _ line: String, with heading: String, excluding old: String, in scroll: NSScrollView,
+        checkRemainder: Bool = false
     ) -> Bool {
         // Vision can return separate word boxes for one visible line.
         // Require the entire phrase in order in a single clipped drawing.
         HeadingNativeHarness.renderedViewportTextFrame(heading, in: scroll) { lines in
             let text = lines.joined(separator: " ")
             let marker = heading == "Harbour Marker" ? "Golden yellow bird " + line : line
-            return text.contains(marker) && !text.contains(old)
+            return text.contains(marker) && !text.contains(old) && (!checkRemainder || text.contains("Silver meadow"))
         } != nil
     }
 }
