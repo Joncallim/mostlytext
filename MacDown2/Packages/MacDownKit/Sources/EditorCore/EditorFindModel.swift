@@ -122,6 +122,7 @@ public final class EditorFindModel {
     public func beginSearch(
         in text: String,
         selection: NSRange? = nil,
+        preferredOccurrence: NSRange? = nil,
         preferringLocationNear anchor: Int? = nil
     ) -> Task<Bool, Never> {
         searchGeneration &+= 1
@@ -132,10 +133,10 @@ public final class EditorFindModel {
         scopeText = searchDomain == nil ? nil : request.text
         // An explicit literal Find starts with the editor's chosen occurrence.
         // Keep it on a remount of the same request, never across a new input.
-        if let selection, !options.searchesSelectionOnly, !options.isRegex,
-           selection.length > 0, selection.location == anchor {
-            preferredLiteral = (request, selection)
-        } else if selection != nil || preferredLiteral?.inputs != request {
+        let choice = preferredOccurrence ?? (options.searchesSelectionOnly ? nil : selection)
+        if let choice, !options.isRegex, choice.length > 0, choice.location == anchor {
+            preferredLiteral = (request, choice)
+        } else if choice != nil || selection != nil || preferredLiteral?.inputs != request {
             preferredLiteral = nil
         }
         let preferred = preferredLiteral?.range

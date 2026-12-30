@@ -311,10 +311,11 @@ extension FindBarView {
         system?.setFindHighlights(matches: [], currentIndex: nil)
         // Only opening Find or enabling "In Selection" samples the editor.
         // A copied phrase can guide matches without replacing a retained domain.
-        let preferred = model.options.searchesSelectionOnly ? nil : explicitPhrase
-        let selection = sampleSelection ? system?.selectionSet.primaryRange : preferred
+        let selection = sampleSelection ? system?.selectionSet.primaryRange : nil
         let intentToken = reveal ? (navigationToken ?? onNavigationIntent()) : nil
-        let request = model.beginSearch(in: text, selection: selection, preferringLocationNear: anchor)
+        let request = model.beginSearch(
+            in: text, selection: selection, preferredOccurrence: explicitPhrase, preferringLocationNear: anchor
+        )
         let generation = model.searchGeneration
         Task {
             guard await request.value, model.isActive, model.searchGeneration == generation else { return }

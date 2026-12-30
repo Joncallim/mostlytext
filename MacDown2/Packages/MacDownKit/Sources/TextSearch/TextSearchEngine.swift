@@ -86,14 +86,15 @@ public enum TextSearchEngine {
             }
             let length = min(count - start, max(0, domain?.length ?? count))
             range = NSRange(location: start, length: length)
-            self.preferred = domain == nil ? preferred : nil
+            self.preferred = preferred
         }
 
         /// When two literal hits overlap, reserve the user's chosen hit
         /// only if the matcher itself can admit it under these options.
         func eligibleStart(in text: CFString, needle: CFString, words: NSString?) -> Int? {
-            guard let preferred, preferred.location >= 0, preferred.location < range.length,
-                  preferred.length > 0, preferred.length <= range.length - preferred.location,
+            let end = NSMaxRange(range)
+            guard let preferred, preferred.location >= range.location, preferred.location < end,
+                  preferred.length > 0, preferred.length <= end - preferred.location,
                   preferred.length == CFStringGetLength(needle),
                   CFStringCompareWithOptions(
                       text, needle, CFRange(location: preferred.location, length: preferred.length), []
