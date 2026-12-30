@@ -231,10 +231,9 @@ final class WindowController: NSWindowController, NSWindowDelegate {
 
     func windowWillClose(_: Notification) {
         isClosed = true
-        if openingIndexTask != nil {
-            retireOpeningIndex()
-            Task { [workspaceFileIndex] in await workspaceFileIndex.clear() }
-        }
+        retireOpeningIndex()
+        // A file change may have replaced the initial scan before this close.
+        Task { [workspaceFileIndex] in await workspaceFileIndex.clear() }
         (window as? DocumentWindow)?.discardRestoredContent()
         outlineListFocus.cancel()
         stopWorkspaceEvents()
