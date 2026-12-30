@@ -443,3 +443,47 @@ also failed because the app test materialised the internal Neon token
 type. Keep the exact coverage and nonempty token check in Highlighting.
 The app test can read its Boolean result. The separately linked app
 test bundle must build without a new package dependency.
+
+## Native Undo and the visible paragraphs after Redo
+
+The combined Debug package run at tree
+`b29d32cb0de04747ff366261f140b51298ae42dd` reported five failures in
+two tests. The app host had passed all four Paste history cases in both
+configurations. In the package process the text view remained the first
+responder, but the application was inactive and its window was not key.
+After Undo restored all 72 UTF-16 units, the range was {72, 0} immediately
+and after the height pass. The app host restored {0, 72}. A trace which
+continued past this difference also showed a Redo problem. Moving the
+selection to zero before Redo left the insertion at 161332 and the clip
+at the start. Moving the selection before Redo must not be confused with
+new navigation *during* Redo.
+
+Keep single-selection history with AppKit. Check the exact initial range.
+For an inactive process compare the restoration with the same Paste,
+typing and two Undos in a plain native text view. Keep the complete
+selection requirement in the foreground, exercise an explicit original
+selection as well as both endpoint moves, and preserve all editor, binding
+and geometry checks. For a growing replay, the text replaced by the
+registered command need not be the current selection. Observe the end of
+the actual character change during that command only. Require a matching
+final insertion, the same attachment and first responder, and no newer
+request. Do not turn a move before Redo into a delayed scroll. Preserve
+the existing suffix check for direct Paste, composition exclusions,
+multi-selection ownership and the priority of navigation during Redo.
+
+In the 1 MiB oracle, the first four anchor checks passed. Redo refreshed
+the configured vertical inset from 8 to 328 in a 320-point window. The
+tail line was on screen at y 333947 within 333800–334120. Both viewport
+queries lost the range and a fresh layout did not recover it. Translating
+the clip into text-container coordinates gave {1049095, 754}. Applying
+the configured inset at first layout reproduced the failure on the first
+jump. Disabling scrolling past the end as a control passed all six checks.
+
+Use the same vertical coordinate space as the layout fragments in both
+the measured and point-based highlight queries. Exclude padding, keep
+the edit and clip ownership checks and admission limit, and require actual
+fragment coverage. Do not change saved reading anchors or force whole-file
+layout. Check measured insertion geometry against paragraph coverage on
+a real mount and re-run the independent lifecycle and paint comparisons.
+Keep the application's ordinary viewport configuration and the package
+option on separate paths.
