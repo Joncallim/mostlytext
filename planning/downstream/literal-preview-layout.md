@@ -110,3 +110,29 @@ display strings. Keep a last piece and its neighbour inside the viewport
 test in both the ordinary and omission cases. Also read the two lines
 straddling an interior transition in one clip. This contract concerns
 mounts and actual text. Partitioning the source is still linear.
+
+## A character that fills an entire piece
+
+The line above one character with 16,383 combining marks was missing on
+the jump to the final heading. With 16,384 marks it was present. The
+first character used a whole piece in UTF-16 but only one position on
+the line. The second used the translated omission notice. A budget in
+code units alone could not distinguish those cases from a tall piece.
+
+Keep the existing 16,384 UTF-16 unit limit on each displayed piece.
+For the ending, measure at least two pieces and continue until they
+contain 8,192 Swift characters, or until the beginning. This is the
+number of supplementary characters in one full piece. Count the
+display strings themselves, including line breaks and translated
+messages. Ordinary paragraphs still measure the last two pieces.
+With longer clusters this can require more work than the earlier
+two-piece UTF-16 budget. Preserve the lines first. Never cut a cluster
+or replace an exact fit with the omission message to meet a budget.
+
+Each displayed piece contributes at least one character. After the
+first two, stop as soon as the target is reached. The ending can never
+have more than two piece budgets in characters, though an unusually
+dense run of combining marks can cost much more in code units. This
+bounds the initial text by character count without pretending to predict
+pixel height. Keep all three native cases and the previous checks for
+the content above, below and across boundaries.
