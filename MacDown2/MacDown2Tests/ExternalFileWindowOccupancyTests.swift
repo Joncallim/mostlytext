@@ -312,40 +312,6 @@ extension ExternalFileWindowOccupancyTests {
         }
     }
 
-    private func measureUnboundSameWindows(
-        controllers: [WindowController], targets: [URL]
-    ) async throws -> (unbound: IdleBins, rebound: IdleBins) {
-        for controller in controllers {
-            controller.externalFileController.synchronize(with: nil)
-        }
-        for controller in controllers {
-            await controller.externalFileController.bindTask?.value
-        }
-        try await waitUntil(.seconds(5), "same windows without file watches") {
-            (try? watcherDescriptors(for: targets).values.allSatisfy { $0 == 0 }) == true
-        }
-        // Keep the exact windows, tabs, editor text systems and title observers
-        // alive. Only the file and parent watcher bindings differ from the
-        // preceding idle sample; allow their cancellation to settle first.
-        try await Task.sleep(for: .seconds(1))
-        let unbound = try await measureIdleBins(controllers: controllers, targets: targets, expectedWatches: 0)
-        #expect(try watcherDescriptors(for: targets).values.allSatisfy { $0 == 0 })
-
-        for controller in controllers {
-            controller.externalFileController.synchronize(with: controller.model.activeDocument)
-        }
-        for controller in controllers {
-            await controller.externalFileController.bindTask?.value
-        }
-        try await waitUntil(.seconds(5), "file watches restored on the same windows") {
-            (try? watcherDescriptors(for: targets).values.allSatisfy { $0 == 1 }) == true
-        }
-        try await Task.sleep(for: .seconds(1))
-        let rebound = try await measureIdleBins(controllers: controllers, targets: targets, expectedWatches: 1)
-        #expect(try watcherDescriptors(for: targets).values.allSatisfy { $0 == 1 })
-        return (unbound, rebound)
-    }
-
     func requireWatcherTransition(
         retired: WatcherIdentity, source: URL, directory: URL, stage: String
     ) async throws {
