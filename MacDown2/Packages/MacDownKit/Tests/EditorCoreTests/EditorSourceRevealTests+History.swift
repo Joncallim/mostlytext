@@ -76,4 +76,53 @@ extension EditorSourceRevealTests {
             #expect(system.selectionSet.primaryRange == (action == .selection ? first : tail))
         }
     }
+
+    @Test("A newer scroll wins while locating an unwrapped primary", arguments: [false, true])
+    func interruptUnwrappedPrimary(afterMeasurement: Bool) async throws {
+        let line = String(repeating: "abcdefghij", count: 15) + "\n"
+        try await withWindow(line: line, controlsBounds: true, repetitions: 24) { system, scroll, _ in
+            var config = EditorConfiguration.default
+            config.wrapsLines = false
+            config.scrollsPastEnd = false
+            system.apply(config)
+            let view = system.textView
+            try #require(view.window?.makeFirstResponder(view) == true)
+            let clip = try #require(scroll.contentView as? ReadingClipView)
+            let target = NSRange(location: 130, length: 1)
+            let selection = EditorSelectionSet(ranges: [NSRange(location: 0, length: 2), target], primaryIndex: 1)
+            system.selectionSet = selection
+            view.frame.size = NSSize(width: 1800, height: 800)
+            clip.scroll(to: .zero)
+            let caret = try #require(system.insertionRect(target, in: scroll))
+            try #require(caret.minX > clip.bounds.maxX && clip.bounds.contains(NSPoint(x: 1, y: caret.midY)))
+            let reveal = try #require(system.beginSourceReveal(at: target.location, restoring: selection))
+            var moved: NSPoint?
+            let interrupt: @MainActor () -> Void = {
+                clip.scroll(to: NSPoint(x: 0.125, y: 0))
+                moved = clip.bounds.origin
+            }
+            clip.onConstraint = {
+                if afterMeasurement {
+                    clip.onRead = { scroll.onNextRead = interrupt }
+                } else {
+                    interrupt()
+                }
+            }
+            defer {
+                clip.onConstraint = nil
+                clip.onRead = nil
+                scroll.onNextRead = nil
+                system.finishSourceReveal(reveal)
+            }
+            if afterMeasurement {
+                system.revealColumn(target, at: target.location, owner: .transaction(reveal))
+            } else {
+                system.settleRestoredPrimary(target, during: reveal)
+            }
+            let newer = try #require(moved)
+            try #require(newer != .zero)
+            #expect(clip.bounds.origin == newer)
+            #expect(system.selectionSet == selection)
+        }
+    }
 }
