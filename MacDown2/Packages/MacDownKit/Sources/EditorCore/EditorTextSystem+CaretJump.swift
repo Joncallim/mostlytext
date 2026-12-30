@@ -60,13 +60,21 @@ extension EditorTextSystem {
         return reveal
     }
 
-    /// Resolve the destination before measuring a distant scroll. Leave
-    /// already visible paragraphs and animated reveals to their normal paths.
+    /// Prepare a nonselecting scroll. Only an estimated, distant paragraph
+    /// needs a viewport relocation and the follow-up scroll it requests.
     func locateDistantParagraph(at offset: Int, for reveal: EditorSourceReveal) -> Bool {
         // NSScrollView.documentView itself reads the clip view. Check
         // the mount only after installing the cancellable request.
-        guard ownsReveal(reveal), let length = textView.textStorage?.length,
-              length > ContentHeightMeter.estimationThreshold, offset < length else { return false }
+        guard ownsReveal(reveal), let length = textView.textStorage?.length else { return false }
+        guard length > ContentHeightMeter.estimationThreshold else {
+            // An edit above the destination can leave the old line wraps in
+            // the mounted view even when the new frame height is correct.
+            // Finish pending view layout before AppKit computes the scroll.
+            // The caller rechecks ownership before touching the frame.
+            textView.layoutSubtreeIfNeeded()
+            return false
+        }
+        guard offset < length else { return false }
         if let visible = visibleUTF16Range, NSLocationInRange(offset, visible) {
             return false
         }
