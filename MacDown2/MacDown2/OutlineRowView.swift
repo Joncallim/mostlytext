@@ -34,6 +34,7 @@ struct MarkdownOutlineRows: View {
         }
         ForEach(rows[Self.bounds(page: page, count: rows.count)]) { row in
             OutlineRowView(item: row.item, depth: row.depth, outlineController: controller)
+                .id(SidebarSelection.outline(row.item.id))
                 .tag(SidebarSelection.outline(row.item.id))
                 .accessibilityIdentifier("outlineRow-\(row.item.id)")
         }

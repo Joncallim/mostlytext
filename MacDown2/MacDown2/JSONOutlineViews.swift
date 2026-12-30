@@ -76,6 +76,9 @@ struct JSONOutlinePreviewView: View {
                 List(page.rows) { row in
                     JSONOutlineRowView(item: row.item, depth: row.depth, outlineController: outlineController)
                 }
+                // Two full ranges can have identical dimensions. Never
+                // reuse the previous range's vertical offset for a new one.
+                .id(page.index)
                 .listStyle(.sidebar)
                 .accessibilityIdentifier("jsonOutlinePreviewPane")
             }

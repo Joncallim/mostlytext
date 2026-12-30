@@ -58,6 +58,7 @@ struct JSONOutlinePage {
 struct JSONOutlineRangePicker: View {
     let page: JSONOutlinePage
     let controller: OutlineController
+    var compact = false
     @Environment(\.locale) private var locale
     @Environment(FileTreeModel.self) private var fileTree: FileTreeModel?
 
@@ -69,8 +70,10 @@ struct JSONOutlineRangePicker: View {
             )) {
                 ForEach(0 ..< page.count, id: \.self) { index in
                     let range = page.bounds(index)
-                    let first = (range.lowerBound + 1).formatted(.number.locale(locale))
-                    let last = range.upperBound.formatted(.number.locale(locale))
+                    let numbers = IntegerFormatStyle<Int>.number.locale(locale)
+                    let style = compact ? numbers.grouping(.never) : numbers
+                    let first = (range.lowerBound + 1).formatted(style)
+                    let last = range.upperBound.formatted(style)
                     Text(verbatim: "\(first)–\(last)").tag(index)
                 }
             }
