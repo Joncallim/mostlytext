@@ -165,12 +165,25 @@ extension EditorLargeScrollGeometryTests {
         try await Task.sleep(for: .milliseconds(180))
         let end = system.textView.string.utf16.count
         let last = try #require(system.layoutFragmentFrame(atUTF16Location: end - 1))
+        // TextKit reports the fragment in the text container. Position the
+        // clip relative to the actual row, including the view's vertical inset.
+        let view = system.textView
+        let lastRow = clip.convert(last.offsetBy(dx: 0, dy: view.textContainerOrigin.y), from: view)
+        let insertion = try #require(system.insertionRect(NSRange(location: end - 1, length: 0), in: scroll))
+        try #require(abs(lastRow.minY - insertion.minY) < 1)
         for below in [1.0, 10.0, last.height - 4, last.height + 1] {
-            clip.scroll(to: CGPoint(x: clip.bounds.minX, y: last.minY + below - clip.bounds.height))
+            // Retain all four original container-space boundary checks too.
+            let bottom = CGPoint(x: clip.bounds.minX, y: last.minY + below)
+            let top = CGPoint(x: bottom.x, y: bottom.y - clip.bounds.height)
+            let paragraphs = system.visibleParagraphs(from: top, to: bottom)
+            #expect(paragraphs.map { NSIntersectionRange($0, target) == target } == true)
+            #expect(paragraphs.map { NSMaxRange($0) } == end)
+            clip.scroll(to: CGPoint(x: clip.bounds.minX, y: lastRow.minY + below - clip.bounds.height))
             scroll.reflectScrolledClipView(clip)
             scroll.layoutSubtreeIfNeeded()
             let resolved = system.visibleUTF16Range
-            print("LOWER_EDGE \(last) bottom=\(clip.bounds.maxY) range=\(String(describing: resolved))")
+            #expect(abs(clip.bounds.maxY - lastRow.minY - below) < 1)
+            print("LOWER_EDGE \(lastRow) bottom=\(clip.bounds.maxY) range=\(String(describing: resolved))")
             #expect(resolved.map { NSIntersectionRange($0, target) == target } == true)
             #expect(resolved.map { NSMaxRange($0) } == end)
         }

@@ -108,7 +108,7 @@ extension EditorMultiSelectionTests {
         return restored
     }
 
-    private func mountHistoryWindow(_ before: String, replay: ReplaySelection) -> EditorViewRealMountSupport.Mounted {
+    func mountHistoryWindow(_ before: String, replay: ReplaySelection) -> EditorViewRealMountSupport.Mounted {
         var configuration = EditorConfiguration.default
         configuration.scrollsPastEnd = replay == .firstOverscroll
         return EditorViewRealMountSupport.mount(
@@ -117,7 +117,7 @@ extension EditorMultiSelectionTests {
         )
     }
 
-    private func requireVisible(_ range: NSRange, in system: EditorTextSystem, stage: String) throws {
+    func requireVisible(_ range: NSRange, in system: EditorTextSystem, stage: String) throws {
         let scroll = try #require(system.scrollView)
         try #require(system.selectedRange == range)
         let caret = try #require(system.insertionRect(range, in: scroll))

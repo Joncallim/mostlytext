@@ -338,3 +338,51 @@ extension EditorSourceRevealTests {
         }
     }
 }
+
+extension EditorSourceRevealTests {
+    @Test("A paragraph lookup cannot return the old window after it loses the editor")
+    func highlightRequiresTheMeasuredOwner() async throws {
+        try await withWindow(line: "row\n", controlsBounds: true, repetitions: 400) { system, scroll, _ in
+            let clip = try #require(scroll.contentView as? ReadingClipView)
+            try #require(system.highlightViewport(limit: 65536) != nil)
+            clip.onRead = { system.scrollView = nil }
+            defer { clip.onRead = nil }
+            let result = system.highlightViewport(limit: 65536)
+            #expect(clip.onRead == nil)
+            #expect(system.scrollView == nil)
+            #expect(result == nil)
+        }
+    }
+}
+
+extension EditorMultiSelectionTests {
+    @Test("Redo reveals the insertion before the untouched suffix even after a move")
+    func redoBeforeSuffix() async throws {
+        let suffix = String(repeating: "untouched 🐝\r\n", count: 120)
+        let text = pasteSource(repetitions: 1152)
+        let mounted = mountHistoryWindow("old" + suffix, replay: .original)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let system = try #require(mounted.store.existingSystem(for: mounted.identity))
+        let view = system.textView
+        try #require(mounted.window.makeFirstResponder(view))
+        let manager = system.undoManager
+        manager.groupsByEvent = false
+        defer { manager.groupsByEvent = true }
+        system.selectedRange = NSRange(location: 0, length: 3)
+        manager.beginUndoGrouping()
+        paste(text, into: view)
+        manager.endUndoGrouping()
+        try #require(system.text.utf8.elementsEqual((text + suffix).utf8))
+        manager.undo()
+        await system.frameSyncTask?.value
+        try #require(system.text.utf8.elementsEqual(("old" + suffix).utf8))
+        system.selectedRange = NSRange(location: 0, length: 0)
+        manager.redo()
+        let caret = NSRange(location: text.utf16.count, length: 0)
+        try requireVisible(caret, in: system, stage: "Immediate replacement")
+        await system.frameSyncTask?.value
+        try requireVisible(caret, in: system, stage: "Settled replacement")
+        #expect(system.text.utf8.elementsEqual((text + suffix).utf8))
+        #expect(mounted.document.text.utf8.elementsEqual((text + suffix).utf8))
+    }
+}

@@ -44,8 +44,16 @@ public extension EditorTextSystem {
     /// A highlighter can use this as a bounded paint request without copying
     /// or scanning the document. Nil means layout cannot establish authority.
     var visibleUTF16Range: NSRange? {
-        guard let scrollView, let (top, bottom) = paragraphEdges(in: scrollView.contentView) else { return nil }
-        return visibleParagraphs(from: top, to: bottom)
+        guard let scrollView else { return nil }
+        let revision = editRevision
+        let clip = scrollView.contentView
+        let bounds = clip.bounds
+        guard self.scrollView === scrollView, let (top, bottom) = paragraphEdges(in: clip) else { return nil }
+        let paragraphs = visibleParagraphs(from: top, to: bottom)
+        // TextKit may release the mount or move the clip during lookup.
+        guard clip.bounds == bounds, scrollView.contentView === clip,
+              self.scrollView === scrollView, editRevision == revision else { return nil }
+        return paragraphs
     }
 
     internal func visibleParagraphs(from top: CGPoint, to bottom: CGPoint) -> NSRange? {
