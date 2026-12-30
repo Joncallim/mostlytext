@@ -328,6 +328,13 @@ extension LaunchRestoreSettlingTests {
                 await coordinator.awaitLaunchRestore()
                 throw error
             }
+            // The second arrival could reopen an orphan no longer owned
+            // by a controller. Keep cleanup alive through the last check.
+            defer {
+                if retired.isVisible {
+                    retired.close()
+                }
+            }
             gate.release()
             await blocked.value
             await coordinator.awaitLaunchRestore()
