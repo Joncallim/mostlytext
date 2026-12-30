@@ -202,12 +202,11 @@ extension DocumentWindowSettingsTests {
             guard enqueued else { return }
             selected = await self.selectNewerTab(coordinator, relativeTo: host)
         }
-        guard let opening, enqueued else {
-            opening?.cancel()
-            Issue.record("The file request did not enter the queue in time")
-            return
-        }
-        await opening.value
+        // Report a timeout before draining. Once enqueued, the serial
+        // runner may finish even if its caller has been cancelled.
+        #expect(enqueued, "The file request did not enter the queue in time")
+        await opening?.value
+        guard enqueued else { return }
         let choice = try #require(selected)
         let target = try #require(coordinator.controllerForDocument(url: url))
         try verifyTyping(in: choice.window, owner: choice.owner, tab: choice.tab, target: target, url: url)
