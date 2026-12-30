@@ -23,11 +23,17 @@ sidebar shortened the empty state even though there was space below it.
 
 On [main at a150ed99](https://github.com/Joncallim/mostlytext/commit/a150ed992c3e19f8a98eeec0bc3cfa8a60f7a69c)
 the two long options still compete with the title on a single row. Keep
-the existing segmented picker when it fits. If it would compress, use
-the same two choices in a native radio group. Measure the available width
-with the actual labels. The licence window owns the selection and Find
-request across a resize. Keep the text view in place. Let the sidebar's
-empty message wrap just like its unsupported format message.
+one segmented picker. When its title would compress, place the title
+above it. Use the actual control sizes to decide. Switching from a
+segmented control to a radio group made the title readable but lost
+keyboard focus in both directions.
+
+The native Find bar can hold the scroll view at its previous width. In
+the first trial 726 points of text had to fit into 446 points. Both
+search arrows ended up outside the window. Use the finite size proposed
+for the scroll view, keeping the same text, selection, search and
+keyboard responder. Let the sidebar's empty message wrap just like its
+unsupported format message.
 
 Use the existing labels, documents, menus and keyboard actions. Keep the
 minimum size and leave the legal texts, navigation and stored data alone.
