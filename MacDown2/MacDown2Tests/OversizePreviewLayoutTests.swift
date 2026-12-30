@@ -31,7 +31,7 @@ struct OversizePreviewLayoutTests {
             guard let scroll = LargeMarkdownPreviewAppTests.previewScrollIfPresent(in: mounted, editor: editor)
             else { return false }
             return probe.realizedLiteralPieceCount > 0 &&
-                LargeMarkdownPreviewAppTests.hasRenderedViewportText("Orchard Index", in: scroll)
+                HeadingNativeHarness.renderedViewportTextFrame("Orchard Index", in: scroll) != nil
         }
         // This paragraph fills fourteen 16 Ki-unit pieces. Even one full
         // piece spans many screens. Leave room for prefetch on either side.
@@ -42,7 +42,7 @@ struct OversizePreviewLayoutTests {
             let selection = (source as NSString).range(of: "## " + heading, options: .literal)
             try await HeadingNativeHarness.wait(in: mounted, stage: heading) {
                 editor.selectedRange.location == selection.location &&
-                    LargeMarkdownPreviewAppTests.hasRenderedViewportText(heading, in: scroll)
+                    HeadingNativeHarness.renderedViewportTextFrame(heading, in: scroll) != nil
             }
         }
         #expect(editor.text.utf8.elementsEqual(source.utf8))
