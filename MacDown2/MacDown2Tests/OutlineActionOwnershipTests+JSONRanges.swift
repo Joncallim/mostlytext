@@ -222,8 +222,8 @@ extension OutlineActionOwnershipTests {
         NSApp.postEvent(down, atStart: true)
     }
 
-    @Test(arguments: ["md", "json"])
-    func refocusingAnOutlineRevealsTheExistingReturnTarget(_ format: String) async throws {
+    @Test(arguments: ["md", "json"], [false, true])
+    func refocusingAnOutlineRevealsTheExistingReturnTarget(_ format: String, distant: Bool) async throws {
         let json = format == "json"
         let numbers = (0 ..< 120).map(String.init)
         let text = json ? "[" + numbers.joined(separator: ",") + "]" : numbers.map { "# \($0)\n" }.joined()
@@ -231,18 +231,21 @@ extension OutlineActionOwnershipTests {
             let outline = owner.outlineController
             let window = try #require(owner.window)
             try await waitFor { json ? !outline.jsonItems.isEmpty : outline.items.count == 120 }
+            let index = distant ? 99 : 0
             if json {
-                outline.jsonSelectedItemID = "$[99]"
+                outline.jsonSelectedItemID = "$[\(index)]"
             } else {
-                outline.selectedItemID = outline.items[99].id
+                outline.selectedItemID = outline.items[index].id
             }
             let before = system.selectedRange
             coordinator.focusOutline(in: owner)
-            try await waitFor { ((window.firstResponder as? NSTableView)?.selectedRow ?? -1) >= 99 }
+            try await waitFor { window.firstResponder is NSTableView }
             let table = try #require(window.firstResponder as? NSTableView)
+            try await waitFor { table.numberOfRows >= 120 }
+            try await waitFor { table.selectedRow >= index }
             let row = table.selectedRow
             try #require(window.makeFirstResponder(system.textView))
-            table.scrollRowToVisible(0)
+            table.scrollRowToVisible(distant ? 0 : table.numberOfRows - 1)
             try await waitFor { !table.visibleRect.intersects(table.rect(ofRow: row)) }
             coordinator.focusOutline(in: owner)
             try await waitFor { window.firstResponder === table }
