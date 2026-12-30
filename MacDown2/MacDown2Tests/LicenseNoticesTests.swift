@@ -113,6 +113,45 @@ struct LicenseNoticesTests {
         try operation(bundle)
     }
 
+    @Test func openFindBarAndTextFitAfterNarrowingTheWindow() throws {
+        let host = NSHostingView(rootView: LicenseNoticesView())
+        host.sizingOptions = []
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 760, height: 600),
+            styleMask: [.titled, .resizable], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+
+        func textView(in view: NSView) -> NSTextView? {
+            if let text = view as? NSTextView { return text }
+            for child in view.subviews {
+                if let text = textView(in: child) { return text }
+            }
+            return nil
+        }
+
+        let view = try #require(textView(in: host))
+        let scroll = try #require(view.enclosingScrollView)
+        LicenseTextView.showFind(in: view)
+        host.layoutSubtreeIfNeeded()
+        let bar = try #require(scroll.findBarView)
+        let match = (view.string as NSString).range(of: "MacDown")
+        try #require(match.location != NSNotFound)
+        view.setSelectedRange(match)
+        for width in [480, 760] {
+            window.setContentSize(CGSize(width: width, height: 320))
+            host.layoutSubtreeIfNeeded()
+            #expect(scroll.window === window)
+            #expect(scroll.isFindBarVisible)
+            #expect(host.bounds.contains(scroll.convert(scroll.bounds, to: host)))
+            #expect(host.bounds.contains(bar.convert(bar.bounds, to: host)))
+            #expect(view.selectedRange() == match)
+        }
+    }
+
     @Test func nativeTextIsSelectableReadOnlyAndNeverActivatesLinksOrMarkup() throws {
         let text = "<script>ignored()</script> https://example.invalid\nOriginal license text"
         let scroll = LicenseTextView.makeScrollView(text: text, label: "License text")
