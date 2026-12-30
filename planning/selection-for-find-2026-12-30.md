@@ -58,3 +58,15 @@ Repeat the command even for exactly the same phrase at a new location.
 Keep the current domain, invalidate stale answers and let normal typing,
 opening and navigation keep their existing behavior. Stop if a late
 result moves any selection or changes where the next edit lands.
+
+### Repeated rows inside a retained range
+
+Keep the allowed region separate from the preferred literal match. With
+four identical CRLF rows, select the last three as the search region.
+Using the final two rows as a phrase should make those two rows current
+for Replace. The earlier pair overlaps them. Verify the full phrase is
+inside the region in absolute UTF-16 coordinates before resolving that
+overlap. A start before the region, an end beyond it, a different phrase
+or a rejected whole word leaves the original search order in effect.
+Losing the search region must still stop replacement. Keep regex order
+and folder search unchanged.
