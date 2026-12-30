@@ -35,6 +35,20 @@ for the scroll view, keeping the same text, selection, search and
 keyboard responder. Let the sidebar's empty message wrap just like its
 unsupported format message.
 
+After the control repair a Polish window still hid the selected
+Graphviz match during a drag. Its eight characters started at offset
+1,389 while the new visible range ended at 756. The selection and
+search field both survived. The narrower text had wrapped farther
+down the page.
+
+Keep a match in view when it was visible as the drag began. Check the
+same native selection when the drag ends. Leave a reader who scrolled
+away alone. Never restore a stale selection or move focus. Use the
+existing read-only text and Find bar. Avoid copying the document,
+laying it out for every mouse movement or scheduling a later scroll.
+Exercise both the visible and scrolled-away cases and check the actual
+matched text after a resize with the full notices.
+
 Use the existing labels, documents, menus and keyboard actions. Keep the
 minimum size and leave the legal texts, navigation and stored data alone.
 The risks are losing focus or selection on resize, duplicate controls

@@ -156,6 +156,48 @@ struct LicenseNoticesTests {
         }
     }
 
+    @Test func visibleFindMatchSurvivesLiveResizeWithoutPullingAReaderBack() throws {
+        let lines = String(repeating: String(repeating: "0123456789 ", count: 7) + "\n", count: 44)
+        let source = lines + "Graphviz\n" + lines
+        let scroll = LicenseTextView.makeScrollView(text: source, label: "Notices")
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 726, height: 498),
+            styleMask: [.titled, .resizable], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        window.contentView = scroll
+        let view = try #require(scroll.documentView as? NSTextView)
+        LicenseTextView.showFind(in: view)
+        let match = (source as NSString).range(of: "Graphviz")
+        view.setSelectedRange(match)
+        view.scrollRangeToVisible(match)
+
+        func visible() -> Bool {
+            scroll.layoutSubtreeIfNeeded()
+            let screen = view.firstRect(forCharacterRange: match, actualRange: nil)
+            let rect = view.convert(window.convertFromScreen(screen), from: nil)
+            return !rect.isEmpty && view.visibleRect.contains(rect)
+        }
+
+        func resize(width: CGFloat, height: CGFloat) {
+            scroll.viewWillStartLiveResize()
+            window.setContentSize(NSSize(width: width, height: height))
+            scroll.layoutSubtreeIfNeeded()
+            scroll.viewDidEndLiveResize()
+        }
+
+        try #require(visible())
+        resize(width: 446, height: 230)
+        #expect(view.selectedRange() == match)
+        #expect(visible())
+        view.scrollRangeToVisible(NSRange(location: 0, length: 0))
+        try #require(!visible())
+        resize(width: 726, height: 498)
+        #expect(!visible())
+        #expect(view.selectedRange() == match)
+    }
+
     @Test func nativeTextIsSelectableReadOnlyAndNeverActivatesLinksOrMarkup() throws {
         let text = "<script>ignored()</script> https://example.invalid\nOriginal license text"
         let scroll = LicenseTextView.makeScrollView(text: text, label: "License text")
