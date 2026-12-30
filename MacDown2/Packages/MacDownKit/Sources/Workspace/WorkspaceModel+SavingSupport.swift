@@ -101,6 +101,8 @@ extension WorkspaceModel {
         guard source.id != destination.id || source.recoveryEpoch != destination.recoveryEpoch else { return true }
         let pending = PendingRecoveryCleanupAction.retire(for: source)
         let outcome = await source.recoveryBuffer.retireWithOutcome(for: source.id, epoch: source.recoveryEpoch)
+        // A refused retirement below owns its own exact Retry.
+        releaseDisplacedReservation(for: source)
         guard outcome.isAbsent else {
             registerPendingRecovery(pending)
             if retryRevision == nil || errorRevision == retryRevision {
@@ -151,6 +153,11 @@ extension WorkspaceModel {
     }
 
     private func secureEditedDocument(for pending: PendingRecoveryCleanupAction) async -> Bool {
+        // The renewed tab already has its own key. Retry persists the
+        // current draft before publishing and cleaning up the old key.
+        if pending.kind == .renewedClose || pending.kind == .reserveClose {
+            return true
+        }
         // Publishing the same path retires the previous epoch only. The
         // active successor can keep edits and its existing redirect.
         if let continuation = pendingSaveAsRecoveryContinuations[pending],
@@ -259,7 +266,7 @@ struct SaveContext: Sendable {
 
 struct PendingRecoveryCleanupAction: Sendable, Hashable {
     enum Kind: Sendable, Hashable {
-        case remove, retire, persist, migrate, acknowledgeMigration, publishSession
+        case remove, retire, persist, migrate, acknowledgeMigration, publishSession, reserveClose, renewedClose
     }
 
     let kind: Kind
@@ -284,6 +291,14 @@ struct PendingRecoveryCleanupAction: Sendable, Hashable {
         Self(kind: .persist, document: document)
     }
 
+    static func reserveClose(for document: FileDocument) -> Self {
+        Self(kind: .reserveClose, document: document)
+    }
+
+    static func renewedClose(source: FileDocument, destination: FileDocument) -> Self {
+        Self(kind: .renewedClose, document: destination, source: source)
+    }
+
     static func migrate(source: FileDocument, destination: FileDocument) -> Self {
         Self(
             kind: .migrate,
@@ -302,6 +317,14 @@ struct PendingRecoveryCleanupAction: Sendable, Hashable {
 
     static func publishSession(for document: FileDocument) -> Self {
         Self(kind: .publishSession, document: document)
+    }
+
+    /// Until publication, a close renewal owns the in-place save work
+    /// that failed on either side of the original-to-live handoff.
+    func ownsSaveRetry(_ action: Self) -> Bool {
+        (kind == .reserveClose || kind == .renewedClose)
+            && (epoch == action.epoch || sourceEpoch == action.epoch)
+            && documentID.utf8.elementsEqual(action.documentID.utf8) && recoveryBuffer === action.recoveryBuffer
     }
 
     func matches(_ document: FileDocument) -> Bool {

@@ -314,6 +314,9 @@ public extension WorkspaceModel {
         let merged = current.adoptingSavedBaseline(from: saved)
         tabStore.updateDocument(inTab: tabID) { _ in merged }
         guard await merged.persistRecovery() else {
+            // A close retry can have moved these edits to a successor
+            // while the old, fenced lifetime refused the write.
+            guard documentLifetimeIsOpen(with: merged) else { return }
             registerPendingRecovery(.persist(for: merged))
             lastError = .recoveryCleanupRequired(nil)
             return

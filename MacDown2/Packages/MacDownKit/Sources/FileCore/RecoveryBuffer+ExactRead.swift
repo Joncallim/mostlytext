@@ -90,6 +90,9 @@ extension RecoveryBuffer {
         visited: Set<RecoveryLifetime> = []
     ) throws -> RecoveryLifetime? {
         guard !visited.contains(lifetime) else { throw CocoaError(.fileReadCorruptFile) }
+        if case .renewed = liveEpochs[lifetime.epoch] {
+            return nil
+        }
         if case .recovered = liveEpochs[lifetime.epoch] {
             return nil
         }

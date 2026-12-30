@@ -20,6 +20,13 @@ public extension RecoveryBuffer {
         let source = RecoveryLifetime(documentID: oldID, epoch: sourceEpoch.uuidString.lowercased())
         let destination = RecoveryLifetime(documentID: newID, epoch: destinationEpoch.uuidString.lowercased())
         let result = finishMigration(source, destination: destination)
+        if result.isAbsent, oldID.utf8.elementsEqual(newID.utf8),
+           case let .renewed(original) = liveEpochs[destination.epoch],
+           original.documentID.utf8.elementsEqual(oldID.utf8), original.epoch == source.epoch {
+            // The published tab can now make its first edit independently.
+            guard canRenew(original) else { return .failed(.verificationFailed(recoveryFenceURL)) }
+            liveEpochs[destination.epoch] = .minted
+        }
         if result.isAbsent, unpublishedSource(for: destination) == source {
             // A clean move can leave the saved path's empty lifetime
             // active. Release only that exact owner after confirmation,
@@ -66,6 +73,7 @@ extension RecoveryBuffer {
 
     enum EpochOrigin: Equatable {
         case minted, restored
+        case renewed(RecoveryLifetime)
         case unpublished(String, from: RecoveryLifetime)
         case recovered(RecoveredDraft)
     }
