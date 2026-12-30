@@ -378,3 +378,29 @@ return to the end the full insertion fit inside the editor, both panes
 showed the end and the text and selection agreed. The small source file
 was unchanged after undoing the whole edit and quitting. Both hosts ran
 in the disposable macOS guest. The installed signed build is unchanged.
+
+## Waiting for the Welcome session to reach disk
+
+The first combined Debug run on tree
+`0b47650a246ad1e99ab6c67c2eec444fbff80922` passed 313 of 314 tests.
+After a user opened a new tab with Welcome visible, the test reopened
+a session without the new draft. The separate Quit case passed.
+[The original result](https://github.com/Joncallim/mostlytext/issues/17#issuecomment-8226632310)
+remains on the issue.
+
+The test awaited two tasks. Restoring an old draft can replace the
+first scheduled save. Observing a restored file can replace another.
+Both focused autosave cases read the old two-tab session. The case
+with a hook after writing recovery read that session before the hook
+even fired. This demonstrates an early read. The original run did
+not record which event replaced the task.
+
+The test now follows the saves the coordinator actually schedules
+within one five-second budget. It does not write the session or retry
+a failed write. The extra case replaces a live writer after it saves
+recovery and requires cancellation and a distinct successor. Before
+opening a second store, both paths check the three records, the new
+draft's ID and recovery epoch and the exact recovered UTF-8 bytes.
+Relaunch must still restore each draft once and preserve the clean
+file. These checks change only the test. They do not establish a
+missing write in the signed app.

@@ -178,6 +178,14 @@ extension DocumentWindowSettingsTests {
 extension LaunchRestoreSettlingTests {
     @Test(arguments: [false, true])
     func aNewTabDuringWelcomePreservesBothDraftsOnRelaunch(autosave: Bool) async throws {
+        try await checkWelcomeDrafts(autosave: autosave)
+    }
+
+    @Test func aReplacementAutosavePreservesBothWelcomeDrafts() async throws {
+        try await checkWelcomeDrafts(autosave: true, replaceDuringWrite: true)
+    }
+
+    private func checkWelcomeDrafts(autosave: Bool, replaceDuringWrite: Bool = false) async throws {
         try await whileWelcomeIsVisible { coordinator, clean, recovery in
             let previous = try #require(coordinator.launchSession?.tabs.first)
             coordinator.newDocument(addAsTab: true)
@@ -188,19 +196,23 @@ extension LaunchRestoreSettlingTests {
             try #require(next.text == "new draft")
             await coordinator.cancelAndDrainScheduledSessionSaveForTermination()
             if autosave {
-                coordinator.scheduleSaveSession()
-                await coordinator.awaitScheduledSessionSaveForTesting()
-                await coordinator.awaitScheduledSessionSaveForTesting()
+                try await saveWelcomeDrafts(coordinator, owner: owner, replaceDuringWrite: replaceDuringWrite)
             } else {
                 let result = await coordinator.saveSessionForTermination()
                 #expect(result.persisted)
             }
             try #require(coordinator.firstRunWindow != nil)
             let session = try #require(coordinator.sessionStore.loadSession())
+            #expect(session.tabs.count == 3)
+            #expect(session.tabs.filter {
+                $0.untitledDocumentID == next.id && $0.documentRecoveryEpoch == next.recoveryEpoch
+            }.count == 1)
             #expect(session.tabs.contains { $0.id == previous.id &&
                     $0.documentRecoveryEpoch == previous.documentRecoveryEpoch
             })
             let buffer = RecoveryBuffer(recoveryDirectory: recovery)
+            let bytes = try #require(try await buffer.load(for: next.id, epoch: next.recoveryEpoch))
+            #expect(bytes.utf8.elementsEqual("new draft".utf8))
             let restored = TabStore(sessionStore: coordinator.sessionStore, recoveryBuffer: buffer)
             await restored.restoreSessionIfNeeded()
             #expect(restored.tabs.filter { $0.id == previous.id && $0.document.text == "unsaved" }.count == 1)
