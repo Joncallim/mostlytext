@@ -230,7 +230,7 @@ extension LaunchRestoreSettlingTests {
         try await run(coordinator, clean, root.appendingPathComponent("Recovery"))
     }
 
-    @Test(arguments: [false, true])
+    @Test(.timeLimit(.minutes(1)), arguments: [false, true])
     func dismissalRacingARealWaitingCommandKeepsOneEditorAndOneLifetime(_ atomic: Bool) async throws {
         try await whileWelcomeIsVisible { coordinator, clean, _ in
             let gate = FolderSearchGate()
@@ -242,9 +242,13 @@ extension LaunchRestoreSettlingTests {
             try receiver.submit(
                 CommandValidatedInput(request: request, bytes: nil),
                 subscriber: UUID(),
-                mailbox: mailbox
+                mailbox: mailbox,
+                // A command that finishes without entering the read hook
+                // must fail setup, even when the mailbox reports success.
+                retaining: { gate.release() }
             )
-            try #require(await FolderSearchGate.waitForEntry(gate.entered))
+            var reads = gate.entered.makeAsyncIterator()
+            try #require(await reads.next() != nil)
             if atomic {
                 let before = WindowCoordinator.openSerializationKey(for: clean)
                 try Data("updated".utf8).write(to: clean, options: .atomic)
