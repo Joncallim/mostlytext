@@ -43,11 +43,8 @@ extension JSONScanner {
                     at: position
                 ))
             default:
-                switch appendUnescapedUnit() {
-                case let .character(character):
-                    decoded.append(character)
-                case let .failed(diagnostic):
-                    return .failed(diagnostic)
+                if let error = appendLiteralRun(to: &decoded) {
+                    return .failed(error)
                 }
             }
         }
@@ -82,39 +79,25 @@ extension JSONScanner {
         ))
     }
 
-    /// Appends the unit at the cursor — a whole scalar, or a surrogate pair —
-    /// to the decoded string, advancing the cursor. Returns a diagnostic for
-    /// an unpaired surrogate (RFC 8259 requires well-formed Unicode).
-    private mutating func appendUnescapedUnit() -> UnitParseOutcome {
-        let unit = units[position]
-        if (0xD800 ... 0xDBFF).contains(unit) {
-            guard position + 1 < units.count,
-                  (0xDC00 ... 0xDFFF).contains(units[position + 1])
-            else {
-                return .failed(diagnostic(
-                    localized("Unpaired surrogate in string."),
-                    at: position
-                ))
+    /// Decode a complete stretch of literal text at once. Leave the next
+    /// quote, escape or control for parseStringRaw. Reject a broken surrogate
+    /// before String(decoding:as:) can substitute a replacement character.
+    private mutating func appendLiteralRun(to decoded: inout String) -> JSONDiagnostic? {
+        let start = position
+        while position < units.count {
+            let unit = units[position]
+            guard unit >= 0x20, unit != 0x22, unit != 0x5C else { break }
+            if (0xD800 ... 0xDFFF).contains(unit) {
+                guard unit <= 0xDBFF, let low = peek(1), (0xDC00 ... 0xDFFF).contains(low) else {
+                    return diagnostic(localized("Unpaired surrogate in string."), at: position)
+                }
+                position += 2
+            } else {
+                position += 1
             }
-            let low = units[position + 1]
-            let scalarValue = 0x10000 + ((UInt32(unit) - 0xD800) << 10) + (UInt32(low) - 0xDC00)
-            guard let scalar = UnicodeScalar(scalarValue) else {
-                return .failed(diagnostic(
-                    localized("Unpaired surrogate in string."),
-                    at: position
-                ))
-            }
-            position += 2
-            return .character(String(scalar))
         }
-        if (0xDC00 ... 0xDFFF).contains(unit) {
-            return .failed(diagnostic(
-                localized("Unpaired surrogate in string."),
-                at: position
-            ))
-        }
-        position += 1
-        return .character(String(decoding: [unit], as: UTF16.self))
+        decoded.append(String(decoding: units[start ..< position], as: UTF16.self))
+        return nil
     }
 
     /// Decodes `\uXXXX`, including surrogate pairs. Returns `nil` when the

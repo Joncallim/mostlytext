@@ -224,6 +224,54 @@ struct JSONOutlinePerformanceTests {
     /// 5× the Release target: the Debug guard against algorithmic regressions.
     private static let debugMultiplier = 5
 
+    @Test func benchmarkDocumentsContainTheClaimedBytes() {
+        for size in [100 * 1024, 1024 * 1024] {
+            let text = Self.makeDocument(size: size)
+            #expect(text.utf8.count == size)
+        }
+    }
+
+    @Test func validates100KiBOfStringDataUnderBudget() {
+        let text = Self.makeTextRecords(size: 100 * 1024)
+        #expect(text.utf8.count == 100 * 1024)
+        let start = ContinuousClock.now
+        guard case .valid = JSONParser.parse(text) else {
+            Issue.record("Expected a valid array of text records")
+            return
+        }
+        let elapsed = start.duration(to: .now)
+        #if DEBUG
+            #expect(elapsed < .milliseconds(50 * Self.debugMultiplier), "100 KiB of text took \(elapsed)")
+        #else
+            #expect(elapsed < .milliseconds(50), "100 KiB of text took \(elapsed)")
+        #endif
+    }
+
+    @Test func formatsOneMiBOfStringDataUnderBudget() {
+        let text = Self.makeTextRecords(size: 1024 * 1024)
+        #expect(text.utf8.count == 1024 * 1024)
+        let start = ContinuousClock.now
+        guard case .formatted = JSONFormatter.format(text) else {
+            Issue.record("Expected formatted text records")
+            return
+        }
+        let elapsed = start.duration(to: .now)
+        #if DEBUG
+            #expect(elapsed < .milliseconds(500 * Self.debugMultiplier), "1 MiB format took \(elapsed)")
+        #else
+            #expect(elapsed < .milliseconds(500), "1 MiB format took \(elapsed)")
+        #endif
+    }
+
+    private static func makeTextRecords(size: Int) -> String {
+        let body = String(repeating: #"Notes from a field visit 🌊 and a second line\nwith a citation. "#, count: 12)
+        let record = #"{"title":"Visit","body":"\#(body)"}"#
+        let count = (size - 1) / (record.utf8.count + 1)
+        let records = Array(repeating: record, count: count).joined(separator: ",")
+        let tail = String(repeating: " ", count: size - records.utf8.count - 2)
+        return "[\(records)\(tail)]"
+    }
+
     @Test func parses100KBWellUnderBudget() {
         let text = Self.makeDocument(size: 100 * 1024)
         let start = ContinuousClock.now
@@ -270,18 +318,20 @@ struct JSONOutlinePerformanceTests {
         #endif
     }
 
-    /// A document of roughly `size` bytes: an object of string→number pairs.
+    /// Keep the dense keys. Count braces and only the separators actually emitted.
     private static func makeDocument(size: Int) -> String {
         var parts: [String] = []
-        var current = 0
-        var index = 0
-        while current < size {
+        var remaining = size - 2
+        while remaining > 0 {
+            let index = parts.count
             let entry = "\"key\(index)\": \(index)"
-            current += entry.utf8.count + 2
+            let bytes = entry.utf8.count + (index == 0 ? 0 : 1)
+            guard remaining >= bytes else { break }
             parts.append(entry)
-            index += 1
+            remaining -= bytes
         }
-        return "{\(parts.joined(separator: ","))}"
+        let padding = String(repeating: " ", count: remaining)
+        return "{\(parts.joined(separator: ","))\(padding)}"
     }
 
     /// An object with `nodeCount` members, each holding a nested object.

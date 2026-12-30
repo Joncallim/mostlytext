@@ -274,6 +274,43 @@ These are initial Release targets and must be confirmed against measured baselin
 - HTML: no more than one WebKit load per saved source revision; unrelated SwiftUI updates cause zero reloads.
 - Record median and p95 separately for pure parser work and editor/UI publication at 100 KB, 1 MB, and 10 MB inputs.
 
+### JSON text in the installed editor, 30 December 2026
+
+**Scope.** [#8](https://github.com/Joncallim/mostlytext/issues/8) still needs
+separate parser and editor measurements. On main at
+[0c9bb9d7](https://github.com/Joncallim/mostlytext/commit/0c9bb9d7440f725c58a5880b8849e15309d7f7d0),
+the JSON string scanner is the one in build 9. Sections 3.3–3.5 and 6 apply
+to validation, the outline and formatting. The TeX source editor and HTML
+resource boundary in [#13](https://github.com/Joncallim/mostlytext/issues/13)
+are separate. No change to format detection, preview policy, workspace
+publication, cancellation, file access or package dependencies is needed.
+
+On a disposable Mac, a 10 MiB document took a median of 2.47 seconds
+to parse. The median interval from typing to observing the changed key
+in the signed app's outline was 7.14 seconds, including the cost of
+reading the interface. On 100 KiB, one early parser sample reached 74 ms.
+The verified foreground run had a 24 ms median and a 25 ms 95th percentile.
+The existing dense test inputs were also short by 6,139 and 56,351 bytes.
+Measure the exact sizes in both the dense and long-text tests.
+
+The scanner currently makes a string for every ordinary character.
+Most of the document has no escapes. Keep the scanner's single UTF-16 cursor.
+Copy one run of validated text at a time. End each run before a quote, a
+backslash, an unescaped control or the end of input. Validate high and low
+surrogates before decoding the slice. Keep the existing escape parser and
+the exact diagnostic at the first bad unit. Never repair ill-formed text.
+Preserve the original units of decoded keys and values, including combining
+marks and a literal U+FEFF, and all half-open source ranges. The public
+types, localized diagnostics, selection and undo ownership stay unchanged.
+
+First check that the performance fixtures contain the claimed number of
+bytes. Cover prose and dense keys, raw and escaped supplementary scalars,
+malformed UTF-16, embedded controls and missing terminators. Compare both
+implementations on the same representative documents. Time the parser,
+formatter and outline separately in Release. Check the actual app by
+editing a key, waiting for the updated outline and restoring the source.
+A model callback alone cannot establish when the editor updated.
+
 ## 7. Dependency and release evidence
 
 Every new grammar or renderer dependency requires exact version/revision, license/notice, transitive dependency inventory, resource-bundle ownership, archive inclusion, known maintenance/security risk, and a reproducible package resolution. No unpinned range may remain in the final implementation PR.
