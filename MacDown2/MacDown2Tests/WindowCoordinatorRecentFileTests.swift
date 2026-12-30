@@ -202,8 +202,12 @@ extension DocumentWindowSettingsTests {
             guard enqueued else { return }
             selected = await self.selectNewerTab(coordinator, relativeTo: host)
         }
-        await opening?.value
-        try #require(opening != nil && enqueued)
+        guard let opening, enqueued else {
+            opening?.cancel()
+            Issue.record("The file request did not enter the queue in time")
+            return
+        }
+        await opening.value
         let choice = try #require(selected)
         let target = try #require(coordinator.controllerForDocument(url: url))
         try verifyTyping(in: choice.window, owner: choice.owner, tab: choice.tab, target: target, url: url)
