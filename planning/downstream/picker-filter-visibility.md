@@ -81,3 +81,28 @@ cleared. Check the opened path, the command that would run and the inserted
 snippet. Undo the insertion and verify the original text and selection.
 An ordinary development build can exercise these gestures. Repeat them on
 the signed candidate before marking the installed checks complete.
+
+## Folder refresh during a replacement
+
+On [the first run of the closing scan change](https://github.com/Joncallim/mostlytext/actions/runs/52672917203/job/163008255484),
+the attached French sheet test reported a search wait failure. The
+initial lookup had already finished. The message did not distinguish
+the second lookup from the one after writing. Neither disk check reported
+a failure. The host reported 768 live windows at the time it created a
+second alert. This is evidence of load and does not prove its cause.
+
+Keep both real windows, sheets and every disk assertion. Keep the same
+200 pauses of 25 milliseconds. Force a search to finish inside the last
+pause in a private test build. Require a fresh read of the completion,
+the exact paths and outcome at wake. A missing publication must still
+fail at its own call site and include the observed state. Do not let
+a failed prerequisite reach a destructive button. Check for cancellation
+of the old review and the exact write count.
+
+Independently hold a same-folder scan on each side of the write. Use a
+gated directory walk and real files so that a faster host cannot silently
+skip the overlap. Check that a result excluded before the scan remains
+unchecked. A completed write must be followed by a new search even
+while the scan is held. Releasing the scan must preserve the result and
+both files. Do not start a corrective search, extend any product budget
+or infer a product cause from another passing test.
