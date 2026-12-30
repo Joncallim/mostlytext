@@ -318,8 +318,8 @@ extension EditorMultiSelectionTests {
     }
 
     @Test("The final styled row survives an ordinary jump without a trailing newline",
-          arguments: RevealTiming.allCases)
-    func finalRowAfterJump(_ timing: RevealTiming) async throws {
+          arguments: RevealTiming.allCases, [false, true])
+    func finalRowAfterJump(_ timing: RevealTiming, keyboard: Bool) async throws {
         let text = String(pasteSource(repetitions: 1152).dropLast())
         try #require(text.hasSuffix("Tail marker ✓"))
         let end = NSRange(location: text.utf16.count, length: 0)
@@ -331,7 +331,7 @@ extension EditorMultiSelectionTests {
         let storage = try #require(view.textStorage)
         try #require(mounted.window.makeFirstResponder(view))
         await system.frameSyncTask?.value
-        system.revealSelection(utf16Range: end, flash: false)
+        try EditorViewRealMountSupport.goToEnd(end, in: system, keyboard: keyboard)
         if timing != .beforeHeightPass {
             await system.frameSyncTask?.value
         }

@@ -38,9 +38,14 @@ final class EditorSourceReveal {
     let scroll: NSScrollView
     let revision: UInt64
     let restoredSelection: EditorSelectionSet?
+    let documentMove: Bool
     weak var observer: EditorView.Coordinator?
 
-    init(scroll: NSScrollView, revision: UInt64, restoring selection: EditorSelectionSet? = nil) {
+    init(
+        scroll: NSScrollView, revision: UInt64, restoring selection: EditorSelectionSet? = nil,
+        documentMove: Bool = false
+    ) {
+        self.documentMove = documentMove
         restoredSelection = selection
         self.scroll = scroll
         self.revision = revision
@@ -51,7 +56,7 @@ extension EditorTextSystem {
     /// Reserve this reveal before the first viewport read. Resolving
     /// visible fragments can itself call back into the editor.
     func beginSourceReveal(
-        at offset: Int, restoring selection: EditorSelectionSet? = nil
+        at offset: Int, restoring selection: EditorSelectionSet? = nil, documentMove: Bool = false
     ) -> EditorSourceReveal? {
         // Reapplying the frame can synchronously start a newer navigation
         // even when the meter measured the document paragraph by paragraph.
@@ -59,7 +64,9 @@ extension EditorTextSystem {
               offset <= length, let scrollView,
               !isDetachedFromEditorView, textView.window != nil, !textView.hasMarkedText()
         else { return nil }
-        let reveal = EditorSourceReveal(scroll: scrollView, revision: editRevision, restoring: selection)
+        let reveal = EditorSourceReveal(
+            scroll: scrollView, revision: editRevision, restoring: selection, documentMove: documentMove
+        )
         sourceReveal = reveal
         return reveal
     }
@@ -126,11 +133,11 @@ extension EditorTextSystem {
         selectionSet == selection && textView.window?.firstResponder === textView
     }
 
-    func revealSource(_ range: NSRange, restoring selection: EditorSelectionSet?) {
+    func revealSource(_ range: NSRange, restoring selection: EditorSelectionSet?, documentMove: Bool = false) {
         cancelPendingExternalViewport()
         let revision = editRevision
         let clamped = clampedToLiveText(range)
-        let destination = beginSourceReveal(at: clamped.location, restoring: selection)
+        let destination = beginSourceReveal(at: clamped.location, restoring: selection, documentMove: documentMove)
         defer { finishSourceReveal(destination) }
         func isCurrent() -> Bool {
             destination.map(ownsReveal) ?? (selection == nil && editRevision == revision)
@@ -160,6 +167,9 @@ extension EditorTextSystem {
         textView.scrollRangeToVisible(clamped)
         if selection != nil, let destination, isCurrent() {
             settleImmediateInsertion(clamped, during: destination)
+            if destination.documentMove, ownsReveal(destination) {
+                caretJumpSettledObserver?()
+            }
         }
     }
 
@@ -241,7 +251,9 @@ extension EditorTextSystem {
         let bottom = caret.maxY + textView.textContainerInset.height
         guard caret.height > 0, caret.minY >= visible.minY, caret.maxY <= visible.maxY, current(visible)
         else { return }
-        if reveal.restoredSelection != nil {
+        // A keyboard jump guards the exact selection for focus and column
+        // ownership. Its row can still change after the edit height pass.
+        if reveal.restoredSelection != nil, !reveal.documentMove {
             attachment.keepVisibleEnd(target, in: visible, bottom: bottom, owner: self)
         } else {
             attachment.keepRevealedEnd(target, rect: caret, in: visible, owner: self, context: context)

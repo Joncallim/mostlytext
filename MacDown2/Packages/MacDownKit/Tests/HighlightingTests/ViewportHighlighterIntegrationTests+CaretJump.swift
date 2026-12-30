@@ -194,6 +194,42 @@ extension ViewportHighlighterIntegrationTests {
         }
     }
 
+    @Test("Command arrows redraw a wrapped document even if the final clip change is silent",
+          .timeLimit(.minutes(2)), arguments: [false, true])
+    func nativeDocumentEnds(trailingBreak: Bool) async throws {
+        let row = "A **bold** span, a value of `ten`, and a note in multiple scripts. こんにちは 🌕 café e\u{301}.\r\n\r\n"
+        let source = "# After changes\r\n\r\n" + String(repeating: row, count: 1600)
+            + "## End of test\r\n\r\nTail marker ✓" + (trailingBreak ? "\r\n" : "")
+        let tail = (source as NSString).range(of: "End of test")
+        try await withPaintedOrigin(source) { system, _, headingColour in
+            let view = system.textView
+            let window = try #require(view.window)
+            let scroll = try #require(view.enclosingScrollView)
+            try #require(window.makeFirstResponder(view))
+            scroll.contentView.postsBoundsChangedNotifications = false
+            for toStart in [false, true] {
+                let symbol = toStart ? "\u{f700}" : "\u{f701}"
+                let event = try #require(NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: [.command, .function, .numericPad],
+                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    characters: symbol, charactersIgnoringModifiers: symbol,
+                    isARepeat: false, keyCode: toStart ? 126 : 125
+                ))
+                view.keyDown(with: event)
+                let insertion = NSRange(location: toStart ? 0 : source.utf16.count, length: 0)
+                try #require(view.selectedRange() == insertion)
+                let colour = try await waitForForeground(in: system, at: toStart ? 3 : tail.location)
+                #expect(colour == headingColour)
+                let caret = try #require(system.insertionRect(insertion, in: scroll))
+                #expect(caret.height > 0)
+                let bounds = scroll.contentView.bounds
+                #expect(caret.minY >= bounds.minY && caret.maxY <= bounds.maxY)
+                #expect(view.selectedRange() == insertion)
+                #expect(view.string.utf8.elementsEqual(source.utf8))
+            }
+        }
+    }
+
     private func withPaintedOrigin(
         _ source: String, perform: (EditorTextSystem, NeonSyntaxHighlighter, NSColor) async throws -> Void
     ) async throws {

@@ -1,5 +1,19 @@
 import AppKit
 
+public extension EditorTextView {
+    override func moveToBeginningOfDocument(_ sender: Any?) {
+        let movement = KeyboardColumnMove(self, documentMove: true)
+        super.moveToBeginningOfDocument(sender)
+        movement?.revealDocumentEdge(in: self, atEnd: false)
+    }
+
+    override func moveToEndOfDocument(_ sender: Any?) {
+        let movement = KeyboardColumnMove(self, documentMove: true)
+        super.moveToEndOfDocument(sender)
+        movement?.revealDocumentEdge(in: self, atEnd: true)
+    }
+}
+
 /// Follow only the moving end of a single selection during the event
 /// that changed it. The system holds this weakly until input, replacement
 /// or navigation supersedes it, even for a scroll to the same position.
@@ -11,9 +25,10 @@ final class KeyboardColumnMove {
     private let storage: NSTextStorage?
     private let previous: NSRange
     private let generation: UInt64
+    private let revision: UInt64
 
-    init?(_ view: EditorTextView) {
-        guard view.isHorizontallyResizable, !view.hasMarkedText(),
+    init?(_ view: EditorTextView, documentMove: Bool = false) {
+        guard documentMove || view.isHorizontallyResizable, !view.hasMarkedText(),
               let system = view.owningSystem, !system.isDetachedFromEditorView,
               system.storedSelectionSet?.isMultiple != true, view.selectedRanges.count == 1,
               let window = view.window, window.firstResponder === view else { return nil }
@@ -23,6 +38,7 @@ final class KeyboardColumnMove {
         storage = view.textStorage
         previous = view.selectedRange()
         generation = view.markedStorageGeneration
+        revision = system.contentRevision
         system.columnMove = self
     }
 
@@ -35,6 +51,23 @@ final class KeyboardColumnMove {
             system.pendingExternalViewport == nil && system.sourceReveal == nil &&
             system.readingRequest == nil && system.pendingCaretJump == nil &&
             editor.markedStorageGeneration == generation && system.columnMove === self
+    }
+
+    /// A document command can finish laying out wrapped lines without
+    /// another scroll notification. Follow the insertion AppKit chose,
+    /// only while the original editor and revision still own the move.
+    func revealDocumentEdge(in view: EditorTextView, atEnd: Bool) {
+        defer {
+            if system.columnMove === self {
+                system.columnMove = nil
+            }
+        }
+        guard owns(view), let length = storage?.length, length > 0 else { return }
+        let target = NSRange(location: atEnd ? length : 0, length: 0)
+        let selection = system.selectionSet
+        guard selection.primaryRange == target, !selection.isMultiple,
+              revision == system.contentRevision, owns(view) else { return }
+        system.revealSource(target, restoring: selection, documentMove: true)
     }
 
     func reveal(in view: EditorTextView) {
