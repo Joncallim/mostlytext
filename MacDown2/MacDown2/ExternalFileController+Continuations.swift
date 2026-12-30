@@ -83,7 +83,16 @@ extension ExternalFileController {
         self.pendingClose = nil
         guard !isComposing, !model.saveRequiresWindow,
               current.mutationGeneration == pendingClose.mutationGeneration else {
-            await renewRecoveryAfterRetirement(current, model: model)
+            await model.renewRecoveryLifetime(retiredFrom: current) { [self] replacement in
+                guard !disposed, lifecycleGeneration == generation,
+                      model.activeDocument?.recoveryEpoch == replacement.recoveryEpoch else { return }
+                synchronize(with: replacement)
+                if replacement.state != .clean {
+                    await performRecoveryPersist(
+                        replacement, generation: lifecycleGeneration, action: .persist(replacement, lifecycleGeneration)
+                    )
+                }
+            }
             return
         }
         owner?.completeCloseAfterRecoveryRetry(

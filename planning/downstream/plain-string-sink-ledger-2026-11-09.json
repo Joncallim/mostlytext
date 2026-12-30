@@ -7,7 +7,7 @@
     "Computed string flows, SwiftUI implicit keys, Info.plist/project.yml OS labels, built-in snippet and format names require separate policy and native audit.",
     "Catalog and translation quality, language overrides, accessibility layout, and final string freeze require independent evidence."
   ],
-  "production_swift_inputs_scanned": 855,
+  "production_swift_inputs_scanned": 856,
   "source_sha256": {
     "MacDown2/MacDown2/ExportCoordinator.swift": "ba06c9543a4b2a00edf08530045f4a3f06989f76b6fd7db913492f501fbdad97",
     "MacDown2/MacDown2/FirstRunWindowController.swift": "b8737772a8974cab6944c2b6c63bd711d35b24d47d99f4179b14085b1ebf4dbf",
@@ -20,7 +20,7 @@
     "MacDown2/MacDown2/ValidatedExportPanel.swift": "7002022bc2cba4b18f7940e474f962d5d5317a762ff08f446956092f85a8060f",
     "MacDown2/MacDown2/WindowController+Close.swift": "c4bd6b5c15bd4e4063645ce7dadde863950b55f21f8a40797d2c682881f1e47a",
     "MacDown2/MacDown2/WindowController+Encoding.swift": "264e9afbb0b3ab4e1402f8e42cf5409aad0d83130e1e3f60ae0f806d6935979d",
-    "MacDown2/MacDown2/WindowController.swift": "823017a4d63fa6c16f969475e0acb977ba4984a1122e23bf1d976ff306576cd3",
+    "MacDown2/MacDown2/WindowController.swift": "a11fcf207756d0019b4edabd8ce49e73c093fbdccb5f461a18bc2ed1219b23c2",
     "MacDown2/MacDown2/WindowCoordinator+FileTree.swift": "144204c97b5aa3844b1923b9b8243b8558b7d6138f14e00641f3c21ba4b252d9",
     "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift": "1db1f5d1f44842ec3a3b5031b8f41dc1f9ffe9c4b0071a107e9f268600affdf1",
     "MacDown2/MacDown2/WindowCoordinator+OpenWithEncoding.swift": "032de76f1322ca9c960d8376e063ed54ed20e3064d3015f4865af445ee3e1331",
@@ -28,7 +28,7 @@
     "MacDown2/MacDown2/WindowCoordinator+ValidatedExport.swift": "e486575e272df847e56eddf87dd0f5213eef608dba8552517505c1a791fc1539",
     "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorGutterView.swift": "c5643e093f3e71beefcf2c6ce8c8b545161138d7f221b8cd8763628d30b5f8ef",
     "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceReplaceEngine.swift": "735a0ba6832bb5ed021d3d225ba102923f50e89fae8cbbf391469b7157a53638",
-    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift": "0edf872c6ab055c73b2521cdb0e394e674fe5c4f1d520f07d4a554a6f8e6a6af"
+    "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift": "2b3440948d89a29007b74f77c295e539b7ce4bc7a9947ab44513e4da9a976179"
   },
   "sites": [
     {
@@ -453,7 +453,7 @@
     },
     {
       "path": "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift",
-      "line": 70,
+      "line": 71,
       "kind": "workspace_save_name",
       "literal": "\"Untitled\"",
       "route": "localized"

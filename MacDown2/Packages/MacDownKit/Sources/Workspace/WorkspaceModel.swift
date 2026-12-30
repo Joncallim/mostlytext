@@ -187,9 +187,15 @@ public final class WorkspaceModel {
             : new.appendingPathComponent(suffix, isDirectory: true).standardizedFileURL
     }
 
-    /// The most recent error surfaced to the user. Views may present this.
-    public internal(set) var lastError: WorkspaceError? {
+    private var reportedError: WorkspaceError? {
         didSet { errorRevision &+= 1 }
+    }
+
+    /// Prefer the latest failure. Clearing or dismissing it reveals the
+    /// still-pending close action without reviving any previous error.
+    public internal(set) var lastError: WorkspaceError? {
+        get { reportedError ?? (hasPendingCloseCleanup ? .recoveryCleanupRequired(nil) : nil) }
+        set { reportedError = newValue }
     }
 
     /// Bumped on every `lastError` assignment; see `WorkspaceModel+ErrorOwnership.swift`.
@@ -248,6 +254,10 @@ public final class WorkspaceModel {
     /// save that took a moment looked identical to the app not responding.
     public var isSavingActiveDocument: Bool {
         guard let document = tabStore.activeDocument else { return false }
+        return isSaving(document)
+    }
+
+    func isSaving(_ document: FileDocument) -> Bool {
         let lifetime = SavingDocumentLifetime(document)
         return activeSaveOperations.values.contains { $0.contains(lifetime) }
     }
@@ -286,7 +296,7 @@ public final class WorkspaceModel {
         self.layoutBroadcaster = layoutBroadcaster
         self.panel = panel ?? NoOpFilePanelProvider()
         folderURL = nil
-        lastError = nil
+        reportedError = nil
         sidebarVisible = stateStore.sidebarVisible
         sectionOrder = SidebarSection.reconcile(stateStore.sidebarSectionOrder)
         sectionExpanded = Dictionary(uniqueKeysWithValues: SidebarSection.allCases.map { section in
@@ -362,9 +372,7 @@ public final class WorkspaceModel {
                 epoch: closingDocument.recoveryEpoch
             )
             guard cleanup.isAbsent else {
-                registerPendingRecovery(.retire(for: closingDocument))
-                await preserveOpenDocumentAfterFailedCloseRetirement(closingDocument)
-                lastError = recoveryCleanupError(cleanup)
+                await keepOpenAfterFailedRetirement(closingDocument, outcome: cleanup)
                 return
             }
         }

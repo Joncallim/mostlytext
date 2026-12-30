@@ -53,6 +53,55 @@ extension ExternalFileWindowOccupancyTests {
         return bins
     }
 
+    func measureUnboundSameWindows(
+        controllers: [WindowController], targets: [URL]
+    ) async throws -> (unbound: IdleBins, rebound: IdleBins) {
+        // Cancel only the monitor. The document is still open, so its
+        // controller must continue to recognise the published destination.
+        // Otherwise an observation of the preceding atomic write can
+        // reinstall the very watches this comparison is removing.
+        let bindings = controllers.map(\.externalFileController.lifecycleGeneration)
+        for controller in controllers {
+            await controller.externalFileController.monitor.cancel()
+        }
+        // Exercise the destination check that the document observer can
+        // deliver after the atomic replacement and before the idle sample.
+        controllers[1].externalFileController.followPublishedDestination()
+        await controllers[1].externalFileController.bindTask?.value
+        #expect(controllers.map(\.externalFileController.lifecycleGeneration) == bindings)
+        try await waitUntil(.seconds(5), "same windows without file watches") {
+            (try? watcherDescriptors(for: targets).values.allSatisfy { $0 == 0 }) == true
+        }
+        // Keep the exact windows, tabs, editor text systems and title observers
+        // alive. Only the file and parent watcher bindings differ from the
+        // preceding idle sample; allow their cancellation to settle first.
+        try await Task.sleep(for: .seconds(1))
+        let unbound = try await measureIdleBins(controllers: controllers, targets: targets, expectedWatches: 0)
+        #expect(try watcherDescriptors(for: targets).values.allSatisfy { $0 == 0 })
+
+        // Now retire the controller binding too. Await that cancellation
+        // before starting the normal controller-owned binding again.
+        for controller in controllers {
+            controller.externalFileController.synchronize(with: nil)
+        }
+        for controller in controllers {
+            await controller.externalFileController.bindTask?.value
+        }
+        for controller in controllers {
+            controller.externalFileController.synchronize(with: controller.model.activeDocument)
+        }
+        for controller in controllers {
+            await controller.externalFileController.bindTask?.value
+        }
+        try await waitUntil(.seconds(5), "file watches restored on the same windows") {
+            (try? watcherDescriptors(for: targets).values.allSatisfy { $0 == 1 }) == true
+        }
+        try await Task.sleep(for: .seconds(1))
+        let rebound = try await measureIdleBins(controllers: controllers, targets: targets, expectedWatches: 1)
+        #expect(try watcherDescriptors(for: targets).values.allSatisfy { $0 == 1 })
+        return (unbound, rebound)
+    }
+
     func verifyAtomicReplacement(
         controller: WindowController, source: URL, directory: URL, expected: String
     ) async throws {
