@@ -28,7 +28,7 @@ rejected copy writable and never follows links to change the target.
 ### Running the protected tests
 
 Use the same staged entry point and pinned source described below. One
-invocation now runs the 21 component cases first and the 12 UI cases next
+invocation now runs 31 component methods first and 12 UI cases next
 in separate Xcode sessions. Both use the identical sealed products, toolchain,
 account lock and shared one-hour test budget. The second host starts only
 after the first succeeds and the script rechecks that the test desktop is
@@ -40,9 +40,19 @@ Under the unique run directory, inspect `receipt.json` and the `components/`
 and `ui/` subdirectories for the sessions that ran. Each has its own
 `xcodebuild.log` and, when Xcode produces it, `native.xcresult`. The script
 attempts to preserve both structured reports even if the command fails.
-Success requires all 33 named methods exactly once, no failures, expected
-failures or skips, and consistent summary counts. The fixture manifest now
-includes the occupancy tests and their idle-measurement support.
+Success requires all 43 named methods exactly once, no failures, expected
+failures or skips, and consistent summary counts. Xcode counts each of the
+five parameterized methods once. The checkpoint separately checks all
+13 input combinations by value and result. The order can vary.
+
+On [5a09f712](https://github.com/Joncallim/mostlytext/commit/5a09f71213ae4023ea9082d13dc0306c02fbef5a)
+Xcode passed 31 component methods. The previous list expected 21 and
+correctly stopped before the UI host on that mismatch. Ten more methods
+belong to the same suite through an extension in
+`ExternalFileControllerCompositionTests.swift`. The fixture manifest
+now includes that file alongside the occupancy tests and their idle
+measurement support. Keep the original checkpoint failure separate from
+any subsequent complete run.
 
 The [mixed-session stall](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-7490745639)
 and [separate UI result](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-7491139915)

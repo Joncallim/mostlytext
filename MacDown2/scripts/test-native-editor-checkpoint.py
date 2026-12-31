@@ -2,6 +2,7 @@
 """Regression checks for the protected editor checkpoint and test hosts."""
 
 import importlib.util
+from itertools import product
 import json
 import os
 from pathlib import Path
@@ -289,36 +290,91 @@ class TestPlanTests(unittest.TestCase):
 class NativeResultsTests(unittest.TestCase):
     """Exercise the sealed command boundary without launching either Xcode host."""
 
+    @classmethod
+    def setUpClass(cls):
+        # Swift discovers methods on extensions in other files too. Index those
+        # files once and require each contributing source in the stage manifest.
+        cls.root = SCRIPT.parents[2]
+        cls.sources = {suite: [] for suite in CHECKPOINT.TESTS}
+        for target in ('MacDown2Tests', 'MacDown2UITests'):
+            for path in (cls.root / 'MacDown2' / target).rglob('*.swift'):
+                source = re.sub(r'//[^\n]*', '', path.read_text())
+                for name in set(re.findall(r'^\s*(?:struct|final class|extension)\s+(\w+)', source, re.M)):
+                    suite = target + '/' + name
+                    if suite in cls.sources:
+                        cls.sources[suite].append((path, source))
+
     def setUp(self):
-        self.root = SCRIPT.parents[2]
         self.expected = {}
-        for suite in CHECKPOINT.TESTS:
-            target, name = suite.split('/')
-            file_name = ('ExternalFileControllerSourceFidelityTests'
-                         if name == 'ExternalSourceFidelityTests' else name)
-            source = (self.root / 'MacDown2' / target / (file_name + '.swift')).read_text()
-            # These seven suites have only non-parameterized methods. Any
-            # change in shape needs a corresponding inventory review.
-            if target == 'MacDown2Tests':
-                source = re.sub(r'//[^\n]*', '', source)
-                methods = re.findall(r'@Test\s+func (\w+)\(\)', source)
-            else:
-                methods = re.findall(r'\bfunc (test\w+)\(\)', source)
-            self.expected[suite] = methods
-            self.assertIn('MacDown2/' + target + '/' + file_name + '.swift', CHECKPOINT.FIXTURES)
+        self.inputs = {}
+        for suite, files in self.sources.items():
+            methods = self.expected[suite] = []
+            for path, source in files:
+                self.assertIn(str(path.relative_to(self.root)), CHECKPOINT.FIXTURES)
+                if suite.startswith('MacDown2UITests/'):
+                    methods.extend(re.findall(r'\bfunc (test\w+)\(\)', source))
+                    continue
+                # Only these simple literal arrays are used by the selected
+                # Swift tests. Require review when a declaration changes shape.
+                tests = re.findall(r'@Test(?:\(arguments: (.+)\))?\s+func (\w+)\(([^)]*)\)', source)
+                self.assertEqual(len(tests), len(re.findall(r'^\s*@Test\b', source, re.M)))
+                for arguments, name, params in tests:
+                    if arguments:
+                        labels = [param.strip().split(':')[0].split()[0] for param in params.split(',')]
+                        name += '(' + ''.join(label + ':' for label in labels) + ')'
+                        arrays = json.loads('[' + arguments + ']')
+                        self.assertEqual(len(arrays), len(labels))
+                        self.inputs[name] = [', '.join(map(json.dumps, row)) for row in product(*arrays)]
+                    else:
+                        self.assertEqual(params, '')
+                    methods.append(name)
 
     def tree(self, suites):
         cases = []
         for suite in suites:
             for method in self.expected[suite]:
-                suffix = '()' if suite.startswith('MacDown2Tests/') else ''
+                suffix = '()' if suite.startswith('MacDown2Tests/') and '(' not in method else ''
                 cases.append({'nodeType': 'Test Case', 'result': 'Passed',
-                              'nodeIdentifierURL': 'test://com.apple.xcode/MacDown2/' + suite + '/' + method + suffix})
+                              'nodeIdentifierURL': 'test://com.apple.xcode/MacDown2/' + suite + '/' + method + suffix,
+                              'children': [{'nodeType': 'Arguments', 'name': value, 'result': 'Passed'}
+                                           for value in self.inputs.get(method, ())]})
         return {'testNodes': [{'nodeType': 'Test Plan', 'children': cases}]}
+
+    def test_every_parameter_value_must_pass_once_regardless_of_order(self):
+        suites = list(self.expected)
+        self.assertEqual(sorted(map(len, self.inputs.values())), [2, 2, 2, 3, 4])
+        for failure in ('reordered', 'missing', 'duplicate', 'unexpected', 'detached', 'skipped', 'failed'):
+            with self.subTest(failure=failure):
+                tree = self.tree(suites)
+                rows, = [case['children'] for case in tree['testNodes'][0]['children'] if len(case['children']) == 4]
+                if failure == 'reordered':
+                    rows.reverse()
+                    CHECKPOINT.passed_suites(tree, suites)
+                    continue
+                if failure == 'missing':
+                    rows.pop()
+                elif failure == 'duplicate':
+                    rows[-1] = rows[0]
+                elif failure == 'unexpected':
+                    rows[0]['name'] = 'wrong'
+                elif failure == 'detached':
+                    tree['testNodes'].append(rows[0])
+                else:
+                    rows[0]['result'] = failure.title()
+                with self.assertRaises(RuntimeError):
+                    CHECKPOINT.passed_suites(tree, suites)
+
+    def test_malformed_test_results_report_a_checkpoint_error(self):
+        suites = list(self.expected)
+        for change in ({'children': [None]}, {'children': None}, {'nodeIdentifierURL': None}):
+            with self.subTest(change=change), self.assertRaisesRegex(RuntimeError, 'malformed native'):
+                tree = self.tree(suites)
+                tree['testNodes'][0]['children'][0].update(change)
+                CHECKPOINT.passed_suites(tree, suites)
 
     def test_every_selected_method_is_required_exactly_once(self):
         suites = list(self.expected)
-        self.assertEqual(list(map(len, self.expected.values())), [8, 11, 2, 1, 6, 2, 3])
+        self.assertEqual(list(map(len, self.expected.values())), [18, 11, 2, 1, 6, 2, 3])
         counts = CHECKPOINT.passed_suites(self.tree(suites), suites)
         self.assertEqual(counts, {suite: len(names) for suite, names in self.expected.items()})
         for failure in ('missing', 'duplicate', 'unexpected', 'skipped'):
@@ -395,7 +451,7 @@ class NativeResultsTests(unittest.TestCase):
             self.assertNotEqual(self.launches[0][1].parent, self.launches[1][1].parent)
             receipt = json.loads((evidence / 'receipt.json').read_text())
             self.assertEqual(receipt['status'], 'AUTOMATED_NATIVE_PASSED_MANUAL_PENDING')
-            self.assertEqual(receipt['counts']['passedTests'], 33)
+            self.assertEqual(receipt['counts']['passedTests'], 43)
             self.assertEqual(receipt['passedSuites'], {k: len(v) for k, v in self.expected.items()})
 
     def test_block_ui_after_inconsistent_counts_or_changed_console(self):

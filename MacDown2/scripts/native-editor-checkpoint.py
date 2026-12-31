@@ -25,6 +25,20 @@ import time
 import uuid
 
 
+# xcresult counts a parameterized Swift method once. Check each Arguments
+# child as well, since the summary count alone cannot detect a missing input.
+COMPOSITION_INPUTS = {
+    'compositionRechecksCurrentBytesAfterAnExternalChange(commit:)': ('false', 'true'),
+    'pendingReloadAfterAccentBackspace(replacingSelection:undoEnabled:)': (
+        'false, false', 'false, true', 'true, false', 'true, true',
+    ),
+    'useDiskCannotReplaceACompositionOrLoseRecovery(startDuringCleanup:)': ('false', 'true'),
+    'useDiskAfterAMoveBelongsToThePublishedDraft(editDuringSave:)': ('false', 'true'),
+    'reloadClampsThePrimarySelectionAndDropsSecondaries(_:)': (
+        '"alpha beta gamma delta!"', '"alpha beta gam"', '"short"',
+    ),
+}
+
 # Explicit case names keep a missing or renamed method from reducing acceptance.
 CASES = {
     'MacDown2Tests/ExternalSourceFidelityTests': (
@@ -36,6 +50,12 @@ CASES = {
         'deletionKeepsTheLastEditorBytesAndRecoveryCopy',
         'realAtomicWriteStormConvergesOnTheLastDiskRevision',
         'disposeDuringRealDeletionDebounceRejectsTheRetiredObservation',
+        *COMPOSITION_INPUTS,
+        'compositionStartingDuringMoveCleanupKeepsTheMoveAndTheMarkedText',
+        'teardownDuringCompositionCannotAdoptTheDeferredRead',
+        'useDiskWhileMarkedDoesNotStartAChoiceToReplayLater',
+        'reopenWhileMarkedDoesNotPromptOrDiscard',
+        'aReturnedSourceCanMoveAgainAfterTheFirstCleanupFailed',
     ),
     'MacDown2Tests/UseDiskVersionRaceTests': (
         'recoveryVersionReassertionNeverLowersAnAlreadyNewerDraft',
@@ -79,6 +99,7 @@ TESTS = tuple(CASES)
 FIXTURES = (
     'MacDown2/Packages/MacDownKit/Tests/FileCoreTests/RecoveryBufferExternalReloadTests.swift',
     'MacDown2/MacDown2Tests/ExternalFileControllerSourceFidelityTests.swift',
+    'MacDown2/MacDown2Tests/ExternalFileControllerCompositionTests.swift',
     'MacDown2/MacDown2Tests/UseDiskVersionRaceTests.swift',
     'MacDown2/MacDown2Tests/ExternalFileWindowOccupancyTests.swift',
     'MacDown2/MacDown2Tests/ExternalFileWindowIdleSupport.swift',
@@ -208,19 +229,37 @@ def verify_local_test_signatures(products):
 
 def passed_suites(test_tree, requested):
     prefix = 'test://com.apple.xcode/MacDown2/'
-    remaining = {prefix + suite + '/' + method for suite in requested for method in CASES[suite]}
+    remaining = {}
+    for suite in requested:
+        for method in CASES[suite]:
+            suffix = '()' if suite.startswith('MacDown2Tests/') and '(' not in method else ''
+            url = prefix + suite + '/' + method + suffix
+            remaining[url] = COMPOSITION_INPUTS.get(method, ())
 
-    def visit(node):
+    def visit(node, parent=None):
+        require(isinstance(node, dict), 'malformed native node')
+        if node.get('nodeType') == 'Arguments':
+            require(parent == 'Test Case', 'native input outside a test case')
+        children = node.get('children', [])
+        require(isinstance(children, list) and all(isinstance(child, dict) for child in children),
+                'malformed native children')
         if node.get('nodeType') == 'Test Case':
             require(node.get('result') == 'Passed', 'native test case did not pass')
-            # Swift Testing includes trailing parentheses. XCTest omits them.
-            url = node.get('nodeIdentifierURL', '').removesuffix('()')
+            url = node.get('nodeIdentifierURL')
+            require(isinstance(url, str), 'malformed native case identifier')
             require(url in remaining, 'unexpected or repeated native case: ' + url)
-            remaining.remove(url)
-        for child in node.get('children', []):
-            visit(child)
+            expected = remaining.pop(url)
+            rows = [child for child in children if child.get('nodeType') == 'Arguments']
+            require(all(row.get('result') == 'Passed' for row in rows), 'native input did not pass: ' + url)
+            names = [row.get('name') for row in rows]
+            require(len(names) == len(expected) and all(names.count(name) == 1 for name in expected),
+                    'missing, repeated or unexpected native input: ' + url)
+        for child in children:
+            visit(child, node.get('nodeType'))
 
-    for node in test_tree.get('testNodes', []):
+    require(isinstance(test_tree, dict) and isinstance(test_tree.get('testNodes'), list),
+            'malformed native test tree')
+    for node in test_tree['testNodes']:
         visit(node)
     require(not remaining, 'selected native cases did not execute: ' + str(sorted(remaining)))
     return {suite: len(CASES[suite]) for suite in requested}
