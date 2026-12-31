@@ -236,15 +236,32 @@ def seal_stage(stage):
     # Xcode outputs and the copied entry point can inherit owner-only modes.
     # The test account must read the whole Products tree during verification.
     private_evidence = stage / 'evidence'
-    for path in [stage, *stage.rglob('*')]:
-        mode = path.lstat().st_mode
+    # Keep the partial root private until every child is sealed.
+    for path in [*stage.rglob('*'), stage]:
+        info = path.lstat()
+        mode = info.st_mode
         if stat.S_ISLNK(mode):
+            # macOS checks the link itself when another user reads a framework.
+            # Adjust only private product links, never the file they point to.
+            if path.is_relative_to(stage / 'Products') and (mode & 0o555) != 0o555:
+                require(info.st_nlink == 1, 'shared product link: ' + str(path))
+                os.chmod(path, 0o555, follow_symlinks=False)
+                after = path.lstat()
+                require(os.path.samestat(info, after) and after.st_nlink == 1
+                        and stat.S_IMODE(after.st_mode) == 0o555, 'unexpected product link permissions: ' + str(path))
             continue
         if path.is_relative_to(private_evidence):
             path.chmod(stat.S_IMODE(mode) & ~0o222)
         else:
             needs_execute = stat.S_ISDIR(mode) or bool(mode & 0o111)
             path.chmod(0o555 if needs_execute else 0o444)
+
+
+def remove_partial_stage(partial):
+    # Unlink needs a writable parent. Never chmod a rejected link or its target.
+    for _, _, _, directory in os.fwalk(partial, follow_symlinks=False):
+        os.fchmod(directory, 0o700)
+    shutil.rmtree(partial)
 
 
 def prepare(repo, sha):
@@ -255,10 +272,7 @@ def prepare(repo, sha):
     work = Path(tempfile.mkdtemp(prefix='MostlyTextEditorBuild-'))
     partial = stage.with_name(stage.name + '.partial-' + uuid.uuid4().hex)
     staged = False
-
-    def remove_readonly(function, path, _error):
-        Path(path).chmod(Path(path).stat().st_mode | 0o700)
-        function(path)
+    created = False
 
     try:
         developer_directory = command(['/usr/bin/xcode-select', '-p']).strip()
@@ -289,7 +303,8 @@ def prepare(repo, sha):
         require(shutil.disk_usage('/Applications').free > sum(
             path.stat().st_size for path in products.rglob('*') if path.is_file() and not path.is_symlink()
         ) * 2, 'insufficient space for protected stage')
-        partial.mkdir(mode=0o755)
+        partial.mkdir(mode=0o700)
+        created = True
         shutil.copytree(products, partial / 'Products', symlinks=True)
         shutil.copy2(Path(__file__), partial / 'checkpoint.py')
         (partial / 'source-fixtures.json').write_text(json.dumps(fixtures, indent=2, sort_keys=True) + '\n')
@@ -309,15 +324,19 @@ def prepare(repo, sha):
         print(json.dumps({'status': 'STAGED_NO_LAUNCH', 'sourceSHA': sha, 'stage': str(stage),
                           'fixtureManifestSHA256': binding['fixturesSHA256']}))
     finally:
-        if partial.exists():
-            shutil.rmtree(partial, onerror=remove_readonly)
-        if not staged:
-            failure = Path('/Users/Shared') / ('MostlyTextEditorCheckpointFailure-' + sha[:12] + '-' + uuid.uuid4().hex)
-            failure.mkdir(mode=0o700)
-            for log in work.glob('*.log'):
-                shutil.copy2(log, failure / log.name)
-            print('PREPARATION_FAILURE_LOGS: ' + str(failure), file=sys.stderr)
-        shutil.rmtree(work)
+        try:
+            if not staged:
+                failure = Path('/Users/Shared') / ('MostlyTextEditorCheckpointFailure-' + sha[:12] + '-' + uuid.uuid4().hex)
+                failure.mkdir(mode=0o700)
+                for log in work.glob('*.log'):
+                    shutil.copy2(log, failure / log.name)
+                print('PREPARATION_FAILURE_LOGS: ' + str(failure), file=sys.stderr)
+        finally:
+            try:
+                if created and not staged:
+                    remove_partial_stage(partial)
+            finally:
+                shutil.rmtree(work)
 
 
 @contextmanager

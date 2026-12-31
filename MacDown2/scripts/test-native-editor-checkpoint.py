@@ -3,6 +3,7 @@
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import plistlib
 import re
@@ -44,6 +45,49 @@ class ProductManifestTests(unittest.TestCase):
 
 
 class StagePermissionsTests(unittest.TestCase):
+    def test_failed_stage_cleanup_removes_links_without_changing_their_targets(self):
+        with tempfile.TemporaryDirectory(prefix='mostlytext-cleanup-') as directory:
+            root = Path(directory)
+            outside = root / 'outside'
+            outside.write_bytes(b'private')
+            outside.chmod(0o400)
+            external_folder = root / 'external'
+            external_folder.mkdir(mode=0o500)
+            stage = root / 'partial'
+            products = stage / 'Products'
+            products.mkdir(parents=True)
+            (products / 'rejected').symlink_to(outside)
+            (products / 'rejected-directory').symlink_to(external_folder)
+            products.chmod(0o555)
+            stage.chmod(0o555)
+            try:
+                CHECKPOINT.remove_partial_stage(stage)
+                self.assertFalse(stage.exists())
+                self.assertEqual(outside.stat().st_mode & 0o777, 0o400)
+                self.assertEqual(outside.read_bytes(), b'private')
+                self.assertEqual(external_folder.stat().st_mode & 0o777, 0o500)
+            finally:
+                for folder in (stage, products):
+                    if folder.exists():
+                        folder.chmod(0o700)
+
+    def test_unchanged_private_product_link_blocks_staging(self):
+        with tempfile.TemporaryDirectory(prefix='mostlytext-seal-') as directory:
+            stage = Path(directory) / 'stage'
+            products = stage / 'Products'
+            products.mkdir(parents=True)
+            link = products / 'current'
+            (products / 'data').write_bytes(b'data')
+            link.symlink_to('data')
+            os.chmod(link, 0o700, follow_symlinks=False)
+            try:
+                with patch('os.chmod'):
+                    with self.assertRaisesRegex(RuntimeError, 'unexpected product link permissions'):
+                        CHECKPOINT.seal_stage(stage)
+            finally:
+                stage.chmod(0o700)
+                products.chmod(0o700)
+
     def test_private_source_modes_do_not_block_the_test_account(self):
         with tempfile.TemporaryDirectory(prefix='mostlytext-seal-') as directory:
             root = Path(directory)
@@ -66,6 +110,14 @@ class StagePermissionsTests(unittest.TestCase):
             executable.chmod(0o700)
             link = build / 'active-test-host'
             link.symlink_to(executable.name)
+            # Keep a readable link as a control even under a restrictive umask.
+            os.chmod(link, 0o755, follow_symlinks=False)
+            private_link = build / 'active-data'
+            private_link.symlink_to(library.name)
+            evidence_link = evidence / 'private-log'
+            evidence_link.symlink_to(log.name)
+            for item in (private_link, evidence_link):
+                os.chmod(item, 0o700, follow_symlinks=False)
             products_before = CHECKPOINT.tree_manifest(build.parent)
             link_mode = link.lstat().st_mode
 
@@ -80,6 +132,8 @@ class StagePermissionsTests(unittest.TestCase):
                 self.assertEqual(evidence.stat().st_mode & 0o777, 0o500)
                 self.assertEqual(log.stat().st_mode & 0o777, 0o400)
                 self.assertEqual(link.lstat().st_mode, link_mode)
+                self.assertEqual(private_link.lstat().st_mode & 0o777, 0o555)
+                self.assertEqual(evidence_link.lstat().st_mode & 0o777, 0o700)
                 self.assertEqual(CHECKPOINT.tree_manifest(build.parent), products_before)
             finally:
                 for folder in (stage, build.parent, build, evidence):
