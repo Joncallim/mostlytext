@@ -77,4 +77,46 @@ struct PreviewBlockSourceAnchorTests {
         }
         #expect(Set(blocks.map(\.id)).count == 4)
     }
+
+    @Test(arguments: [4099, 32771])
+    func manySlicesKeepExactOrderAcrossBatchesAndDropStaleAuthority(_ count: Int) throws {
+        // Include an uneven last group and a separate short tail. Use distinct
+        // line numbers so swapping two copies of the same text cannot pass.
+        let lines = (1 ... count).map { $0.isMultiple(of: 2) ? "é😀 \($0)" : "e\u{301}😀 \($0)" }
+        let text = lines.joined(separator: "\r\n")
+        let fingerprint = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+        let blocks = lines.indices.map { index in
+            let line = index + 1
+            return MarkdownBlock(kind: .codeBlock(language: nil), lineRange: line ... line, codeContent: lines[index])
+        }
+        let document = MarkdownDocument(
+            body: text, bodyLineOffset: 0, blocks: blocks, headings: [], frontMatter: nil,
+            sourceMap: SourceMap(text: text), revision: 7, options: .default, sourceSHA256: fingerprint
+        )
+        let slices = PreviewBlock.blocks(from: document, text: text)
+        try #require(slices.count == lines.count)
+        var offset = 0
+        for (index, slice) in slices.enumerated() {
+            let expected = lines[index]
+            let end = offset + expected.utf16.count
+            guard slice.source.utf8.elementsEqual(expected.utf8),
+                  slice.lineRange == blocks[index].lineRange,
+                  slice.sourceAnchor?.range == offset ..< end,
+                  slice.sourceAnchor?.sourceSHA256 == fingerprint,
+                  slice.codeBlockContent?.utf8.elementsEqual(expected.utf8) == true
+            else {
+                Issue.record("Wrong content, order or origin for block \(index)")
+                return
+            }
+            offset = end + 2
+        }
+
+        var changed = text
+        changed.replaceSubrange(changed.index(before: changed.endIndex)..., with: "x")
+        let unbound = PreviewBlock.blocks(from: document, text: changed)
+        #expect(unbound.count == slices.count)
+        #expect(unbound.allSatisfy { $0.sourceAnchor == nil && $0.codeBlockContent == nil })
+        #expect(zip(unbound.dropLast(), slices.dropLast()).allSatisfy { $0.id == $1.id })
+        #expect(unbound.last?.id != slices.last?.id)
+    }
 }

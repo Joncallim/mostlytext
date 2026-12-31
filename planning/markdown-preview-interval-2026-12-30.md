@@ -568,3 +568,40 @@ single label instead of “left” and “right”. Removing a single key can
 coalesce neighbors. Compare the resulting run count before using the
 display copy and use the original attributed content on any change.
 This also preserves the boundaries of other equal neighboring spans.
+
+## Preparing many blocks without a long pause
+
+A 1 MB edit missed the 150 ms model target in an active window on the
+combined development tree `0c0e2875fe1e9a22ae40551ece333eb8225a9756`.
+Publication took 126.51 ms and preparing Preview took another 31.20 ms.
+Keep the measured 157.71 ms. Five other copies of this edit finished
+inside the limit. A separate launch of the package under the guest
+service took 234.60 ms and a normal macOS test launch took 187.95 ms.
+A clock-only control showed that the service could delay even a 16 ms
+wait to 153 ms. Test the active app directly and keep service timings
+separate. Do not change the quiet interval, the timer or the test.
+
+At this scale each top-level block already has all the information
+needed to prepare it independently. In a seven-round comparison on
+the six-core guest, four ordered groups reduced median preparation
+from 17.64 to 6.53 ms. All 26,814 IDs, exact source slices, positions
+and anchors matched. A separate ASCII-only algorithm adds a second
+coordinate path for a smaller gain. Use the original UTF-16 slicer for
+every group.
+
+Keep the existing synchronous model boundary. Slice immutable ranges
+in document order. Below 4,096 blocks use one pass. For larger groups
+use at most four concurrent iterations, with at most 32,768 blocks in
+one batch to bound temporary results. Each iteration prepares its own
+array and publishes it once into its numbered slot. Join the completed
+arrays in index order before returning. Never hold the lock while
+slicing. No background work can outlive the call. Preserve the whole
+source check, anchor and code permissions, hashing, oversize limits,
+line endings and mismatch fallback. Do not retain previous documents.
+
+Check the awkward sizes at chunk boundaries, an uneven tail, composed
+and decomposed text, surrogate pairs, CRLF and rejected source binding.
+Exercise the unchanged time limit, both test configurations, keyboard
+and tab actions on the combined tree. Check for added memory pressure
+on the larger sample. Report any further miss, including the first run.
+These measurements end at the model. They cannot certify screen paint.
