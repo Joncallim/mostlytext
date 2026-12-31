@@ -73,13 +73,15 @@ final class FolderBrowserUITests: XCTestCase {
         let actions = app.menuButtons["folderActionsButton"]
         XCTAssertTrue(actions.waitForExistence(timeout: 5))
         actions.click()
-        XCTAssertTrue(app.menuItems["Open Another Folder…"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.menuItems["New File"].exists)
-        XCTAssertTrue(app.menuItems["New Folder"].exists)
+        // File also offers New Folder. Check and select items in the open sidebar menu.
+        XCTAssertTrue(actions.menuItems["Open Another Folder…"].waitForExistence(timeout: 5))
+        XCTAssertTrue(actions.menuItems["New File"].exists)
+        let newFolder = actions.menuItems["New Folder"]
+        XCTAssertTrue(newFolder.exists)
 
         // The second new document is still open. Drag the actual renamed
         // row, then make sure Save follows it instead of recreating B.md.
-        app.menuItems["New Folder"].click()
+        newFolder.click()
         try checkMoveOfRenamedDocument(app, in: folder, session: session)
     }
 

@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import plistlib
 import pwd
+import re
 import shutil
 import signal
 import stat
@@ -23,6 +24,20 @@ import tempfile
 import time
 import uuid
 
+
+# xcresult counts a parameterized Swift method once. Check each Arguments
+# child as well, since the summary count alone cannot detect a missing input.
+COMPOSITION_INPUTS = {
+    'compositionRechecksCurrentBytesAfterAnExternalChange(commit:)': ('false', 'true'),
+    'pendingReloadAfterAccentBackspace(replacingSelection:undoEnabled:)': (
+        'false, false', 'false, true', 'true, false', 'true, true',
+    ),
+    'useDiskCannotReplaceACompositionOrLoseRecovery(startDuringCleanup:)': ('false', 'true'),
+    'useDiskAfterAMoveBelongsToThePublishedDraft(editDuringSave:)': ('false', 'true'),
+    'reloadClampsThePrimarySelectionAndDropsSecondaries(_:)': (
+        '"alpha beta gamma delta!"', '"alpha beta gam"', '"short"',
+    ),
+}
 
 # Explicit case names keep a missing or renamed method from reducing acceptance.
 CASES = {
@@ -35,6 +50,12 @@ CASES = {
         'deletionKeepsTheLastEditorBytesAndRecoveryCopy',
         'realAtomicWriteStormConvergesOnTheLastDiskRevision',
         'disposeDuringRealDeletionDebounceRejectsTheRetiredObservation',
+        *COMPOSITION_INPUTS,
+        'compositionStartingDuringMoveCleanupKeepsTheMoveAndTheMarkedText',
+        'teardownDuringCompositionCannotAdoptTheDeferredRead',
+        'useDiskWhileMarkedDoesNotStartAChoiceToReplayLater',
+        'reopenWhileMarkedDoesNotPromptOrDiscard',
+        'aReturnedSourceCanMoveAgainAfterTheFirstCleanupFailed',
     ),
     'MacDown2Tests/UseDiskVersionRaceTests': (
         'recoveryVersionReassertionNeverLowersAnAlreadyNewerDraft',
@@ -78,6 +99,7 @@ TESTS = tuple(CASES)
 FIXTURES = (
     'MacDown2/Packages/MacDownKit/Tests/FileCoreTests/RecoveryBufferExternalReloadTests.swift',
     'MacDown2/MacDown2Tests/ExternalFileControllerSourceFidelityTests.swift',
+    'MacDown2/MacDown2Tests/ExternalFileControllerCompositionTests.swift',
     'MacDown2/MacDown2Tests/UseDiskVersionRaceTests.swift',
     'MacDown2/MacDown2Tests/ExternalFileWindowOccupancyTests.swift',
     'MacDown2/MacDown2Tests/ExternalFileWindowIdleSupport.swift',
@@ -157,35 +179,87 @@ def verify_test_plan(path):
     require('/Users/jonathanlim' not in str(plan), 'test plan references owner home')
 
 
+# Use local development signing only. An ad hoc seal can verify successfully
+# while the hardened app still cannot load its own package frameworks.
+DEVELOPMENT_TEAM = '968BRM85G5'
+SIGNATURE = 'Apple Development Release test build; not a formal V1 candidate'
+DEVELOPMENT_REQUIREMENT = (
+    'anchor apple generic and certificate leaf[subject.OU] = "' + DEVELOPMENT_TEAM + '"'
+    ' and certificate leaf[field.1.2.840.113635.100.6.1.12] exists'
+)
+
+
 def verify_local_test_signatures(products):
-    for name in ('MacDown2.app', 'MacDown2UITests-Runner.app'):
-        product = products / 'Release' / name
-        require(product.is_dir() and not product.is_symlink(), 'local test product missing: ' + name)
-        result = subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(product)],
-                                capture_output=True, text=True)
-        require(result.returncode == 0, 'local test signature invalid: ' + name + ': '
-                + result.stderr.strip())
-        identity = subprocess.run(['/usr/bin/codesign', '-dv', '--verbose=4', str(product)],
-                                  capture_output=True, text=True)
-        require(identity.returncode == 0 and 'Signature=adhoc' in identity.stderr,
-                'local test product is not ad hoc signed: ' + name)
+    release = products / 'Release'
+    app = release / 'MacDown2.app'
+    runner = release / 'MacDown2UITests-Runner.app'
+    bundles = (app, runner, app / 'Contents/PlugIns/MacDown2Tests.xctest',
+               runner / 'Contents/PlugIns/MacDown2UITests.xctest')
+    code = list(bundles)
+    for bundle in bundles:
+        require(bundle.is_dir() and not bundle.is_symlink(), 'local test product missing: ' + bundle.name)
+        if bundle in (app, runner):
+            result = subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(bundle)],
+                                    capture_output=True, text=True)
+            require(result.returncode == 0, 'local test signature invalid: ' + bundle.name + ': '
+                    + result.stderr.strip())
+        frameworks = bundle / 'Contents/Frameworks'
+        code.extend(frameworks.glob('*.framework'))
+        code.extend(frameworks.glob('*.dylib'))
+
+    # PackageFrameworks contains linker intermediates. dyld needs a loadable
+    # copy in the app even when Xcode puts those intermediates first in its path.
+    required = {'FileCore.framework'}
+    required.update(path.name for path in (release / 'PackageFrameworks').glob('*.framework'))
+    for name in sorted(required):
+        require(app / 'Contents/Frameworks' / name in code, 'missing embedded library: ' + name)
+    signature = subprocess.run(['/usr/bin/codesign', '--verify', '--strict', '--all-architectures',
+                                '-R=' + DEVELOPMENT_REQUIREMENT, *map(str, code)],
+                               capture_output=True, text=True)
+    require(signature.returncode == 0, 'invalid development signature: ' + signature.stderr.strip())
+    settings = subprocess.run(['/usr/bin/codesign', '-d', '--verbose=4', '--entitlements', '-', '--xml', str(app)],
+                              capture_output=True, text=True)
+    runtime = re.search(r'^CodeDirectory .*flags=0x[0-9a-fA-F]+\([^)]*\bruntime\b', settings.stderr, re.M)
+    require(settings.returncode == 0 and runtime,
+            'test app needs the hardened runtime')
+    entitlements = plistlib.loads(settings.stdout.encode()) if settings.stdout else {}
+    require(not entitlements.get('com.apple.security.cs.disable-library-validation'),
+            'test app must retain library validation')
 
 
 def passed_suites(test_tree, requested):
     prefix = 'test://com.apple.xcode/MacDown2/'
-    remaining = {prefix + suite + '/' + method for suite in requested for method in CASES[suite]}
+    remaining = {}
+    for suite in requested:
+        for method in CASES[suite]:
+            suffix = '()' if suite.startswith('MacDown2Tests/') and '(' not in method else ''
+            url = prefix + suite + '/' + method + suffix
+            remaining[url] = COMPOSITION_INPUTS.get(method, ())
 
-    def visit(node):
+    def visit(node, parent=None):
+        require(isinstance(node, dict), 'malformed native node')
+        if node.get('nodeType') == 'Arguments':
+            require(parent == 'Test Case', 'native input outside a test case')
+        children = node.get('children', [])
+        require(isinstance(children, list) and all(isinstance(child, dict) for child in children),
+                'malformed native children')
         if node.get('nodeType') == 'Test Case':
             require(node.get('result') == 'Passed', 'native test case did not pass')
-            # Swift Testing includes trailing parentheses. XCTest omits them.
-            url = node.get('nodeIdentifierURL', '').removesuffix('()')
+            url = node.get('nodeIdentifierURL')
+            require(isinstance(url, str), 'malformed native case identifier')
             require(url in remaining, 'unexpected or repeated native case: ' + url)
-            remaining.remove(url)
-        for child in node.get('children', []):
-            visit(child)
+            expected = remaining.pop(url)
+            rows = [child for child in children if child.get('nodeType') == 'Arguments']
+            require(all(row.get('result') == 'Passed' for row in rows), 'native input did not pass: ' + url)
+            names = [row.get('name') for row in rows]
+            require(len(names) == len(expected) and all(names.count(name) == 1 for name in expected),
+                    'missing, repeated or unexpected native input: ' + url)
+        for child in children:
+            visit(child, node.get('nodeType'))
 
-    for node in test_tree.get('testNodes', []):
+    require(isinstance(test_tree, dict) and isinstance(test_tree.get('testNodes'), list),
+            'malformed native test tree')
+    for node in test_tree['testNodes']:
         visit(node)
     require(not remaining, 'selected native cases did not execute: ' + str(sorted(remaining)))
     return {suite: len(CASES[suite]) for suite in requested}
@@ -224,6 +298,7 @@ def verify_stage(stage, expected):
     require(stage.stat().st_uid == 501, 'stage is not owned by source owner')
     require(not os.access(stage, os.W_OK), 'stage is writable by test account')
     binding = json.loads((stage / 'binding.json').read_text())
+    require(binding.get('signature') == SIGNATURE, 'unexpected local test signing mode')
     require(binding['sourceSHA'] == expected, 'stage source differs from pinned SHA')
     require(digest(stage / 'checkpoint.py') == binding['checkpointSHA256'], 'checkpoint entry point changed')
     require(tree_manifest(stage / 'Products') == binding['products'], 'staged test products changed')
@@ -236,15 +311,32 @@ def seal_stage(stage):
     # Xcode outputs and the copied entry point can inherit owner-only modes.
     # The test account must read the whole Products tree during verification.
     private_evidence = stage / 'evidence'
-    for path in [stage, *stage.rglob('*')]:
-        mode = path.lstat().st_mode
+    # Keep the partial root private until every child is sealed.
+    for path in [*stage.rglob('*'), stage]:
+        info = path.lstat()
+        mode = info.st_mode
         if stat.S_ISLNK(mode):
+            # macOS checks the link itself when another user reads a framework.
+            # Adjust only private product links, never the file they point to.
+            if path.is_relative_to(stage / 'Products') and (mode & 0o555) != 0o555:
+                require(info.st_nlink == 1, 'shared product link: ' + str(path))
+                os.chmod(path, 0o555, follow_symlinks=False)
+                after = path.lstat()
+                require(os.path.samestat(info, after) and after.st_nlink == 1
+                        and stat.S_IMODE(after.st_mode) == 0o555, 'unexpected product link permissions: ' + str(path))
             continue
         if path.is_relative_to(private_evidence):
             path.chmod(stat.S_IMODE(mode) & ~0o222)
         else:
             needs_execute = stat.S_ISDIR(mode) or bool(mode & 0o111)
             path.chmod(0o555 if needs_execute else 0o444)
+
+
+def remove_partial_stage(partial):
+    # Unlink needs a writable parent. Never chmod a rejected link or its target.
+    for _, _, _, directory in os.fwalk(partial, follow_symlinks=False):
+        os.fchmod(directory, 0o700)
+    shutil.rmtree(partial)
 
 
 def prepare(repo, sha):
@@ -255,10 +347,7 @@ def prepare(repo, sha):
     work = Path(tempfile.mkdtemp(prefix='MostlyTextEditorBuild-'))
     partial = stage.with_name(stage.name + '.partial-' + uuid.uuid4().hex)
     staged = False
-
-    def remove_readonly(function, path, _error):
-        Path(path).chmod(Path(path).stat().st_mode | 0o700)
-        function(path)
+    created = False
 
     try:
         developer_directory = command(['/usr/bin/xcode-select', '-p']).strip()
@@ -273,7 +362,8 @@ def prepare(repo, sha):
             'xcodebuild', '-project', 'MacDown2/MacDown2.xcodeproj', '-scheme', 'MacDown2',
             '-configuration', 'Release', '-destination', 'platform=macOS', '-derivedDataPath', str(derived),
             '-onlyUsePackageVersionsFromResolvedFile', '-enableCodeCoverage', 'NO',
-            'ENABLE_TESTABILITY=YES', 'CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-',
+            'ENABLE_TESTABILITY=YES', 'CODE_SIGNING_ALLOWED=YES', 'REGISTER_APP=NO',
+            'CODE_SIGN_STYLE=Manual', 'CODE_SIGN_IDENTITY=Apple Development', 'DEVELOPMENT_TEAM=' + DEVELOPMENT_TEAM,
             'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) RELEASE_PREVIEW_PROBE NATIVE_EDITOR_CHECKPOINT',
             'build-for-testing',
         ], cwd=repo, log=work / 'build.log', timeout=5400)
@@ -289,7 +379,8 @@ def prepare(repo, sha):
         require(shutil.disk_usage('/Applications').free > sum(
             path.stat().st_size for path in products.rglob('*') if path.is_file() and not path.is_symlink()
         ) * 2, 'insufficient space for protected stage')
-        partial.mkdir(mode=0o755)
+        partial.mkdir(mode=0o700)
+        created = True
         shutil.copytree(products, partial / 'Products', symlinks=True)
         shutil.copy2(Path(__file__), partial / 'checkpoint.py')
         (partial / 'source-fixtures.json').write_text(json.dumps(fixtures, indent=2, sort_keys=True) + '\n')
@@ -299,7 +390,7 @@ def prepare(repo, sha):
                    'products': product_entries, 'fixtureHashes': fixtures,
                    'fixturesSHA256': digest(partial / 'source-fixtures.json'),
                    'checkpointSHA256': digest(partial / 'checkpoint.py'),
-                   'signature': 'local ad hoc signed Release test build; not a formal V1 candidate'}
+                   'signature': SIGNATURE}
         (partial / 'binding.json').write_text(json.dumps(binding, indent=2, sort_keys=True) + '\n')
         seal_stage(partial)
         require(tree_manifest(partial / 'Products') == product_entries, 'sealed products differ')
@@ -309,15 +400,19 @@ def prepare(repo, sha):
         print(json.dumps({'status': 'STAGED_NO_LAUNCH', 'sourceSHA': sha, 'stage': str(stage),
                           'fixtureManifestSHA256': binding['fixturesSHA256']}))
     finally:
-        if partial.exists():
-            shutil.rmtree(partial, onerror=remove_readonly)
-        if not staged:
-            failure = Path('/Users/Shared') / ('MostlyTextEditorCheckpointFailure-' + sha[:12] + '-' + uuid.uuid4().hex)
-            failure.mkdir(mode=0o700)
-            for log in work.glob('*.log'):
-                shutil.copy2(log, failure / log.name)
-            print('PREPARATION_FAILURE_LOGS: ' + str(failure), file=sys.stderr)
-        shutil.rmtree(work)
+        try:
+            if not staged:
+                failure = Path('/Users/Shared') / ('MostlyTextEditorCheckpointFailure-' + sha[:12] + '-' + uuid.uuid4().hex)
+                failure.mkdir(mode=0o700)
+                for log in work.glob('*.log'):
+                    shutil.copy2(log, failure / log.name)
+                print('PREPARATION_FAILURE_LOGS: ' + str(failure), file=sys.stderr)
+        finally:
+            try:
+                if created and not staged:
+                    remove_partial_stage(partial)
+            finally:
+                shutil.rmtree(work)
 
 
 @contextmanager

@@ -9,8 +9,8 @@ import Testing
 import Vision
 import Workspace
 
-/// Actual application window, SwiftUI Preview and native link actions. This
-/// helper is compiled locally and executed only in hosted macOS acceptance.
+/// Actual application window, SwiftUI Preview and native link actions.
+/// Run only on a hosted Mac or in a protected disposable guest.
 @MainActor
 enum HeadingNativeHarness {
     struct Mounted {
@@ -65,18 +65,34 @@ enum HeadingNativeHarness {
         if !NSRunningApplication.current.isFinishedLaunching {
             application.finishLaunching()
         }
-        application.activate()
         let window = try #require(fixture.controller.window)
         window.setContentSize(.init(width: 900, height: 600))
         window.animationBehavior = .none
         window.makeKeyAndOrderFront(nil)
         window.makeKey()
-        try #require(application.keyWindow === window, "The real app window must own keyboard focus")
+        application.activate()
+        try await requireInitialFocus(of: window)
         try await requireOwnAccessibilityRole()
         try requireNativePressTransport(restoring: window)
+        try #require(application.keyWindow === window, "The button check must restore the editor window")
         let content = try #require(window.contentView)
         transferred = true
         return Mounted(fixture: fixture, window: window, content: content, source: source)
+    }
+
+    private static func requireInitialFocus(of window: NSWindow) async throws {
+        // AppKit may deliver activation after the first window is ordered.
+        // Observe that one request without reclaiming focus or extending a Preview deadline.
+        let start = ContinuousClock.now
+        let deadline = start.advanced(by: .seconds(5))
+        while !NSApp.isActive || NSApp.keyWindow !== window || !window.isKeyWindow {
+            guard ContinuousClock.now < deadline else { break }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let ready = NSApp.isActive && NSApp.keyWindow === window && window.isKeyWindow
+        let end = ContinuousClock.now
+        print("Initial editor window focus took \(start.duration(to: end))")
+        try #require(ready && end < deadline, "The real app window must own keyboard focus within five seconds")
     }
 
     static func requireOwnAccessibilityRole() async throws {
