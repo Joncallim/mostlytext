@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import plistlib
 import pwd
+import re
 import shutil
 import signal
 import stat
@@ -157,18 +158,52 @@ def verify_test_plan(path):
     require('/Users/jonathanlim' not in str(plan), 'test plan references owner home')
 
 
+# Use local development signing only. An ad hoc seal can verify successfully
+# while the hardened app still cannot load its own package frameworks.
+DEVELOPMENT_TEAM = '968BRM85G5'
+SIGNATURE = 'Apple Development Release test build; not a formal V1 candidate'
+DEVELOPMENT_REQUIREMENT = (
+    'anchor apple generic and certificate leaf[subject.OU] = "' + DEVELOPMENT_TEAM + '"'
+    ' and certificate leaf[field.1.2.840.113635.100.6.1.12] exists'
+)
+
+
 def verify_local_test_signatures(products):
-    for name in ('MacDown2.app', 'MacDown2UITests-Runner.app'):
-        product = products / 'Release' / name
-        require(product.is_dir() and not product.is_symlink(), 'local test product missing: ' + name)
-        result = subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(product)],
-                                capture_output=True, text=True)
-        require(result.returncode == 0, 'local test signature invalid: ' + name + ': '
-                + result.stderr.strip())
-        identity = subprocess.run(['/usr/bin/codesign', '-dv', '--verbose=4', str(product)],
-                                  capture_output=True, text=True)
-        require(identity.returncode == 0 and 'Signature=adhoc' in identity.stderr,
-                'local test product is not ad hoc signed: ' + name)
+    release = products / 'Release'
+    app = release / 'MacDown2.app'
+    runner = release / 'MacDown2UITests-Runner.app'
+    bundles = (app, runner, app / 'Contents/PlugIns/MacDown2Tests.xctest',
+               runner / 'Contents/PlugIns/MacDown2UITests.xctest')
+    code = list(bundles)
+    for bundle in bundles:
+        require(bundle.is_dir() and not bundle.is_symlink(), 'local test product missing: ' + bundle.name)
+        if bundle in (app, runner):
+            result = subprocess.run(['/usr/bin/codesign', '--verify', '--deep', '--strict', str(bundle)],
+                                    capture_output=True, text=True)
+            require(result.returncode == 0, 'local test signature invalid: ' + bundle.name + ': '
+                    + result.stderr.strip())
+        frameworks = bundle / 'Contents/Frameworks'
+        code.extend(frameworks.glob('*.framework'))
+        code.extend(frameworks.glob('*.dylib'))
+
+    # PackageFrameworks contains linker intermediates. dyld needs a loadable
+    # copy in the app even when Xcode puts those intermediates first in its path.
+    required = {'FileCore.framework'}
+    required.update(path.name for path in (release / 'PackageFrameworks').glob('*.framework'))
+    for name in sorted(required):
+        require(app / 'Contents/Frameworks' / name in code, 'missing embedded library: ' + name)
+    signature = subprocess.run(['/usr/bin/codesign', '--verify', '--strict', '--all-architectures',
+                                '-R=' + DEVELOPMENT_REQUIREMENT, *map(str, code)],
+                               capture_output=True, text=True)
+    require(signature.returncode == 0, 'invalid development signature: ' + signature.stderr.strip())
+    settings = subprocess.run(['/usr/bin/codesign', '-d', '--verbose=4', '--entitlements', '-', '--xml', str(app)],
+                              capture_output=True, text=True)
+    runtime = re.search(r'^CodeDirectory .*flags=0x[0-9a-fA-F]+\([^)]*\bruntime\b', settings.stderr, re.M)
+    require(settings.returncode == 0 and runtime,
+            'test app needs the hardened runtime')
+    entitlements = plistlib.loads(settings.stdout.encode()) if settings.stdout else {}
+    require(not entitlements.get('com.apple.security.cs.disable-library-validation'),
+            'test app must retain library validation')
 
 
 def passed_suites(test_tree, requested):
@@ -224,6 +259,7 @@ def verify_stage(stage, expected):
     require(stage.stat().st_uid == 501, 'stage is not owned by source owner')
     require(not os.access(stage, os.W_OK), 'stage is writable by test account')
     binding = json.loads((stage / 'binding.json').read_text())
+    require(binding.get('signature') == SIGNATURE, 'unexpected local test signing mode')
     require(binding['sourceSHA'] == expected, 'stage source differs from pinned SHA')
     require(digest(stage / 'checkpoint.py') == binding['checkpointSHA256'], 'checkpoint entry point changed')
     require(tree_manifest(stage / 'Products') == binding['products'], 'staged test products changed')
@@ -287,7 +323,8 @@ def prepare(repo, sha):
             'xcodebuild', '-project', 'MacDown2/MacDown2.xcodeproj', '-scheme', 'MacDown2',
             '-configuration', 'Release', '-destination', 'platform=macOS', '-derivedDataPath', str(derived),
             '-onlyUsePackageVersionsFromResolvedFile', '-enableCodeCoverage', 'NO',
-            'ENABLE_TESTABILITY=YES', 'CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-',
+            'ENABLE_TESTABILITY=YES', 'CODE_SIGNING_ALLOWED=YES', 'REGISTER_APP=NO',
+            'CODE_SIGN_STYLE=Manual', 'CODE_SIGN_IDENTITY=Apple Development', 'DEVELOPMENT_TEAM=' + DEVELOPMENT_TEAM,
             'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) RELEASE_PREVIEW_PROBE NATIVE_EDITOR_CHECKPOINT',
             'build-for-testing',
         ], cwd=repo, log=work / 'build.log', timeout=5400)
@@ -314,7 +351,7 @@ def prepare(repo, sha):
                    'products': product_entries, 'fixtureHashes': fixtures,
                    'fixturesSHA256': digest(partial / 'source-fixtures.json'),
                    'checkpointSHA256': digest(partial / 'checkpoint.py'),
-                   'signature': 'local ad hoc signed Release test build; not a formal V1 candidate'}
+                   'signature': SIGNATURE}
         (partial / 'binding.json').write_text(json.dumps(binding, indent=2, sort_keys=True) + '\n')
         seal_stage(partial)
         require(tree_manifest(partial / 'Products') == product_entries, 'sealed products differ')

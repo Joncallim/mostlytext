@@ -1,6 +1,31 @@
 # Editor and external-file native checkpoint — deferred 16 November 2026
 
-## Current procedure · 21 December 2026
+## Current procedure · 31 December 2026
+
+The private Release checkpoint needs the MostlyText team's local Apple
+Development identity on the build Mac. The standard test account needs no
+signing key. Preparation uses manual signing with team `968BRM85G5`, keeps
+the app's hardened runtime and library validation, and requests neither a
+provisioning update nor app registration. It does not use Developer ID, send
+anything for notarization or change the product's distribution settings.
+
+An [earlier stage](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8255503247)
+passed the seal checks but macOS refused to load FileCore before the first
+test. Deep verification alone did not guarantee a shared team. The checkpoint
+now verifies the development certificate and team on both hosts, both test
+bundles and their embedded libraries. It checks for embedded copies of the
+package frameworks even when Xcode includes linker output elsewhere in the
+plan. Missing copies, invalid signatures and a disabled library check stop
+the run. Use a fresh stage from a clean commit. Never replace the signatures
+in an existing stage or give the disposable user signing credentials.
+
+A [separate staging failure](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8253876589)
+left framework links unreadable to the second account. The copy now gives
+the test account read and search access to the sealed products, including
+those links. Build logs stay private. Cleanup makes only directories in the
+rejected copy writable and never follows links to change the target.
+
+### Running the protected tests
 
 Use the same staged entry point and pinned source described below. One
 invocation now runs the 21 component cases first and the 12 UI cases next
@@ -23,7 +48,7 @@ The [mixed-session stall](https://github.com/Joncallim/mostlytext/issues/5#issue
 and [separate UI result](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-7491139915)
 motivate this change. [Delayed macOS authentication](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-7220120192)
 remains a separate failure path. Recheck cold startup with a fresh protected
-stage and preserve the first result. This is an ad hoc signed test build.
+stage and preserve the first result. This is a local development build.
 The final signed release candidate, full critical UI matrix and manual
 checks remain separate.
 
@@ -91,7 +116,7 @@ automated suite.
 
 The exact signed/notarized V1 candidate remains a separate release gate. The
 Apple agreement and issue #14 rights/source decisions are outside this
-checkpoint. Do not treat this unsigned local stage as a formal candidate.
+checkpoint. This local development stage does not qualify as a formal candidate.
 
 ## Consolidated owner actions when explicitly resumed
 

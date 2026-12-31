@@ -167,6 +167,95 @@ class AcceptanceLockTests(unittest.TestCase):
                 child.communicate(timeout=5)
 
 
+class DevelopmentSignatureTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix='mostlytext-development-')
+        self.addCleanup(temporary.cleanup)
+        self.products = Path(temporary.name)
+        release = self.products / 'Release'
+        self.app = release / 'MacDown2.app'
+        self.runner = release / 'MacDown2UITests-Runner.app'
+        self.components = self.app / 'Contents/PlugIns/MacDown2Tests.xctest'
+        self.ui = self.runner / 'Contents/PlugIns/MacDown2UITests.xctest'
+        self.library = self.app / 'Contents/Frameworks/FileCore.framework'
+        self.nested = self.components / 'Contents/Frameworks/Other.framework'
+        self.inject = self.runner / 'Contents/Frameworks/libXCTestBundleInject.dylib'
+        self.intermediate = release / 'PackageFrameworks/FileCore.framework'
+        for folder in (self.ui, self.library, self.nested, self.inject.parent, self.intermediate):
+            folder.mkdir(parents=True)
+        self.inject.touch()
+        self.rejected = None
+        self.hardened = True
+        self.entitlements = {}
+        self.verified = set()
+        self.deep = set()
+        process = patch.object(CHECKPOINT.subprocess, 'run', side_effect=self.check_signature)
+        process.start()
+        self.addCleanup(process.stop)
+
+    def check_signature(self, args, **kwargs):
+        self.assertEqual(args[0], '/usr/bin/codesign')
+        if '--verify' in args:
+            self.assertIn('--strict', args)
+            paths = {Path(arg) for arg in args[1:] if arg.startswith('/')}
+            if '--deep' in args:
+                self.deep.update(paths)
+            requirements = [arg for arg in args if arg.startswith('-R=')]
+            if requirements:
+                self.assertIn('--all-architectures', args)
+                self.assertIn('anchor apple generic', requirements[0])
+                self.assertIn('certificate leaf[subject.OU] = "968BRM85G5"', requirements[0])
+                self.assertIn('certificate leaf[field.1.2.840.113635.100.6.1.12] exists', requirements[0])
+                self.verified.update(paths)
+                if self.rejected in paths:
+                    return subprocess.CompletedProcess(args, 3, '', 'requirement failed')
+            return subprocess.CompletedProcess(args, 0, '', '')
+        self.assertIn('-d', args)
+        self.assertIn('--entitlements', args)
+        self.assertIn('--xml', args)
+        self.assertEqual(Path(args[-1]), self.app)
+        flags = '0x10000(runtime)' if self.hardened else '0x0(none)'
+        return subprocess.CompletedProcess(args, 0, plistlib.dumps(self.entitlements).decode(),
+                                           'CodeDirectory v=20500 flags=' + flags + ' hashes=10+1\n')
+
+    def test_hosts_bundles_and_embedded_libraries_use_the_development_team(self):
+        CHECKPOINT.verify_local_test_signatures(self.products)
+        self.assertEqual(self.deep, {self.app, self.runner})
+        self.assertEqual(self.verified, {self.app, self.runner, self.components, self.ui,
+                                         self.library, self.nested, self.inject})
+
+    def test_an_invalid_development_signature_blocks_staging_even_if_deep_verification_passes(self):
+        for product in (self.app, self.runner, self.components, self.ui, self.library, self.nested, self.inject):
+            with self.subTest(product=product):
+                self.rejected = product
+                with self.assertRaisesRegex(RuntimeError, 'development signature'):
+                    CHECKPOINT.verify_local_test_signatures(self.products)
+
+    def test_linker_output_does_not_replace_missing_signed_framework(self):
+        self.library.rmdir()
+        with self.assertRaisesRegex(RuntimeError, 'missing.*FileCore'):
+            CHECKPOINT.verify_local_test_signatures(self.products)
+
+    def test_library_embedded_only_in_a_test_bundle_cannot_supply_the_app(self):
+        (self.intermediate.parent / self.nested.name).mkdir()
+        with self.assertRaisesRegex(RuntimeError, 'missing.*Other.framework'):
+            CHECKPOINT.verify_local_test_signatures(self.products)
+        embedded = self.library.parent / self.nested.name
+        embedded.mkdir()
+        CHECKPOINT.verify_local_test_signatures(self.products)
+        self.assertIn(embedded, self.verified)
+
+    def test_missing_hardened_runtime_is_rejected(self):
+        self.hardened = False
+        with self.assertRaisesRegex(RuntimeError, 'hardened runtime'):
+            CHECKPOINT.verify_local_test_signatures(self.products)
+
+    def test_disabled_library_validation_is_rejected(self):
+        self.entitlements['com.apple.security.cs.disable-library-validation'] = True
+        with self.assertRaisesRegex(RuntimeError, 'library validation'):
+            CHECKPOINT.verify_local_test_signatures(self.products)
+
+
 class TestPlanTests(unittest.TestCase):
     def test_selected_hosts_must_be_the_verified_products(self):
         plan = {
