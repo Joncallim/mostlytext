@@ -77,6 +77,10 @@ struct CommandRegistryConsistencyTests {
         #expect(titles.contains("Save As…"))
         #expect(titles.contains("Sort Lines"))
         #expect(titles.contains("Find…"))
+        #expect(titles.contains("Use Selection for Find"))
+        #expect(CommandDescriptor.catalog.contains(
+            CommandDescriptor("Use Selection for Find", .excluded(.focusedEditor))
+        ))
         #expect(titles.contains("About MostlyText"))
         #expect(titles.contains("Open Source Licenses…"))
         #expect(!titles.contains("Validate Export… (#117 Test Build)"))

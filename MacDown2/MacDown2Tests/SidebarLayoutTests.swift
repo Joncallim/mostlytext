@@ -2,6 +2,7 @@ import AppKit
 import FileCore
 import FileTree
 @testable import MacDown2
+import MarkdownEngine
 import OutlineUI
 import SwiftUI
 import Testing
@@ -10,6 +11,32 @@ import Workspace
 
 @MainActor
 struct SidebarLayoutTests {
+    @Test func emptyMarkdownOutlineWrapsInPolish() {
+        let outline = OutlineController()
+        let document = MarkdownDocument(
+            body: "", bodyLineOffset: 0, blocks: [], headings: [], frontMatter: nil,
+            sourceMap: SourceMap(text: ""), revision: 0, options: .default
+        )
+        outline.update(document: document, isMarkdown: true, formatName: "Markdown")
+        let sidebar = SidebarView(
+            model: WorkspaceModel(tabStore: TabStore(sessionStore: NoOpSessionStore())),
+            outlineController: outline,
+            fileTreeModel: FileTreeModel(preferences: .isolated(), supportedExtensions: []),
+            folderSearchModel: FolderSearchModel(index: WorkspaceFileIndex())
+        )
+        // Use a sidebar-sized font with the single-line limit inherited
+        // from the list. Check that wrapping is needed.
+        let host = NSHostingController(rootView: VStack {
+            sidebar.markdownOutlineContent
+        }.font(.system(size: 15)).lineLimit(1).environment(\.locale, Locale(identifier: "pl")))
+        let wide = host.sizeThatFits(in: CGSize(width: 336, height: 500))
+        let narrow = host.sizeThatFits(in: CGSize(width: 96, height: 500))
+        #expect(wide.height > 0)
+        #expect(wide.width > 96)
+        #expect(narrow.width <= 96)
+        #expect(narrow.height > wide.height)
+    }
+
     @Test(arguments: ["fr", "pl"])
     func folderReplaceActionWrapsWithoutTakingSpaceFromTheField(_ language: String) {
         /// The search field and options already wrap independently. Measure

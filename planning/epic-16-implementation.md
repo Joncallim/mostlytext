@@ -13,6 +13,57 @@ encoding and search resources, with explicit unreviewed language deltas.
 Final E16 follows private candidate 1/native verification; no final freeze is
 claimed by interim source checks.
 
+### Narrow licence windows and empty outlines
+
+People using Polish should be able to read both the name of the licence
+control and the message shown when a document has no headings. On private
+build 9 the title had only 13.5 points of width at the minimum window size.
+It broke into individual letters and ended in an ellipsis. The 140-point
+sidebar shortened the empty state even though there was space below it.
+
+On [main at a150ed99](https://github.com/Joncallim/mostlytext/commit/a150ed992c3e19f8a98eeec0bc3cfa8a60f7a69c)
+the two long options still compete with the title on a single row. Keep
+one segmented picker. When its title would compress, place the title
+above it. Use the actual control sizes to decide. Switching from a
+segmented control to a radio group made the title readable but lost
+keyboard focus in both directions.
+
+The native Find bar can hold the scroll view at its previous width. In
+the first trial 726 points of text had to fit into 446 points. Both
+search arrows ended up outside the window. Use the finite size proposed
+for the scroll view, keeping the same text, selection, search and
+keyboard responder. Let the sidebar's empty message wrap just like its
+unsupported format message.
+
+After the control repair a Polish window still hid the selected
+Graphviz match during a drag. Its eight characters started at offset
+1,389 while the new visible range ended at 756. The selection and
+search field both survived. The narrower text had wrapped farther
+down the page.
+
+Keep a match in view when it was visible as the drag began. Check the
+same native selection when the drag ends. Leave a reader who scrolled
+away alone. Never restore a stale selection or move focus. Use the
+existing read-only text and Find bar. Avoid copying the document,
+laying it out for every mouse movement or scheduling a later scroll.
+Exercise both the visible and scrolled-away cases and check the actual
+matched text after a resize with the full notices.
+
+If someone scrolls in this window while dragging its edge, respect
+their new position. AppKit signals user scrolling separately from
+rewrapping the text. Movement in a different window should have no
+effect. Check both notifications between the start and end of a drag.
+
+Use the existing labels, documents, menus and keyboard actions. Keep the
+minimum size and leave the legal texts, navigation and stored data alone.
+The risks are losing focus or selection on resize, duplicate controls
+for VoiceOver and less room to read. Check both widths in each language,
+including a selected search result, document switching, copying and
+reading to the end. Recheck the empty state with the sidebar narrowed.
+These layout checks for [#3](https://github.com/Joncallim/mostlytext/issues/3)
+and [#14](https://github.com/Joncallim/mostlytext/issues/14) do not freeze
+the catalogue or replace final candidate testing.
+
 ### Counts in Settings, Snippets, Preview and Commands
 
 The first compiled check on [#3](https://github.com/Joncallim/mostlytext/issues/3#issuecomment-8118491283)

@@ -45,7 +45,7 @@
   "sources": {
     "MacDown2/MacDown2UITests/D2GraphvizPreviewUITests.swift": "52342980223b2ed3b6606874303c15817251e4bc97b61bb0282b9238dc27c16f",
     "MacDown2/MacDown2UITests/DeadKeyCompositionUITests.swift": "0306940ff2a98f36d21bf7bf0619cf82623ff71492eb89210c420a24c73dc50e",
-    "MacDown2/MacDown2UITests/EditingAssistsUITests.swift": "9240bbb8b05c080c50134f65b46c55a15e6d117d99695ec7764486800ab9b9ba",
+    "MacDown2/MacDown2UITests/EditingAssistsUITests.swift": "a87a93849043ea32bd34db16c09fe2227b401c519edc8162f68206aac090ccfe",
     "MacDown2/MacDown2UITests/EditorTypingUITests.swift": "dac6c3ca4993e7e855ffd718810097cd55ba6f5de38e4a1d796fc84cf19feb6d",
     "MacDown2/MacDown2UITests/ExternalFileChangesUITests.swift": "821ac29c83a8186ad7af5673443f7873c8db908e2adb7e594d1c2581acb94fd2",
     "MacDown2/MacDown2UITests/FirstRunUITests.swift": "8f56a9852a0c06d473e95694dd7562716d7f12013c689abb38efbb2c3f1526d1",

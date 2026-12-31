@@ -15,6 +15,9 @@ struct CommandDescriptor: Equatable {
         case debugOnly
         /// The command that opens the palette itself.
         case paletteItself
+        /// Requires the document editor to remain the first responder.
+        /// Moving focus into the palette would change the selection owner.
+        case focusedEditor
         /// App information and license readers remain in the application menu.
         case informational
         /// Reauthorization is scoped to unavailable recent items; the palette
@@ -75,6 +78,7 @@ extension CommandDescriptor {
         CommandDescriptor("Reveal Active File", .excluded(.notYetWired)),
         CommandDescriptor("Go to Line/Column…", .excluded(.notYetWired)),
         CommandDescriptor("Find…", .excluded(.notYetWired)),
+        CommandDescriptor("Use Selection for Find", .excluded(.focusedEditor)),
         CommandDescriptor("About MostlyText", .excluded(.informational)),
         CommandDescriptor("Check for Updates…", .excluded(.informational)),
         CommandDescriptor("Open Source Licenses…", .excluded(.informational)),

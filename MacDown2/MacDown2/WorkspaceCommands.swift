@@ -306,9 +306,7 @@ struct WorkspaceCommands: Commands {
             .disabled(licenseFindAction == nil && coordinator?.keyEditorController == nil)
         }
 
-        textFormattingCommands
-        lineTransformCommands
-        snippetCommands
+        editorTextCommands
 
         #if DEBUG
             CommandMenu("Debug") {

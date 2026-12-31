@@ -278,6 +278,16 @@ final class EditingAssistsUITests: XCTestCase {
 
         app.typeKey(.escape, modifierFlags: [])
         XCTAssertTrue(waitForNonExistence(findField), "Escape closes the bar")
+
+        textView.click()
+        app.typeKey("a", modifierFlags: .command)
+        app.typeKey("e", modifierFlags: .command)
+        XCTAssertFalse(findField.exists, "⌘E keeps keyboard focus in the document")
+        app.typeKey(.rightArrow, modifierFlags: [])
+        app.typeKey("f", modifierFlags: .command)
+        XCTAssertTrue(findField.waitForExistence(timeout: 5))
+        XCTAssertEqual(findField.value as? String, "- item", "⌘E remembers the phrase after the selection collapses")
+        XCTAssertEqual(textView.value as? String, "- item")
     }
 
     private func waitForNonExistence(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {

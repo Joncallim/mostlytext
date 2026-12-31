@@ -270,4 +270,35 @@ struct EditorFindModelSearchDomainTests {
         #expect(model.matches.count == 2)
         #expect(model.error == nil)
     }
+
+    @Test func aPreferredOccurrenceCannotWidenOrRecreateTheRetainedRegion() async {
+        let model = model()
+        let text = "🙂 aaa aaaaaa"
+        let scope = NSRange(location: 8, length: 4)
+        model.query = "aa"
+        await model.updateMatches(in: text, selection: scope)
+        #expect(starts(model) == [8, 10])
+        for location in [9, 7, 11, 12, Int.max] {
+            let hit = NSRange(location: location, length: 2)
+            let accepted = await model.beginSearch(
+                in: text, preferredOccurrence: hit, preferringLocationNear: location
+            ).value
+            #expect(accepted)
+            #expect(model.searchDomain == scope)
+            let expected = location == 9 ? [9] : [8, 10]
+            #expect(starts(model) == expected)
+            await model.updateMatches(in: text)
+            #expect(starts(model) == expected)
+        }
+        let hit = NSRange(location: 9, length: 2)
+        model.options.isRegex = true
+        _ = await model.beginSearch(in: text, preferredOccurrence: hit, preferringLocationNear: 9).value
+        #expect(starts(model) == [8, 10])
+        model.options.isRegex = false
+        model.noteTextChange(.untracked)
+        _ = await model.beginSearch(in: text, preferredOccurrence: hit, preferringLocationNear: 9).value
+        #expect(model.searchDomainLost)
+        #expect(model.matches.isEmpty)
+        #expect(model.replaceCurrentTransaction(with: "z") == nil)
+    }
 }
