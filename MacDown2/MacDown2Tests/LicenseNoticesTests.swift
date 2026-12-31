@@ -1,11 +1,26 @@
 import AppKit
 import Foundation
 @testable import MacDown2
+import SwiftUI
 import Testing
 
 @Suite("Bundled license surface")
 @MainActor
 struct LicenseNoticesTests {
+    @Test func polishDocumentTitleDoesNotBreakIntoIndividualLetters() {
+        let host = NSHostingController(rootView: LicenseDocumentPicker(selected: .constant(.thirdParty))
+            .environment(\.locale, Locale(identifier: "pl")))
+        // Leave the licence window's 16-point margins on both sides.
+        let wide = host.sizeThatFits(in: CGSize(width: 728, height: 320))
+        let narrow = host.sizeThatFits(in: CGSize(width: 448, height: 320))
+        #expect(wide.height > 0)
+        #expect(narrow.width <= 448)
+        #expect(narrow.height > wide.height)
+        // A title and two choices should need at most three rows.
+        #expect(narrow.height <= 3 * wide.height)
+        #expect(host.sizeThatFits(in: CGSize(width: 728, height: 320)) == wide)
+    }
+
     @Test func bundledTextsMatchTheCanonicalTrackedFilesExactly() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -96,6 +111,108 @@ struct LicenseNoticesTests {
         try notices?.write(to: resources.appendingPathComponent("THIRD_PARTY_NOTICES.md"))
         let bundle = try #require(Bundle(url: bundleURL))
         try operation(bundle)
+    }
+
+    private func makeWindow(width: CGFloat, height: CGFloat) -> NSWindow {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: width, height: height),
+            styleMask: [.titled, .resizable], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        return window
+    }
+
+    @Test func openFindBarAndTextFitAfterNarrowingTheWindow() throws {
+        let host = NSHostingView(rootView: LicenseNoticesView())
+        host.sizingOptions = []
+        let window = makeWindow(width: 760, height: 600)
+        defer { window.close() }
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+
+        func textView(in view: NSView) -> NSTextView? {
+            if let text = view as? NSTextView {
+                return text
+            }
+            for child in view.subviews {
+                if let text = textView(in: child) {
+                    return text
+                }
+            }
+            return nil
+        }
+
+        let view = try #require(textView(in: host))
+        let scroll = try #require(view.enclosingScrollView)
+        LicenseTextView.showFind(in: view)
+        host.layoutSubtreeIfNeeded()
+        let bar = try #require(scroll.findBarView)
+        let match = (view.string as NSString).range(of: "MacDown")
+        try #require(match.location != NSNotFound)
+        view.setSelectedRange(match)
+        for width in [480, 760] {
+            window.setContentSize(CGSize(width: width, height: 320))
+            host.layoutSubtreeIfNeeded()
+            #expect(scroll.window === window)
+            #expect(scroll.isFindBarVisible)
+            #expect(host.bounds.contains(scroll.convert(scroll.bounds, to: host)))
+            #expect(host.bounds.contains(bar.convert(bar.bounds, to: host)))
+            #expect(view.selectedRange() == match)
+        }
+    }
+
+    @Test func visibleFindMatchSurvivesLiveResizeWithoutPullingAReaderBack() throws {
+        let lines = String(repeating: String(repeating: "0123456789 ", count: 7) + "\n", count: 44)
+        let source = lines + "Graphviz\n" + lines
+        let scroll = LicenseTextView.makeScrollView(text: source, label: "Notices")
+        let window = makeWindow(width: 726, height: 498)
+        defer { window.close() }
+        window.contentView = scroll
+        let view = try #require(scroll.documentView as? NSTextView)
+        LicenseTextView.showFind(in: view)
+        let match = (source as NSString).range(of: "Graphviz")
+        view.setSelectedRange(match)
+        view.scrollRangeToVisible(match)
+
+        func visible(_ range: NSRange) -> Bool {
+            scroll.layoutSubtreeIfNeeded()
+            let screen = view.firstRect(forCharacterRange: range, actualRange: nil)
+            let rect = view.convert(window.convertFromScreen(screen), from: nil)
+            return !rect.isEmpty && view.visibleRect.contains(rect)
+        }
+
+        func resize(width: CGFloat, height: CGFloat) {
+            scroll.viewWillStartLiveResize()
+            window.setContentSize(NSSize(width: width, height: height))
+            scroll.layoutSubtreeIfNeeded()
+            NotificationCenter.default.post(name: NSScrollView.didLiveScrollNotification, object: NSScrollView())
+            scroll.viewDidEndLiveResize()
+        }
+
+        try #require(visible(match))
+        resize(width: 446, height: 230)
+        #expect(view.selectedRange() == match)
+        #expect(visible(match))
+        let first = NSRange(location: 0, length: 1)
+        view.scrollRangeToVisible(first)
+        try #require(visible(first))
+        try #require(!visible(match))
+        resize(width: 726, height: 498)
+        #expect(visible(first))
+        #expect(!visible(match))
+        #expect(view.selectedRange() == match)
+
+        view.scrollRangeToVisible(match)
+        try #require(visible(match))
+        scroll.viewWillStartLiveResize()
+        window.setContentSize(NSSize(width: 446, height: 230))
+        view.scrollRangeToVisible(first)
+        try #require(visible(first))
+        NotificationCenter.default.post(name: NSScrollView.didLiveScrollNotification, object: scroll)
+        scroll.viewDidEndLiveResize()
+        #expect(visible(first))
+        #expect(!visible(match))
+        #expect(view.selectedRange() == match)
     }
 
     @Test func nativeTextIsSelectableReadOnlyAndNeverActivatesLinksOrMarkup() throws {
