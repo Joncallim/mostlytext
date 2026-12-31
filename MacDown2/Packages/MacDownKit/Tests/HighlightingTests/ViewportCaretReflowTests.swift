@@ -270,6 +270,7 @@ private extension ViewportCaretReflowTests {
         session.onPublication = nil
         defer { session.onPublication = deliver }
         let origin = view.textContainerOrigin
+        let clip = try #require(view.enclosingScrollView).contentView.bounds
         view.insertText("z", replacementRange: insertion)
         if order != .differentPresentationBeforePaint {
             // A queued refresh can paint before the edit's own invalidation arrives.
@@ -284,10 +285,10 @@ private extension ViewportCaretReflowTests {
         painter.paintVisible()
         await session.waitForPendingParse()
         if order == .repeatedPaint {
-            // SwiftUI may first reapply the same configuration at the full
-            // window height while this edit is awaiting its final colour.
+            // SwiftUI may apply the same settings while awaiting colour.
             system.apply(.default)
             #expect(view.textContainerOrigin == origin)
+            #expect(view.enclosingScrollView?.contentView.bounds == clip)
         }
         deliver(.parsed)
     }
@@ -363,6 +364,9 @@ extension ViewportCaretReflowTests {
         // inset and wrapping width before measuring a redraw at a fixed clip.
         scroll.layoutSubtreeIfNeeded()
         system.apply(.default)
+        try #require(scroll.frame.height > 0)
+        let inset = EditorConfiguration.default.textInsets.height + scroll.frame.height
+        try #require(system.textView.textContainerOrigin.y == inset)
         container.widthTracksTextView = false
         system.layoutManager.textViewportLayoutController.layoutViewport()
         system.textView.layoutSubtreeIfNeeded()
