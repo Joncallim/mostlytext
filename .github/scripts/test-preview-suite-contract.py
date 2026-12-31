@@ -99,6 +99,19 @@ class SuiteContract(unittest.TestCase):
         check_experiments(self.experiments, self.functions, self.viewport_count)
         check_result_policy(count_expression(self.results), self.functions, self.viewport_count)
 
+    def test_app_hosted_package_controls_trigger_their_qualification(self):
+        workflow = (SCRIPTS.parent / 'workflows/preview-grant-probe.yml').read_text()
+        filters = workflow.split('paths:', 1)[1].split('workflow_dispatch:', 1)[0]
+        triggers = {line.strip()[2:].strip().strip("'\"") for line in filters.splitlines()
+                    if line.strip().startswith('- ')}
+        project = (TESTS.parent / 'project.yml').read_text()
+        host = project.split('  MacDown2Tests:\n', 1)[1].split('    dependencies:', 1)[0]
+        package_files = re.findall(r'Packages/MacDownKit/Tests/PreviewTests/[\w+.-]+\.swift', host)
+        self.assertTrue(package_files)
+        for source in package_files:
+            with self.subTest(source=source):
+                self.assertIn(f'MacDown2/{source}', triggers)
+
     def test_initial_results_require_every_selected_method(self):
         code = compile(ast.Expression(count_expression(self.results)), '<native-count-policy>', 'eval')
         pins = [n.value for n in self.results.body if isinstance(n, ast.Assign)

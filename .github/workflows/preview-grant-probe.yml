@@ -15,6 +15,8 @@ on:
       - 'MacDown2/MacDown2Tests/Secured*.swift'
       - 'MacDown2/MacDown2Tests/HTMLResponseEncodingFixture.swift'
       - 'MacDown2/Packages/MacDownKit/Sources/Preview/**'
+      - 'MacDown2/Packages/MacDownKit/Tests/PreviewTests/PreviewImageDecodeBudgetTests.swift'
+      - 'MacDown2/Packages/MacDownKit/Tests/PreviewTests/TextualAttachmentInterceptionTests.swift'
       - '.github/workflows/preview-grant-probe.yml'
       - '.github/scripts/*preview-grant-probe.py'
       - '.github/scripts/check-preview-parsed-frame.py'
@@ -23,6 +25,7 @@ on:
       - '.github/scripts/preview_compiled_inputs.py'
       - '.github/scripts/test-preview-compiled-inputs.py'
       - '.github/scripts/test-preview-diagnostic-host.py'
+      - '.github/scripts/test-preview-suite-contract.py'
   workflow_dispatch:
 
 concurrency:
