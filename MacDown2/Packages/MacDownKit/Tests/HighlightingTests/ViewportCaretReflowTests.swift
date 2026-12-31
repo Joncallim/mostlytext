@@ -359,9 +359,10 @@ extension ViewportCaretReflowTests {
 
     private func establishVisibleInsertion(_ insertion: NSRange, in system: EditorTextSystem,
                                            scroll: NSScrollView, container: NSTextContainer) throws {
-        // Parse completion does not establish a settled wrapping width.
-        // Finish tiling before selecting, not between reveal and readback.
+        // The attachment starts at zero height. Settle the full default
+        // inset and wrapping width before measuring a redraw at a fixed clip.
         scroll.layoutSubtreeIfNeeded()
+        system.apply(.default)
         container.widthTracksTextView = false
         system.layoutManager.textViewportLayoutController.layoutViewport()
         system.textView.layoutSubtreeIfNeeded()
