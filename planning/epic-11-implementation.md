@@ -274,6 +274,99 @@ These are initial Release targets and must be confirmed against measured baselin
 - HTML: no more than one WebKit load per saved source revision; unrelated SwiftUI updates cause zero reloads.
 - Record median and p95 separately for pure parser work and editor/UI publication at 100 KB, 1 MB, and 10 MB inputs.
 
+### JSON text in the installed editor, 30 December 2026
+
+**Scope.** [#8](https://github.com/Joncallim/mostlytext/issues/8) still needs
+separate parser and editor measurements. On main at
+[0c9bb9d7](https://github.com/Joncallim/mostlytext/commit/0c9bb9d7440f725c58a5880b8849e15309d7f7d0),
+the JSON string scanner is the one in build 9. Sections 3.3–3.5 and 6 apply
+to validation, the outline and formatting. The TeX source editor and HTML
+resource boundary in [#13](https://github.com/Joncallim/mostlytext/issues/13)
+are separate. No change to format detection, preview policy, workspace
+publication, cancellation, file access or package dependencies is needed.
+
+On a disposable Mac, a 10 MiB document took a median of 2.47 seconds
+to parse. The median interval from typing to observing the changed key
+in the signed app's outline was 7.14 seconds, including the cost of
+reading the interface. On 100 KiB, one early parser sample reached 74 ms.
+The verified foreground run had a 24 ms median and a 25 ms 95th percentile.
+The existing dense test inputs were also short by 6,139 and 56,351 bytes.
+Measure the exact sizes in both the dense and long-text tests.
+
+The scanner currently makes a string for every ordinary character.
+Most of the document has no escapes. Keep the scanner's single UTF-16 cursor.
+Copy one run of validated text at a time. End each run before a quote, a
+backslash, an unescaped control or the end of input. Validate high and low
+surrogates before decoding the slice. Keep the existing escape parser and
+the exact diagnostic at the first bad unit. Never repair ill-formed text.
+Preserve the original units of decoded keys and values, including combining
+marks and a literal U+FEFF, and all half-open source ranges. The public
+types, localized diagnostics, selection and undo ownership stay unchanged.
+
+First check that the performance fixtures contain the claimed number of
+bytes. Cover prose and dense keys, raw and escaped supplementary scalars,
+malformed UTF-16, embedded controls and missing terminators. Compare both
+implementations on the same representative documents. Time the parser,
+formatter and outline separately in Release. Check the actual app by
+editing a key, waiting for the updated outline and restoring the source.
+A model callback alone cannot establish when the editor updated.
+
+### Keeping large outlines usable
+
+On private build 9 the same keystroke in both visible outlines of a
+10 MiB record set took 7.32–10.45 seconds to appear with 53,304 rows.
+With one array collapsed it took 3.42–5.33 seconds. Faster string
+scanning still left both lists rebuilding tens of thousands of native
+rows. Clicking the Preview disclosure arrow also selected 10,485,705
+units of source and returned focus to the editor. See the
+[installed comparison](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-8218037892).
+The scanner and the two views have distinct costs.
+
+Keep the complete immutable JSON analysis and the controller's path IDs,
+source ranges, collapse set and revision checks. Only the presentation
+changes. Follow the Markdown range control in the sidebar and offer the
+same access in Preview. Cap each native table at 256 JSON rows plus its
+controls. Recompute the visible sequence when collapse or analysis
+changes. Prefer a visible selection and allow an explicit range choice.
+Keep the last partial range reachable, clamp on shrink, and never
+activate a node to change ranges. Small outlines need no extra control.
+A stale row must not act on a new revision.
+
+A disclosure button and the adjacent title must have disjoint hit areas.
+A button only expands or collapses. A title or Return continues to use the
+existing source navigation, revision checks and editor ownership. Check
+both Markdown and JSON because they previously installed the same tap
+gesture over the button.
+
+First mount a split JSON window and check both native tables, exact jump
+to the last element and collapse. Mount the actual row with a physical
+button click and a positive title click. Exercise full-height title
+clicks and Return with the opening-position changes. Remeasure the
+ordinary app with all three sizes and verify saved bytes. A pass in a
+development build leaves signed acceptance open.
+
+### Keeping the Return target in view
+
+On the integrated development tree `5f326908`, switching from the bottom
+of the last range to the first left Preview at record 10. With 13 files
+above the outline, Focus Outline sent Return to the correct row on the
+second range, but that row was below the bottom of the list. The sidebar
+also shortened the five-digit range label to just its first endpoint.
+
+Give each Preview range a fresh scroll origin. Keep its identity across
+unrelated editor updates on the same range. When an explicit focus
+request passes the existing checks for its document, window, responder
+and file selection, reveal the selected heading or JSON path in that
+sidebar. The list remains the only keyboard target. Do not scroll other
+windows or move the insertion point. Keep the full numeric choices
+available in the menu even when there is only space for a compact label.
+
+Check both native tables after scrolling the previous range away from
+its start. Repeat the focus shortcut with the selected row offscreen in
+Markdown and JSON. Check an unchanged selection, a collapsed parent,
+a folder above the outline, a hidden sidebar, and ordinary editing in
+the same range. Verify the label at the narrowest observed width.
+
 ## 7. Dependency and release evidence
 
 Every new grammar or renderer dependency requires exact version/revision, license/notice, transitive dependency inventory, resource-bundle ownership, archive inclusion, known maintenance/security risk, and a reproducible package resolution. No unpinned range may remain in the final implementation PR.

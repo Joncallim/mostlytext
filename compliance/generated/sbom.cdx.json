@@ -7724,9 +7724,9 @@
           "value": "revision"
         }
       ],
-      "purl": "pkg:github/joncallim/swift-markdown@72e0f16233a46b247c115ef5e678a0671f7e64eb",
+      "purl": "pkg:github/joncallim/swift-markdown@e3599775e30927d82e83bf1b309ef81ebac2fbf3",
       "type": "library",
-      "version": "72e0f162"
+      "version": "e3599775"
     },
     {
       "bom-ref": "swiftsoup",
@@ -9180,7 +9180,7 @@
       "version": "1.0.0"
     }
   },
-  "serialNumber": "urn:uuid:a6d6e16f-279b-50d7-bac1-b9ee1635a6bb",
+  "serialNumber": "urn:uuid:57529be0-f8d0-5a01-89ab-a33bc4d03f15",
   "specVersion": "1.5",
   "version": 1
 }

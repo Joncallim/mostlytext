@@ -1947,9 +1947,9 @@
       "id": "swift-markdown",
       "name": "swift-markdown",
       "kind": "swiftpm",
-      "version": "72e0f162",
+      "version": "e3599775",
       "upstream": "https://github.com/Joncallim/swift-markdown",
-      "revision": "72e0f16233a46b247c115ef5e678a0671f7e64eb",
+      "revision": "e3599775e30927d82e83bf1b309ef81ebac2fbf3",
       "resolution": "revision",
       "licence": "Apache-2.0",
       "copyright": [
@@ -1977,9 +1977,9 @@
         "LC-07"
       ],
       "manifest_requirement": {
-        "revision": "72e0f16233a46b247c115ef5e678a0671f7e64eb"
+        "revision": "e3599775e30927d82e83bf1b309ef81ebac2fbf3"
       },
-      "evidence": "Qualified children of the original authored-source coordinate owners (cmark2a5339b8 and Swift Markdown abfafecc), based on upstream Swift cmark0.8.0 924936d0427cb25a61169739a7660230bffa6ea6 and Swift Markdown0.8.0 3c6f9523da3a1ec2fd829673e472d95b8097a3b8. The child adds document-owned consumed definition syntax, resolved link/image use IDs and copied final use ranges through the MostlyText SPI. Child runtime scope is five C files and three SDK files; the SDK manifest pins the qualified C child. Original complete COPYING/LICENSE/NOTICE bytes and unrelated original source are byte-identical. The C node remains216 bytes; 742 C API checks pass normally/ASAN/UBSAN, all original strict fixtures pass, SDK299 XCTest+10 functions pass Debug/Release, and9054 complete AST/source-position/format and HTML outputs are byte-identical to the qualified parent, including actual sanitized semantic replay. First-party source/image facts177 functions pass Debug/Release; native reference-authority transport45 functions pass on ba7d43d2. Native new rendering admission and full current-head app/CLI qualification remain separate. This does not claim upstream acceptance, independent rights review, final native acceptance or release readiness. See planning/downstream/evidence/parser-reference-replay-2026-11-06 and shared-math-production-activation.md."
+      "evidence": "MostlyText read-only structure. The fork advances from 72e0f16233a46b247c115ef5e678a0671f7e64eb to the reviewed tree of https://github.com/Joncallim/swift-markdown/pull/1. The new Swift view shares the existing parser, coordinate and reference owners. It changes two Swift sources and the explicit CMake list. The C dependency, licence and notice texts are unchanged. Both final SwiftPM runs passed 299 XCTest and 12 Swift Testing cases. See planning/markdown-preview-interval-2026-12-30.md. Historical evidence for the preceding reference replay revision follows. Qualified children of the original authored-source coordinate owners (cmark2a5339b8 and Swift Markdown abfafecc), based on upstream Swift cmark0.8.0 924936d0427cb25a61169739a7660230bffa6ea6 and Swift Markdown0.8.0 3c6f9523da3a1ec2fd829673e472d95b8097a3b8. The child adds document-owned consumed definition syntax, resolved link/image use IDs and copied final use ranges through the MostlyText SPI. Child runtime scope is five C files and three SDK files; the SDK manifest pins the qualified C child. Original complete COPYING/LICENSE/NOTICE bytes and unrelated original source are byte-identical. The C node remains216 bytes; 742 C API checks pass normally/ASAN/UBSAN, all original strict fixtures pass, SDK299 XCTest+10 functions pass Debug/Release, and9054 complete AST/source-position/format and HTML outputs are byte-identical to the qualified parent, including actual sanitized semantic replay. First-party source/image facts177 functions pass Debug/Release; native reference-authority transport45 functions pass on ba7d43d2. Native new rendering admission and full current-head app/CLI qualification remain separate. This does not claim upstream acceptance, independent rights review, final native acceptance or release readiness. See planning/downstream/evidence/parser-reference-replay-2026-11-06 and shared-math-production-activation.md."
     },
     {
       "id": "swifttreesitter",

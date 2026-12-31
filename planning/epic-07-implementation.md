@@ -1,5 +1,8 @@
 # EPIC-07 Implementation Plan — Native Markdown preview: Textual rendering, split view, scroll sync
 
+> **30 December 2026.** The [mixed Markdown repair](markdown-preview-interval-2026-12-30.md) updates the parse schedule and evidence. The 150 ms targets still apply.
+
+
 > **Issue:** #8 — [EPIC-07] Native Markdown preview
 > **High-level spec:** `planning/epics/EPIC-07-native-preview.md` (scope/acceptance are binding, including the #28 amendments).
 > **Branch:** `epic/07-native-preview` → PR into `master`.
@@ -461,7 +464,7 @@ xcodebuild -project MacDown2.xcodeproj -scheme macdown2 -destination 'platform=m
 xcodebuild -project MacDown2.xcodeproj -scheme MacDown2 -destination 'platform=macOS' build build-for-testing
 swiftformat --lint MacDown2 && swiftlint lint --strict MacDown2
 # Locally on macOS 26 (release budget + UI test — recorded on the PR):
-swift test -c release --filter PreviewPerformanceTests
+swift test --package-path Packages/MacDownKit --force-resolved-versions -c release --no-parallel --filter PreviewPerformanceTests
 xcodebuild -project MacDown2.xcodeproj -scheme MacDown2 -destination 'platform=macOS' test -only-testing:MacDown2UITests/PreviewLayoutUITests
 ```
 

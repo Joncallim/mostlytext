@@ -17,7 +17,14 @@ final class EditorUndoManager: UndoManager {
 
     override func redo() {
         guard !adoptPendingReplacement() else { return }
-        super.redo()
+        // AppKit replays character edits without invoking paste(_:).
+        // Let a growing insertion settle its actual final caret once
+        // the native group has finished, preserving any newer navigation.
+        if let system, let view = system.textView as? EditorTextView {
+            system.withNativeInsertion(in: view, replay: true) { super.redo() }
+        } else {
+            super.redo()
+        }
         finishReplay()
     }
 

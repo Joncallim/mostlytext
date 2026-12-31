@@ -43,6 +43,9 @@ extension EditorView.Coordinator {
             system.resumeReadingWithUsableBounds()
             return
         }
+        if system.isPerformingEditingAssist {
+            editScrollRevision &+= 1
+        }
         if let reveal = system.sourceReveal, system.ownsReveal(reveal) {
             // The first layout uses an estimate. Do not send that position
             // back to Preview or Outline while the same reveal is settling.

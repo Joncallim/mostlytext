@@ -121,15 +121,12 @@ public final class EditorTextSystem {
     var pendingCaretJump: EditorCaretJump?
     weak var redrawAnchor: EditorRedrawAnchor?
     var sourceReveal: EditorSourceReveal?
+    weak var pendingInsertionReveal: EditorInsertionReveal?
     var pendingExternalViewport: EditorViewportSnapshot?
     var pendingExternalViewportRevision: UInt64?
-    /// Kept current with every edit this text system observes, incrementally
-    /// (never a full rescan except on whole-document replacement). Powers
-    /// the gutter, status bar, and Go to Line/Column. Setter is `internal`
-    /// (not `private`) so `EditorTextSystem+LineIndex.swift` can maintain
-    /// it — see that file for the update/rebuild methods and the
-    /// undo/redo observer that keeps it correct across those, which bypass
-    /// the normal incremental-edit path entirely.
+    /// The gutter, status bar and Go to Line use the incremental
+    /// index. EditorTextSystem+LineIndex maintains it across edits
+    /// and history. A document replacement requires a full rescan.
     public internal(set) var lineIndex: EditorLineIndex
     /// See `EditorTextSystem+LineIndex.swift`'s `registerUndoRedoObservers()`.
     var undoRedoObservers: [NSObjectProtocol] = []
@@ -209,11 +206,10 @@ public final class EditorTextSystem {
     public func apply(_ configuration: EditorConfiguration) {
         let configurationChanged = configuration != lastAppliedConfiguration
         if configurationChanged {
+            invalidateRevealedEnd()
             lastAppliedConfiguration = configuration
-            // Font, insets, line height and wrap mode all change the layout height without touching the text, width
-            // or edit revision the frame-sync signature is made of: invalidate it so the next sync re-measures
-            // instead of reinstalling the old measured height (too short after a larger font, too long after a
-            // smaller).
+            // Font, insets, line height and wrapping can change the layout
+            // without changing the revision or width in the frame signature.
             lastFrameSyncSignature = nil
             editingAssistConfiguration = configuration.editingAssists
             languageEditingProfile = configuration.languageProfile
@@ -265,12 +261,14 @@ public final class EditorTextSystem {
             }
         }
 
-        // Always apply overscroll, even when the configuration hasn't changed.
-        // The correct padding depends on the scroll view's frame, which is not
-        // known when the text system is first created (either here or in
-        // `EditorView.makeNSView`). Re-applying is cheap because it de-duplicates
-        // by the current frame height and enabled flag.
+        // The attachment starts with a zero frame. Recheck even when the
+        // configuration has not changed, once the view has a real height.
         applyOverscroll(configuration.scrollsPastEnd)
+    }
+
+    func refreshConfiguredOverscroll() {
+        guard lastAppliedOverscroll?.enabled == true else { return }
+        applyOverscroll(true)
     }
 
     private func applyOverscroll(_ enabled: Bool) {
@@ -281,6 +279,7 @@ public final class EditorTextSystem {
         if let lastAppliedOverscroll, lastAppliedOverscroll == current {
             return
         }
+        invalidateRevealedEnd()
         lastAppliedOverscroll = current
 
         let overscrollHeight: CGFloat = enabled ? height : 0

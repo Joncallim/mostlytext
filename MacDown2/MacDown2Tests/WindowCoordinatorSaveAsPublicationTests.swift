@@ -167,27 +167,6 @@ struct WindowCoordinatorSaveAsPublicationTests {
         #expect(try Data(contentsOf: final) == Data(latest.utf8))
         #expect(!model.hasPendingRecoveryCleanup)
     }
-
-    @Test func aWindowRemovedDuringMovePublicationCannotAcknowledgeTheRedirect() async throws {
-        let fixture = try WindowSessionFixture()
-        defer { fixture.finish() }
-        let model = try fixture.openDraft("A")
-        let source = try #require(model.activeDocument)
-        fixture.sessions.acceptsWrites = true
-        try #require(await fixture.coordinator.saveSession())
-        let owner = try #require(fixture.coordinator.controllers.first)
-        defer { owner.close() }
-        fixture.coordinator.afterSessionRecoveryPersisted = { [weak coordinator = fixture.coordinator] in
-            coordinator?.afterSessionRecoveryPersisted = nil
-            coordinator?.controllers.removeAll()
-        }
-        try await fixture.move(model, to: fixture.url("B"))
-        #expect(fixture.coordinator.controllers.isEmpty)
-        let redirects = try await source.recoveryBuffer.pendingMigrations()
-        #expect(redirects.contains { $0.sourceDocumentID == source.id })
-        #expect(fixture.sessions.loadSession()?.tabs.first?.fileURL == source.fileURL)
-        try await fixture.expectRestoredDraft(WindowSessionFixture.draft)
-    }
 }
 
 extension WindowCoordinatorSaveAsPublicationTests {
@@ -268,6 +247,7 @@ extension WindowCoordinatorSaveAsPublicationTests {
 final class ToggleSessionStore: WorkspaceSessionStoring {
     var acceptsWrites = false
     private(set) var attemptedURLs: [URL] = []
+    private(set) var emptyWrites = 0
     private var storedSession: WorkspaceSession?
 
     func loadSession() -> WorkspaceSession? {
@@ -277,6 +257,9 @@ final class ToggleSessionStore: WorkspaceSessionStoring {
     func saveSession(_ session: WorkspaceSession) {
         attemptedURLs += session.tabs.compactMap(\.fileURL)
         guard acceptsWrites else { return }
+        if session.tabs.isEmpty {
+            emptyWrites += 1
+        }
         storedSession = session
     }
 }

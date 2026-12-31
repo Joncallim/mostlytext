@@ -16,16 +16,20 @@ struct ParseEnginePerformanceTests {
         return Double(components.seconds) * 1000.0 + Double(components.attoseconds) / 1e15
     }
 
-    @Test("1 MB re-parse within debug documentation ceiling")
-    func parse1MB() async {
+    @Test("1 MB parse returns the complete document within the configuration budget")
+    func parse1MB() async throws {
         let text = Fixtures.markdown(targetByteCount: 1_000_000)
-
-        let duration = await ContinuousClock().measure {
-            _ = try? await engine.parse(text, revision: 1)
-        }
-
-        let elapsed = milliseconds(duration)
-        #expect(duration < .seconds(8), "1 MB parse took \(elapsed) ms")
+        let start = ContinuousClock.now
+        let document = try await engine.parse(text, revision: 1)
+        let elapsed = ContinuousClock.now - start
+        print("Mixed Markdown parse: \(elapsed)")
+        #expect(document.isBound(to: text))
+        #expect(document.blocks.count == 26814 && document.headings.count == 3831)
+        #if DEBUG
+            #expect(elapsed < .seconds(8))
+        #else
+            #expect(elapsed < .milliseconds(150))
+        #endif
     }
 
     @Test("10 MB re-parse establishes baseline")

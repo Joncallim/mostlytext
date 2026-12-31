@@ -8,17 +8,17 @@ import Textual
 struct PreviewMathTransportTests {
     private let namespace = String(repeating: "B", count: 32)
 
-    private func scalarText(_ value: some AttributedStringProtocol) -> String {
+    func scalarText(_ value: some AttributedStringProtocol) -> String {
         String(String.UnicodeScalarView(value.unicodeScalars))
     }
 
-    private func replacement(in source: String, id: UUID = UUID()) throws -> PreviewMathInput.Replacement {
+    func replacement(in source: String, id: UUID = UUID()) throws -> PreviewMathInput.Replacement {
         let range = (source as NSString).range(of: "$x$", options: .literal)
         try #require(range.location != NSNotFound)
         return .init(id: id, range: range.location ..< NSMaxRange(range), expectedSource: "$x$")
     }
 
-    private func attachment(_ id: UUID) -> AnyAttachment {
+    func attachment(_ id: UUID) -> AnyAttachment {
         .math(latex: "x", style: .inline, sourceID: id)
             .withAccessibility(.init(label: "MT_SCALAR_MATH_" + id.uuidString))
     }

@@ -177,6 +177,9 @@ public struct EditorView: NSViewRepresentable {
         var textBinding: Binding<String>?
         var onSelectionChange: ((NSRange) -> Void)?
         var onScrollChange: ((Int) -> Void)?
+        // The editor can move while its transaction still owns the text.
+        // Only a clip notification during that interval needs a final report.
+        var editScrollRevision: UInt64 = 0
         var onLayoutChange: (() -> Void)?
         var isApplyingModelText = false
         var sync = EditorModelSyncState()

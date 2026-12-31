@@ -144,6 +144,9 @@ extension WindowCoordinator {
         if let destination = publishingModel?.activeDocument?.fileURL {
             deferredWelcomeFiles?.consume(destination)
         }
+        if isAutosave, !canCaptureScheduledSession() {
+            return .sessionPublicationFailed
+        }
         return await publishSession(allowing: publishingModel, owner: owner, isAutosave: isAutosave, stdin: stdin)
     }
 

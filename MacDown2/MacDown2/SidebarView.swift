@@ -19,6 +19,13 @@ struct SidebarView: View {
     @FocusState private var outlineFocused: Bool
 
     var body: some View {
+        ScrollViewReader { proxy in
+            sidebar
+                .background { outlineFocusMarker(proxy) }
+        }
+    }
+
+    private var sidebar: some View {
         List(selection: sidebarSelection) {
             ForEach(model.sectionOrder) { section in
                 // Keep rows directly in the List. A nested disclosure group
@@ -33,7 +40,6 @@ struct SidebarView: View {
         .listStyle(.sidebar)
         .navigationSplitViewColumnWidth(min: 180, ideal: 220)
         .focused($outlineFocused)
-        .background { outlineFocusMarker }
         .onChange(of: outlineFocused) { _, _ in
             coordinator?.commandStateDidChange()
         }
@@ -249,12 +255,12 @@ struct SidebarView: View {
                 }
             }
         case .ready:
-            let rows = JSONOutlineBuilder.visibleRows(
-                outlineController.jsonItems,
-                collapsed: outlineController.jsonCollapsedItemIDs
-            )
-            ForEach(rows) { row in
+            let page = JSONOutlinePage(outlineController)
+            JSONOutlineRangePicker(page: page, controller: outlineController, compact: true)
+                .controlSize(.small)
+            ForEach(page.rows) { row in
                 JSONOutlineRowView(item: row.item, depth: row.depth, outlineController: outlineController)
+                    .id(SidebarSelection.jsonOutline(row.item.id))
                     .tag(SidebarSelection.jsonOutline(row.item.id))
                     .accessibilityIdentifier("jsonOutlineRow-\(row.item.id)")
             }
@@ -338,12 +344,17 @@ private extension SidebarView {
 
 private extension SidebarView {
     @ViewBuilder
-    var outlineFocusMarker: some View {
+    func outlineFocusMarker(_ proxy: ScrollViewProxy) -> some View {
         if let owner = coordinator?.controllers.first(where: { $0.model === model }),
            let id = owner.outlineListFocus.pending {
             OutlineListReadiness { [weak owner] window in
                 guard let owner, owner.outlineListFocus.take(id, in: owner, window: window) else { return }
                 outlineFocused = true
+                // The native list may have scrolled away from its selection.
+                // Reveal only after the original focus request still owns it.
+                if let target = sidebarSelection.wrappedValue {
+                    proxy.scrollTo(target, anchor: .center)
+                }
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)

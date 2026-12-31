@@ -1,5 +1,8 @@
 # EPIC-06 Implementation Plan — Markdown engine: swift-markdown parse actor, debounce, front matter, source-range index
 
+> **30 December 2026.** The [mixed Markdown repair](markdown-preview-interval-2026-12-30.md) updates the parse schedule and evidence. The 150 ms targets still apply.
+
+
 > **Issue:** #7 — [EPIC-06] Markdown engine
 > **High-level spec:** `planning/epics/EPIC-06-markdown-engine.md` (scope/acceptance are binding, including the #28 amendments).
 > **Branch:** `epic/06-markdown-engine` → PR into `master`.
@@ -419,7 +422,7 @@ cd ../.. && xcodegen generate                                        # unchanged
 xcodebuild -project MacDown2.xcodeproj -scheme MacDown2 -destination 'platform=macOS' build
 swiftformat --lint MacDown2 && swiftlint lint --strict MacDown2
 # Locally, release timing for the PR record:
-swift test -c release --filter ParseEnginePerformanceTests
+swift test --package-path Packages/MacDownKit --force-resolved-versions -c release --no-parallel --filter ParseEnginePerformanceTests
 ```
 
 ## 10. Open decisions (flag on the PR — do not silently resolve)

@@ -1,5 +1,30 @@
 import AppKit
 
+/// Scoped to one native Paste or Redo on a single selection.
+@MainActor
+final class EditorInsertionReveal {
+    var jump: NSRange?
+    private(set) var insertedEnd: Int?
+
+    /// The first observer of the changed text can run before the
+    /// coordinator advances its revision. An actual subsequent character
+    /// edit invalidates that jump, including an equal-length replacement.
+    func trackEdits(in view: EditorTextView, storage: NSTextStorage, _ perform: () -> Void) {
+        let token = NotificationCenter.default.addObserver(
+            forName: NSTextStorage.willProcessEditingNotification, object: storage, queue: nil
+        ) { [weak view] _ in
+            MainActor.assumeIsolated {
+                guard let storage = view?.textStorage, storage.editedMask.contains(.editedCharacters) else { return }
+                self.jump = nil
+                let edit = storage.editedRange
+                self.insertedEnd = storage.changeInLength > 0 && edit.location != NSNotFound ? NSMaxRange(edit) : nil
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(token) }
+        perform()
+    }
+}
+
 // MARK: - Multi-range selection (EPIC-22 §6.9, §6.10, §7.1, Slices 3a/3b-i)
 
 public extension EditorTextSystem {
@@ -110,6 +135,54 @@ public extension EditorTextSystem {
         // beyond the current document width. Retain its identity through layout.
         let followPrimary = undoManager.isUndoing || undoManager.isRedoing || textView.isHorizontallyResizable
         revealSource(selection.primaryRange, restoring: followPrimary ? selection : nil)
+    }
+
+    /// AppKit delivers text changes during Paste and Redo. A jump, replacement
+    /// or detachment inside that callback supersedes this reveal even
+    /// if the next caret is at the same offset in the same window.
+    internal func withNativeInsertion(in view: EditorTextView, replay: Bool = false, _ perform: () -> Void) {
+        guard let scroll = scrollView, let window = view.window, window.firstResponder === view,
+              !view.hasMarkedText(), !selectionSet.isMultiple, !isDetachedFromEditorView,
+              let storage = view.textStorage else {
+            perform()
+            return
+        }
+        let originalLength = storage.length
+        let before = view.selectedRange()
+        let revision = contentRevision
+        let request = EditorInsertionReveal()
+        pendingInsertionReveal = request
+        request.trackEdits(in: view, storage: storage, perform)
+        guard pendingInsertionReveal === request, self === view.owningSystem,
+              scrollView === scroll, view.window === window, !isDetachedFromEditorView,
+              !view.hasMarkedText(), view.textStorage === storage else { return }
+
+        // The first command can precede SwiftUI's first update at the
+        // actual window height. Resolve its inset before measuring the row.
+        if contentRevision != revision, window.firstResponder === view {
+            refreshConfiguredOverscroll()
+        }
+        let selection = selectionSet
+        let caret = selection.primaryRange
+        guard pendingInsertionReveal === request, scrollView === scroll, view.window === window,
+              self === view.owningSystem, !isDetachedFromEditorView, view.textStorage === storage,
+              !view.hasMarkedText() else { return }
+        pendingInsertionReveal = nil
+        if let jump = request.jump {
+            revealSource(jump, restoring: nil)
+            return
+        }
+        guard window.firstResponder === view, contentRevision != revision,
+              !selection.isMultiple, caret.length == 0 else { return }
+        if replay {
+            // The user can move the caret before Redo. The saved edit
+            // still targets its original range, not that newer selection.
+            guard storage.length > originalLength, caret.location == request.insertedEnd else { return }
+        } else {
+            guard caret.location > before.location,
+                  storage.length - caret.location == originalLength - NSMaxRange(before) else { return }
+        }
+        revealSource(caret, restoring: selection)
     }
 
     /// A single selection is deliberate even if AppKit was already

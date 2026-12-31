@@ -223,8 +223,10 @@ struct MarkdownViewportPainterTests {
         painter.refreshAfterPublication(.parsed)
         #expect(painter.validationPassCount == restored + 1)
         try #require(painter.hasPendingCoverageCheck)
+        #expect(!painter.hasSettledVisibleTokens)
         try await waitForViewportWork(while: painter.hasPendingCoverageCheck)
         #expect(!painter.hasPendingCoverageCheck)
+        #expect(painter.hasSettledVisibleTokens)
         #expect(painter.validationPassCount == restored + 1)
     }
 

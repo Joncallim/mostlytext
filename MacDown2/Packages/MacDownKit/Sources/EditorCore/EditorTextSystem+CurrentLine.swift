@@ -30,6 +30,17 @@ extension EditorPresentedLines {
 }
 
 extension EditorTextSystem {
+    /// The last-row lookup can itself resize the view. These bounds need
+    /// no new layout and apply during nested calls as well.
+    func insertionFloor(for view: EditorTextView, proposed: NSSize) -> CGFloat {
+        let attachment = scrollView as? EditorAttachmentScrollView
+        return max(
+            redrawScrollerFloor, savedColumnFloor(for: proposed),
+            attachment?.minimumVisibleEnd(for: view, owner: self) ?? 0,
+            attachment?.minimumRevealedEnd(for: view, owner: self, height: proposed.height) ?? 0
+        )
+    }
+
     /// Editing and configuration changes invalidate the last measurement.
     /// The size comes from the current fragment, never a saved height.
     var visibleEmptyRowExtent: CGFloat? {

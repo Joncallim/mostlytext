@@ -14,7 +14,7 @@ from preview_compiled_inputs import PHASES, capture as capture_compiled, check_h
 
 # Pin independently of runtime discovery. The suite contract compares this
 # with the selected Swift methods, including one Release-only measurement.
-INITIAL_TESTS = {"Debug": 71, "Release": 72}
+INITIAL_TESTS = {"Debug": 72, "Release": 73}
 
 if sys.flags.optimize:
     raise SystemExit("Optimized Python is refused before Preview diagnostic preparation")

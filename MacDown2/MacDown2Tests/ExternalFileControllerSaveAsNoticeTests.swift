@@ -273,11 +273,11 @@ extension DocumentWindowSettingsTests {
         let tab = try #require(owner.model.tabStore.activeTab)
         let identity = tab.id.uuidString
         let window = try #require(owner.window)
-        let helper = ExternalSourceFidelityTests()
-        try await helper.waitUntil("new document editor") {
-            owner.editorStore.existingSystem(for: identity)?.canApplyCommandEdit == true
-        }
+        // Admission can precede the first display refresh. Finish layout as the first key would.
+        window.contentView?.layoutSubtreeIfNeeded()
         let editor = try #require(owner.editorStore.existingSystem(for: identity))
+        try #require(editor.textView.window === window && editor.canApplyCommandEdit)
+        try #require(editor.text.isExactlyEqual(to: original))
         let external = owner.externalFileController
         #expect(external.boundEditor === editor)
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(domain)
@@ -298,7 +298,7 @@ extension DocumentWindowSettingsTests {
         try onDisk.write(to: file, options: .atomic)
         let snapshot = try saved.fileStore.readSnapshot(from: file)
         external.handle(.available(snapshot))
-        try await helper.waitUntil("decision about the disk edit") {
+        try await ExternalSourceFidelityTests().waitUntil("decision about the disk edit") {
             external.compositionRefresh != nil || owner.model.activeDocument?.text == snapshot.text
         }
         #expect(owner.model.activeDocument?.text.isExactlyEqual(to: original) == true)

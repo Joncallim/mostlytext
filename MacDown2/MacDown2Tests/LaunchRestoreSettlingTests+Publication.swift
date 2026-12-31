@@ -103,6 +103,47 @@ extension LaunchRestoreSettlingTests {
         #expect(try Data(contentsOf: sessionURL) == unchanged)
     }
 
+    func saveWelcomeDrafts(
+        _ coordinator: WindowCoordinator, owner: WindowController, replaceDuringWrite: Bool
+    ) async throws {
+        var replaced = false
+        defer { coordinator.afterSessionRecoveryPersisted = nil }
+        if replaceDuringWrite {
+            // A window can request another save between writing draft
+            // recovery and publishing the tab list.
+            coordinator.afterSessionRecoveryPersisted = { [weak coordinator, weak owner] in
+                guard let coordinator, let owner, !replaced, !Task.isCancelled,
+                      let writer = coordinator.saveTask else { return }
+                replaced = true
+                coordinator.scheduleSaveSession(for: owner)
+                #expect(Task.isCancelled && writer.isCancelled)
+                #expect(coordinator.saveTask != nil && coordinator.saveTask != writer)
+            }
+        }
+        coordinator.scheduleSaveSession()
+        // Restoring the saved draft replaces the first timer. Its
+        // initial disk observation can also replace the next one.
+        // Follow only the work the app scheduled, never force a save.
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while let pending = coordinator.saveTask {
+            let finished = AsyncStream<Void>.makeStream()
+            let waiter = Task { @MainActor in
+                await pending.value
+                finished.continuation.yield(())
+            }
+            defer {
+                waiter.cancel()
+                finished.continuation.finish()
+            }
+            let remaining = ContinuousClock.now.duration(to: deadline)
+            try #require(remaining > .zero)
+            try #require(await FolderSearchGate.waitForEntry(finished.stream, timeout: remaining))
+            try #require(coordinator.saveTask != pending)
+        }
+        #expect(!coordinator.editRefresh.structuralChange && !coordinator.editRefresh.requested)
+        #expect(replaced == replaceDuringWrite)
+    }
+
     /// The monitor queues its first observation on the main actor after binding.
     /// Wait for a new handled read before draining the resulting startup save.
     func prepareRestoredDraftSave(_ coordinator: WindowCoordinator, original: TabRecord) async throws {

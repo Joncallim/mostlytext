@@ -30,6 +30,53 @@ struct ScrollSyncControllerTests {
         #expect(controller.targetSourceLine == nil)
     }
 
+    @Test func editorNavigationWithinAnOldBlockSupersedesItsPixelOffsetOnReplacement() {
+        let map = ScrollSyncMap(entries: [.init(lineRange: 1 ... 1800, blockIndex: 0)])
+        let controller = ScrollSyncController(map: map, blockHeights: [0: 36000])
+        controller.previewContentOffsetDidChange(400)
+        #expect(controller.targetSourceLine == 1)
+        controller.targetSourceLine = nil
+        controller.editorDidScroll(toLine: 1)
+        #expect(controller.restoredPreviewTarget()?.offsetWithinBlock == 400)
+
+        // Replace one large paragraph with a tall code block covering
+        // the same lines. A jump before parsing must survive that layout.
+        controller.editorDidScroll(toLine: 1620)
+        #expect(controller.targetPreviewBlock == nil)
+        controller.update(map: map)
+        controller.update(blockHeights: [0: 32000])
+        controller.reanchorPreviewAfterContentChange()
+        let target = PreviewBlockTarget(blockIndex: 0, localProgress: 1619.0 / 1799.0)
+        #expect(controller.targetPreviewBlock == target)
+        #expect((controller.targetPreviewFraction ?? 0) > 0.89)
+    }
+
+    @Test func newEditorLineWaitsForLayoutAndDoesNotReplaceANavigation() {
+        let controller = ScrollSyncController(map: restoreMap(), blockHeights: [0: 10, 1: 20, 2: 500])
+        controller.previewContentOffsetDidChange(115)
+        #expect(controller.targetSourceLine == 5)
+        controller.retainEditorLineForNextLayout(18)
+        #expect(controller.lastVisibleSourceLine == 5)
+        #expect(controller.restoredPreviewTarget()?.offsetWithinBlock == 85)
+        controller.targetSourceLine = nil
+        controller.retainEditorLineForNextLayout(18)
+        controller.retainEditorLineForNextLayout(12)
+        #expect(controller.targetPreviewBlock == nil)
+        #expect(controller.targetPreviewFraction == nil)
+        controller.update(map: ScrollSyncMap(entries: [
+            .init(lineRange: 1 ... 11, blockIndex: 0),
+            .init(lineRange: 12 ... 16, blockIndex: 1),
+            .init(lineRange: 17 ... 21, blockIndex: 2),
+        ]))
+        controller.reanchorPreviewAfterContentChange()
+        #expect(controller.targetPreviewBlock == PreviewBlockTarget(blockIndex: 1, localProgress: 0))
+        #expect(controller.lastVisibleSourceLine == 12)
+        let hold = controller.holdJumpUntilEditorSettles()
+        defer { controller.releaseJumpHold(hold) }
+        controller.retainEditorLineForNextLayout(1)
+        #expect(controller.lastVisibleSourceLine == 12)
+    }
+
     @Test func initialPositionNeverOverridesTheReadersScroll() {
         let controller = ScrollSyncController(map: restoreMap(), blockHeights: [0: 10, 1: 20, 2: 500])
         controller.previewContentOffsetDidChange(115)

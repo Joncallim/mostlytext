@@ -58,7 +58,7 @@ extension NeonSyntaxHighlighter {
         // After returning to cached lines TextKit can retain plain glyphs even
         // with the correct rendering attributes. Redraw just the final viewport.
         textSystem.caretJumpSettledObserver = { [weak painter] in
-            painter?.scheduleRefresh(redrawVisibleText: true)
+            painter?.scheduleJumpRefresh()
         }
         textSystem.preEditObserver = { [weak session] range, replacement, source in
             session?.prepare(range: range, replacement: replacement, oldSource: source)

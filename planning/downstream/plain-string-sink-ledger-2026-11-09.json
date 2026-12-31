@@ -20,7 +20,7 @@
     "MacDown2/MacDown2/ValidatedExportPanel.swift": "7002022bc2cba4b18f7940e474f962d5d5317a762ff08f446956092f85a8060f",
     "MacDown2/MacDown2/WindowController+Close.swift": "c4bd6b5c15bd4e4063645ce7dadde863950b55f21f8a40797d2c682881f1e47a",
     "MacDown2/MacDown2/WindowController+Encoding.swift": "264e9afbb0b3ab4e1402f8e42cf5409aad0d83130e1e3f60ae0f806d6935979d",
-    "MacDown2/MacDown2/WindowController.swift": "c45eec24a8f8b1b3cdfb9a07a7bf607901b43a351add9b5b1c0e41d034945eaa",
+    "MacDown2/MacDown2/WindowController.swift": "ef61842ef221189182f5dd620b3745e0b7ed81e2c2503ce27558a8fd760bbee1",
     "MacDown2/MacDown2/WindowCoordinator+FileTree.swift": "144204c97b5aa3844b1923b9b8243b8558b7d6138f14e00641f3c21ba4b252d9",
     "MacDown2/MacDown2/WindowCoordinator+OpenFailure.swift": "1db1f5d1f44842ec3a3b5031b8f41dc1f9ffe9c4b0071a107e9f268600affdf1",
     "MacDown2/MacDown2/WindowCoordinator+OpenWithEncoding.swift": "032de76f1322ca9c960d8376e063ed54ed20e3064d3015f4865af445ee3e1331",
@@ -292,14 +292,14 @@
     },
     {
       "path": "MacDown2/MacDown2/WindowController.swift",
-      "line": 138,
+      "line": 136,
       "kind": "appkit_property",
       "literal": "\"Untitled\"",
       "route": "localized"
     },
     {
       "path": "MacDown2/MacDown2/WindowController.swift",
-      "line": 194,
+      "line": 192,
       "kind": "filename_fallback",
       "literal": "\"Untitled\"",
       "route": "localized"

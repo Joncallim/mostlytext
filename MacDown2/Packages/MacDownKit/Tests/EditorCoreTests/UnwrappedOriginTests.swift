@@ -210,14 +210,7 @@ struct UnwrappedOriginTests {
     private func press(
         _ view: NSTextView, key: UInt16, text: String, modifiers: NSEvent.ModifierFlags = []
     ) throws {
-        let window = try #require(view.window)
-        let event = try #require(NSEvent.keyEvent(
-            with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0,
-            windowNumber: window.windowNumber, context: nil,
-            characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: key
-        ))
-        view.keyDown(with: event)
-        window.displayIfNeeded()
+        try EditorViewRealMountSupport.press(view, key: key, text: text, modifiers: modifiers)
     }
 
     private func checkInsertion(at offset: Int, system: EditorTextSystem) throws {
@@ -314,25 +307,62 @@ extension UnwrappedOriginTests {
         #expect(system.text.utf8.elementsEqual(row.utf8) && !system.undoManager.canUndo)
     }
 
-    @Test(arguments: [true, false])
-    func aReplacementOrWheelEventSupersedesTheOriginalKey(replace: Bool) throws {
+    @Test(arguments: [NSScroller.Style.legacy, .overlay])
+    func documentCommandsRevealBothAxesWithoutEditing(style: NSScroller.Style) async throws {
+        let source = String(repeating: "body\r\n", count: 56) + String(repeating: "text ", count: 50) + "end"
+        let (system, mounted) = mountLongLines(style: style, input: source)
+        defer { EditorViewRealMountSupport.close(mounted) }
+        let scroll = try #require(system.textView.enclosingScrollView)
+        for toStart in [false, true] {
+            try press(system.textView, key: toStart ? 126 : 125, text: toStart ? "\u{F700}" : "\u{F701}",
+                      modifiers: [.command, .function, .numericPad])
+            await system.frameSyncTask?.value
+            mounted.window.displayIfNeeded()
+            let offset = toStart ? 0 : source.utf16.count
+            let range = NSRange(location: offset, length: 0)
+            try #require(system.selectedRange == range)
+            // The final insertion comes after the last glyph. Check both.
+            try checkInsertion(at: toStart ? 0 : offset - 1, system: system)
+            let caret = try #require(system.insertionRect(range, in: scroll))
+            let bounds = scroll.contentView.bounds
+            let insets = scroll.contentView.contentInsets
+            #expect(caret.height > 0 && caret.minY >= bounds.minY + max(0, insets.top))
+            #expect(caret.maxY <= bounds.maxY - max(0, insets.bottom))
+            #expect(caret.minX >= bounds.minX + max(0, insets.left))
+            #expect(caret.minX < bounds.maxX - max(0, insets.right))
+            #expect(system.text.utf8.elementsEqual(source.utf8))
+            #expect(!system.undoManager.canUndo)
+        }
+    }
+
+    @Test(arguments: [true, false], [true, false])
+    func aReplacementOrWheelEventSupersedesTheOriginalKey(replace: Bool, documentMove: Bool) throws {
         let (system, mounted) = mountLongLines(style: .legacy)
         defer { EditorViewRealMountSupport.close(mounted) }
         let view = try #require(system.textView as? EditorTextView)
         let scroll = try #require(view.enclosingScrollView)
-        let pending = try #require(KeyboardColumnMove(view))
+        var notifications = 0
+        system.caretJumpSettledObserver = { notifications += 1 }
+        let pending = try #require(KeyboardColumnMove(view, documentMove: documentMove))
         if replace {
             let replacement = mounted.document.text + "new document\r\n"
             mounted.document.text = replacement
             system.setText(replacement)
         }
-        view.setSelectedRange(NSRange(location: 130, length: 0))
+        let caret = NSRange(location: documentMove ? system.text.utf16.count : 130, length: 0)
+        view.setSelectedRange(caret)
         if !replace {
             let coordinator = try #require(view.delegate as? EditorView.Coordinator)
             coordinator.userDidScroll(Notification(name: NSScrollView.didLiveScrollNotification, object: scroll))
         }
         let before = scroll.contentView.bounds.origin
-        pending.reveal(in: view)
+        if documentMove {
+            pending.revealDocumentEdge(in: view, atEnd: true)
+        } else {
+            pending.reveal(in: view)
+        }
+        #expect(notifications == 0)
+        #expect(view.selectedRange() == caret)
         #expect(scroll.contentView.bounds.origin == before)
         #expect(mounted.document.text.utf8.elementsEqual(system.text.utf8))
     }

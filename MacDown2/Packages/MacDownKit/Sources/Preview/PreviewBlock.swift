@@ -1,6 +1,8 @@
 import CryptoKit
+import Dispatch
 import Foundation
 import MarkdownEngine
+import Synchronization
 
 /// One preview-renderable slice of a Markdown document.
 ///
@@ -74,10 +76,9 @@ public extension PreviewBlock {
     /// block is extracted via the document's ``SourceMap``.
     static func blocks(from document: MarkdownDocument, text: String) -> [PreviewBlock] {
         let sourceMap = document.sourceMap
-        let original = text as NSString
         // Validate once for the whole snapshot, never once per block.
         let fingerprint = document.isBound(to: text) ? document.sourceSHA256 : nil
-        guard original.length == sourceMap.utf16Length else {
+        guard (text as NSString).length == sourceMap.utf16Length else {
             let fallback = PreviewBlock(
                 kind: .paragraph,
                 source: text,
@@ -85,7 +86,54 @@ public extension PreviewBlock {
             )
             return [fallback]
         }
-        return document.blocks.map { block in
+        return prepareInOrder(document.blocks) { blocks in
+            slice(blocks, text: text, sourceMap: sourceMap, fingerprint: fingerprint)
+        }
+    }
+
+    /// Each block depends only on the immutable snapshot. Keep small documents
+    /// serial and bound the space for temporary arrays even for very long ones.
+    private static func prepareInOrder(
+        _ blocks: [MarkdownBlock],
+        prepare: @Sendable (ArraySlice<MarkdownBlock>) -> [PreviewBlock]
+    ) -> [PreviewBlock] {
+        let minimum = 4096
+        guard blocks.count >= minimum else { return prepare(blocks[...]) }
+        let workers = min(4, ProcessInfo.processInfo.activeProcessorCount)
+        guard workers > 1 else { return prepare(blocks[...]) }
+
+        var result = [PreviewBlock]()
+        result.reserveCapacity(blocks.count)
+        let batchSize = 32768
+        for start in stride(from: 0, to: blocks.count, by: batchSize) {
+            let count = min(blocks.count - start, batchSize)
+            guard count >= minimum else {
+                result.append(contentsOf: prepare(blocks[start...]))
+                break
+            }
+            let parts = Mutex(Array(repeating: [PreviewBlock](), count: workers))
+            DispatchQueue.concurrentPerform(iterations: workers) { index in
+                let lower = start + count * index / workers
+                let upper = start + count * (index + 1) / workers
+                let part = prepare(blocks[lower ..< upper])
+                parts.withLock { $0[index] = part }
+            }
+            // All iterations are complete. Arrival order never determines
+            // source order or which slice supplies a given line.
+            parts.withLock { ordered in
+                for part in ordered {
+                    result.append(contentsOf: part)
+                }
+            }
+        }
+        return result
+    }
+
+    private static func slice(
+        _ blocks: ArraySlice<MarkdownBlock>, text: String, sourceMap: SourceMap, fingerprint: String?
+    ) -> [PreviewBlock] {
+        let original = text as NSString
+        return blocks.map { block in
             let range = sourceMap.utf16Range(ofLines: block.lineRange)
             let substring = original.substring(with: range)
             var preview = PreviewBlock(
@@ -110,14 +158,17 @@ public extension PreviewBlock {
     /// unique per block and stable across re-evaluations of the same text.
     private static func stableID(source: String, lineRange: ClosedRange<Int>) -> UUID {
         var hasher = SHA256()
-        hasher.update(data: Data("\(lineRange.lowerBound):\(lineRange.upperBound)\n".utf8))
-        hasher.update(data: Data(source.utf8))
-        let bytes = Array(hasher.finalize().prefix(16))
-        return UUID(uuid: (
-            bytes[0], bytes[1], bytes[2], bytes[3],
-            bytes[4], bytes[5], bytes[6], bytes[7],
-            bytes[8], bytes[9], bytes[10], bytes[11],
-            bytes[12], bytes[13], bytes[14], bytes[15]
-        ))
+        var prefix = "\(lineRange.lowerBound):\(lineRange.upperBound)\n"
+        var body = source
+        prefix.withUTF8 { hasher.update(bufferPointer: UnsafeRawBufferPointer($0)) }
+        body.withUTF8 { hasher.update(bufferPointer: UnsafeRawBufferPointer($0)) }
+        return hasher.finalize().withUnsafeBytes { bytes in
+            UUID(uuid: (
+                bytes[0], bytes[1], bytes[2], bytes[3],
+                bytes[4], bytes[5], bytes[6], bytes[7],
+                bytes[8], bytes[9], bytes[10], bytes[11],
+                bytes[12], bytes[13], bytes[14], bytes[15]
+            ))
+        }
     }
 }

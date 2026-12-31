@@ -56,13 +56,30 @@ struct BlockView: View {
               frameID: mathContent?.id, guarded: usesSourceGuard)
     }
 
-    private var parser: any MarkupParser {
+    /// Positions distinguish otherwise equal attribute sets on every line.
+    /// Keep them for authority and math checks, then omit them from layout.
+    private struct DisplayParser: MarkupParser {
+        let source: any MarkupParser
+
+        func attributedString(for input: String) throws -> AttributedString {
+            let original = try source.attributedString(for: input)
+            var display = original
+            display.markdownSourcePosition = nil
+            // Removing a single key can join runs but cannot split them.
+            // Textual needs a separate run for each image and copied link.
+            return display.runs.count == original.runs.count ? display : original
+        }
+    }
+
+    var parser: any MarkupParser {
         if let input = preparedInput {
-            return PreviewMathMarkupParser(input: input, attachments: mathContent?.attachments ?? [:],
-                                           baseURL: linkResolver.baseURL)
+            let source = PreviewMathMarkupParser(
+                input: input, attachments: mathContent?.attachments ?? [:], baseURL: linkResolver.baseURL
+            )
+            return DisplayParser(source: source)
         }
         if usesSourceGuard {
-            return PreviewPendingMarkupParser(baseURL: linkResolver.baseURL)
+            return DisplayParser(source: PreviewPendingMarkupParser(baseURL: linkResolver.baseURL))
         }
         // Pending, unknown and generated blocks cannot run another dollar pass.
         return PreviewMarkupParser(baseURL: linkResolver.baseURL, syntaxExtensions: [])

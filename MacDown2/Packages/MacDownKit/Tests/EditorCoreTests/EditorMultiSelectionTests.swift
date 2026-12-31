@@ -28,12 +28,8 @@ import Testing
 /// `applyMultiCursorDelete(_:)`, called directly from the view-level
 /// override, are the real mechanism.
 ///
-/// Paste is confirmed to terminate in the identical
-/// `insertText(_:replacementRange:)` chokepoint typing does
-/// (`pastingReplacesEveryActiveSelectionThroughTheRealPasteboard`), exercised
-/// against the real system pasteboard with its prior contents saved and
-/// restored around the call, so this test has no lasting effect on the
-/// developer's actual clipboard.
+/// The paste tests use the system pasteboard only during the synchronous
+/// command, preserving the previous representations on a best-effort basis.
 @MainActor
 @Suite("EditorTextSystem multi-selection (Slice 3a)")
 struct EditorMultiSelectionTests {
@@ -154,13 +150,42 @@ struct EditorMultiSelectionTests {
         // the last) -- not an absolute guarantee: a process crash between
         // the save and the restore, however unlikely, would still leave the
         // pasteboard in this test's transient state.
+        let system = support.makeSystem(text: "cat cat cat")
+        let window = support.mountInWindow(system)
+        defer { window.orderOut(nil) }
+        system.textView.delegate = support.makeCoordinator(system: system)
+
+        system.textView.selectedRanges = [0, 4, 8].map { NSValue(range: NSRange(location: $0, length: 3)) }
+        paste("dog", into: system.textView)
+
+        #expect(system.text == "dog dog dog")
+    }
+
+    func pasteSource(repetitions: Int) -> String {
+        let row = "A **bold** span, a value of `ten`, "
+            + "and a note in multiple scripts. こんにちは 🌕 café e\u{301}.\r\n\r\n"
+            + "~~~javascript\r\nconst interval = x => x * 3;\r\n~~~\r\n\r\n"
+        return "# After changes\r\n\r\n" + String(repeating: row, count: repetitions)
+            + "## End of test\r\n\r\nTail marker ✓\r\n"
+    }
+
+    func paste(_ text: String, into view: NSTextView) {
         let pasteboard = NSPasteboard.general
+        let original = pasteboard.changeCount
         let savedItems: [[NSPasteboard.PasteboardType: Data]] = pasteboard.pasteboardItems?.map { item in
             Dictionary(uniqueKeysWithValues: item.types.compactMap { type in
                 item.data(forType: type).map { (type, $0) }
             })
         } ?? []
-        defer {
+        guard pasteboard.changeCount == original else {
+            Issue.record("The pasteboard changed during setup")
+            return
+        }
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        let changeCount = pasteboard.changeCount
+        view.paste(nil)
+        if pasteboard.changeCount == changeCount {
             pasteboard.clearContents()
             if !savedItems.isEmpty {
                 let restoredItems = savedItems.map { typesToData -> NSPasteboardItem in
@@ -173,18 +198,6 @@ struct EditorMultiSelectionTests {
                 pasteboard.writeObjects(restoredItems)
             }
         }
-
-        let system = support.makeSystem(text: "cat cat cat")
-        let window = support.mountInWindow(system)
-        defer { window.orderOut(nil) }
-        system.textView.delegate = support.makeCoordinator(system: system)
-
-        pasteboard.clearContents()
-        pasteboard.setString("dog", forType: .string)
-        system.textView.selectedRanges = [0, 4, 8].map { NSValue(range: NSRange(location: $0, length: 3)) }
-        system.textView.paste(nil)
-
-        #expect(system.text == "dog dog dog")
     }
 
     @Test func singleSelectionTypingIsUnaffectedByTheMultiSelectionOverride() {
@@ -271,5 +284,104 @@ struct EditorMultiSelectionTests {
         let handled = system.applyMultiCursorDelete(.backward)
 
         #expect(!handled, "an active IME composition must fail open to native handling, multi-selection or not")
+    }
+}
+
+// MARK: - Single-selection paste and viewport ownership
+
+extension EditorMultiSelectionTests {
+    enum PasteTarget: CaseIterable { case short, long, justReloaded, jumpDuringPaste, secondJump, jumpFromEdit }
+
+    @Test("A first paste reveals the last empty row unless another scroll took over",
+          arguments: PasteTarget.allCases)
+    func firstPasteRevealsItsTrailingCaret(_ target: PasteTarget) async throws {
+        try await EditorSourceRevealTests().withWindow(line: "short\r\n", repetitions: 1) { system, scroll, _ in
+            let view = system.textView
+            let window = try #require(view.window)
+            let coordinator = EditingAssistIntegrationSupport.makeCoordinator(system: system)
+            defer { withExtendedLifetime(coordinator) {} }
+            try #require(window.makeFirstResponder(view))
+            let text = pasteSource(repetitions: target == .short ? 1 : 1152)
+            let tail = NSRange(location: text.utf16.count, length: 0)
+            let before = system.text
+            view.selectAll(nil)
+            try #require(system.selectedRange == NSRange(location: 0, length: before.utf16.count))
+            if target == .justReloaded {
+                let saved = EditorViewportSnapshot(selectedRange: system.selectedRange, scrollOffset: 0)
+                system.replaceTextFromExternal("S" + before.dropFirst(), preserving: saved, clearUndo: true)
+                try #require(system.pendingExternalViewport != nil)
+            }
+            let jump = PasteJump()
+            if target == .jumpFromEdit {
+                system.textChangeObserver = { _ in
+                    guard !jump.didRun, view.textStorage?.length == tail.location else { return }
+                    jump.didRun = true
+                    system.scrollToVisible(utf16Range: NSRange(location: 0, length: 0))
+                }
+            }
+            defer { system.textChangeObserver = nil }
+            let observer = jump.watchPaste(in: system, target: target, tail: tail)
+            defer { NotificationCenter.default.removeObserver(observer) }
+            paste(text, into: view)
+            await system.frameSyncTask?.value
+            try #require(system.text.utf8.elementsEqual(text.utf8))
+            try #require(system.selectedRange == tail)
+            if target == .jumpDuringPaste || target == .jumpFromEdit {
+                try #require(jump.didRun)
+                #expect(system.scrollOffset < 100)
+                return
+            }
+            if target == .secondJump {
+                try #require(jump.didRun)
+            }
+            let expected = target == .secondJump ? jump.destination : tail
+            let caret = try #require(system.insertionRect(expected, in: scroll))
+            let visible = scroll.contentView.bounds
+            #expect(caret.height > 0)
+            #expect(caret.minY >= visible.minY)
+            #expect(caret.maxY <= visible.maxY)
+        }
+    }
+
+    @Test("Changing characters at equal length retires a paste jump but styling keeps it")
+    func pasteJumpTracksCharacters() throws {
+        let system = support.makeSystem(text: "tea")
+        let view = try #require(system.textView as? EditorTextView)
+        let storage = try #require(view.textStorage)
+        let paste = EditorInsertionReveal()
+        let item = NSRange(location: 0, length: 1)
+        paste.trackEdits(in: view, storage: storage) {
+            paste.jump = item
+            storage.addAttribute(.foregroundColor, value: NSColor.systemBlue, range: item)
+            #expect(paste.jump == item)
+            storage.replaceCharacters(in: item, with: "s")
+            #expect(paste.jump == nil)
+        }
+        paste.jump = item
+        storage.replaceCharacters(in: item, with: "p")
+        #expect(paste.jump == item)
+    }
+
+    @MainActor
+    private final class PasteJump {
+        var didRun = false
+        let destination = NSRange(location: 3000, length: 0)
+
+        func watchPaste(in system: EditorTextSystem, target: PasteTarget, tail: NSRange) -> NSObjectProtocol {
+            let view = system.textView
+            return NotificationCenter.default.addObserver(
+                forName: NSText.didChangeNotification, object: view, queue: nil
+            ) { _ in
+                MainActor.assumeIsolated {
+                    guard target == .jumpDuringPaste || target == .secondJump,
+                          !self.didRun, view.textStorage?.length == tail.location else { return }
+                    self.didRun = true
+                    system.scrollToVisible(utf16Range: NSRange(location: 0, length: 0))
+                    if target == .secondJump {
+                        system.scrollToVisible(utf16Range: self.destination)
+                    }
+                }
+            }
+        }
     }
 }

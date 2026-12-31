@@ -88,7 +88,7 @@ extension OutlineActionOwnershipTests {
         }
     }
 
-    private func pressReturn(in window: NSWindow, on table: NSTableView) throws {
+    func pressReturn(in window: NSWindow, on table: NSTableView) throws {
         try #require(window.isKeyWindow && window.firstResponder === table)
         let key = try #require(NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,

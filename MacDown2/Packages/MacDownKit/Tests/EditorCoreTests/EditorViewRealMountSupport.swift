@@ -30,6 +30,28 @@ enum EditorViewRealMountSupport {
         let identity: String
     }
 
+    static func goToEnd(_ end: NSRange, in system: EditorTextSystem, keyboard: Bool) throws {
+        guard keyboard else {
+            system.revealSelection(utf16Range: end, flash: false)
+            return
+        }
+        try press(system.textView, key: 125, text: "\u{F701}", modifiers: [.command, .function, .numericPad])
+        try #require(system.selectedRange == end)
+    }
+
+    static func press(
+        _ view: NSTextView, key: UInt16, text: String, modifiers: NSEvent.ModifierFlags = []
+    ) throws {
+        let window = try #require(view.window)
+        let event = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0,
+            windowNumber: window.windowNumber, context: nil,
+            characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: key
+        ))
+        view.keyDown(with: event)
+        window.displayIfNeeded()
+    }
+
     static func mount(
         initialText: String,
         store: EditorTextSystemStore = EditorTextSystemStore(),

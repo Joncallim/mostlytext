@@ -6,6 +6,36 @@ import Testing
 @testable import Workspace
 
 extension WindowCoordinatorSaveAsPublicationTests {
+    @Test(arguments: [false, true])
+    func aWindowRemovedDuringMovePublicationCannotAcknowledgeTheRedirect(
+        deadlineDuringWrite: Bool
+    ) async throws {
+        let fixture = try WindowSessionFixture()
+        defer { fixture.finish() }
+        let model = try fixture.openDraft("A")
+        let source = try #require(model.activeDocument)
+        fixture.sessions.acceptsWrites = true
+        try #require(await fixture.coordinator.saveSession())
+        let owner = try #require(fixture.coordinator.controllers.first)
+        defer { owner.close() }
+        fixture.coordinator.afterSessionRecoveryPersisted = { [weak coordinator = fixture.coordinator] in
+            coordinator?.afterSessionRecoveryPersisted = nil
+            // A timer expiring here yields to the explicit move.
+            if deadlineDuringWrite, let coordinator, coordinator.editRefresh.explicitWriters > 0 {
+                await coordinator.awaitScheduledSessionSaveForTesting()
+            }
+            coordinator?.controllers.removeAll()
+        }
+        try await fixture.move(model, to: fixture.url("B"))
+        #expect(fixture.coordinator.controllers.isEmpty)
+        await fixture.coordinator.awaitScheduledSessionSaveForTesting()
+        #expect(fixture.sessions.emptyWrites == 0)
+        let redirects = try await source.recoveryBuffer.pendingMigrations()
+        #expect(redirects.contains { $0.sourceDocumentID == source.id })
+        #expect(fixture.sessions.loadSession()?.tabs.first?.fileURL == source.fileURL)
+        try await fixture.expectRestoredDraft(WindowSessionFixture.draft)
+    }
+
     @Test func quitWaitsForTheObservationDeferredBySaveAs() async throws {
         let fixture = try WindowSessionFixture()
         defer { fixture.finish() }

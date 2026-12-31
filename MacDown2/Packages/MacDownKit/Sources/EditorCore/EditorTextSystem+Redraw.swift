@@ -38,6 +38,16 @@ extension EditorTextSystem {
         }
     }
 
+    /// A height change retires the old clip. Transfer a still-current
+    /// insertion to the resize correction before AppKit changes the bounds.
+    /// A later paint can still supersede that correction during layout.
+    func transferRedrawToResize() -> Bool {
+        guard let anchor = redrawAnchor else { return true }
+        guard ownsRedraw(anchor) else { return false }
+        redrawAnchor = nil
+        return true
+    }
+
     /// Called from inside TextKit's frame setter. Use the captured clip
     /// directly. Asking the scroll view to lay out here can reenter sizing.
     var redrawScrollerFloor: CGFloat {
@@ -64,7 +74,11 @@ package extension EditorTextSystem {
     /// visible, since a single wrapped paragraph can span several screens.
     func visibleInsertion(after edit: NSRange, in painted: NSRange) -> EditorRedrawAnchor? {
         let insertion = selectedRange
-        guard let length = textView.textStorage?.length, length > ContentHeightMeter.estimationThreshold,
+        // Even a measured document can lose its final visual line during
+        // an attribute redraw. Protect only an insertion in the painted
+        // edit. Do not seek to an offscreen end or keep an empty frame.
+        guard let length = textView.textStorage?.length, length > 0,
+              length > ContentHeightMeter.estimationThreshold || insertion.location == length,
               insertion.length == 0, insertion.location >= edit.location, insertion.location <= NSMaxRange(edit),
               NSLocationInRange(insertion.location, painted) ||
               (insertion.location == length && NSMaxRange(painted) == length),

@@ -86,7 +86,7 @@ let package = Package(
         .package(path: "../MathSyntax"),
         .package(
             url: "https://github.com/Joncallim/swift-markdown",
-            revision: "72e0f16233a46b247c115ef5e678a0671f7e64eb"
+            revision: "e3599775e30927d82e83bf1b309ef81ebac2fbf3"
         ),
         .package(url: "https://github.com/Joncallim/swift-cmark", revision: "ff6d22e5eeacccf38a8276b27ddb9dc31ab16f5a"),
         .package(url: "https://github.com/scinfu/SwiftSoup", exact: "2.13.9"),

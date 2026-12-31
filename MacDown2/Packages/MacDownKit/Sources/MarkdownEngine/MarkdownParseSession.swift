@@ -47,8 +47,13 @@ public final class MarkdownParseSession {
         self.debounce = debounce
     }
 
-    /// Debounced: cancels any pending parse and schedules a new one after
-    /// `debounce`. Coalesces rapid keystrokes into ≤ 2 parses (acceptance).
+    /// An edit burst can admit one speculative parse. Do not rearm it
+    /// while replacing cancelled work with another debounced edit.
+    @ObservationIgnored private var beganPreparation = false
+
+    /// Publish only after a full quiet interval. When the last result was
+    /// large, let the existing worker prepare one result during that interval.
+    /// The last published map gives an O(1) size hint even for bridged text.
     public func textDidChange(_ text: String) {
         lastText = text
         isParsing = true
@@ -63,20 +68,22 @@ public final class MarkdownParseSession {
         let revision = nextRevision
         nextRevision += 1
 
+        let start = ContinuousClock.now
+        let deadline = start.advanced(by: debounce)
+        let canPrepare = !beganPreparation && (document?.sourceMap.utf16Length ?? 0) >= 100_000
+        // Absorb consecutive replacements in the same frame before paying for
+        // the first full parse. Subsequent changes in this burst wait as usual.
+        let admission = canPrepare ? min(start.advanced(by: .milliseconds(16)), deadline) : deadline
         pendingTask = Task<Void, Never> { @MainActor [weak self] in
-            guard let self else { return }
+            defer { self?.clearIfCurrent(generation: generation) }
             do {
-                try await Task.sleep(for: debounce)
-            } catch is CancellationError {
-                clearIfCurrent(generation: generation)
-                return
+                try await Task.sleep(until: admission, tolerance: .milliseconds(1))
             } catch {
-                clearIfCurrent(generation: generation)
                 return
             }
-            guard !Task.isCancelled else {
-                clearIfCurrent(generation: generation)
-                return
+            guard let self, !Task.isCancelled, pendingGeneration == generation else { return }
+            if admission < deadline {
+                beganPreparation = true
             }
             // A cancelled request can still be inside an asynchronous engine
             // that has not returned. Keep that physical work visible even if
@@ -86,8 +93,7 @@ public final class MarkdownParseSession {
                 debouncedParseCount -= 1
                 refreshParsingState()
             }
-            await parse(text: text, revision: revision, generation: generation)
-            clearIfCurrent(generation: generation)
+            await parse(text: text, revision: revision, generation: generation, publishAfter: deadline)
         }
     }
 
@@ -125,6 +131,7 @@ public final class MarkdownParseSession {
     public func cancelPending() {
         pendingTask?.cancel()
         pendingTask = nil
+        beganPreparation = false
         pendingGeneration += 1
         refreshParsingState()
     }
@@ -136,7 +143,7 @@ public final class MarkdownParseSession {
     }
 
     /// A TextKit-backed string can require per-character access for every
-    /// UTF-8 consumer. Prepare one contiguous value after debounce and off
+    /// UTF-8 consumer. Prepare one contiguous value after admission and off
     /// the main actor. Keep the exact UTF-8 bytes, including combining marks.
     @concurrent
     private static func contiguousSource(_ text: String) async -> String {
@@ -146,36 +153,43 @@ public final class MarkdownParseSession {
     }
 
     @discardableResult
-    private func parse(text: String, revision: Int, generation: Int) async -> MarkdownDocument? {
+    private func parse(
+        text: String, revision: Int, generation: Int,
+        publishAfter deadline: ContinuousClock.Instant? = nil
+    ) async -> MarkdownDocument? {
         isParsing = true
         defer { refreshParsingState() }
 
+        let source = text.isContiguousUTF8 ? text : await Self.contiguousSource(text)
+        guard !Task.isCancelled, pendingGeneration == generation else { return nil }
+        let result: MarkdownDocument?
         do {
-            let source = text.isContiguousUTF8 ? text : await Self.contiguousSource(text)
-            guard !Task.isCancelled, pendingGeneration == generation else { return nil }
-            let result = try await engine.parse(source, options: options, revision: revision)
-            // Session cancellation and newer requests also revoke publication, even when the immediate
-            // caller itself remains alive. Physical work stays counted until its own await returns.
-            guard !Task.isCancelled, pendingGeneration == generation else { return nil }
-            guard result.revision > (document?.revision ?? 0) else {
-                return nil
-            }
-            lastText = source
-            document = result
-            publishedText = source
-            completedParseCount += 1
-            return result
+            result = try await engine.parse(source, options: options, revision: revision)
         } catch is CancellationError {
-            return nil
+            result = nil
         } catch {
             os_log("Markdown parse failed: %{public}@", error.localizedDescription)
-            return nil
+            result = nil
         }
+        // A failed preparation also consumes the burst's allowance. Keep it
+        // spent until quiet, even when the engine rejects the input early.
+        guard !Task.isCancelled, pendingGeneration == generation else { return nil }
+        if let deadline, ContinuousClock.now < deadline {
+            try? await Task.sleep(until: deadline, tolerance: .milliseconds(1))
+            guard !Task.isCancelled, pendingGeneration == generation else { return nil }
+        }
+        guard let result, result.revision > (document?.revision ?? 0) else { return nil }
+        lastText = source
+        document = result
+        publishedText = source
+        completedParseCount += 1
+        return result
     }
 
     private func clearIfCurrent(generation: Int) {
         guard pendingGeneration == generation else { return }
         pendingTask = nil
+        beganPreparation = false
         refreshParsingState()
     }
 
