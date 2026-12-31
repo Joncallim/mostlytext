@@ -7,11 +7,28 @@ import SwiftUI
 /// under its line-count limit, mirroring the established per-feature-file
 /// split precedent (`EditorView+Coordinator+Movement.swift`, etc.).
 extension WorkspaceCommands {
+    @CommandsBuilder
+    var editorTextCommands: some Commands {
+        selectionForFindCommand
+        textFormattingCommands
+        lineTransformCommands
+        snippetCommands
+    }
+
+    private var selectionForFindCommand: some Commands {
+        CommandGroup(after: .textEditing) {
+            Button("Use Selection for Find") {
+                coordinator?.useSelectionForFind()
+            }
+            .keyboardShortcut("e", modifiers: [.command])
+            .disabled(coordinator?.canUseSelectionForFind != true)
+        }
+    }
+
     /// E10: the editor is plain text (`isRichText = false`), so the rich
     /// text Format menu is replaced with Markdown formatting commands.
-    /// `.textEditing` (Find, spelling, substitutions) is intentionally left
-    /// untouched — in particular ⌘E keeps AppKit's "Use Selection for Find"
-    /// behavior, and Inline Code is ⌃⌘E.
+    /// Use Selection for Find has its own Edit command on ⌘E.
+    /// Inline Code keeps ⌃⌘E.
     var textFormattingCommands: some Commands {
         CommandGroup(replacing: .textFormatting) {
             Button("Bold") {

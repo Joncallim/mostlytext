@@ -11,11 +11,10 @@ import TextSearch
 @MainActor
 @Observable
 public final class EditorFindModel {
-    // String's canonical equality can suppress the observation for a literal query edit.
-    private var literalQuery: ExactTextFingerprint
+    public private(set) var queryUpdate: EditorFindQueryUpdate
     public var query: String {
-        get { literalQuery.text }
-        set { literalQuery = ExactTextFingerprint(newValue) }
+        get { queryUpdate.phrase.text }
+        set { queryUpdate = EditorFindQueryUpdate(newValue) }
     }
 
     public var options: SearchOptions
@@ -48,15 +47,9 @@ public final class EditorFindModel {
 
     public private(set) var matches: [SearchMatch] = []
     public private(set) var currentIndex: Int?
-    /// Set when the last `updateMatches(in:)` call failed to compile or finish a regex
-    /// query — surfaced by the Find bar as a visible diagnostic, per
-    /// `SearchQueryError`'s own doc comment ("never silently fall back to a
-    /// zero-result state").
+    /// A failed query remains visible as a diagnostic, never as zero matches.
     public private(set) var error: SearchQueryError?
-    /// `true` while a search is in flight — surfaced by the Find bar so a
-    /// slow (or pathological) query doesn't look like it silently did
-    /// nothing while `updateMatches(in:)`'s own `Task.detached` is still
-    /// running.
+    /// Show that the current off-main request is still running.
     public private(set) var isSearching = false
 
     /// Each request and dismissal retires its predecessor. Cancellation reduces
@@ -86,7 +79,7 @@ public final class EditorFindModel {
     private var preferredLiteral: (inputs: SearchInputs, range: NSRange)?
 
     private func inputs(for text: String) -> SearchInputs {
-        SearchInputs(query: literalQuery, options: options, domain: searchDomain,
+        SearchInputs(query: queryUpdate.phrase, options: options, domain: searchDomain,
                      lost: searchDomainLost, text: ExactTextFingerprint(text))
     }
 
@@ -102,17 +95,8 @@ public final class EditorFindModel {
     public private(set) var searchDomainLost = false
 
     public init(query: String = "", options: SearchOptions = SearchOptions()) {
-        literalQuery = ExactTextFingerprint(query)
+        queryUpdate = EditorFindQueryUpdate(query)
         self.options = options
-    }
-
-    public var currentMatch: SearchMatch? {
-        guard let currentIndex, matches.indices.contains(currentIndex) else { return nil }
-        return matches[currentIndex]
-    }
-
-    public var matchCount: Int {
-        matches.count
     }
 
     /// The current hit becomes the primary caret for Select All Matches.
@@ -138,6 +122,7 @@ public final class EditorFindModel {
     public func beginSearch(
         in text: String,
         selection: NSRange? = nil,
+        preferredOccurrence: NSRange? = nil,
         preferringLocationNear anchor: Int? = nil
     ) -> Task<Bool, Never> {
         searchGeneration &+= 1
@@ -148,10 +133,10 @@ public final class EditorFindModel {
         scopeText = searchDomain == nil ? nil : request.text
         // An explicit literal Find starts with the editor's chosen occurrence.
         // Keep it on a remount of the same request, never across a new input.
-        if let selection, !options.searchesSelectionOnly, !options.isRegex,
-           selection.length > 0, selection.location == anchor {
-            preferredLiteral = (request, selection)
-        } else if selection != nil || preferredLiteral?.inputs != request {
+        let choice = preferredOccurrence ?? (options.searchesSelectionOnly ? nil : selection)
+        if let choice, !options.isRegex, choice.length > 0, choice.location == anchor {
+            preferredLiteral = (request, choice)
+        } else if choice != nil || selection != nil || preferredLiteral?.inputs != request {
             preferredLiteral = nil
         }
         let preferred = preferredLiteral?.range
@@ -349,6 +334,21 @@ public final class EditorFindModel {
         }
         currentIndex = next < 0 ? matches.count - 1 : 0
         return currentMatch
+    }
+}
+
+public extension EditorFindModel {
+    /// A command in the editor must not let a pending Find reveal move
+    /// the selection that will receive the next keystroke.
+    func useSelectionForFind(_ phrase: String, range: NSRange) {
+        guard isActive else {
+            query = phrase
+            return
+        }
+        cancelPendingSearch()
+        pendingRevealNavigationToken = nil
+        searchedInputs = nil
+        queryUpdate = EditorFindQueryUpdate(phrase, selection: range)
     }
 }
 

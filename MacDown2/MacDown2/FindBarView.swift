@@ -158,10 +158,14 @@ struct FindBarView: View {
                 navigationToken: navigationToken
             )
         }
-        // Literal search distinguishes canonically equal but byte-distinct
-        // queries, so Swift's normal String equality is not a refresh trigger.
-        .onChange(of: ExactTextFingerprint(model.query)) { _, _ in
-            recomputeMatches(anchor: model.currentMatch?.range.location)
+        // A typed phrase navigates. Use Selection only refreshes highlights
+        // at the chosen occurrence, preserving all pending edit targets.
+        .onChange(of: model.queryUpdate) { _, update in
+            recomputeMatches(
+                anchor: update.selection?.location ?? model.currentMatch?.range.location,
+                reveal: update.selection == nil,
+                explicitPhrase: update.selection
+            )
         }
         .onChange(of: model.options) { old, new in
             recomputeMatches(
@@ -291,7 +295,8 @@ extension FindBarView {
         anchor: Int?,
         sampleSelection: Bool = false,
         reveal: Bool = true,
-        navigationToken: UInt? = nil
+        navigationToken: UInt? = nil,
+        explicitPhrase: NSRange? = nil
     ) {
         guard model.isActive else { return }
         let system = editor()
@@ -305,10 +310,12 @@ extension FindBarView {
         let target = reveal ? system.map(FindRevealTarget.init) : nil
         system?.setFindHighlights(matches: [], currentIndex: nil)
         // Only opening Find or enabling "In Selection" samples the editor.
-        // A refresh must not turn Find's own navigation into a new selection.
+        // A copied phrase can guide matches without replacing a retained domain.
         let selection = sampleSelection ? system?.selectionSet.primaryRange : nil
         let intentToken = reveal ? (navigationToken ?? onNavigationIntent()) : nil
-        let request = model.beginSearch(in: text, selection: selection, preferringLocationNear: anchor)
+        let request = model.beginSearch(
+            in: text, selection: selection, preferredOccurrence: explicitPhrase, preferringLocationNear: anchor
+        )
         let generation = model.searchGeneration
         Task {
             guard await request.value, model.isActive, model.searchGeneration == generation else { return }
