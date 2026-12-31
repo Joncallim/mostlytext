@@ -78,9 +78,9 @@ struct PreviewBlockSourceAnchorTests {
         #expect(Set(blocks.map(\.id)).count == 4)
     }
 
-    @Test(arguments: [4099, 32771])
+    @Test(arguments: [32771, 36867])
     func manySlicesKeepExactOrderAcrossBatchesAndDropStaleAuthority(_ count: Int) throws {
-        // Include an uneven last group and a separate short tail. Use distinct
+        // Check both a serial tail and an uneven second group after block 32,768. Use distinct
         // line numbers so swapping two copies of the same text cannot pass.
         let lines = (1 ... count).map { $0.isMultiple(of: 2) ? "é😀 \($0)" : "e\u{301}😀 \($0)" }
         let text = lines.joined(separator: "\r\n")
