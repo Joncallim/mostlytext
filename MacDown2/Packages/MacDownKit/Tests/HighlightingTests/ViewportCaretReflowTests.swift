@@ -269,6 +269,7 @@ private extension ViewportCaretReflowTests {
         let deliver = try #require(session.onPublication)
         session.onPublication = nil
         defer { session.onPublication = deliver }
+        let origin = view.textContainerOrigin
         view.insertText("z", replacementRange: insertion)
         if order != .differentPresentationBeforePaint {
             // A queued refresh can paint before the edit's own invalidation arrives.
@@ -282,6 +283,12 @@ private extension ViewportCaretReflowTests {
         deliver(.invalidated)
         painter.paintVisible()
         await session.waitForPendingParse()
+        if order == .repeatedPaint {
+            // SwiftUI may first reapply the same configuration at the full
+            // window height while this edit is awaiting its final colour.
+            system.apply(.default)
+            #expect(view.textContainerOrigin == origin)
+        }
         deliver(.parsed)
     }
 
