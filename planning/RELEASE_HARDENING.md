@@ -1,5 +1,36 @@
 # macOS 1.0 release-hardening contract
 
+## Owner amendment · 1 January 2027
+
+This decision supersedes earlier timing, investigation and review requirements
+where they differ. Track the signed results in [MostlyText #8](https://github.com/Joncallim/mostlytext/issues/8).
+
+- Accept large-file timings up to 10% over each remaining budget, inclusive.
+  The 500 ms full highlight and 8 ms viewport limits become 550 ms and 8.8 ms
+  for release decisions. Keep the raw measurements and original test outcomes.
+  Within tolerance, move on and revisit speed in response to user feedback.
+  The 50 ms typing target stays in 1.0.1. Check practical responsiveness,
+  accurate rendering, multi-caret editing, Undo and saved bytes. A hang,
+  stale output or lost edit still blocks release.
+- Close three historical investigations by owner choice. The old UI runner
+  startup cause (#5), machine-specific WebKit hang cause (#15) and parser
+  trigger and matching failing-before proof (#19) remain unknown. Preserve
+  their records. Keep current UI execution, sustained Preview and export,
+  helper exit, parser safety and the current P2 decision in scope.
+- Finish visible polish before release. Check wording and terminology across
+  shipped languages, plurals, shortcuts, expanded text, narrow windows,
+  artwork and screenshots. Native-speaker signoff is waived. Verify fixes
+  in the installed signed app, including the Polish Outline and licence window.
+- Walk through first launch, open and save, editing, Find, commands, snippets,
+  recovery and conflict dialogs, Preview, export and licences with the keyboard
+  and VoiceOver. Verify spoken labels and state, focus order, selection,
+  activation, cancellation and focus return. Include a non-English journey.
+  Cover representative flows without repeating every combination. Record
+  the build, locale, result and any repair on its owning issue.
+
+The two candidates, exact-artifact checks, rights, security, migration,
+signed update and separate promotion approval remain required.
+
 ## Owner amendment · 22 December 2026
 
 The 50 ms edit-to-visible-highlight target on large Markdown files moves to
@@ -180,7 +211,7 @@ E16 originally ran after the first public-identity/first-run baseline and has al
 
 **2026-09-26 execution clarification:** E22 and E23 intentionally add bounded user-facing UI after that baseline. Their strings and every required debt fix enter catalogs in the same implementation units. E17's application-side migration, CLI, updater and all associated in-app strings must also be implemented before software/UI stabilization. The precise execution milestones are defined in [RELEASE_SEQUENCE.md](RELEASE_SEQUENCE.md).
 
-The final E16 extraction/translation/native-review/plural/pseudo-localisation pass starts after **S — software/UI stabilized**, while #115 remains open awaiting final language and exact-artifact evidence. It does not wait for #115's final issue closure: that closure itself requires these results. This replaces the earlier circular 'final E16 only after #115 closes' wording without removing any acceptance criterion.
+The final E16 extraction/translation/consistency/plural/pseudo-localisation pass starts after **S — software/UI stabilized**, while #115 remains open awaiting final language and exact-artifact evidence. It does not wait for #115's final issue closure: that closure itself requires these results. This replaces the earlier circular 'final E16 only after #115 closes' wording without removing any acceptance criterion.
 
 Once E16 reaches that final post-S string freeze:
 
@@ -228,7 +259,7 @@ Use a simple release classification so the feature-complete gate and E17 do not 
 - **P0** — crash, data loss/corruption, security boundary failure, cannot launch/open/save/restore/update: blocks release.
 - **P1** — core editor/preview/export/workspace/math/diagram path materially broken or misleading with no reasonable workaround: blocks release.
 - **P2** — significant visible or workflow defect with a practical workaround: during development it may be owner-recorded, but #115 requires every release-relevant P2 carried into the pre-1.0 gate to be fixed/proved before production RC authorization.
-- **P3** — minor cosmetic/documentation issue: may defer with a record.
+- **P3** — minor cosmetic/documentation issue. Finish visible polish for 1.0. Record any documentation deferral.
 
 No P0/P1 may remain for macOS 1.0.
 
