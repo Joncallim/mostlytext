@@ -42,6 +42,12 @@
       "component": "mermaid-package-dompurify-3.4.12",
       "reason": "Needs PARSER_MEDIA_TYPE application/xhtml+xml with animate and attributeName allowed; Mermaid parses as HTML. Bundled inside Mermaid 11.17.2 (mermaid.min.js). Mermaid passes DOMPurify a string and takes a string back, with its default or fixed config, or dompurifyConfig if set; render.js sets no dompurifyConfig and Mermaid's directive sanitiser drops that key, and Mermaid's hooks never remove nodes. The diagram harness CSP (script-src 'self') and the preview CSP (script-src 'none') block script as a second layer. No Mermaid release ships DOMPurify 3.5.0 yet (12.4.1 has 3.4.17); revisit for a Mermaid 12 migration.",
       "review_by": "2027-03-12"
+    },
+    {
+      "id": "GHSA-mc5p-3gj7-h877",
+      "component": "mermaid-package-es-toolkit-1.45.1",
+      "reason": "Owner review on 2027-01-01 for the Mermaid 11.17.2 bundle with SHA-256 a0ac2c6e4db4a1a3e4ef6b37a4ba99b0e50ac0381320fbad962fa26d219d30b6. The upstream map lists 26 es-toolkit files and 2,522 mappings. None refers to dist/compat/string/template.mjs or the compatibility index's template export. The 29 recorded bundle edits leave these positions untouched. No affected use was identified. This is a temporary risk decision, not a backport. Review again if the advisory, dependency or bundle changes.",
+      "review_by": "2027-01-31"
     }
   ]
 }
