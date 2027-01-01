@@ -197,12 +197,8 @@ extension FindBarLayoutTests {
         let source = "# Other\n"
         try await harness.withEditor("note.md", text: source) { coordinator, owner, editor, id, _ in
             let window = try #require(owner.window)
-            try await harness.waitFor { window.isKeyWindow && editor.textView.visibleRect.height > 0 }
-            try #require(window.makeFirstResponder(editor.textView))
-            editor.selectedRange = NSRange(location: source.utf16.count, length: 0)
-            editor.textView.insertText("b", replacementRange: NSRange(location: NSNotFound, length: 0))
+            try await harness.prepareEarlierEdit(in: window, editor: editor)
             let history = editor.undoManager
-            try await harness.waitFor { history.groupingLevel == 0 && history.canUndo }
             try #require(owner.model.activeDocument?.text == source + "b")
             editor.selectedRange = NSRange(location: 2, length: 5)
             let find = owner.findStore.model(for: id)
@@ -216,18 +212,24 @@ extension FindBarLayoutTests {
             }
             let replacement = try #require(field(in: root, matching: initial))
             try #require(window.makeFirstResponder(replacement))
-            try await harness.waitFor { replacement.currentEditor() === window.firstResponder }
+            try await harness.waitFor {
+                guard let field = replacement.currentEditor() as? NSTextView else { return false }
+                return field.isFieldEditor && field === window.firstResponder
+            }
             if composing {
                 try await harness.confirmFieldInput("New", in: window)
                 try #require(editor.text == source + "b")
                 #expect(editor.selectedRange == NSRange(location: 2, length: 5))
             }
             try harness.sendReturn(to: window)
-            try await harness.waitFor { history.groupingLevel == 0 && !find.isSearching }
+            try await harness.waitFor { find.matchesAreCurrent(forLiveText: "# New\nb") }
             #expect(editor.text == "# New\nb")
             #expect(owner.model.activeDocument?.text == "# New\nb")
+            // undo() closes one outer event group if it is still open.
+            try #require(history.groupingLevel <= 1)
             try #require(history.canUndo)
             history.undo()
+            try #require(history.groupingLevel == 0)
             #expect(editor.text == source + "b")
             #expect(owner.model.activeDocument?.text == source + "b")
             try #require(history.canUndo)

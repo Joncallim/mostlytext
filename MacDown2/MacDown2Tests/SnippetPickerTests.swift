@@ -268,12 +268,8 @@ extension SnippetPickerTests {
         let source = "# Other\n"
         try await harness.withEditor("note.md", text: source) { coordinator, owner, editor, _, _ in
             let window = try #require(owner.window)
-            try await harness.waitFor { window.isKeyWindow && editor.textView.visibleRect.height > 0 }
-            try #require(window.makeFirstResponder(editor.textView))
-            editor.selectedRange = NSRange(location: source.utf16.count, length: 0)
-            editor.textView.insertText("b", replacementRange: NSRange(location: NSNotFound, length: 0))
+            try await harness.prepareEarlierEdit(in: window, editor: editor)
             let history = editor.undoManager
-            try await harness.waitFor { history.groupingLevel == 0 && history.canUndo }
             try #require(owner.model.activeDocument?.text == source + "b")
             let selection = NSRange(location: 2, length: 5)
             editor.selectedRange = selection
@@ -301,12 +297,15 @@ extension SnippetPickerTests {
                 #expect(editor.selectedRange == selection)
             }
             try harness.sendReturn(to: panel, keyCode: keyCode)
-            try await harness.waitFor { coordinator.snippetPanel == nil && history.groupingLevel == 0 }
+            try await harness.waitFor { coordinator.snippetPanel == nil }
             #expect(editor.text == "# Body 01\nb")
             #expect(owner.model.activeDocument?.text == "# Body 01\nb")
             #expect(editor.selectedRange == NSRange(location: 9, length: 0))
+            // undo() closes one outer event group if it is still open.
+            try #require(history.groupingLevel <= 1)
             try #require(history.canUndo)
             history.undo()
+            try #require(history.groupingLevel == 0)
             #expect(editor.text == source + "b")
             #expect(owner.model.activeDocument?.text == source + "b")
             #expect(editor.selectedRange == selection)

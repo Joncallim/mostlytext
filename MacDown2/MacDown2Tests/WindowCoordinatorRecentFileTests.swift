@@ -186,6 +186,12 @@ extension DocumentWindowSettingsTests {
         }
         let host = try #require(coordinator.controllers.first)
         await coordinator.pendingNewDocumentTasks[ObjectIdentifier(host)]?.value
+        let originalWindow = try #require(host.window)
+        let originalID = try #require(host.model.tabStore.activeTabID?.uuidString)
+        try await OutlineActionOwnershipTests().waitFor {
+            originalWindow.contentView?.layoutSubtreeIfNeeded()
+            return host.editorStore.existingSystem(for: originalID)?.textView.window === originalWindow
+        }
         let queue = coordinator.documentOpens
         var opening: Task<Void, Never>?
         var enqueued = false
@@ -193,18 +199,13 @@ extension DocumentWindowSettingsTests {
         // Run the arrangement inside the first operation. Starting the
         // fixture is not a race with the real file-open deadline.
         await queue.run(key: WindowCoordinator.openSerializationKey(for: url)) {
-            let (events, signal) = AsyncStream<Void>.makeStream()
-            queue.onEnqueue = { signal.yield(()) }
-            defer { queue.onEnqueue = nil }
-            opening = recent ? coordinator.openRecentFile(url) : coordinator.openPreviewDocument(url)
-            guard opening != nil else { return }
-            enqueued = await FolderSearchGate.waitForEntry(events)
+            (opening, enqueued) = await self.observeAdmission(on: queue) {
+                recent ? coordinator.openRecentFile(url) : coordinator.openPreviewDocument(url)
+            }
             guard enqueued else { return }
             selected = await self.selectNewerTab(coordinator, relativeTo: host)
         }
-        // Report a timeout before draining. Once enqueued, the serial
-        // runner may finish even if its caller has been cancelled.
-        #expect(enqueued, "The file request did not enter the queue in time")
+        // Drain even a late request before tearing down its window.
         await opening?.value
         guard enqueued else { return }
         let choice = try #require(selected)
@@ -213,6 +214,36 @@ extension DocumentWindowSettingsTests {
         let later = recent ? coordinator.openRecentFile(url) : coordinator.openPreviewDocument(url)
         await later?.value
         #expect(target.window?.isKeyWindow == true)
+    }
+
+    private func observeAdmission(
+        on queue: KeyedSerialRunner<String>, request: () -> Task<Void, Never>?
+    ) async -> (Task<Void, Never>?, Bool) {
+        let (events, signal) = AsyncStream<Void>.makeStream()
+        var admission: ContinuousClock.Instant?
+        queue.onEnqueue = {
+            if admission == nil {
+                admission = .now
+            }
+            signal.yield(())
+        }
+        defer { queue.onEnqueue = nil }
+        guard let opening = request() else {
+            Issue.record("The recent file did not resolve to an open request")
+            return (nil, false)
+        }
+        // Time the actual admission. A busy test host may resume the
+        // stream consumer after the two seconds even for a timely request.
+        let start = ContinuousClock.now
+        let limit = Duration.seconds(2)
+        _ = await FolderSearchGate.waitForEntry(events, timeout: limit)
+        guard let admission else {
+            Issue.record("No file request entered the queue before the wait ended")
+            return (opening, false)
+        }
+        let elapsed = start.duration(to: admission)
+        #expect(elapsed <= limit)
+        return (opening, elapsed <= limit)
     }
 
     private struct NewerTab {
