@@ -38,6 +38,66 @@ signoff. Retain translation consistency, layout checks and the language freeze.
 | Finder and appearance | [All five Quick Look suffixes](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-8273718759) and the [installed artwork and appearance checks](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-8275036376) have private evidence. |
 | Notices | [Revision 12 and the installed English licence texts](https://github.com/Joncallim/mostlytext/issues/14#issuecomment-8272011349) matched. The [temporary Mermaid decision](https://github.com/Joncallim/mostlytext/issues/14#issuecomment-8272265479) covers the recorded bytes through 31 January 2027 UTC. |
 
+When [Go to Line on build 10](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8278971115)
+selected line 299, a later accessibility read could displace the
+insertion and leave the gutter at 311. On a return jump, the glyph
+could fit while the accessible insertion was partly clipped. The
+[development checks](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8280504232) cover both orders, a newer scroll, Undo
+and Redo. They leave the existing measurement limits intact. On the
+replacement signed app, restore three tabs and repeat the first and
+return jumps in the French split view. Inspect the numbers and both
+panes before reading the line with VoiceOver.
+
+Opening [saved HTML in build 10](https://github.com/Joncallim/mostlytext/issues/13#issuecomment-8277430014)
+could make a web connection without sending any HTTP data. The
+[development repair](https://github.com/Joncallim/mostlytext/issues/13#issuecomment-8278533423)
+kept three listeners at two control connections each. A [keyboard
+walkthrough](https://github.com/Joncallim/mostlytext/issues/13#issuecomment-8280113988) also reached the local heading and returned
+focus to the editor. Repeat with the signed replacement, monitoring
+connections from opening through quit. Cover clicks, Tab and Return,
+permitted local assets, a denied sibling and revocation after reopening.
+
+The [return from Finder](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8280974836)
+can leave the old command target empty even with focus back in the
+document. Refresh it when activation completes. The ordinary development
+app kept the chosen snippet across a switch, applied it on Return and
+restored the earlier edit and original bytes with two Undo steps.
+Keep [the hosted setup failure](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8280716061)
+separate from the installed failure. Repeat the keyboard journey
+with the replacement signed app, including composition, a panel left
+open and a settings window that must keep document commands disabled.
+
+A [sidebar resize](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8281233967) could then push a visible insertion off
+screen. The mounted test failed before the change. The regular development
+build kept line 299 visible across the sidebar and split changes. Typing
+immediately during the change still edited the chosen line. Undo restored
+all original bytes. On the signed replacement repeat this at both widths
+and check that scrolling away takes priority.
+
+The [hosted UI inventory](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8280279760)
+passed all 38 original app cases and ten focus controls at
+[ae1251f7](https://github.com/Joncallim/mostlytext/commit/ae1251f7326f6dca61f11f30355cbe12f0e6569c).
+On build 10 a drag near the edge of a sidebar row could select the row
+instead of moving a file. Repeat the move and save on signed bytes.
+Keep the protected Release run separate from this Debug result.
+
+The initial roadmap table below records earlier attempts. For the current
+position on export, external files and math, use these results together
+with the table above.
+
+- E12 completed [nine Release PDF checks](https://github.com/Joncallim/mostlytext/actions/runs/42440443112).
+  The installed app also exercised [embedded images and refusal paths](https://github.com/Joncallim/mostlytext/issues/11#issuecomment-8277556253).
+  A fragment with no exported anchor gave no usable PDF destination.
+  Verify real HTML and PDF output on the candidate.
+- E18 executed [six file cases and a reload during composition](https://github.com/Joncallim/mostlytext/actions/runs/42350228707).
+  [Build 10 reload and conflict checks](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-8277156306)
+  and [three-window observations](https://github.com/Joncallim/mostlytext/issues/12#issuecomment-8277245429)
+  add private evidence. Process counts cannot tell us how many Swift
+  tasks ran. The exact candidate still needs the file matrix.
+- E19 has [installed math visuals and exports](https://github.com/Joncallim/mostlytext/issues/9#issuecomment-8274636436).
+  Check the base and exponent again beside text and diagrams in the
+  final app, in Preview and in both exports.
+
 Use the [two-candidate sequence](RELEASE_SEQUENCE.md). Reuse only evidence
 whose relevant inputs and configuration remain identical. Recheck affected
 behaviour after repairs and verify the final signed distribution after the
