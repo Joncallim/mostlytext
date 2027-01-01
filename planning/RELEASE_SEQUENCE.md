@@ -2,6 +2,10 @@
 
 Status: adopted through [PR147](https://github.com/Joncallim/macdown_2/pull/147), merged 10 October 2026 at 7fa4cbcacd11ed639356ed45dd24251190c968e8; originally proposed 26 September and rebaselined 9 October to the two-candidate sequence and source-archive resolution. No release is authorized by its existence. It clarifies RELEASE_HARDENING.md sections 7–8 without weakening issue acceptance, artifact identity, security, fidelity or language requirements.
 
+The [1 January owner amendment](RELEASE_HARDENING.md)
+governs timing, historical investigations, polish and accessibility at both
+candidate stages. It leaves the sequence and publication authority unchanged.
+
 ## Why the old shorthand must be expanded
 
 The historical shorthand `E22 -> identity -> E23 -> #115 -> final E16 -> E17` mixed implementation milestones with final issue closure. #115's full matrix requires final E16 plus exact signed-candidate UI/VoiceOver/export/Quick Look evidence, while E17 prohibits public production approval before #115 closes. Treating all arrows as whole-issue closure creates a cycle. An earlier revision of this document resolved it with a single private candidate and put final E16 before #115 closure; the owner's amendments (September 30 and the 9 October rebaseline) instead use **two candidates**, and this document now says so. Prose, `readiness.json` and `validate_readiness.py` encode the same state machine and are changed together.
@@ -10,7 +14,7 @@ The historical shorthand `E22 -> identity -> E23 -> #115 -> final E16 -> E17` mi
 
 1. **S — software and UI stabilised.** Complete E22 under its own plan, final technical identity intake and E23 capability work, E17's application-side bootstrap/settings/legacy migration/CLI/updater, and every required carried-forward product correction, each with its own catalogs and tests. Compatible settings decoding (#53) precedes every writer of migrated or imported settings. S requires an exact source/identity/UI baseline and no known required unimplemented behaviour hidden as a manual task. #115 stays OPEN.
 2. **V1 — private candidate 1 and software/native verification (#115).** Build a private, unapproved signed/notarised candidate from S. Run the finite software and native #115 matrix on that binary: UI harness suites, VoiceOver/native modal behaviour, file/recovery, HTML/PDF, math/diagram, theme, Finder/Quick Look, clean installation, stateful migration and a signed update rehearsal. Failures return to S, produce a new candidate and rerun the affected proof.
-3. **Final E16.** Only after V1: the final actual resource/string audit, plural/layout work, native-language review and the freeze of the exact source/translation/UI baseline.
+3. **Final E16.** Only after V1: the final actual resource/string audit, plural/layout work, translation consistency review and the freeze of the exact source/translation/UI baseline.
 4. **Final signed candidate (candidate 2).** Built from the frozen baseline. Its notices and source offer point at durable, already-published corresponding-source locations (see below), so those exist BEFORE this candidate is generated and notarised. Then run #148's exact-artifact compliance verification and every artifact- or locale-sensitive #115 observation again on this binary (`final-artifact-reruns`); the compliance gate is not relaxed to make a checker pass.
 5. **#115 closes** once V1, final E16, the artifact-sensitive reruns and #148 are all evidenced.
 6. **Final release-history/cutover verification (MostlyText #16).** The owner explicitly authorized the earlier physical repository and backlog cutover on 3 November 2026: complete application history is already in `Joncallim/mostlytext` on `main`, all 17 engineering issues were transferred, and the website source is separate. That supersedes the original timing requirement to keep the backlog in macdown_2 until this step. Before promotion, verify that the final qualified release baseline/history is present in MostlyText and that historical receipts still name their original source; the earlier move is not debt-gate closure or release permission.
@@ -28,7 +32,7 @@ Promote the SAME bytes that passed the final reruns. Do not rebuild, re-sign, re
 
 ## Preserved release requirements
 
-Zero release-relevant P0/P1/P2; only explicitly accepted cosmetic P3. No required unverified/blocked/accepted-debt row. Genuine native tests are not substituted by build-for-testing. No source normalization or loss of authoritative preferences/session/recovery/themes/snippets. Offline rendering and exact resource grants remain mandatory. The legacy/development migration and two signed-build update rehearsal are still required. The final human/language/artwork checks remain as actually approved by their owning records; a real waiver must be named as a waiver, not invented by an implementation agent.
+Zero release-relevant P0/P1/P2; finish visible polish before release. No required unverified/blocked/accepted-debt row. Genuine native tests are not substituted by build-for-testing. No source normalization or loss of authoritative preferences/session/recovery/themes/snippets. Offline rendering and exact resource grants remain mandatory. The legacy/development migration and two signed-build update rehearsal are still required. Apply the recorded native-speaker waiver. Keep the language, artwork and live accessibility checks in the owner amendment.
 
 ## Adoption and ongoing use
 
