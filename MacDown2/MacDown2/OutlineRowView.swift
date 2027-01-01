@@ -3,8 +3,7 @@ import OutlineUI
 import SwiftUI
 import Workspace
 
-/// The outline tree retains every heading. Only the chosen range enters
-/// SwiftUI's native table, whose row updates stalled with 12,481 children.
+/// Page the full tree because updating 12,481 native rows at once stalled the editor.
 struct MarkdownOutlineRows: View {
     let controller: OutlineController
     @Environment(\.locale) private var locale
@@ -34,6 +33,7 @@ struct MarkdownOutlineRows: View {
         }
         ForEach(rows[Self.bounds(page: page, count: rows.count)]) { row in
             OutlineRowView(item: row.item, depth: row.depth, outlineController: controller)
+                .listRowInsets(.vertical, 0)
                 .id(SidebarSelection.outline(row.item.id))
                 .tag(SidebarSelection.outline(row.item.id))
                 .accessibilityIdentifier("outlineRow-\(row.item.id)")
@@ -59,8 +59,7 @@ struct MarkdownOutlineRows: View {
     }
 }
 
-/// The arrow covers its own hit area. A simultaneous tap on the whole
-/// row would also jump to the source when collapsing a large subtree.
+/// Fill the row with separate targets so tapping the disclosure never activates the title.
 struct OutlineRowLabel: View {
     let title: String
     let depth: Int
@@ -73,6 +72,7 @@ struct OutlineRowLabel: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
+        let minimumHeight: CGFloat = 32
         let indent = CGFloat(depth) * 14
         ZStack(alignment: .leading) {
             Text(verbatim: OutlineRowView.displayTitle(title, locale: locale))
@@ -83,7 +83,7 @@ struct OutlineRowLabel: View {
                 )
                 .lineLimit(1)
                 .padding(.leading, indent + 16)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: minimumHeight, maxHeight: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
                 .simultaneousGesture(TapGesture().onEnded { activate() })
             if hasChildren {
@@ -91,7 +91,7 @@ struct OutlineRowLabel: View {
                     Image(systemName: collapsed ? "chevron.right" : "chevron.down")
                         .font(.system(size: 9, weight: .semibold))
                         .frame(width: 12, height: 12)
-                        .frame(maxHeight: .infinity)
+                        .frame(minHeight: minimumHeight, maxHeight: .infinity)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

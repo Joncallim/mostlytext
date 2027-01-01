@@ -216,3 +216,73 @@ Delaying only the test's first operation beyond two seconds isolates
 the setup dependency. A controlled delay cannot tell us what delayed
 the hosted job. Keep the original failure and repeat the normal
 suite on the new head. No production timeout or open path changes.
+
+## Clicking near the top or bottom of an Outline row (#17)
+
+A click three points inside a heading should open that heading. Signed
+build 10 selected Harbour Marker in the sidebar while the editor and
+Preview still showed Orchard Index. The row and cell both ran from
+y = 256 to 288. Clicks at 259 and 285 missed. Clicks at 261, 283
+and the centre worked. Down Arrow moved the list selection only.
+Return selected the expected 17 units at 196,563. Keep the earlier
+40-point results above. The previous mounted tests used 18% and 82%
+of each row, almost six points in from either edge on a 32-point row.
+
+At `4d670c61`, the shared `OutlineRowLabel` fills the height offered by
+SwiftUI. The list can reserve space above and below it for selection
+alone. First reproduce the missed jump with real mouse events at
+three points from each edge of a visible table row. Measure the row
+independently of the inner label. Check both Markdown and JSON, the
+selected row and a first click from another row. Keep the previous
+points and centre as controls. Require the exact source selection,
+unchanged text, clean document and unchanged Undo.
+
+The first mounted run on the unchanged app missed all eight title
+cases at three points and all six disclosure cases there. The other
+17 cases passed, including the arrow and Return checks. The title
+failures occurred after the native list had selected the correct row.
+
+Give the title and disclosure at least 32 points of height and let
+both fill taller rows. Remove only the vertical list insets on those
+entries. Keep the native row spacing, horizontal indentation
+and the separate disclosure button. Apply the same layout to the JSON
+Preview list. A click at the top or bottom of the arrow must collapse
+the parent without selecting its source. Test the adjacent title too.
+Keep native arrow keys for row selection and Return for activation.
+Do not add a second gesture or trigger navigation from selection changes.
+The ownership, revision and page limits above remain in force.
+
+Repeat the same mounted cases after the change. Check both panes on
+the original split document in the ordinary app and the next signed
+build. Verify keyboard focus, disclosure, row spacing and saved bytes.
+
+#### Verification on 1 January 2027
+
+On macOS 26.6.2 the two new parameterized tests failed in eight title cases
+and six disclosure cases with the original views. They passed after the
+change with the rest of the mounted Outline suite in Debug and Release.
+The same 21 methods ran in both builds. The two methods cover 22 navigation
+and nine disclosure cases. These are mounted development checks.
+
+The ordinary Release app combined the same change with
+[the keyboard and scrolling repairs](https://github.com/Joncallim/mostlytext/pull/519)
+at `d2bcff30`. One early accessibility probe found no window. The same
+process then showed the restored editor. We made no timing judgment from it.
+
+In the [original split-view cases](https://github.com/Joncallim/mostlytext/issues/17#issuecomment-8281855174),
+all six three-point edge clicks reached the expected source ranges.
+The Markdown target at 196563 selected 17 UTF-16 units and appeared in
+Preview. Both JSON surfaces selected eight units at 63. Expanding and
+collapsing the JSON branch preserved the prior selection. The native rows
+kept their 32-point pitch. Both files retained their original bytes.
+
+With VoiceOver active, captions identified both headings. Arrow navigation
+changed only the selected row. Return moved to the heading in both panes.
+Switching back with the same geometry kept the last heading visible. When
+the tab bar disappeared, Preview realigned with the editor's top paragraph,
+matching the signed build 10 end-of-file control. Clicking the same row
+again returned to the heading. This distinction preserves ordinary scroll
+synchronization after the jump settles.
+
+Repeat the repaired paths on the next installed signed build. Build 10
+records the failure and cannot qualify the repair.

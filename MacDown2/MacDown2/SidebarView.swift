@@ -260,6 +260,7 @@ struct SidebarView: View {
                 .controlSize(.small)
             ForEach(page.rows) { row in
                 JSONOutlineRowView(item: row.item, depth: row.depth, outlineController: outlineController)
+                    .listRowInsets(.vertical, 0)
                     .id(SidebarSelection.jsonOutline(row.item.id))
                     .tag(SidebarSelection.jsonOutline(row.item.id))
                     .accessibilityIdentifier("jsonOutlineRow-\(row.item.id)")
