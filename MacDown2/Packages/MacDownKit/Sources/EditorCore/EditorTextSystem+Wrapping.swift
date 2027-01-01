@@ -121,3 +121,19 @@ extension EditorTextSystem {
         return wrapSelection === target
     }
 }
+
+extension EditorAttachmentScrollView {
+    /// A sidebar or split change can invalidate every estimated row. Keep
+    /// the visible selection from before the first of several widths.
+    func prepareForWidthChange(from old: NSSize, to new: NSSize) {
+        guard old.width != new.width, old.width > 0, new.width > 0, old.width.isFinite, new.width.isFinite,
+              let view = documentView as? EditorTextView, !view.isHorizontallyResizable,
+              let system = view.owningSystem, system.scrollView === self else { return }
+        if system.wrapSelection == nil {
+            system.rememberVisibleSelection(in: self)
+        }
+        if system.wrapSelection != nil {
+            system.scheduleFrameHeightSync()
+        }
+    }
+}

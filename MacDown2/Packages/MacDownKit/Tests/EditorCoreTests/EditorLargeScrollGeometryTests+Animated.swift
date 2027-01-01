@@ -55,6 +55,7 @@ extension EditorLargeScrollGeometryTests {
             system.scrollOffset = 0
             try finishJump(to: target, in: system, scroll: scroll, window: mounted.window)
             try checkRow(target, in: system, scroll: scroll, window: mounted.window)
+            try await checkSidebarResize(target, in: system, scroll: scroll, window: mounted.window)
         }
         #expect(system.selectedRange == target)
         #expect(system.currentLogicalLine == 299)
@@ -169,5 +170,45 @@ extension EditorLargeScrollGeometryTests {
         #expect(system.pendingCaretJump === newer)
         #expect(clip.bounds == before)
         #expect(system.selectedRange == target)
+    }
+}
+
+extension EditorLargeScrollGeometryTests {
+    private func checkSidebarResize(
+        _ target: NSRange, in system: EditorTextSystem, scroll: NSScrollView, window: NSWindow
+    ) async throws {
+        // Hiding the sidebar widened the source pane without changing its height or selection.
+        try #require(scroll.frame.size == NSSize(width: 438, height: 517))
+        let view = system.textView
+        let initial = view.frame.width
+        func resize(to width: CGFloat) {
+            window.setContentSize(NSSize(width: width, height: 517))
+            window.contentView?.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
+        }
+        for width: CGFloat in [512, 438] {
+            resize(to: width)
+            await system.frameSyncTask?.value
+            window.displayIfNeeded()
+            try #require(scroll.frame.width == width)
+            try #require(width == 512 ? view.frame.width > initial : view.frame.width == initial)
+            try #require(window.firstResponder === view && system.selectedRange == target)
+            // Read the accessible insertion before another jump can repair it.
+            try checkRow(target, in: system, scroll: scroll, window: window)
+        }
+
+        // A wheel scroll during a resize and a reader already away from
+        // the caret must both keep their place through the next reflow.
+        resize(to: 512)
+        try #require(system.wrapSelection != nil)
+        let clip = scroll.contentView
+        clip.scroll(to: NSPoint(x: clip.bounds.minX, y: 24))
+        scroll.reflectScrolledClipView(clip)
+        NotificationCenter.default.post(name: NSScrollView.didLiveScrollNotification, object: scroll)
+        await system.frameSyncTask?.value
+        #expect(abs(clip.bounds.minY - 24) <= 1)
+        resize(to: 438)
+        await system.frameSyncTask?.value
+        #expect(abs(clip.bounds.minY - 24) <= 1)
     }
 }

@@ -2542,3 +2542,29 @@ the keyboard while an earlier edit is unsaved. The mounted Return
 test should use the same deferred panel presentation with a fixed
 catalogue and establish the real search field as first responder
 before testing either Return key and marked text.
+
+### Keep the active line visible when a pane changes width
+
+A [sidebar change on the repaired app](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8280974836)
+left the source thirteen lines below the requested position. Line 299
+remained selected and Preview still showed its heading. In the mounted
+438 × 517 point editor the same move to a width of 512 displaced the
+accessible insertion by 251.49 points above the top edge. Restoring
+the old width could leave it there.
+
+Before the wrapped editor widens or narrows, let the attached scroll
+view preserve an already visible, focused selection through the same
+mechanism as the line-wrap setting. Take one snapshot before the width
+changes. Settle it after layout through the existing frame task. Do
+not measure text outside the current layout in a frame setter. Respect
+the earlier jump's limits on paragraph measurement. Keep any deliberate
+scroll, composition, newer selection, edit, navigation or restoration
+in charge. Do not bring back an offscreen selection or start a second
+animation. Keep the unwrapped horizontal position and the separate
+height-only handling intact.
+
+Use the same mounted heading document at both widths and check the
+visible source, native and accessible insertion frames, line numbers,
+selection and Undo. Restore the old width. Cover a reader who scrolls
+away and a newer edit. Repeat the sidebar and split-view round trip
+with three tabs in the ordinary app and again on the replacement build.
