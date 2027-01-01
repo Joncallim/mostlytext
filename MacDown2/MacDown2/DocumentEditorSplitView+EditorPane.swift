@@ -109,7 +109,10 @@ extension DocumentEditorSplitView {
             .task(id: identity) {
                 // Reuse the primary of the mounted system, including on a
                 // return from Preview Only where the tab survived the pane.
-                reportedSelection = editorStore.existingSystem(for: identity)?.selectionSet.primaryRange
+                let editor = editorStore.existingSystem(for: identity)
+                let bundle = ViewLocalizationBundle.resolve(locale: locale, in: .main)
+                editor?.textView.setAccessibilityLabel(String(localized: "Editor", bundle: bundle, locale: locale))
+                reportedSelection = editor?.selectionSet.primaryRange
                 attachHighlighter()
                 coordinator?.commandStateDidChange()
             }

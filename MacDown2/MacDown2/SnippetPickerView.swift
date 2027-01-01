@@ -22,10 +22,9 @@ struct SnippetPickerView: View {
                 .accessibilityLabel("Insert Snippet search")
                 .accessibilityIdentifier("snippetPickerSearchField")
                 .modifier(PickerArrowKeys.snippets(model))
-                .onKeyPress(.return) {
-                    insertSelectedAndDismiss()
-                    return .handled
-                }
+                // Use the field action, outside SwiftUI's key-press update.
+                // The editor binding can still hold an earlier draft there.
+                .onSubmit { insertSelectedAndDismiss() }
                 .onKeyPress(.escape) {
                     onDismiss()
                     return .handled

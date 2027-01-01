@@ -181,7 +181,7 @@ struct UnwrappedOriginTests {
         try checkInsertion(at: after.primaryRange.location, system: system)
     }
 
-    private func mountLongLines(
+    func mountLongLines(
         style: NSScroller.Style, saved: NSRange? = nil, input: String? = nil
     ) -> (EditorTextSystem, EditorViewRealMountSupport.Mounted) {
         let letters = String(repeating: "abcdefghijklmnopqrstuvwxyz", count: 6)

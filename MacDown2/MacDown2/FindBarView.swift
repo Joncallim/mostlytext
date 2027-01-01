@@ -53,6 +53,7 @@ struct FindBarView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                     FindQueryInput(model: model, label: copy.find, navigate: { backwards in
                         if backwards {
                             navigate(model.findPrevious)
@@ -102,6 +103,7 @@ struct FindBarView: View {
                 }
                 .disabled(model.isSearching || model.matchCount == 0)
                 .help("Find Previous")
+                .accessibilityLabel("Find Previous")
                 .accessibilityIdentifier("findBarPreviousButton")
 
                 Button {
@@ -111,6 +113,7 @@ struct FindBarView: View {
                 }
                 .disabled(model.isSearching || model.matchCount == 0)
                 .help("Find Next")
+                .accessibilityLabel("Find Next")
                 .accessibilityIdentifier("findBarNextButton")
 
                 Button {
@@ -120,6 +123,7 @@ struct FindBarView: View {
                 }
                 .disabled(model.isSearching || model.matchCount == 0)
                 .help("Select All Matches")
+                .accessibilityLabel("Select All Matches")
                 .accessibilityIdentifier("findBarSelectAllButton")
 
                 Button {
@@ -129,6 +133,7 @@ struct FindBarView: View {
                     Image(systemName: "xmark")
                 }
                 .help("Close (Esc)")
+                .accessibilityLabel("Close (Esc)")
                 .accessibilityIdentifier("findBarCloseButton")
             }
 
@@ -192,21 +197,22 @@ struct FindBarView: View {
             HStack(spacing: 6) {
                 Image(systemName: "arrow.turn.down.right")
                     .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
                 TextField("Replace", text: $model.replacementText)
                     .textFieldStyle(.plain)
+                    .accessibilityLabel("Replace")
                     .accessibilityIdentifier("findBarReplaceField")
-                    .onKeyPress(phases: .down) { press in
+                    // A SwiftUI key press can see the editor binding from a
+                    // previous render. Commit through the field's action.
+                    .onSubmit {
+                        let window = editor()?.textView.window as? DocumentWindow
+                        guard window?.fieldSubmission.isConfirmingInput != true else { return }
+                        replaceCurrent()
+                    }
+                    .onKeyPress(.escape) {
                         guard !hasMarkedInput else { return .ignored }
-                        switch press.key {
-                        case .return:
-                            replaceCurrent()
-                            return .handled
-                        case .escape:
-                            onClose()
-                            return .handled
-                        default:
-                            return .ignored
-                        }
+                        onClose()
+                        return .handled
                     }
             }
             .padding(.horizontal, 5)

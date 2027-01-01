@@ -102,6 +102,7 @@ struct ContentAreaView: View {
         HStack(spacing: 10) {
             Image(systemName: documentIcon(for: document.format.id))
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
 
             Text(verbatim: title(for: document))
                 .font(.system(size: 13, weight: .semibold))

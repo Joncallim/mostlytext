@@ -118,7 +118,12 @@ percentage as linguistic/native acceptance.
 Final E16 records the exact post-verification source/resource/UI baseline,
 supported and reviewed locales, all resource-owner sentinel checks, three
 materially different plural families, pseudo-localized/RTL layout stress, a
-complete non-English native journey and native-speaker/VoiceOver review. Keep
-earlier evidence immutable and rerun affected checks after later string, resource,
-identity or packaging changes. Signing, exact final compliance and public source/
-application promotion retain their own authorization and verification gates.
+complete non-English journey and practical keyboard and VoiceOver checks.
+Under the [1 January 2027 owner amendment](../planning/RELEASE_HARDENING.md),
+native-speaker signoff is waived. Check wording, terminology and shortcuts
+across the shipped languages. Verify narrow layouts and expanded text on the
+installed signed app, including the Polish Outline and licence window.
+
+Keep earlier evidence immutable. Rerun affected checks after later string,
+resource, identity or packaging changes. Signing, exact final compliance and
+public source or application promotion retain their own approvals and checks.

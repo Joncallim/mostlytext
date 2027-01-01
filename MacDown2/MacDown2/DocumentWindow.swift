@@ -7,6 +7,7 @@ import Workspace
 @MainActor
 final class DocumentWindow: NSWindow {
     weak var coordinator: WindowCoordinator?
+    let fieldSubmission = FieldSubmission()
     /// Zero belongs to files and the launch session. A live untitled
     /// window can keep input ahead of an older application open.
     var newDocumentGeneration: UInt = 0
@@ -85,7 +86,7 @@ final class DocumentWindow: NSWindow {
             default: break
             }
         }
-        super.sendEvent(event)
+        fieldSubmission.dispatch(event, in: self) { super.sendEvent(event) }
         if Self.shouldRefreshCommandState(for: event) {
             coordinator?.commandStateDidChange()
         }
@@ -150,5 +151,24 @@ extension WindowController {
         guard !isClosed, let window = window as? DocumentWindow,
               notification.object as AnyObject === window, window.occlusionState.contains(.visible) else { return }
         window.displayRestoredContent()
+    }
+}
+
+/// AppKit can commit marked text before sending the field action for the
+/// very same Return. Remember where that key started until dispatch ends.
+/// Never consume it or interfere with the input method's handling.
+@MainActor
+final class FieldSubmission {
+    private(set) var isConfirmingInput = false
+
+    func dispatch(_ event: NSEvent, in window: NSWindow, send: () -> Void) {
+        guard event.type == .keyDown, event.keyCode == 36 || event.keyCode == 76 else {
+            return send()
+        }
+        let previous = isConfirmingInput
+        let field = window.firstResponder as? NSTextView
+        isConfirmingInput = field?.isFieldEditor == true && field?.hasMarkedText() == true
+        defer { isConfirmingInput = previous }
+        send()
     }
 }

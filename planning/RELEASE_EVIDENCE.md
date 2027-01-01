@@ -1,5 +1,48 @@
 # macOS 1.0 release-evidence ledger
 
+## Private build 10 · 1 January 2027
+
+**Hold build 10.** [Pressing Return in Insert Snippet](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8274358579)
+can leave an unsaved document unchanged, move the caret to the end and
+remove Undo for an earlier edit. Clicking the same choice inserted the
+snippet. The original file on disk stayed intact. Keep this failure with
+its build. [Switching line wrapping](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8274791076)
+can also move the selected text off screen. During investigation a Release
+build reproduced the same loss of Undo on Return in Replace. Verify both
+fields, composition, Undo and the visible selection on the next signed app.
+
+The [owner amendment](RELEASE_HARDENING.md)
+supersedes the earlier timing and review instructions below. The
+[524.750 ms full highlight](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-8241869805)
+missed 500 ms and is within the 550 ms release allowance. The viewport
+allowance is 8.8 ms. Keep the measurements and the separate
+[1.0.1 edit-to-visible target](https://github.com/Joncallim/mostlytext/issues/18).
+A present-day hang, incorrect colour or lost edit blocks 1.0.
+
+The owner ended the historical investigations into
+[UI runner startup](https://github.com/Joncallim/mostlytext/issues/5),
+[the local WebKit hang](https://github.com/Joncallim/mostlytext/issues/15)
+and [the parser trigger and its reconstruction](https://github.com/Joncallim/mostlytext/issues/19).
+All three causes remain unknown. Keep current protected UI execution,
+sustained Preview and export, helper exit and mounted editor safety in scope.
+Finish visible polish and practical keyboard and VoiceOver walkthroughs,
+including one shipped non-English language. The owner waived native-speaker
+signoff. Retain translation consistency, layout checks and the language freeze.
+
+| Private check | Evidence for [7f335c27](https://github.com/Joncallim/mostlytext/commit/7f335c27eae0f056862ab03b1692f83b077ba680) |
+|---|---|
+| Installation and update | Apple accepted the [app and disk image](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-8272557880). [Clean installation, second-user access, cold command line and the signed update from build 9](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-8273210175) passed. |
+| State and files | [Development migration, refusal and retry, and selective import](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-8273648365) preserved the tested state. [Save As after migration](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8273724129) preserved the cancelled destinations. |
+| Editing | [Find and the 100-selection edit](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8274358579), [Save and Undo, discontiguous selections and Quick Open](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8274989874), and [commands and text filters](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-8273972830) passed their exercised cases. The snippet and wrapping failures remain separate. |
+| Rendering | [Math bases and exponents](https://github.com/Joncallim/mostlytext/issues/9#issuecomment-8274636436) survived the exercised edit and export sequence. [Diagram and one-hour export checks](https://github.com/Joncallim/mostlytext/issues/11#issuecomment-8274831103) preserved the output and the observed helpers exited. |
+| Finder and appearance | [All five Quick Look suffixes](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-8273718759) and the [installed artwork and appearance checks](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-8275036376) have private evidence. |
+| Notices | [Revision 12 and the installed English licence texts](https://github.com/Joncallim/mostlytext/issues/14#issuecomment-8272011349) matched. The [temporary Mermaid decision](https://github.com/Joncallim/mostlytext/issues/14#issuecomment-8272265479) covers the recorded bytes through 31 January 2027 UTC. |
+
+Use the [two-candidate sequence](RELEASE_SEQUENCE.md). Reuse only evidence
+whose relevant inputs and configuration remain identical. Recheck affected
+behaviour after repairs and verify the final signed distribution after the
+language freeze. Public promotion requires separate approval.
+
 ## Release scope approved on 22 December 2026
 
 The owner moved the 50 ms target for an edit to appear in the right colour on

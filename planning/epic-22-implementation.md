@@ -2397,3 +2397,56 @@ a selection and replacement during the event. Check Undo and Redo.
 Use a real file and a silent watcher to distinguish a clean reread of
 the newest bytes from a genuine conflict without a second signal.
 Require the unchanged hosted keyboard sequence on the integrated head.
+
+### Accept snippets and replacements in an edited document (#6)
+
+The [installed build 10 failure](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8274358579)
+depends on how the user accepts the choice. With a 37-unit document,
+adding one character and replacing a five-unit selection with seven should
+leave 40 UTF-16 units. In a traced Release build the SwiftUI Return handler
+saw 37 through the editor binding while the last agreed text had 38.
+The external-replacement guard adopted 37 and reset Undo. The next update
+restored 38. Clicking the same choice saw 38 and committed 40.
+
+Return in the replacement field triggered the same stale read and reset.
+Use the native submission action on both fields, which lets the text
+input system handle composition first. AppKit may clear marked text
+and send the field action during the very same key event. In each window,
+record whether Return or keypad Enter began while the field editor had
+marked text. Let the input method handle the key. Suppress the editing
+action for that event and restore the prior state when dispatch returns.
+A later Return can use the committed value. Leave ordinary typing and the
+document editor's own composition handling alone.
+
+Keep the existing marked-text and current-match checks for Replace.
+Snippet submission follows the same selected row and dismissal path as
+a click. Require the coordinator to still own the panel and preserve the
+origin, syntax and clipboard checks above. Keep the external-replacement
+guard unchanged. Mounted regressions start with a real earlier edit,
+send keys through each window, check the editor and document, then undo
+each edit separately.
+
+Use the existing translated action labels for the Find icon buttons and
+give the replacement field a name that remains available after typing.
+The French whole-word button uses M for “Mots entiers”. Hide the
+decorative document, search and replacement symbols from VoiceOver.
+The document label reports the actual format. Resolve the existing Editor
+name in the view's language for the mounted text area.
+
+### Keep the visible insertion in view across a wrap change (#6)
+
+[Changing Wrap Lines](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8274791076)
+can leave a wide document frame or a stale scroll position. Snapshot the
+visible leading insertion of a single selection in the focused editor at
+the old width. Use only a fragment already laid out. At the end of the
+document probe the final character for layout availability and use the
+actual insertion position for measurement.
+
+When wrapping is enabled, fit the document to the current clip and its
+insets. Let the editor's frame synchronization finish the reveal with the
+same view, window, selection, revision and marked-text generation. Let
+scrolling, a later selection or a newer navigation supersede it. Preserve
+the existing policies for a reader scrolled away from the selection,
+multiple carets, marked text and detached panes. Verify both directions
+with the two scrollbar styles. Include a final line without a newline
+and a deliberate scroll between the preference change and layout.

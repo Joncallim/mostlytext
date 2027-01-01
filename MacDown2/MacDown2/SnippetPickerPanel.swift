@@ -8,6 +8,12 @@ import SwiftUI
 @MainActor
 final class SnippetPickerPanel: NSPanel, NSWindowDelegate {
     private weak var coordinator: WindowCoordinator?
+    private let fieldSubmission = FieldSubmission()
+
+    override func sendEvent(_ event: NSEvent) {
+        fieldSubmission.dispatch(event, in: self) { super.sendEvent(event) }
+    }
+
     /// The window the picker was opened from, so the coordinator can close it
     /// the instant that window closes (and the insert targets it, never the
     /// panel itself, which is the key window while it is on screen).
@@ -39,10 +45,11 @@ final class SnippetPickerPanel: NSPanel, NSWindowDelegate {
         let view = SnippetPickerView(
             model: SnippetPickerModel(snippets: snippets, notice: notice),
             onInsert: { [weak self, weak coordinator, weak originController] snippet in
-                guard let coordinator, let originController else { return false }
+                guard let self, let coordinator, coordinator.snippetPanel === self,
+                      !fieldSubmission.isConfirmingInput, let originController else { return false }
                 guard let origin, originController.model.tabStore.activeTab.map(SnippetOrigin.init) == origin else {
                     NSSound.beep()
-                    self?.close()
+                    close()
                     return false
                 }
                 guard coordinator.insertSnippet(snippet, into: originController, expecting: origin) else {

@@ -116,6 +116,7 @@ public final class EditorTextSystem {
     }
 
     weak var columnMove: KeyboardColumnMove?
+    var wrapSelection: EditorWrapSelection?
     var waitingForReadingBounds = false
     var restoredViewport: RestoredViewport?
     var pendingCaretJump: EditorCaretJump?

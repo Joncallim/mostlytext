@@ -259,3 +259,62 @@ struct SnippetPickerTests {
         }
     }
 }
+
+extension SnippetPickerTests {
+    @Test(arguments: [UInt16(36), UInt16(76)], [false, true])
+    func returnInThePickerReplacesTheSelectionWithoutLosingAnEarlierEdit(keyCode: UInt16,
+                                                                         composing: Bool) async throws {
+        let harness = OutlineActionOwnershipTests()
+        let source = "# Other\n"
+        try await harness.withEditor("note.md", text: source) { coordinator, owner, editor, _, _ in
+            let window = try #require(owner.window)
+            try await harness.waitFor { window.isKeyWindow && editor.textView.visibleRect.height > 0 }
+            try #require(window.makeFirstResponder(editor.textView))
+            editor.selectedRange = NSRange(location: source.utf16.count, length: 0)
+            editor.textView.insertText("b", replacementRange: NSRange(location: NSNotFound, length: 0))
+            let history = editor.undoManager
+            try await harness.waitFor { history.groupingLevel == 0 && history.canUndo }
+            try #require(owner.model.activeDocument?.text == source + "b")
+            let selection = NSRange(location: 2, length: 5)
+            editor.selectedRange = selection
+
+            // Use the real search field. A direct insert skips key dispatch
+            // and misses the stale binding that discarded the edit and Undo.
+            var snippets = [Snippet(id: "choice", name: "Choice", body: "Body 01")]
+            if composing {
+                snippets.insert(Snippet(id: "other", name: "Another", body: "Wrong"), at: 0)
+            }
+            let panel = SnippetPickerPanel(
+                coordinator: coordinator, originController: owner, snippets: snippets, locale: .current
+            )
+            coordinator.snippetPanel = panel
+            defer { coordinator.snippetPanel?.close() }
+            panel.makeKeyAndOrderFront(nil)
+            try await harness.waitFor {
+                panel.isKeyWindow && (panel.firstResponder as? NSTextView)?.isFieldEditor == true
+            }
+            try #require(editor.selectedRange == selection)
+            if composing {
+                try await harness.confirmFieldInput("Ch", in: panel, keyCode: keyCode)
+                try #require(coordinator.snippetPanel === panel)
+                #expect(editor.text == source + "b")
+                #expect(editor.selectedRange == selection)
+            }
+            try harness.sendReturn(to: panel, keyCode: keyCode)
+            try await harness.waitFor { coordinator.snippetPanel == nil && history.groupingLevel == 0 }
+            #expect(editor.text == "# Body 01\nb")
+            #expect(owner.model.activeDocument?.text == "# Body 01\nb")
+            #expect(editor.selectedRange == NSRange(location: 9, length: 0))
+            try #require(history.canUndo)
+            history.undo()
+            #expect(editor.text == source + "b")
+            #expect(owner.model.activeDocument?.text == source + "b")
+            #expect(editor.selectedRange == selection)
+            try #require(history.canUndo)
+            history.undo()
+            #expect(editor.text == source)
+            #expect(owner.model.activeDocument?.text == source)
+            #expect(owner.model.activeDocument?.state == .clean)
+        }
+    }
+}

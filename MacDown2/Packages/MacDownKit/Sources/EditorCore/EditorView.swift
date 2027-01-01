@@ -123,6 +123,10 @@ public struct EditorView: NSViewRepresentable {
 
         // Apply configuration changes (cheap because we diff at the call site
         // via SwiftUI's update cycle, but `apply` is idempotent).
+        let wasWrapped = !system.textView.isHorizontallyResizable
+        if wasWrapped != configuration.wrapsLines {
+            system.rememberVisibleSelection(in: scrollView)
+        }
         system.apply(configuration)
 
         // Only push model text into the view when it differs from the view's
@@ -163,6 +167,9 @@ public struct EditorView: NSViewRepresentable {
 
         scrollView.hasHorizontalScroller = !configuration.wrapsLines
         scrollView.autohidesScrollers = configuration.wrapsLines
+        if wasWrapped != configuration.wrapsLines {
+            system.wrappingDidChange(in: scrollView)
+        }
     }
 
     public func makeCoordinator() -> Coordinator {

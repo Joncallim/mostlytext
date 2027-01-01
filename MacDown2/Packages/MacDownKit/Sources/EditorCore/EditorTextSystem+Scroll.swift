@@ -245,6 +245,7 @@ public extension EditorTextSystem {
     /// Keep unrelated session offsets and frame-height synchronization intact.
     internal func cancelPendingExternalViewport(keepingInsertion: Bool = false) {
         columnMove = nil
+        wrapSelection = nil
         (scrollView as? EditorAttachmentScrollView)?.cancelResizeCorrection()
         restoredViewport = nil
         redrawAnchor = nil
@@ -266,6 +267,9 @@ public extension EditorTextSystem {
             self.restoredViewport = nil
         }
         cancelRedrawForChangedSelection()
+        if let target = wrapSelection, selectedRange != target.range {
+            wrapSelection = nil
+        }
         if let jump = pendingCaretJump, selectedRange != jump.range {
             pendingCaretJump = nil
         }
@@ -351,6 +355,7 @@ public extension EditorTextSystem {
             syncFrameHeightToContent()
             guard !Task.isCancelled else { return }
             (scrollView as? EditorAttachmentScrollView)?.finishInsertionLayout()
+            finishWrapping()
             let request = readingRequest
             guard !Task.isCancelled, canSettleReadingPosition(), !Task.isCancelled,
                   request == readingRequest else { return }
