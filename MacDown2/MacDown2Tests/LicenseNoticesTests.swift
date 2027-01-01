@@ -112,7 +112,11 @@ struct LicenseNoticesTests {
         let bundle = try #require(Bundle(url: bundleURL))
         try operation(bundle)
     }
+}
 
+// MARK: - Native reading and keyboard navigation
+
+extension LicenseNoticesTests {
     private func makeWindow(width: CGFloat, height: CGFloat) -> NSWindow {
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: width, height: height),
@@ -120,6 +124,53 @@ struct LicenseNoticesTests {
         )
         window.isReleasedWhenClosed = false
         return window
+    }
+
+    @Test func dismissingFindKeepsTheReaderInTheKeyboardLoop() throws {
+        let window = makeWindow(width: 480, height: 320)
+        defer { window.close() }
+        // A tab stop even when the test machine skips segmented controls.
+        let previous = NSTextField(frame: NSRect(x: 0, y: 292, width: 480, height: 28))
+        let scroll = LicenseTextView.makeScrollView(text: String(repeating: "Graphviz\n", count: 150), label: "Notices")
+        scroll.frame = NSRect(x: 0, y: 0, width: 480, height: 288)
+        let text = try #require(scroll.documentView as? NSTextView)
+        let content = try #require(window.contentView)
+        content.addSubview(previous)
+        content.addSubview(scroll)
+        content.layoutSubtreeIfNeeded()
+        window.recalculateKeyViewLoop()
+        try #require(window.makeFirstResponder(text))
+        LicenseTextView.showFind(in: text)
+        try #require(scroll.isFindBarVisible)
+        let match = NSRange(location: 9, length: 8)
+        text.setSelectedRange(match)
+        let sender = NSMenuItem()
+        sender.tag = NSTextFinder.Action.hideFindInterface.rawValue
+        text.performTextFinderAction(sender)
+        try #require(!scroll.isFindBarVisible)
+
+        // Recreate the missing link observed after a successful search,
+        // Escape and reopen, without waiting for AppKit's bar animation.
+        window.autorecalculatesKeyViewLoop = false
+        for backwards in [true, false] {
+            try #require(window.makeFirstResponder(text))
+            text.nextKeyView = nil
+            try #require(text.nextValidKeyView == nil)
+            if backwards {
+                text.insertBacktab(nil)
+            } else {
+                text.insertTab(nil)
+            }
+            #expect(text.nextValidKeyView != nil)
+            let destination = try #require(window.firstResponder as? NSView)
+            #expect(destination.window === window)
+            #expect(destination !== text)
+            if backwards {
+                let field = try #require(previous.currentEditor())
+                #expect(destination === field)
+            }
+            #expect(text.selectedRange() == match)
+        }
     }
 
     @Test func openFindBarAndTextFitAfterNarrowingTheWindow() throws {

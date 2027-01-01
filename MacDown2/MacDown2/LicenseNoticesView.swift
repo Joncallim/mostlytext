@@ -139,7 +139,7 @@ struct LicenseTextView: NSViewRepresentable {
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
         scroll.borderType = .bezelBorder
-        let view = NSTextView(frame: scroll.contentView.bounds)
+        let view = LicenseReaderTextView(frame: scroll.contentView.bounds)
         view.isEditable = false
         view.isSelectable = true
         view.isRichText = false
@@ -169,6 +169,26 @@ struct LicenseTextView: NSViewRepresentable {
         let sender = NSMenuItem()
         sender.tag = NSTextFinder.Action.showFindInterface.rawValue
         view.performTextFinderAction(sender)
+    }
+}
+
+private final class LicenseReaderTextView: NSTextView {
+    /// Removing Find can disconnect the reader from the window's key views.
+    /// Let AppKit rebuild the loop only when a Tab would leave it.
+    private func restoreKeyboardLoop() {
+        if enclosingScrollView?.isFindBarVisible == false, nextValidKeyView == nil {
+            window?.recalculateKeyViewLoop()
+        }
+    }
+
+    override func insertTab(_ sender: Any?) {
+        restoreKeyboardLoop()
+        super.insertTab(sender)
+    }
+
+    override func insertBacktab(_ sender: Any?) {
+        restoreKeyboardLoop()
+        super.insertBacktab(sender)
     }
 }
 
