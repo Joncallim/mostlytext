@@ -102,7 +102,7 @@ let package = Package(
     targets: [
         .binaryTarget(name: "D2NativeQuickLook", path: "Binaries/D2NativeQuickLook.xcframework"),
         .target(name: "QuickLookD2Native", dependencies: [
-            "D2NativeQuickLook", "DiagramsD2", "Contributions", "MarkdownEngine",
+            "DiagramsD2", "Contributions", "MarkdownEngine",
         ]),
         .target(name: "FileCore", dependencies: ["JSONSupport"], resources: [.process("Resources")]),
         .target(name: "QuickLookBoundary"),
@@ -273,7 +273,7 @@ let package = Package(
         .testTarget(name: "D2RenderingTests", dependencies: ["D2Rendering"]),
         .testTarget(
             name: "QuickLookD2NativeTests",
-            dependencies: ["QuickLookD2Native", "ExportService", "MarkdownEngine", "Contributions"]
+            dependencies: ["D2NativeQuickLook", "QuickLookD2Native", "ExportService", "MarkdownEngine", "Contributions"]
         ),
         .testTarget(name: "DiagramsGraphvizTests", dependencies: ["DiagramsGraphviz", "MarkdownEngine"]),
         .testTarget(name: "GraphvizRenderingTests", dependencies: ["GraphvizRendering"]),

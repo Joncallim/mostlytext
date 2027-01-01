@@ -1,5 +1,4 @@
 import Contributions
-import D2NativeQuickLook
 import DiagramsD2
 import Foundation
 import MarkdownEngine
@@ -18,15 +17,34 @@ public enum QuickLookD2Native {
         document: MarkdownDocument, sourceText: String, generation: UInt, publishDeadline: Double,
         onAccepted: @MainActor ([ContributionResult]) -> Void
     ) -> [ContributionResult] {
+        resolve(
+            document: document, sourceText: sourceText, generation: generation,
+            publishDeadline: publishDeadline, onAccepted: onAccepted
+        )
+    }
+
+    static func resolve(
+        document: MarkdownDocument, sourceText: String, generation: UInt, publishDeadline: Double,
+        load: () -> EmbeddedD2.Render? = { EmbeddedD2.render },
+        now: () -> Double = { ProcessInfo.processInfo.systemUptime },
+        onAccepted: @MainActor ([ContributionResult]) -> Void
+    ) -> [ContributionResult] {
         let fences = D2FenceScanner.scan(document, sourceText: sourceText)
+        let cutoff = publishDeadline - 0.25
         var results: [ContributionResult] = []
         for fence in fences {
-            // Leave time to validate, compose and mark the complete snapshot.
-            guard ProcessInfo.processInfo.systemUptime < publishDeadline - 0.25 else { break }
-            guard let svg = renderSVG(fence.source) else {
+            guard now() < cutoff else { break }
+            guard !fence.source.isEmpty, fence.source.utf8.count <= maximumSourceBytes else { continue }
+            guard let render = load() else {
+                logger.error("Native D2 image unavailable; preserving authored source")
+                break
+            }
+            guard now() < cutoff else { break }
+            guard let svg = renderSVG(fence.source, using: render) else {
                 logger.error("Static D2 unavailable; preserving authored fence")
                 continue
             }
+            guard now() < cutoff else { break }
             results.append(ContributionResult(
                 contributionID: "d2",
                 content: ContributionContent(
@@ -39,14 +57,13 @@ public enum QuickLookD2Native {
         return results
     }
 
-    private static func renderSVG(_ source: String) -> String? {
-        guard source.utf8.count <= maximumSourceBytes else { return nil }
+    private static func renderSVG(_ source: String, using render: EmbeddedD2.Render) -> String? {
         var bytes = source.utf8.map { CChar(bitPattern: $0) }
         var output: UnsafeMutablePointer<CChar>?
         var outputLength: CInt = 0
         let started = ProcessInfo.processInfo.systemUptime
         let status = bytes.withUnsafeMutableBufferPointer { buffer in
-            MostlyTextD2Render(buffer.baseAddress, CInt(buffer.count), &output, &outputLength)
+            render(buffer.baseAddress, CInt(buffer.count), &output, &outputLength)
         }
         let elapsed = ProcessInfo.processInfo.systemUptime - started
         logger.info("Native D2 call: \(elapsed, privacy: .public) seconds; status: \(status, privacy: .public)")

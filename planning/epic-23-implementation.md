@@ -1057,3 +1057,92 @@ Test exact byte fits, a multibyte spill across the aggregate boundary, repeated
 uncacheable results and a warm hit after a spill. Pin the production defaults
 and exercise source refusal, viewport geometry, cancellation and teardown
 with the optimized build. Keep memory observations separate from byte limits.
+
+### Cold Finder activation and native D2 · 1 January 2027
+
+Finder should show the selected file even when a diagram engine starts slowly.
+The [two installed failures](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-8281520723)
+on 7f335c27 missed the request before the source child could start. On the
+quiet guest, launchd reported a successful spawn after 24 ms. The XPC
+listener started after 4.051 s. The interval between spawn and the next kernel
+event remains unattributed. A later success does not settle the first request.
+
+**Decision under test.** Current main
+`4d670c61bbd5d302210073e8359b1e79e52aa75e` still links the native Go archive
+into both the supervisor and its child. The previous November design charged
+initialization to the service even for plain Markdown. Isolate that existing
+archive in one private framework inside the XPC service. Load it only from the
+existing disposable source child after a complete fallback is available and
+only for an eligible fence. A cold D2 call may leave the original fence visible.
+Do not attribute the timing gap solely to Go or accept a smaller file as
+evidence of a working preview.
+
+```text
+Finder → provider → sandboxed XPC listener → one disposable source child
+                                                ↓
+                           complete source snapshot → passive refinements
+                                                ↓
+                                  eligible D2 → private bridge → checked SVG
+```
+
+1. **Establish the control.** Keep the same processor architectures, dependency
+   pins and build settings for each side. Require a failing linkage check on
+   the old worker and preserve the installed timeline and first result.
+2. **Constrain the load.** Xcode embeds, signs and copies the private framework
+   without linking it into the listener. A small first-party C entry calls the
+   existing pinned SwiftPM archive with its original pointer, length, status
+   and free contract. No lookup through search paths or document input.
+   `QuickLookD2Native` owns a child-only, main-actor, process-lifetime binding
+   to the fixed nested executable. Reject unexpected locations, redirection,
+   missing images and missing symbols. Never unload a running Go runtime.
+   Validate the source byte cap before loading. Recheck the same cutoff after
+   loading and returning. A rejected or late result keeps the last complete
+   snapshot. No new process, writable cache, file grant, network path, helper
+   retry, security exception, budget change or user-facing setting.
+3. **Decide from evidence.** Run the locked native D2 tests including absence,
+   delay, source-only and malformed fences. Compare the two linked products,
+   load commands, exports, signing and entitlements. Use isolated first Finder
+   requests for the same 238-byte mixed Markdown, plain text and an independent
+   valid D2 input. Verify complete output, preserved malformed source,
+   cancellation and worker exit. If the early boundary still blocks a usable
+   preview, identify the next concrete cause before changing architecture.
+4. **Qualify the package.** Only retain the change with working installed
+   output, typed child tests and explicit coverage of both architectures, the
+   embed location, aliases, symbol archives, install checks and disclosures.
+   Keep the exact revision 11 native archive and historical source receipts.
+   Verify any changed notices against a separately approved publication.
+   Require hosted production Finder coverage, then a fresh signed installation
+   for the final decision. A local development build cannot stand in for it.
+
+#### Development result and signed decision
+
+The [third signed failure](https://github.com/Joncallim/mostlytext/issues/7#issuecomment-8283301210)
+left at most 39 ms to respond. The operating system allowed startup,
+then the listener opened and the request was cancelled. The policy
+probe did not identify the reason for the wait.
+
+Moving the unchanged D2 engine into the child-only framework reduced
+the universal development worker from 83,809,872 to 28,053,696 bytes.
+The separate framework is 55,882,672 bytes. First listener times for
+the control and the split were 441 and 261 ms on initial installation,
+then 228 and 267 ms after reboot. Both products displayed the mixed
+file. The split also passed plain Markdown, valid and malformed D2 in
+both orders, cancellation and exit checks. These measurements support
+trying the smaller worker on a new signed install. They do not prove
+a speed improvement or resolution of the signed failure.
+
+The updated package must include the nested executable and its three
+framework aliases, the matching symbols and the new D2 notice. The
+renderer input and the published revision 11 archive stay unchanged.
+Check both architectures at the existing paths and require the new
+image in the app and disk image ticket logs. Preserve checks for
+older installers against their own inventory. Distribute the updated
+notices, SBOM and checksums only after separate approval.
+
+On the next clean signed install, use Finder before any other preview
+can warm the service. Select the same mixed document (238 bytes,
+SHA-256 `5f4fa8361b9ba9ee048e9448d8d4665b1899bfb2ec47cf97f00f58f4bb45b083`)
+and press Space. Record the first visible result through the last line,
+connection timing, diagram outcomes, cancellation and child exit.
+A metadata card fails. A readable source fallback by itself cannot
+establish successful diagram rendering. Retain the first attempt.

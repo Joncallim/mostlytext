@@ -64,6 +64,46 @@ These layout checks for [#3](https://github.com/Joncallim/mostlytext/issues/3)
 and [#14](https://github.com/Joncallim/mostlytext/issues/14) do not freeze
 the catalogue or replace final candidate testing.
 
+### Going back from the licence text to the document picker
+
+On signed build 10, a keyboard reader could search the third-party
+notices, dismiss Find, close the licence window and reopen it with
+the match intact. Shift-Tab from the text sometimes left the window
+itself focused with no visible focus ring. Tab still reached the
+picker. Reverse navigation from the picker could also stay on the
+scroll bar. Keep those observations distinct from the resize repair.
+
+Trace the first responder and both directions of the key-view loop in
+the mounted reader, with and without a search. Only the licence reader
+may adjust navigation. When Find is hidden, the picker and selectable
+text must remain reachable in both directions. Leave AppKit in charge
+of Find while visible. Preserve scrolling, VoiceOver actions, the
+selection, ordinary copy and keyboard shortcuts in other windows.
+Do not change keyboard preferences, intercept application-wide events
+or move focus during layout.
+
+Check first open and reopen, a successful match, compact and full
+width, and an actual document change with the arrow keys. Check the
+real localized window with keyboard navigation enabled and VoiceOver.
+Retest the newly bundled notices in the next signed candidate.
+
+In the [Polish reader on build 10](https://github.com/Joncallim/mostlytext/issues/3#issuecomment-8283370550)
+a successful search and reopen preserved the selection. A mounted trace
+showed that the reader had no valid next key view. Either direction could
+move focus to the window. Recalculating when the bar hid, even on the
+next main actor turn, was too early. Check on the reader's two Tab
+actions instead. If Find is hidden and the next key view is missing,
+ask AppKit to rebuild that window's key-view loop, then use the normal
+text action. A focusable scroll bar remains part of native traversal.
+
+The regression test removes the same link after a native search bar
+dismissal so the test does not depend on an animation. The separate
+window check exercises an actual search and reopen without changing
+the links. On the development Release app, pressing Shift-Tab first
+reached the selected Polish segment at both widths. Arrow and Space
+switched documents. Pressing Tab first cycled through scroll bar,
+picker and text. Keep the signed replacement check open.
+
 ### Counts in Settings, Snippets, Preview and Commands
 
 The first compiled check on [#3](https://github.com/Joncallim/mostlytext/issues/3#issuecomment-8118491283)

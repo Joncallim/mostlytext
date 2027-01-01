@@ -5814,7 +5814,7 @@ SOFTWARE.
 - Upstream: https://github.com/terrastruct/d2
 - Licence: MPL-2.0
 - Copyright Terrastruct, Inc.
-- Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. Both targets now use the reviewed Go 1.27.5 SDK overlays, Goldmark 1.8.7, x/image 0.49.0, x/net 0.65.0, x/text 0.45.0 and the Dagre Lodash 4.18.1 update. The browser uses Go Brotli 1.3.0. The Intel build retains the IEEE fallback and both builds use math.Log2 in the Deflate encoder. The Quick Look bridge and both native outputs are recorded in compliance/evidence/d2-native-go-1.27/. Go 1.24.6 references in retained attribution entries identify the sources of those credits. The current compiler for both targets is Go 1.27.5.
+- Local modifications: The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. The private MostlyTextQuickLookD2.framework statically links the native Go archive built from the same pinned D2/Chroma inputs. Only the Quick Look worker's disposable source process loads the framework on demand for an eligible D2 fence to produce bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. Both targets now use the reviewed Go 1.27.5 SDK overlays, Goldmark 1.8.7, x/image 0.49.0, x/net 0.65.0, x/text 0.45.0 and the Dagre Lodash 4.18.1 update. The browser uses Go Brotli 1.3.0. The Intel build retains the IEEE fallback and both builds use math.Log2 in the Deflate encoder. The Quick Look bridge and both native outputs are recorded in compliance/evidence/d2-native-go-1.27/. Go 1.24.6 references in retained attribution entries identify the sources of those credits. The current compiler for both targets is Go 1.27.5.
 - Source code: https://mostlytext.app/opensource/1.0.0/d2-r11/
 
 ### D2-LICENSE.txt
@@ -6249,13 +6249,16 @@ MostlyText makes these changes to the published browser resource:
    substitution in the Go Deflate encoder. The bundled notices include
    Klaus Post's BSD terms and Unicode 17 data credits.
 
-MostlyText also statically links a separate native D2 renderer into the
-deadline-bound Quick Look worker. It is built from the same pinned D2 source
-commit, ELK worker and patched D2 and Chroma font inputs, with Go 1.27.5 for macOS arm64 and
-x86_64. Its narrow C entry point accepts only in-memory D2 fence text and
-returns an SVG buffer. This is a new controlled build, not an upstream binary
-or a byte reproduction of the browser WebAssembly. The exact bridge source,
-module sums, build recipe and binary hashes are in
+MostlyText statically links the native D2 renderer into the private
+MostlyTextQuickLookD2.framework inside the Quick Look worker. Only the
+worker's disposable source process loads this framework, on demand for
+an eligible D2 fence. The renderer uses the same pinned D2 source commit,
+ELK worker and patched D2 and Chroma font inputs as the browser build.
+The native archive was built with Go 1.27.5 for macOS arm64 and x86_64.
+Its C entry point accepts in-memory D2 fence text and returns an SVG buffer.
+The native archive is a controlled build distinct from the browser
+WebAssembly. The Go bridge source, module sums, build recipe and native
+archive hashes are in
 compliance/evidence/d2-native-go-1.27/. The native dependency closure adds
 goja, go-sourcemap/sourcemap and google/pprof to the earlier D2 source-build
 inventory. Their licences, including the retained Lucent and V8 notices within

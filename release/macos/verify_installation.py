@@ -30,6 +30,10 @@ sha = update.sha
 read_file = update.read_file
 APP = 'MostlyText.app'
 CLI = 'Contents/MacOS/mostlytext-cli'
+D2_NAME = 'MostlyTextQuickLookD2'
+D2_ID = update.BUNDLE + '.QuickLook.Worker.D2'
+D2_BINARY = ('Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/'
+             f'MostlyTextQuickLookWorker.xpc/Contents/Frameworks/{D2_NAME}.framework/Versions/A/{D2_NAME}')
 ARCHES = ('arm64', 'x86_64')
 LOCK = 'MacDown2/Packages/MacDownKit/Package.resolved'
 LIMIT = 16 * 1024 * 1024
@@ -152,7 +156,7 @@ def ticket(evidence, target, archive, summary):
     return log, sha(data)
 
 
-def signature(path, team, arch=None):
+def signature(path, team, arch=None, *, d2=False):
     options = ('--arch', arch) if arch else ()
     details = command('/usr/bin/codesign', '-dvvv', *options, path, diagnostics=True).decode()
     attrs = dict(row.split('=', 1) for row in details.splitlines() if '=' in row)
@@ -163,21 +167,38 @@ def signature(path, team, arch=None):
         require(attrs.get('TeamIdentifier') == team and re.search(r'flags=.*[(,]runtime[,)]', details),
                 'unexpected binary signing settings')
         raw = command('/usr/bin/codesign', '-d', *options, '--xml', '--entitlements', '-', path)
-        require(not raw or not plistlib.loads(raw).get('com.apple.security.get-task-allow'),
-                'unexpected debug entitlement')
+        grants = plistlib.loads(raw) if raw else {}
+        require(not grants.get('com.apple.security.get-task-allow'), 'unexpected debug entitlement')
+        if d2:
+            require(attrs.get('Identifier') == D2_ID and grants == {}, 'unexpected Quick Look D2 signature')
     return attrs['CDHash']
 
 
-def binaries(app, inventory, team, tickets):
+def check_d2_framework(file, release):
+    framework = file.parents[2]
+    alias = framework / D2_NAME
+    require(stat.S_ISREG(file.lstat().st_mode) and alias.is_symlink() and alias.samefile(file),
+            'unexpected Quick Look D2 layout')
+    info = plistlib.loads(read_file(file.parent / 'Resources/Info.plist'))
+    require(info.get('CFBundleIdentifier') == D2_ID and info.get('CFBundleExecutable') == D2_NAME
+            and info.get('CFBundlePackageType') == 'FMWK' and info.get('CFBundleVersion') == str(release.build)
+            and info.get('CFBundleShortVersionString') == release.version, 'mismatched Quick Look D2 metadata')
+    command('/usr/bin/codesign', '--verify', '--strict', '--all-architectures', framework)
+
+
+def binaries(app, inventory, release, tickets):
     hashes = {}
     for relative in sorted(inventory['artifact']['macho_files']):
         file = app / relative
+        # The pinned source inventory also supports earlier, statically linked releases.
+        if relative == D2_BINARY:
+            check_d2_framework(file, release)
         require(set(command('/usr/bin/lipo', '-archs', file).decode().split()) == set(ARCHES),
                 f'incomplete architectures for {relative}')
         command('/usr/bin/codesign', '--verify', '--strict', '--all-architectures', file)
         hashes[relative] = {}
         for arch in ARCHES:
-            cdhash = signature(file, team, arch)
+            cdhash = signature(file, release.team, arch, d2=relative == D2_BINARY)
             for log in tickets:
                 check_ticket(log, APP + '/' + relative, arch, cdhash)
             hashes[relative][arch] = cdhash
@@ -281,7 +302,7 @@ def verify(pins):
     with mount(image) as volume:
         release = product(volume, evidence, source, image, pins, tree)
         app = volume / APP
-        hashes = binaries(app, inventory, pins.team, [app_log, dmg_log])
+        hashes = binaries(app, inventory, release, [app_log, dmg_log])
         expected = members(app)
         require(entries[parent / APP / CLI] == expected[CLI]['sha256'], 'wrong embedded helper receipt')
         require(expected['Contents/Resources/LICENSE'] == digest(source / 'LICENSE'), 'wrong app licence')

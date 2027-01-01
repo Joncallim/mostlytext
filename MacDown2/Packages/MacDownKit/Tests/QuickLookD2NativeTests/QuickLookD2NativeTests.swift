@@ -1,4 +1,5 @@
 import Contributions
+import D2NativeQuickLook
 import ExportService
 import Foundation
 import MarkdownEngine
@@ -13,9 +14,9 @@ struct QuickLookD2NativeTests {
         let source = "Before\n\n```d2\na -> b\n```\n\nAfter\n"
         let document = try await ParseEngine().parse(source, revision: 1)
         var snapshots: [[ContributionResult]] = []
-        let results = QuickLookD2Native.render(
+        let results = QuickLookD2Native.resolve(
             document: document, sourceText: source, generation: 1,
-            publishDeadline: ProcessInfo.processInfo.systemUptime + 10,
+            publishDeadline: ProcessInfo.processInfo.systemUptime + 10, load: { MostlyTextD2Render },
             onAccepted: { snapshots.append($0) }
         )
         #expect(snapshots.count == 1)
@@ -46,9 +47,9 @@ struct QuickLookD2NativeTests {
         for body in ["a: {", String(repeating: "a", count: 65537)] {
             let source = "```d2\n\(body)\n```\n"
             let document = try await ParseEngine().parse(source, revision: 1)
-            let results = QuickLookD2Native.render(
+            let results = QuickLookD2Native.resolve(
                 document: document, sourceText: source, generation: 1,
-                publishDeadline: ProcessInfo.processInfo.systemUptime + 10,
+                publishDeadline: ProcessInfo.processInfo.systemUptime + 10, load: { MostlyTextD2Render },
                 onAccepted: { _ in Issue.record("Rejected D2 fence published a snapshot") }
             )
             #expect(results.isEmpty)
@@ -62,9 +63,9 @@ struct QuickLookD2NativeTests {
         let source = "```d2\na -> b\n```\n\n```d2\nx -> y\n```\n\n```d2\na: {\n```\n"
         let document = try await ParseEngine().parse(source, revision: 1)
         var publishedCounts: [Int] = []
-        let results = QuickLookD2Native.render(
+        let results = QuickLookD2Native.resolve(
             document: document, sourceText: source, generation: 1,
-            publishDeadline: ProcessInfo.processInfo.systemUptime + 10,
+            publishDeadline: ProcessInfo.processInfo.systemUptime + 10, load: { MostlyTextD2Render },
             onAccepted: { publishedCounts.append($0.count) }
         )
         #expect(publishedCounts == [1, 2])
@@ -93,5 +94,69 @@ struct QuickLookD2NativeTests {
         #expect(admitted.components(separatedBy: rule).count == 2)
         #expect(admitted.contains("<style type=\"text/css\"></style>"))
         #expect(admitted.contains("<text>\(rule)</text>"))
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func onlyAnAdmittedFenceCanStartTheNativeRuntime() async throws {
+        let oversized = String(repeating: "a", count: 65537)
+        for body in ["plain", "```d2\n\(oversized)\n```", "```d2\na -> b\n```"] {
+            let document = try await ParseEngine().parse(body, revision: 1)
+            var loads = 0
+            var time = 0.0
+            func render() -> [ContributionResult] {
+                QuickLookD2Native.resolve(
+                    document: document, sourceText: body, generation: 1, publishDeadline: 1,
+                    load: {
+                        loads += 1
+                        time = 0.75
+                        return { _, _, _, _ in
+                            Issue.record("An expired load called D2")
+                            return 1
+                        }
+                    }, now: { time },
+                    onAccepted: { _ in Issue.record("Published an unavailable or expired result") }
+                )
+            }
+            #expect(render().isEmpty)
+            time = 0.75
+            #expect(render().isEmpty)
+            #expect(loads == (body.contains("a -> b") ? 1 : 0))
+        }
+    }
+
+    @Test func unavailableImageAndLateResultKeepTheFallback() async throws {
+        let body = "```d2\na -> b\n```"
+        let document = try await ParseEngine().parse(body, revision: 1)
+        for available in [true, false] {
+            var observations = 0
+            let results = QuickLookD2Native.resolve(
+                document: document, sourceText: body, generation: 1, publishDeadline: 1,
+                load: { available ? MostlyTextD2Render : nil },
+                now: {
+                    observations += 1
+                    return observations < 3 ? 0 : 0.75
+                },
+                onAccepted: { _ in Issue.record("Published a missing or late result") }
+            )
+            #expect(results.isEmpty)
+            #expect(observations == (available ? 3 : 1))
+        }
+    }
+
+    @Test func bindingRequiresTheCanonicalNestedImage() throws {
+        let files = FileManager.default
+        let worker = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let framework = worker.appendingPathComponent("Contents/Frameworks/MostlyTextQuickLookD2.framework")
+        let directory = framework.appendingPathComponent("Versions/A")
+        let image = directory.appendingPathComponent("MostlyTextQuickLookD2")
+        try files.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: worker) }
+        #expect(EmbeddedD2.executable(in: worker) == nil)
+        try Data("identity".utf8).write(to: image)
+        #expect(EmbeddedD2.executable(in: worker)?.path == image.resolvingSymlinksInPath().path)
+        let outside = worker.appendingPathComponent("Redirect")
+        try files.moveItem(at: directory, to: outside)
+        try files.createSymbolicLink(at: directory, withDestinationURL: outside)
+        #expect(EmbeddedD2.executable(in: worker) == nil)
     }
 }

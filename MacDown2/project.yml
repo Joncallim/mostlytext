@@ -302,12 +302,36 @@ targets:
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.files.user-selected.read-only: true
+  MostlyTextQuickLookD2:
+    type: framework
+    platform: macOS
+    sources:
+    - MacDown2QuickLookD2
+    dependencies:
+    - package: MacDownKit
+      product: D2NativeQuickLook
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.mostlytext.MostlyText.QuickLook.Worker.D2
+        APPLICATION_EXTENSION_API_ONLY: 'YES'
+        CODE_SIGN_INJECT_BASE_ENTITLEMENTS: 'NO'
+        CLANG_ENABLE_MODULES: 'YES'
+        DEFINES_MODULE: 'NO'
+        GENERATE_INFOPLIST_FILE: 'YES'
+        MARKETING_VERSION: '$(MOSTLYTEXT_RELEASE_VERSION)'
+        CURRENT_PROJECT_VERSION: '$(MOSTLYTEXT_BUILD_NUMBER)'
+        SKIP_INSTALL: 'YES'
   MostlyTextQuickLookWorker:
     type: xpc-service
     platform: macOS
     sources:
     - MacDown2QuickLookWorker
     dependencies:
+    # Embed only. The source child loads D2 after the source snapshot.
+    - target: MostlyTextQuickLookD2
+      link: false
+      embed: true
+      codeSign: true
     - package: MacDownKit
       product: QuickLookSource
     - package: MacDownKit
