@@ -178,9 +178,17 @@ def one_line(text: str) -> str:
     return text
 
 
-def is_accepted(query: Query, vid: str, accepted: dict[str, list[dict]]) -> bool:
-    """An acceptance covers the advisory only for the component it names."""
-    return any(entry["component"] in query.components for entry in accepted.get(vid, []))
+def is_accepted(query: Query, vid: str, accepted: dict[str, list[dict]], inventory: dict, root: Path) -> bool:
+    """A current decision must name the component and satisfy any limits on the approved artifact."""
+    if not any(entry["component"] in query.components for entry in accepted.get(vid, [])):
+        return False
+    if vid == "GHSA-mc5p-3gj7-h877":
+        # The source-map review covers one copy in one bundle. Keep this pin
+        # independent of the KaTeX backport when updating either review.
+        reviewed = "a0ac2c6e4db4a1a3e4ef6b37a4ba99b0e50ac0381320fbad962fa26d219d30b6"
+        return (query == Query("npm", "es-toolkit", "1.45.1", ("mermaid-package-es-toolkit-1.45.1",)) and
+                matches_mermaid_bundle(inventory, root, reviewed))
+    return True
 
 
 def verified_katex_backport(query: Query, vid: str, inventory: dict, root: Path) -> bool:
@@ -192,18 +200,23 @@ def verified_katex_backport(query: Query, vid: str, inventory: dict, root: Path)
     if (vid != "GHSA-238p-pmpm-9mq7" or
             query != Query("npm", "katex", "0.16.47", ("mermaid-package-katex-0.16.47",))):
         return False
+    fixed = "a0ac2c6e4db4a1a3e4ef6b37a4ba99b0e50ac0381320fbad962fa26d219d30b6"
+    return matches_mermaid_bundle(inventory, root, fixed)
+
+
+def matches_mermaid_bundle(inventory: dict, root: Path, expected_sha256: str) -> bool:
+    """Verify both inventory records and the file on disk against the reviewed digest."""
     owners = [c for c in inventory["components"] if c["id"] == "mermaid"]
     if len(owners) != 1 or owners[0].get("npm") != "mermaid@11.17.2":
         return False
     path = "MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js"
-    fixed = "a0ac2c6e4db4a1a3e4ef6b37a4ba99b0e50ac0381320fbad962fa26d219d30b6"
     for key in ("files", "runtime_resources"):
         records = [f for f in owners[0].get(key, []) if f.get("path") == path]
-        if len(records) != 1 or records[0].get("sha256") != fixed:
+        if len(records) != 1 or records[0].get("sha256") != expected_sha256:
             return False
     resource = root / path
     return (resource.is_file() and not resource.is_symlink() and
-            hashlib.sha256(resource.read_bytes()).hexdigest() == fixed)
+            hashlib.sha256(resource.read_bytes()).hexdigest() == expected_sha256)
 
 
 def report(found: dict[Query, set[str]], details: dict[str, dict], accepted: dict[str, list[dict]],
@@ -216,7 +229,7 @@ def report(found: dict[Query, set[str]], details: dict[str, dict], accepted: dic
             row = f"| {query.label()} | {vid} | {aliases} | {one_line(info.get('summary') or info.get('details', ''))} |"
             if verified_katex_backport(query, vid, inventory, root):
                 fixed_rows.append(row)
-            elif is_accepted(query, vid, accepted):
+            elif is_accepted(query, vid, accepted, inventory, root):
                 accepted_rows.append(row)
             else:
                 open_rows.append(row)

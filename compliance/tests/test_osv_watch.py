@@ -72,11 +72,11 @@ class OSVWatchTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
-    def run_watch(self, fake: FakeOSV) -> tuple[int, str]:
+    def run_watch(self, fake: FakeOSV, today: dt.date = TODAY) -> tuple[int, str]:
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             status = osv_watch.main(["--inventory", str(self.inventory), "--accepted", str(self.accepted)],
-                                    fetch=fake, today=TODAY)
+                                    fetch=fake, today=today)
         return status, out.getvalue()
 
     def test_queries_cover_npm_go_runtime_forked_core_and_released_swift_packages(self) -> None:
@@ -91,6 +91,47 @@ class OSVWatchTests(unittest.TestCase):
             ("Go", "golang.org/x/net", "0.35.0"),
         })
         self.assertEqual(uncovered, ["d2-native-go-amd64-memmove", "expat", "neon"])
+
+    def test_es_toolkit_decision_expires_and_applies_to_one_reviewed_copy(self) -> None:
+        advisory = "GHSA-mc5p-3gj7-h877"
+        component = "mermaid-package-es-toolkit-1.45.1"
+        self.accepted.write_text(json.dumps({"accepted": [
+            {"id": advisory, "component": component, "reason": "reviewed", "review_by": "2027-01-31"}
+        ]}))
+        inventory = json.loads((REPO / "compliance/inventory.json").read_bytes())
+        inventory["components"] = [c for c in inventory["components"] if c["id"] in ("mermaid", component)]
+        owner = next(c for c in inventory["components"] if c["id"] == "mermaid")
+        resource = next(f for f in owner["runtime_resources"] if f["name"] == "mermaid.min.js")
+        target = self.dir / resource["path"]
+        target.parent.mkdir(parents=True)
+        shipped = (REPO / resource["path"]).read_bytes()
+        target.write_bytes(shipped)
+        self.inventory = self.dir / "compliance/inventory.json"
+        self.inventory.parent.mkdir()
+        self.inventory.write_text(json.dumps(inventory))
+        service = FakeOSV({"es-toolkit": [advisory]})
+        status, report = self.run_watch(service, dt.date(2027, 1, 31))
+        self.assertEqual(status, 0, report)
+        self.assertIn("Accepted: 1. Verified backports: 0.", report)
+        self.assertEqual(self.run_watch(service, dt.date(2027, 2, 1))[0], 1)
+        self.assertEqual(self.run_watch(FakeOSV({"es-toolkit": [advisory, "GHSA-other"]}))[0], 1)
+
+        target.write_bytes(shipped + b" ")
+        self.assertEqual(self.run_watch(service)[0], 1)
+        target.write_bytes(shipped)
+        original = resource["sha256"]
+        resource["sha256"] = "0" * 64
+        self.inventory.write_text(json.dumps(inventory))
+        self.assertEqual(self.run_watch(service)[0], 1)
+        resource["sha256"] = original
+        package = next(c for c in inventory["components"] if c["id"] == component)
+        package["npm"] = "es-toolkit@1.45.2"
+        self.inventory.write_text(json.dumps(inventory))
+        self.assertEqual(self.run_watch(service)[0], 1)
+        package["npm"] = "es-toolkit@1.45.1"
+        inventory["components"].append({"id": "extra-copy", "npm": "es-toolkit@1.45.1"})
+        self.inventory.write_text(json.dumps(inventory))
+        self.assertEqual(self.run_watch(service)[0], 1)
 
     def test_katex_backport_is_bound_to_reviewed_bytes_and_one_advisory(self) -> None:
         inventory = json.loads((REPO / "compliance/inventory.json").read_bytes())
