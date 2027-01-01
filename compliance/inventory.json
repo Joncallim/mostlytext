@@ -15,6 +15,7 @@
       "MacDown2/MacDown2/Info.plist",
       "MacDown2/MacDown2QuickLook/QuickLook.entitlements",
       "MacDown2/MacDown2QuickLook/Info.plist",
+      "MacDown2/MacDown2QuickLookD2/Render.m",
       "MacDown2/MacDown2QuickLookWorker/Worker.entitlements",
       "MacDown2/MacDown2QuickLookWorker/Info.plist",
       "MacDown2/MacDown2/Assets.xcassets/**",
@@ -70,11 +71,13 @@
       "Contents/MacOS/MacDown2": "first-party",
       "Contents/MacOS/mostlytext-cli": "first-party",
       "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/MacOS/MostlyTextQuickLook": "first-party",
+      "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/MostlyTextQuickLookWorker.xpc/Contents/Frameworks/MostlyTextQuickLookD2.framework/Versions/A/MostlyTextQuickLookD2": "d2",
       "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/MostlyTextQuickLookWorker.xpc/Contents/MacOS/MostlyTextQuickLookWorker": "first-party"
     },
     "macho_aliases": {
       "Contents/Frameworks/Sparkle.framework/Autoupdate": "Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate",
-      "Contents/Frameworks/Sparkle.framework/Sparkle": "Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle"
+      "Contents/Frameworks/Sparkle.framework/Sparkle": "Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle",
+      "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/MostlyTextQuickLookWorker.xpc/Contents/Frameworks/MostlyTextQuickLookD2.framework/MostlyTextQuickLookD2": "Contents/PlugIns/MostlyTextQuickLook.appex/Contents/XPCServices/MostlyTextQuickLookWorker.xpc/Contents/Frameworks/MostlyTextQuickLookD2.framework/Versions/A/MostlyTextQuickLookD2"
     },
     "required_first_party": [
       "LICENSE",
@@ -112,7 +115,7 @@
         },
         {
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
-          "sha256": "d6873d9e75c1cb8041b944e3f03aeace9c5e4eb5c3df287413934b201c371bc6"
+          "sha256": "af3b1137221e09d887a90c801d91dad8946689b0fff4c2d49f20b7b64fd3a735"
         }
       ],
       "owns": [
@@ -149,9 +152,9 @@
         }
       ],
       "npm_file_sha256": "9898965444a940cdbedda3b039f717e96a86ffe9b3170bf30f8fea94ffb66e8a",
-      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. A separate native Go archive from the same pinned D2/Chroma inputs is statically linked only into the Quick Look worker for bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. Both targets now use the reviewed Go 1.27.5 SDK overlays, Goldmark 1.8.7, x/image 0.49.0, x/net 0.65.0, x/text 0.45.0 and the Dagre Lodash 4.18.1 update. The browser uses Go Brotli 1.3.0. The Intel build retains the IEEE fallback and both builds use math.Log2 in the Deflate encoder. The Quick Look bridge and both native outputs are recorded in compliance/evidence/d2-native-go-1.27/. Go 1.24.6 references in retained attribution entries identify the sources of those credits. The current compiler for both targets is Go 1.27.5.",
+      "modifications": "The trailing ES-module export is replaced with window.D2=lw; the Brotli-compressed WASM literal was replaced by a controlled Go build with a lossless WOFF wrap of official Liberation Mono 2.00.5; the exact WASM bytes are now split into a bundled resource and loaded through a restricted WebKit scheme. The private MostlyTextQuickLookD2.framework statically links the native Go archive built from the same pinned D2/Chroma inputs. Only the Quick Look worker's disposable source process loads the framework on demand for an eligible D2 fence to produce bounded static SVG. See NOTICE.txt, compliance/evidence/d2-font-replacement/, compliance/evidence/d2-runtime-resource/ and compliance/evidence/d2-native-quicklook/. The browser and native Go builds also rename five Adobe-derived diagram font faces and preserve their glyph, metrics, copyright and OFL data. Both renderers use the controlled ELK Java-to-JavaScript build and matching synchronous D2 adapter. The browser changes only the two layout literals and loader guard at that step. The current browser and native builds also replace the old Bézier geometry routines and rename the remaining three Adobe sources used for SVG subsets. Original full font fallbacks remain pinned. The Intel Quick Look build uses Go's existing IEEE CRC32 fallback. The browser and Apple Silicon renderer bytes are unchanged by that source remedy. Both targets replace the Dagre feedback-arc queue and omit unused Graphlib shortest-path and minimum-spanning-tree implementations. Both targets now use the reviewed Go 1.27.5 SDK overlays, Goldmark 1.8.7, x/image 0.49.0, x/net 0.65.0, x/text 0.45.0 and the Dagre Lodash 4.18.1 update. The browser uses Go Brotli 1.3.0. The Intel build retains the IEEE fallback and both builds use math.Log2 in the Deflate encoder. The Quick Look bridge and both native outputs are recorded in compliance/evidence/d2-native-go-1.27/. Go 1.24.6 references in retained attribution entries identify the sources of those credits. The current compiler for both targets is Go 1.27.5.",
       "provenance": "verified",
-      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Source archive review and exact final installed checks remain pending. The current D2 geometry/font-subset overlays and runtime receipt are in compliance/evidence/d2-geometry-and-subsets/. The earlier browser and native Dagre successor outputs and source projection are in compliance/evidence/d2-script-correspondence/dagre-successor.json. The Rhino-derived Goja formatter source is bound in compliance/evidence/d2-script-correspondence/goja-rhino-dtoa-origin.json. The Go 1.27.5 browser rebuild, its module changes, fixture comparison and Go source selection are in compliance/evidence/d2-browser-go-1.27/successor.json. The Lodash 4.18.1 Dagre refresh, its browser rebuild and fixture comparison are in compliance/evidence/d2-dagre-lodash-4.18.1/successor.json. The Go 1.27.5 outside-origin review, the Go SDK file replacement and its browser rebuild are in compliance/evidence/d2-browser-go-1.27-origins/successor.json. The native Go 1.27.5 source selection, module versions, universal archive, headers and before/after bridge comparisons are in compliance/evidence/d2-native-go-1.27/.",
+      "evidence": "Publisher 0.1.33 input and export patch remain pinned by compliance/evidence/d2-0.1.33/. The original browser patch and split remain independently replayable. The exact three additional layout changes and matching Go WebAssembly and native archive are tied to the controlled ELK build by compliance/evidence/d2-elk-replacement/. The Go builds reuse pinned D2 source commit 581c91096b62d644fb5168313142c836b7e68e74, the patched Chroma v2.14.0 source, the official Liberation Mono 2.00.5 TTF, and the reviewed D2 default font name patch. Revision 11 reproduces the browser module and native XCFramework as recorded in compliance/evidence/d2-combined-offer-r11/verification.md. The separate first-party framework entry point and loader are MacDown2/MacDown2QuickLookD2/Render.m and MacDown2/Packages/MacDownKit/Sources/QuickLookD2Native/EmbeddedD2.swift. Exact final installed checks remain pending. The current D2 geometry/font-subset overlays and runtime receipt are in compliance/evidence/d2-geometry-and-subsets/. The earlier browser and native Dagre successor outputs and source projection are in compliance/evidence/d2-script-correspondence/dagre-successor.json. The Rhino-derived Goja formatter source is bound in compliance/evidence/d2-script-correspondence/goja-rhino-dtoa-origin.json. The Go 1.27.5 browser rebuild, its module changes, fixture comparison and Go source selection are in compliance/evidence/d2-browser-go-1.27/successor.json. The Lodash 4.18.1 Dagre refresh, its browser rebuild and fixture comparison are in compliance/evidence/d2-dagre-lodash-4.18.1/successor.json. The Go 1.27.5 outside-origin review, the Go SDK file replacement and its browser rebuild are in compliance/evidence/d2-browser-go-1.27-origins/successor.json. The native Go 1.27.5 source selection, module versions, universal archive, headers and before/after bridge comparisons are in compliance/evidence/d2-native-go-1.27/.",
       "lc": [
         "LC-01",
         "LC-03",
@@ -247,7 +250,7 @@
         },
         {
           "name": "NOTICE.txt",
-          "sha256": "d6873d9e75c1cb8041b944e3f03aeace9c5e4eb5c3df287413934b201c371bc6",
+          "sha256": "af3b1137221e09d887a90c801d91dad8946689b0fff4c2d49f20b7b64fd3a735",
           "path": "MacDown2/Packages/MacDownKit/Sources/D2Rendering/Resources/NOTICE.txt",
           "artifact_paths": [
             "Contents/Resources/MacDownKit_D2Rendering.bundle/Contents/Resources/NOTICE.txt"

@@ -256,14 +256,15 @@ BUILD="$(defaults read "$APP/Contents/Info" CFBundleVersion)" \
   || fail "staged app build number differs from the requested build"
 
 verify_nested_version() {
-  local info="$1/Contents/Info"
+  local info="$1"
   [[ "$(defaults read "$info" CFBundleShortVersionString)" == "$VERSION" \
     && "$(defaults read "$info" CFBundleVersion)" == "$BUILD" ]] \
     || fail "$2 version differs from the staged app"
 }
 provider="$APP/Contents/PlugIns/MostlyTextQuickLook.appex"
-verify_nested_version "$provider" "Quick Look extension"
-verify_nested_version "$provider/Contents/XPCServices/MostlyTextQuickLookWorker.xpc" "Quick Look worker"
+worker="$provider/Contents/XPCServices/MostlyTextQuickLookWorker.xpc"
+verify_nested_version "$provider/Contents/Info" "Quick Look extension"
+verify_nested_version "$worker/Contents/Info" "Quick Look worker"
 for name_key in CFBundleName CFBundleDisplayName; do
   [[ "$(defaults read "$APP/Contents/Info" "$name_key")" == "$APP_NAME" ]] \
     || fail "staged public app $name_key is not $APP_NAME"
@@ -303,7 +304,7 @@ verify_bundle_id() {
 BUNDLE_ID=app.mostlytext.MostlyText
 verify_bundle_id "$APP" "$BUNDLE_ID"
 verify_bundle_id "$provider" "$BUNDLE_ID.QuickLook"
-verify_bundle_id "$provider/Contents/XPCServices/MostlyTextQuickLookWorker.xpc" "$BUNDLE_ID.QuickLook.Worker"
+verify_bundle_id "$worker" "$BUNDLE_ID.QuickLook.Worker"
 record "bundle id: $BUNDLE_ID"
 
 # ---------------------------------------------------------------- 3. sign-check
@@ -313,6 +314,20 @@ record "bundle id: $BUNDLE_ID"
 step "Sign Sparkle's embedded helpers"
 STAGE_APP="$REPO/release/macos/stage_app.py"
 python3 -B "$STAGE_APP" check "$APP"
+# Xcode signs this framework inside the worker. Check its canonical executable
+# and metadata without re-signing it or replacing the enclosing XPC seal.
+d2_name=MostlyTextQuickLookD2
+d2_framework="$worker/Contents/Frameworks/$d2_name.framework"
+d2_version="$d2_framework/Versions/A"
+d2_binary="$d2_version/$d2_name"
+d2_info="$d2_version/Resources/Info"
+d2_id="$BUNDLE_ID.QuickLook.Worker.D2"
+[[ -f "$d2_binary" && ! -L "$d2_binary" && -L "$d2_framework/$d2_name" \
+    && "$d2_framework/$d2_name" -ef "$d2_binary" ]] || fail "invalid Quick Look D2 framework layout"
+verify_nested_version "$d2_info" "Quick Look D2 framework"
+[[ "$(defaults read "$d2_info" CFBundleIdentifier)" == "$d2_id" \
+    && "$(defaults read "$d2_info" CFBundleExecutable)" == "$d2_name" \
+    && "$(defaults read "$d2_info" CFBundlePackageType)" == FMWK ]] || fail "unexpected Quick Look D2 metadata"
 sparkle="$APP/Contents/Frameworks/Sparkle.framework"
 sparkle_version="$sparkle/Versions/B"
 sparkle_helpers=(
@@ -344,6 +359,7 @@ codesign --force --sign "$IDENTITY" --timestamp --options runtime \
 # signatures accessible only to the installer. Keep that mask outside the app.
 python3 -B "$STAGE_APP" permissions "$APP"
 step "Check signatures"
+codesign --verify --strict --all-architectures "$d2_framework"
 codesign --verify --deep --strict --verbose=2 "$APP" 2>&1 | tee "$EVIDENCE/codesign-verify-app.txt"
 codesign --verify --strict --verbose=2 "$CLI" 2>&1 | tee "$EVIDENCE/codesign-verify-cli.txt"
 codesign -dvvv --xml --entitlements - "$APP" > "$EVIDENCE/codesign-display-app.txt" 2>&1
@@ -363,6 +379,10 @@ while IFS= read -r -d '' binary; do
   [[ "$arch_list" != *$'\n'* ]] || fail "unexpected architecture output for $rel"
   read -r -a architectures <<< "$arch_list"
   [[ -n "${architectures[0]:-}" ]] || fail "missing architectures for $rel"
+  if [[ "$binary" == "$d2_binary" ]]; then
+    [[ "${architectures[*]}" == "arm64 x86_64" || "${architectures[*]}" == "x86_64 arm64" ]] \
+      || fail "expected both Quick Look D2 architectures"
+  fi
   seen=" "
   for arch in "${architectures[@]}"; do
     [[ "$arch" =~ ^[A-Za-z0-9_]+$ && "$seen" != *" $arch "* ]] || fail "invalid architecture for $rel"
@@ -371,13 +391,20 @@ while IFS= read -r -d '' binary; do
     grep -q "Authority=Developer ID Application: .*($TEAM_ID)" <<<"$info" || fail "$rel ($arch) is not signed with the Developer ID identity"
     grep -q 'Timestamp=' <<<"$info" || fail "$rel ($arch) has no secure timestamp"
     grep -Eq 'flags=0x[0-9a-f]+\(.*runtime' <<<"$info" || fail "$rel ($arch) lacks the hardened runtime"
+    if [[ "$binary" == "$d2_binary" ]]; then
+      grep -Fxq "Identifier=$d2_id" <<<"$info" && grep -Fxq "TeamIdentifier=$TEAM_ID" <<<"$info" \
+        || fail "wrong Quick Look D2 signing identity ($arch)"
+    fi
     codesign -d --arch "$arch" --xml --entitlements - "$binary" 2>/dev/null | python3 -c '
 import plistlib, sys
 
 data = sys.stdin.buffer.read()
-if data and plistlib.loads(data).get("com.apple.security.get-task-allow", False) is not False:
+grants = plistlib.loads(data) if data else {}
+if sys.argv[1] == sys.argv[2] and grants != {}:
+    sys.exit("unexpected Quick Look D2 entitlements")
+if grants.get("com.apple.security.get-task-allow", False) is not False:
     sys.exit(1)
-' || fail "$rel ($arch) requests com.apple.security.get-task-allow or its entitlements could not be checked"
+' "$binary" "$d2_binary" || fail "$rel ($arch) requests com.apple.security.get-task-allow or its entitlements could not be checked"
     echo "ok  $rel ($arch)" >> "$EVIDENCE/macho-signatures.txt"
   done
   macho_count=$((macho_count + 1))
@@ -421,6 +448,10 @@ check_symbols() {  # $1 dSYM name in the build products, $2 shipped executable
   [[ -e "$DSYMS/$1" ]] || ditto "$dsym" "$DSYMS/$1" || fail "could not copy $1"
   expected="$(uuids "$2")" || expected=""
   actual="$(uuids "$DSYMS/$1")" || actual=""  # the copy that gets archived
+  # Matching partial output is insufficient for the two required D2 slices.
+  if [[ "$2" == "$d2_binary" && "$(awk '{print $2}' <<<"$expected" | LC_ALL=C sort)" != $'(arm64)\n(x86_64)' ]]; then
+    expected=""
+  fi
   if [[ -n "$expected" && "$expected" == "$actual" ]]; then
     echo "match    $1 ${2#"$OUT"/}: $(tr '\n' ' ' <<<"$expected")" >> "$EVIDENCE/dsym-uuids.txt"
   else
@@ -434,8 +465,8 @@ executable() {  # an unreadable name leaves a path with no UUIDs, so it is repor
 }
 check_symbols "$APP_SCHEME.app.dSYM" "$(executable "$APP")"
 check_symbols "MostlyTextQuickLook.appex.dSYM" "$(executable "$provider")"
-check_symbols "MostlyTextQuickLookWorker.xpc.dSYM" \
-  "$(executable "$provider/Contents/XPCServices/MostlyTextQuickLookWorker.xpc")"
+check_symbols "MostlyTextQuickLookWorker.xpc.dSYM" "$(executable "$worker")"
+check_symbols "$d2_name.framework.dSYM" "$d2_binary"
 check_symbols "$CLI_NAME.dSYM" "$CLI"
 check_symbols "$CLI_NAME.dSYM" "$EMBEDDED_CLI"
 # Keep any other symbols the build made (a dynamic framework, say) too, so a

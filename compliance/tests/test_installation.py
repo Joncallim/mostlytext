@@ -96,6 +96,60 @@ class InstallationTests(unittest.TestCase):
             verify.verify_image(image, '1' * 64)
         run.assert_not_called()
 
+    def test_framework_identity_and_both_tickets_follow_the_pinned_inventory(self):
+        release = SimpleNamespace(build=10, version='1.0.0', team='TEAMID1234')
+        files = {verify.CLI: 'first-party', 'Contents/MacOS/MacDown2': 'first-party'}
+        inventory = {'artifact': {'macho_files': files}}
+        binary = self.app / verify.D2_BINARY
+        framework = binary.parents[2]
+        info = binary.parent / 'Resources/Info.plist'
+        metadata = dict(CFBundleIdentifier=verify.D2_ID, CFBundleVersion='10', CFBundleShortVersionString='1.0.0',
+                        CFBundleExecutable=verify.D2_NAME, CFBundlePackageType='FMWK')
+        grants = {}
+        identity = verify.D2_ID
+
+        def command(tool, *args, **_kwargs):
+            if tool.endswith('lipo'):
+                return b'arm64 x86_64'
+            if args[0] == '--verify':
+                return b''
+            if '--entitlements' in args:
+                return plistlib.dumps(grants) if args[-1] == binary else b''
+            return (f'Authority=Developer ID Application: Test Owner ({release.team})\n'
+                    f'TeamIdentifier={release.team}\nIdentifier={identity}\nTimestamp=now\n'
+                    f'flags=0x10000(runtime)\nCDHash={"a" * 40}\n').encode()
+
+        def ticket(name):
+            return dict(archiveFilename=name, ticketContents=[
+                dict(path=f'{name}/{verify.APP}/{relative}', arch=arch, digestAlgorithm='SHA-256', cdhash='a' * 40)
+                for relative in files for arch in verify.ARCHES])
+
+        with patch.object(verify, 'command', side_effect=command):
+            old = verify.binaries(self.app, inventory, release, [ticket('old.zip'), ticket('old.dmg')])
+            self.assertNotIn(verify.D2_BINARY, old)
+            files[verify.D2_BINARY] = 'd2'
+            info.parent.mkdir(parents=True)
+            binary.write_bytes(b'framework')
+            (framework / 'Versions/Current').symlink_to('A')
+            (framework / verify.D2_NAME).symlink_to('Versions/Current/' + verify.D2_NAME)
+            info.write_bytes(plistlib.dumps(metadata))
+            logs = [ticket('app.zip'), ticket('app.dmg')]
+            hashes = verify.binaries(self.app, inventory, release, logs)
+            self.assertEqual(set(hashes[verify.D2_BINARY]), set(verify.ARCHES))
+            for log in logs:
+                entry = log['ticketContents'].pop()
+                with self.assertRaisesRegex(ValueError, 'ticket'):
+                    verify.binaries(self.app, inventory, release, logs)
+                log['ticketContents'].append(entry)
+            for key in metadata:
+                info.write_bytes(plistlib.dumps({**metadata, key: 'wrong'}))
+                with self.subTest(field=key), self.assertRaisesRegex(ValueError, 'Quick Look D2 metadata'):
+                    verify.binaries(self.app, inventory, release, logs)
+            info.write_bytes(plistlib.dumps(metadata))
+            for identity, grants in [('wrong', {}), (verify.D2_ID, {'com.apple.security.network.client': True})]:
+                with self.subTest(identity=identity), self.assertRaisesRegex(ValueError, 'Quick Look D2 signature'):
+                    verify.binaries(self.app, inventory, release, logs)
+
 
 class ReleaseHandoffTests(unittest.TestCase):
     def setUp(self):

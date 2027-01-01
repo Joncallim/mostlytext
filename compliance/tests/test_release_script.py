@@ -51,7 +51,7 @@ STUBS = {
             if [ "${FILE_FAILURE:-}" = skipped ]; then echo data; exit 0; fi;;
         esac
         case "$last" in
-          */Contents/MacOS/*|*/B/Sparkle|*/B/Autoupdate|*/mostlytext) echo Mach-O;;
+          */Contents/MacOS/*|*/B/Sparkle|*/B/Autoupdate|*/A/MostlyTextQuickLookD2|*/mostlytext) echo Mach-O;;
           *) echo data;;
         esac"""),
     "lipo": 'echo "${FIXTURE_ARCHS-arm64 x86_64}"',
@@ -69,6 +69,7 @@ STUBS = {
             *) [ "${STALE_EXEC:-}" = "$b" ] && n="stale-$n";;
           esac
           printf 'UUID: UUID-%s-A (arm64) %s\\n' "$n" "$f"
+          if [ "${D2_PARTIAL_UUID:-0}" = 1 ] && [ "$n" = MostlyTextQuickLookD2 ]; then continue; fi
           printf 'UUID: UUID-%s-X (x86_64) %s\\n' "$n" "$f"
         done"""),
     "shasum": textwrap.dedent("""\
@@ -87,9 +88,12 @@ STUBS = {
                  'SUDefaultsDomain) printf "%s" "${STAGED_DEFAULTS_DOMAIN-app.mostlytext.MostlyText.Updates}";; '
                  'SUPublicEDKey) cat "$2.key";; '
                  'SUVerifyUpdateBeforeExtraction|SURequireSignedFeed) echo 1;; '
-                 'CFBundleExecutable) bundle="$(basename "$(dirname "$(dirname "$2")")")"; '
+                 'CFBundlePackageType) echo FMWK;; '
+                 'CFBundleExecutable) case "$2" in */MostlyTextQuickLookD2.framework/*) echo MostlyTextQuickLookD2; exit;; esac; '
+                 'bundle="$(basename "$(dirname "$(dirname "$2")")")"; '
                  'case "$bundle" in MostlyText.app|MacDown2.app) echo MacDown2;; *) echo "${bundle%.*}";; esac;; '
                  'CFBundleIdentifier) case "$2" in '
+                 '*/MostlyTextQuickLookD2.framework/*) key=d2; id=app.mostlytext.MostlyText.QuickLook.Worker.D2;; '
                  '*/MostlyText.app/*/MostlyTextQuickLookWorker.xpc/*) key=worker; id=app.mostlytext.MostlyText.QuickLook.Worker;; '
                  '*/MostlyTextQuickLook.appex/*) key=provider; id=app.mostlytext.MostlyText.QuickLook;; '
                  '*) key=app; id=app.mostlytext.MostlyText;; esac; '
@@ -100,6 +104,15 @@ STUBS = {
         echo "codesign $*" >> "$CALLS"
         case "$*" in
           *--force*Installer.xpc) [ "${FAIL_SPARKLE_SIGNING:-0}" != 1 ] || exit 1;;
+          *--verify*MostlyTextQuickLookD2.framework) [ "${D2_INVALID_SEAL:-0}" != 1 ] || exit 1;;
+          *--arch*x86_64*--entitlements*MostlyTextQuickLookD2)
+            if [ "${D2_ENTITLEMENT:-0}" = 1 ]; then
+              printf '%s\\n' '<plist version="1.0"><dict><key>com.apple.security.network.client</key><true/></dict></plist>'
+            fi;;
+          *-dvv*--arch*MostlyTextQuickLookD2)
+            printf '%s\\n' "Identifier=${D2_SIGNED_ID-app.mostlytext.MostlyText.QuickLook.Worker.D2}" \\
+              "TeamIdentifier=${D2_TEAM-TEAMID1234}" "Authority=Developer ID Application: Test Owner (TEAMID1234)" \\
+              "Timestamp=now" "flags=0x10000(runtime)" >&2;;
           *--arch*x86_64*--entitlements*mostlytext-cli)
             if [ "${DEBUG_ENTITLEMENT:-0}" = 1 ]; then
               printf '%s\\n' '<plist version="1.0"><dict><key>com.apple.security.get-task-allow</key><true/></dict></plist>'
@@ -154,16 +167,27 @@ STUBS = {
           mkdir -p "$contents/MacOS" "$provider/MacOS" "$worker/MacOS"
           touch "$contents/MacOS/MacDown2" "$provider/MacOS/MostlyTextQuickLook" \\
             "$worker/MacOS/MostlyTextQuickLookWorker"
-          for dsym in MacDown2.app.dSYM MostlyTextQuickLook.appex.dSYM MostlyTextQuickLookWorker.xpc.dSYM; do
+          d2="$worker/Frameworks/MostlyTextQuickLookD2.framework"
+          mkdir -p "$d2/Versions/A/Resources"
+          touch "$d2/Versions/A/MostlyTextQuickLookD2"
+          ln -s A "$d2/Versions/Current"
+          if [ "${D2_MISSING_ALIAS:-0}" != 1 ]; then
+            ln -s Versions/Current/MostlyTextQuickLookD2 "$d2/MostlyTextQuickLookD2"
+          fi
+          for dsym in MacDown2.app.dSYM MostlyTextQuickLook.appex.dSYM MostlyTextQuickLookWorker.xpc.dSYM \\
+            MostlyTextQuickLookD2.framework.dSYM; do
             [ "${MISSING_DSYM:-}" = "$dsym" ] || mkdir -p "$out/$dsym/Contents/Resources/DWARF"
           done
           [ -z "${EXTRA_DSYM:-}" ] || mkdir -p "$out/$EXTRA_DSYM/Contents/Resources/DWARF"
-          for bundle in "$contents" "$provider" "$worker"; do
+          for bundle in "$contents" "$provider" "$worker" "$d2/Versions/A/Resources"; do
             printf '%s' "${release_version:-0.1.0}" > "$bundle/Info.release-version"
             printf '%s' "${build_number:-7}" > "$bundle/Info.build-number"
           done
           if [ -n "${STAGED_PROVIDER_BUILD:-}" ]; then
             printf '%s' "$STAGED_PROVIDER_BUILD" > "$provider/Info.build-number"
+          fi
+          if [ -n "${STAGED_D2_BUILD:-}" ]; then
+            printf '%s' "$STAGED_D2_BUILD" > "$d2/Versions/A/Resources/Info.build-number"
           fi
           printf '%s' "${STAGED_CHANNEL-${channel:-production}}" > "$contents/Info.channel"
           if [ "${UNREADABLE_FEED:-0}" != 1 ]; then
@@ -569,8 +593,19 @@ class ReleaseScriptModeTests(unittest.TestCase):
     def test_binary_inventory_handles_a_trailing_output_separator(self) -> None:
         result = self.run_script("--release-candidate", OUT=str(self.out) + "/")
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertIn("mach-o binaries checked: 10", self.summary())
-        self.assertIn("mach-o architecture slices checked: 20", self.summary())
+        self.assertIn("mach-o binaries checked: 11", self.summary())
+        self.assertIn("mach-o architecture slices checked: 22", self.summary())
+
+    def test_private_d2_framework_is_required_and_checked_before_submission(self) -> None:
+        for setting in ({"WRONG_ID": "d2"}, {"STAGED_D2_BUILD": "6"}, {"D2_MISSING_ALIAS": "1"},
+                        {"D2_INVALID_SEAL": "1"}, {"D2_SIGNED_ID": "com.example.Wrong"}, {"D2_TEAM": "OTHER12345"},
+                        {"D2_ENTITLEMENT": "1"}, {"FIXTURE_ARCHS": "arm64"}, {"D2_PARTIAL_UUID": "1"},
+                        {"MISSING_DSYM": "MostlyTextQuickLookD2.framework.dSYM"}, {"STALE_DSYM": "MostlyTextQuickLookD2"}):
+            with self.subTest(setting=setting):
+                self.reset_release_evidence()
+                result = self.run_script("--closed-beta", **setting)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertNotIn("notarytool submit", self.calls.read_text())
 
     def test_candidate_requires_complete_scanning_and_per_binary_checks(self) -> None:
         for setting in ({"FIND_FAILURE": "partial"}, {"FIND_FAILURE": "empty"}, {"FILE_FAILURE": "error"},
@@ -774,10 +809,12 @@ class ReleaseScriptModeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("debug symbols: kept, UUIDs match (not distributed)", self.summary())
         uuids = (self.out / "evidence/dsym-uuids.txt").read_text().splitlines()
-        self.assertEqual(len(uuids), 5)
+        self.assertEqual(len(uuids), 6)
         self.assertTrue(all(line.startswith("match ") for line in uuids), uuids)
+        self.assertTrue(any(line.startswith("match    MostlyTextQuickLookD2.framework.dSYM ")
+                            and "/Versions/A/MostlyTextQuickLookD2:" in line for line in uuids), uuids)
         for name in ("MacDown2.app.dSYM", "MostlyTextQuickLook.appex.dSYM",
-                     "MostlyTextQuickLookWorker.xpc.dSYM", "mostlytext.dSYM"):
+                     "MostlyTextQuickLookWorker.xpc.dSYM", "MostlyTextQuickLookD2.framework.dSYM", "mostlytext.dSYM"):
             self.assertTrue((self.out / "dSYMs" / name).is_dir(), name)
         archive = "MostlyText-0.1.0-7-dSYMs.zip"
         self.assertTrue((self.out / archive).is_file())

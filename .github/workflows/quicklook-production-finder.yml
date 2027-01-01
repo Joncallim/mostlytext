@@ -6,8 +6,12 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'MacDown2/project.yml'
+      - 'MacDown2/Packages/MacDownKit/Package.swift'
       - 'MacDown2/MacDown2QuickLook/**'
       - 'MacDown2/MacDown2QuickLookWorker/**'
+      - 'MacDown2/MacDown2QuickLookD2/**'
+      - 'MacDown2/Packages/MacDownKit/Sources/QuickLookD2Native/**'
       - 'MacDown2/Packages/MacDownKit/Sources/QuickLookSource/**'
       - 'MacDown2/Packages/MacDownKit/Binaries/D2NativeQuickLook.xcframework/**'
       - 'MacDown2/Packages/MacDownKit/Sources/DiagramRendering/Resources/mermaid.min.js'
@@ -56,8 +60,21 @@ jobs:
           worker="$provider/Contents/XPCServices/MostlyTextQuickLookWorker.xpc"
           test -d "$app" && test -d "$provider" && test -d "$worker"
           /usr/bin/codesign --verify --deep --strict --verbose=2 "$app"
-          # Match the distribution build's runtime protection on both nested targets.
-          for target in "$provider" "$worker"; do
+          # Only the disposable child should pay for Go startup, after a fallback exists.
+          listener="$worker/Contents/MacOS/MostlyTextQuickLookWorker"
+          framework="$worker/Contents/Frameworks/MostlyTextQuickLookD2.framework"
+          image="$framework/Versions/A/MostlyTextQuickLookD2"
+          for arch in $(lipo -archs "$listener"); do
+            loads=$(otool -arch "$arch" -l "$listener")
+            if grep -E 'sectname __gopclntab|name .*MostlyTextQuickLookD2\.framework' <<< "$loads"; then
+              echo "The $arch listener loads D2 before its first request" >&2
+              exit 1
+            fi
+            nm -arch "$arch" -gjU "$image" | grep -Fx _MostlyTextQuickLookRenderD2
+            otool -arch "$arch" -l "$image" | grep -F 'sectname __gopclntab'
+          done
+          # Match the distribution runtime protection for the nested code.
+          for target in "$provider" "$worker" "$framework"; do
             details=$(/usr/bin/codesign -dvv "$target" 2>&1)
             echo "$details"
             grep -E 'flags=.*[(,]runtime[,)]' <<< "$details"

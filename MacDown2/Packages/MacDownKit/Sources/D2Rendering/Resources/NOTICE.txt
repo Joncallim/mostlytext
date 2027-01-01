@@ -47,13 +47,16 @@ MostlyText makes these changes to the published browser resource:
    substitution in the Go Deflate encoder. The bundled notices include
    Klaus Post's BSD terms and Unicode 17 data credits.
 
-MostlyText also statically links a separate native D2 renderer into the
-deadline-bound Quick Look worker. It is built from the same pinned D2 source
-commit, ELK worker and patched D2 and Chroma font inputs, with Go 1.27.5 for macOS arm64 and
-x86_64. Its narrow C entry point accepts only in-memory D2 fence text and
-returns an SVG buffer. This is a new controlled build, not an upstream binary
-or a byte reproduction of the browser WebAssembly. The exact bridge source,
-module sums, build recipe and binary hashes are in
+MostlyText statically links the native D2 renderer into the private
+MostlyTextQuickLookD2.framework inside the Quick Look worker. Only the
+worker's disposable source process loads this framework, on demand for
+an eligible D2 fence. The renderer uses the same pinned D2 source commit,
+ELK worker and patched D2 and Chroma font inputs as the browser build.
+The native archive was built with Go 1.27.5 for macOS arm64 and x86_64.
+Its C entry point accepts in-memory D2 fence text and returns an SVG buffer.
+The native archive is a controlled build distinct from the browser
+WebAssembly. The Go bridge source, module sums, build recipe and native
+archive hashes are in
 compliance/evidence/d2-native-go-1.27/. The native dependency closure adds
 goja, go-sourcemap/sourcemap and google/pprof to the earlier D2 source-build
 inventory. Their licences, including the retained Lucent and V8 notices within
