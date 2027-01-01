@@ -38,7 +38,8 @@ struct ViewportMountedLifecycleDisplayTests {
         let editorStore = EditorTextSystemStore()
         let host = NSHostingView(rootView: EditorView(
             text: Binding(get: { box.text }, set: { box.text = $0 }),
-            identity: identity, configuration: .default, store: editorStore
+            identity: identity, configuration: ViewportDisplayBudgetBenchmarkTests.displayConfiguration,
+            store: editorStore
         ))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 320),
                               styleMask: [.titled], backing: .buffered, defer: false)
@@ -52,7 +53,6 @@ struct ViewportMountedLifecycleDisplayTests {
         let system = try #require(editorStore.existingSystem(for: identity))
         let scroll = try #require(system.textView.enclosingScrollView)
         scroll.frame = host.bounds
-        system.textView.frame = NSRect(x: 0, y: 0, width: 800, height: 50000)
         scroll.layoutSubtreeIfNeeded()
         try #require(window.isVisible && system.textView.window === window)
         try #require(window.makeFirstResponder(system.textView))
@@ -66,6 +66,8 @@ struct ViewportMountedLifecycleDisplayTests {
         let session = try #require(highlighter.viewportSession)
         let painter = try #require(highlighter.viewportPainter)
         await session.waitForPendingParse()
+        let initial = try #require(system.visibleUTF16Range)
+        try #require(NSLocationInRange(0, initial), "The opening heading must be in view before measurement")
         try #require(!session.visibleTokens().isEmpty)
 
         var cases: [[String: Any]] = []
@@ -144,6 +146,27 @@ struct ViewportMountedLifecycleDisplayTests {
             ])
             let data = try JSONSerialization.data(withJSONObject: cases[cases.count - 1], options: [.sortedKeys])
             try print("VIEWPORT-LIFECYCLE-DISPLAY-CASE " + #require(String(data: data, encoding: .utf8)))
+
+            // The first correct frame must survive queued scroll and coverage
+            // work. Drain those tasks after timing, then check once without
+            // requesting a paint or waiting for the colours to match.
+            var quietTurns = 0
+            let settledBy = ContinuousClock.now + .seconds(1)
+            while quietTurns < 2 {
+                await withCheckedContinuation { continuation in
+                    DispatchQueue.main.async { continuation.resume() }
+                }
+                try #require(ContinuousClock.now < settledBy)
+                quietTurns = painter.hasPendingCoverageCheck || painter.refreshScheduled ? 0 : quietTurns + 1
+            }
+            let settled = try #require(system.visibleUTF16Range)
+            try #require(NSIntersectionRange(settled, anchorRange).length > 0)
+            let settledTokens = try oracle.tokens(in: settled)
+            try #require(session.visibleTokens() == settledTokens)
+            _ = try ViewportDisplayBudgetBenchmarkTests.lifecycleReadback(
+                host: host, textView: system.textView,
+                visible: settled, oracle: oracle, range: capture
+            )
         }
 
         let topSelection = NSRange(location: (original as NSString).range(of: "alpha").location, length: 0)

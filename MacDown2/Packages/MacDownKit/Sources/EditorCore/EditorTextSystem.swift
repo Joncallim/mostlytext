@@ -64,8 +64,8 @@ public final class EditorTextSystem {
     public let composition = EditorCompositionState()
     /// True only while repairing the binding after unmarking or clearing the marked range.
     var isPublishingCompositionEnd = false
-    /// The final layout of a long caret jump can reveal text without a new
-    /// clip bounds notification. Let the viewport painter recheck that text.
+    /// A caret jump or a distant reveal without moving the caret can expose
+    /// new text without changing the clip bounds. Recheck its colours.
     package var caretJumpSettledObserver: (() -> Void)?
     let metricsStore = EditorDocumentMetricsStore()
     var needsMetricsAfterComposition = false
@@ -357,7 +357,7 @@ public final class EditorTextSystem {
         applyMeasuredFrameHeight(scrollView: scrollView)
     }
 
-    private var layoutHeight: CGFloat {
+    var layoutHeight: CGFloat {
         let usage = max(layoutManager.usageBoundsForTextContainer.maxY, visibleTrailingHeight ?? 0)
         let candidate = usage + textView.textContainerInset.height * 2
         return usage >= 0 && candidate.isFinite && candidate >= 0 ? candidate : 0

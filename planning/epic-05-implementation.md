@@ -978,3 +978,48 @@ one completion. If the first scroll leaves the current insertion outside
 the clip, correct it synchronously under the existing reveal owner.
 Do not schedule another scroll, follow typing, or interfere with a new
 selection, reader scroll, text change, remount or composition.
+
+### Keep the final heading coloured when Preview scrolls the editor
+
+Following a source link can move the text without moving the caret.
+A mounted Release check exposed an uncoloured last heading on the first
+jump. The independent parse and visible tokens agreed. The painter
+first covered 1,048,552..<1,049,848, then stopped at 1,049,819, just
+before the heading at 1,049,820. After layout the visible range again
+ended at 1,049,848, with no further validation. A manual validation
+after the five-second failure restored both missing spans. Preserve
+the [first failure](https://github.com/Joncallim/mostlytext/issues/18#issuecomment-8276177543).
+
+When an explicit nonselecting source jump relocates the TextKit viewport,
+let the existing jump observer finish the bounded redraw. Recheck the
+active request after the last native scroll. There is no new observer,
+delayed navigation, change to selection, extra parse or requirement on a
+nearby reveal. Use the existing four-action automatic paint regression.
+It must find the target, compare the independently parsed colours and
+read back a painted heading before accepting movement in either direction,
+Undo or Redo. Check the ten input cases too. Mount both tests with the
+application’s scroll setting and its own frame height. Require visible
+text before starting. Preserve all timing limits and record misses.
+
+### Verify proposed history edits even while layout is absent
+
+In the mounted Release display regression on macOS 26.6.2, Undo sent
+a pre-edit proposal to remove one UTF-16 unit at 1,049,831. The clip
+was deliberately unavailable. The storage event reported the same
+location, zero new units and a delta of minus one. The existing fallback
+correctly refused to treat a rejected proposal as an unpaired edit. It
+then parsed the entire document. Keep that refusal.
+
+During Undo or Redo only, use the same single-position history probe to
+select an existing bounded section before a proposed edit. Carry that fact
+with the proposed window. Verify the actual change, storage length and
+replacement units using the existing pairing logic. Count an admission only
+if the match still belongs to history replay and starts its local parse.
+Do not use a history probe to authorise paint. Ambiguity, a different edit,
+a stale snapshot or unsupported syntax must still take the full fallback.
+Normal unpaired edits retain their separate path.
+
+Check both the real Undo path and a conflicting proposal. Keep the
+independent parse, text, automatic colour and pixel checks for Undo and
+Redo. Recheck the display after pending work clears, outside the timing
+interval. Preserve each first failure.

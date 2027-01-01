@@ -2450,3 +2450,22 @@ the existing policies for a reader scrolled away from the selection,
 multiple carets, marked text and detached panes. Verify both directions
 with the two scrollbar styles. Include a final line without a newline
 and a deliberate scroll between the preference change and layout.
+
+### Honour a source jump when a wrapped document grows during layout
+
+The [Release observation](https://github.com/Joncallim/mostlytext/issues/19#issuecomment-8275898397)
+showed that a wrapped destination could fall below the frame against which
+AppKit constrained the first jump. The new height was available by the
+second command. This is a geometry failure. Its cause is separate from the
+retired investigation into the original parser assertion.
+
+Preview source links and the primary match of a multiple selection scroll
+without moving the user's selection. For these requests on measured text,
+check the lower boundary after the first scroll. If AppKit reached the old
+bottom and the current layout needs more height, grow the frame and finish
+the same jump once. Retain the existing document revision, mount and
+navigation checks. A superseding request must win. Do not cache the extra
+height, schedule a delayed jump, or change the separate selection and
+million-unit relocation paths. Verify an intervening frame reduction in a
+mounted editor, including shrink afterwards. Keep the original observation
+and repeat the real held-language case.

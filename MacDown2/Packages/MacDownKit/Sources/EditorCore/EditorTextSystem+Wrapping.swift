@@ -92,6 +92,23 @@ extension EditorTextSystem {
         settleImmediateInsertion(target.range, during: reveal)
     }
 
+    /// Even a measured document can gain wrapped rows while AppKit reveals
+    /// a distant match. If it clamped against the old bottom, consume the
+    /// new measurement once during this same nonselecting command.
+    func correctWrappedJump(to target: NSRange, during reveal: EditorSourceReveal?) {
+        guard let reveal, ownsReveal(reveal), let length = textView.textStorage?.length,
+              length <= ContentHeightMeter.estimationThreshold else { return }
+        let scroll = reveal.scroll
+        let bounds = scroll.contentView.bounds
+        let height = textView.frame.height
+        guard bounds.maxY + textView.textContainerInset.height >= height, ownsReveal(reveal) else { return }
+        let needed = max(measuredContentHeight, layoutHeight)
+        guard needed > height, needed.isFinite, ownsReveal(reveal), textView.frame.height == height else { return }
+        textView.frame.size.height = needed
+        guard ownsReveal(reveal) else { return }
+        textView.scrollRangeToVisible(target)
+    }
+
     private func ownsWrapSelection(_ target: EditorWrapSelection) -> Bool {
         guard let view = textView as? EditorTextView, let scroll = target.scroll, let window = target.window,
               scroll.documentView === view, scrollView === scroll, view.window === window,

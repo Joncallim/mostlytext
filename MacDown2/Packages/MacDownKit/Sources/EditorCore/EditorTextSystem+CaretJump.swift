@@ -155,7 +155,11 @@ extension EditorTextSystem {
         // synchronously trigger newer navigation or tear down the mount.
         // Undo can replace an entire viewport of wrapped text even
         // below the document size threshold for distant relocation.
-        guard relocated || selection != nil, isCurrent() else { return }
+        guard relocated || selection != nil else {
+            correctWrappedJump(to: clamped, during: destination)
+            return
+        }
+        guard isCurrent() else { return }
         layoutManager.textViewportLayoutController.layoutViewport()
         guard isCurrent() else { return }
         retainNavigationFrame(to: clamped.location)
@@ -167,9 +171,9 @@ extension EditorTextSystem {
         textView.scrollRangeToVisible(clamped)
         if selection != nil, let destination, isCurrent() {
             settleImmediateInsertion(clamped, during: destination)
-            if destination.documentMove, ownsReveal(destination) {
-                caretJumpSettledObserver?()
-            }
+        }
+        if documentMove || (selection == nil && relocated), let destination, ownsReveal(destination) {
+            caretJumpSettledObserver?()
         }
     }
 

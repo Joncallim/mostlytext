@@ -38,7 +38,8 @@ final class MarkdownViewportSession {
     private let parseSnapshot: SnapshotParser
     private weak var boundStorage: NSTextStorage?
     private let authority = MarkdownParseAuthority()
-    private let pairing = MarkdownEditPairing<MarkdownSectionCache.Window>()
+    private typealias Proposal = (window: MarkdownSectionCache.Window, history: Bool)
+    private let pairing = MarkdownEditPairing<Proposal>()
     private var cache: MarkdownSectionCache?
     private var cacheMatchesStorage = false
     private let cacheRetirement = BoundedMarkdownCacheRetirement.shared
@@ -88,27 +89,19 @@ final class MarkdownViewportSession {
     /// owned content so TextKit's widened paragraph range can be verified.
     func prepare(range: NSRange, replacement: String, oldSource: NSString) {
         guard isActive else { return }
-        pairing.prepare(range: range, replacement: replacement, oldSource: oldSource,
-                        verificationRange: { $0.old }, select: { source, edit, replacement in
-                            guard cacheMatchesStorage, let cache,
-                                  let visible = boundedViewport()
-                            else { return nil }
-                            let selected = cache.select(
-                                source: source,
-                                edit: edit,
-                                replacement: replacement,
-                                visible: visible
-                            ) ?? cache.selectStructuralHeading(
-                                source: source,
-                                edit: edit,
-                                replacement: replacement,
-                                visible: visible
-                            )
-                            if selected != nil {
-                                selectedWindowCount &+= 1
-                            }
-                            return selected
-                        })
+        pairing.prepare(
+            range: range, replacement: replacement, oldSource: oldSource,
+            verificationRange: { $0.window.old }, select: { text, edit, value in
+                guard cacheMatchesStorage, let cache else { return nil }
+                let history = historyEditProbe(editedRange: edit, length: text.length)
+                guard let span = history ?? boundedViewport() else { return nil }
+                let selected = cache.select(source: text, edit: edit, replacement: value, visible: span)
+                    ?? cache.selectStructuralHeading(source: text, edit: edit, replacement: value, visible: span)
+                guard let selected else { return nil }
+                selectedWindowCount &+= 1
+                return (selected, history != nil)
+            }
+        )
     }
 
     /// Called from `HighlightingStorageGate.didProcessCharacterEditWithGeometry`.
@@ -132,10 +125,15 @@ final class MarkdownViewportSession {
             guard let self, authority.admits(ticket), !cacheMatchesStorage else { return }
             onPublication?(.invalidated)
         }
-        if let window = match?.candidate, cache != nil,
+        let usedHistory = match?.candidate.history == true
+        if let window = match?.candidate.window, cache != nil,
+           !usedHistory || historyEditProbe(editedRange: range, length: postSource.length) != nil,
            window.new.location >= 0,
            window.new.location <= postSource.length,
            window.new.length <= postSource.length - window.new.location {
+            if usedHistory {
+                historyEditAdmissionCount &+= 1
+            }
             let content = postSource.substring(with: window.new)
             startLocalParse(ticket: ticket, window: window, content: content,
                             delta: delta, expectedLength: postSource.length)
@@ -148,8 +146,8 @@ final class MarkdownViewportSession {
 
     private func scheduleUnpairedOrFullParse(ticket: MarkdownParseAuthority.Ticket, range: NSRange,
                                              delta: Int, length: Int, mayUseCache: Bool) {
-        // Undo state is only available now. Layout reads must wait for processEditing to finish.
-        let probe = mayUseCache ? historyEditProbe(editedRange: range, postLength: length) : nil
+        // Capture replay state now. Layout reads must wait for processEditing to finish.
+        let probe = mayUseCache ? historyEditProbe(editedRange: range, length: length) : nil
         if !mayUseCache {
             retireCache()
         }
@@ -241,9 +239,9 @@ final class MarkdownViewportSession {
     /// TextKit can temporarily remove layout authority during undo/redo.
     /// This probe only selects a verified local parse; visibleTokens still
     /// requires the real viewport before any paint.
-    private func historyEditProbe(editedRange: NSRange, postLength: Int) -> NSRange? {
+    private func historyEditProbe(editedRange: NSRange, length: Int) -> NSRange? {
         guard textSystem.undoManager.isUndoing || textSystem.undoManager.isRedoing,
-              editedRange.location >= 0, editedRange.location < postLength
+              editedRange.location >= 0, editedRange.location < length
         else { return nil }
         return NSRange(location: editedRange.location, length: 1)
     }

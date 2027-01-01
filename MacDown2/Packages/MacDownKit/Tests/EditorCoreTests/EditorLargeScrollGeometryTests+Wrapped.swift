@@ -39,6 +39,7 @@ extension EditorLargeScrollGeometryTests {
         case reflowDuringFind
         case trailingFragment
         case changedLayout
+        case lateHeight
         case interrupted
         case interruptedFind
     }
@@ -73,16 +74,11 @@ extension EditorLargeScrollGeometryTests {
         case .find, .narrowFind:
             try await verifyFind(system, scroll: scroll, target: target)
         case .reflowDuringFind:
-            try await verifyFind(system, scroll: scroll, target: target, change: {
-                var larger = EditorConfiguration.default
-                larger.scrollsPastEnd = false
-                larger.font = .monospacedSystemFont(ofSize: 16, weight: .regular)
-                system.apply(larger)
-                window.contentView?.layoutSubtreeIfNeeded()
-                system.syncFrameHeightToContent()
-            })
+            try await verifyReflow(system, scroll: scroll, window: window, target: target)
         case .trailingFragment:
             try await verifyLowerEdge(system, scroll: scroll, target: target)
+        case .lateHeight:
+            try await verifyLateHeight(system, scroll: scroll, model: model, target: target)
         case .changedLayout:
             try await verifyResizing(system, window: window, scroll: scroll, target: target)
         case .interrupted, .interruptedFind:
@@ -94,6 +90,32 @@ extension EditorLargeScrollGeometryTests {
         scroll.layoutSubtreeIfNeeded()
         system.syncFrameHeightToContent()
         #expect(system.textView.frame.height < height / 2)
+    }
+
+    /// A second estimate can shorten the view while the first reveal is
+    /// tiling it. The target must be visible without a second user command.
+    private func verifyLateHeight(
+        _ system: EditorTextSystem, scroll: NSScrollView, model: WrappedSource, target: NSRange
+    ) async throws {
+        let selection = system.selectedRange
+        let middle = NSRange(location: system.text.utf16.count / 2, length: 1)
+        system.scrollToVisible(utf16Range: middle)
+        scroll.layoutSubtreeIfNeeded()
+        let previousHeight = system.textView.frame.height
+        var tiled = false
+        model.didLayout = {
+            guard system.sourceReveal != nil, system.textView.frame.height >= previousHeight - 1 else { return }
+            model.didLayout = nil
+            tiled = true
+            system.textView.frame.size.height = previousHeight - scroll.contentView.bounds.height
+        }
+        defer { model.didLayout = nil }
+        system.textView.frame.size.height = previousHeight - scroll.contentView.bounds.height
+        system.scrollToVisible(utf16Range: target)
+        try #require(tiled)
+        let visible = try await visibleTail(system: system, scroll: scroll, tail: target)
+        #expect(visible.map { NSIntersectionRange($0, target) == target } == true)
+        #expect(system.selectedRange == selection)
     }
 
     private func verifyManual(_ system: EditorTextSystem, scroll: NSScrollView, target: NSRange) async throws {
@@ -110,6 +132,19 @@ extension EditorLargeScrollGeometryTests {
         let revealed = try await visibleTail(system: system, scroll: scroll, tail: target)
         #expect(revealed.map { NSIntersectionRange($0, target) == target } == true, "Requested match must be visible")
         #expect(system.selectedRange == first)
+    }
+
+    private func verifyReflow(
+        _ system: EditorTextSystem, scroll: NSScrollView, window: NSWindow, target: NSRange
+    ) async throws {
+        try await verifyFind(system, scroll: scroll, target: target, change: {
+            var larger = EditorConfiguration.default
+            larger.scrollsPastEnd = false
+            larger.font = .monospacedSystemFont(ofSize: 16, weight: .regular)
+            system.apply(larger)
+            window.contentView?.layoutSubtreeIfNeeded()
+            system.syncFrameHeightToContent()
+        })
     }
 
     private func verifyFind(
