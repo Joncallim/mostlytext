@@ -98,7 +98,14 @@ final class FolderBrowserUITests: XCTestCase {
         let source = elements.matching(identifier: "fileRow-B.md").firstMatch
         XCTAssertTrue(destination.waitForExistence(timeout: 8))
         XCTAssertTrue(source.waitForExistence(timeout: 8))
-        source.click(forDuration: 0.2, thenDragTo: destination)
+        // A drag in the lower part of the row used to sweep the list selection through A.md.
+        // Start from the unselected row, below the text, without a preceding click or a retry.
+        XCTAssertGreaterThanOrEqual(source.frame.height, 28)
+        XCTAssertGreaterThanOrEqual(destination.frame.height, 28)
+        let lower = CGVector(dx: 0.5, dy: 0.8)
+        let start = source.coordinate(withNormalizedOffset: lower)
+        let end = destination.coordinate(withNormalizedOffset: lower)
+        start.click(forDuration: 0.2, thenDragTo: end)
 
         let old = folder.appendingPathComponent("B.md")
         let moved = folder.appendingPathComponent("Archive/B.md")
@@ -114,7 +121,9 @@ final class FolderBrowserUITests: XCTestCase {
             return target.resolvingSymlinksInPath().path == moved.resolvingSymlinksInPath().path
         }, object: nil)
         guard XCTWaiter().wait(for: [move], timeout: 8) == .completed else {
-            return XCTFail("Dragging the renamed row did not move B.md into Archive")
+            let oldExists = FileManager.default.fileExists(atPath: old.path)
+            let newExists = FileManager.default.fileExists(atPath: moved.path)
+            return XCTFail("Move or active tab update failed. Original exists \(oldExists), moved exists \(newExists)")
         }
         XCTAssertEqual(try Data(contentsOf: moved), Data())
         let editor = app.textViews.firstMatch
