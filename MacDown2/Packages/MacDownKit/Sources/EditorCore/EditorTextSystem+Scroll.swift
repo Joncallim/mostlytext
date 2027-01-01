@@ -27,11 +27,9 @@ public extension EditorTextSystem {
         guard let scrollView else { return 0 }
 
         let clipOrigin = scrollView.contentView.bounds.origin
-        // This is the same clip-view conversion used by the gutter's
-        // visible-fragment enumeration. `convert(_:from:)` gives TextKit the
-        // lookup coordinates for this mounted editor; subtracting
-        // `textContainerInset` here would apply the inset twice and anchor a
-        // reload above the reader's actual top line.
+        // Reading position pairs this view-space anchor with the reload
+        // path. The gutter has its own container-space lookup because it
+        // adds the inset when drawing each label.
         let point = textView.convert(clipOrigin, from: scrollView.contentView)
         guard let fragment = layoutManager.textLayoutFragment(for: point) else {
             return 0

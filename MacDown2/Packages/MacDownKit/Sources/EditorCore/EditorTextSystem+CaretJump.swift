@@ -1,36 +1,6 @@
 import AppKit
 import QuartzCore
 
-/// The animation's original y coordinate can be wrong once TextKit lays out
-/// the destination. Keep the source position valid for this explicit jump
-/// only, even when a later jump selects the very same character.
-final class EditorCaretJump {
-    let range: NSRange
-    let revision: UInt64
-
-    init(range: NSRange, revision: UInt64) {
-        self.range = range
-        self.revision = revision
-    }
-
-    /// An insertion point can have zero width, so rectangle intersection
-    /// alone cannot tell us whether it is on screen. Leave a little context
-    /// above a recovered line and let the clip view constrain the result.
-    static func correction(for caret: CGRect, in visible: CGRect) -> CGPoint? {
-        guard !visible.isEmpty, caret.height > 0, caret.minX.isFinite, caret.minY.isFinite,
-              caret.maxY.isFinite else { return nil }
-        var origin = visible.origin
-        if caret.minY < visible.minY || caret.maxY > visible.maxY {
-            let room = max(0, visible.height - caret.height)
-            origin.y = max(0, caret.minY - min(caret.height, room / 2))
-        }
-        if caret.minX < visible.minX || caret.minX >= visible.maxX {
-            origin.x = max(0, caret.minX - visible.width / 2)
-        }
-        return origin == visible.origin ? nil : origin
-    }
-}
-
 /// Only lives for one synchronous offscreen reveal. A superseding scroll
 /// can cancel this object even when it targets the same text revision.
 @MainActor
@@ -341,15 +311,30 @@ extension EditorTextSystem {
     /// Check the start of the original selection, even for a multiline hit.
     /// No selection change, text edit or ordinary frame sync starts this work.
     func settleCaretJump(_ jump: EditorCaretJump, in scroll: NSScrollView, final: Bool) -> Bool {
+        guard let window = textView.window else { return false }
+        let clip = scroll.contentView
+        let width = textView.textContainer?.size.width
         func isCurrent() -> Bool {
-            scroll.documentView === textView && scrollView === scroll && textView.window != nil &&
+            scroll.contentView === clip && scroll.documentView === textView && scrollView === scroll &&
+                textView.window === window && textView.textContainer?.size.width == width &&
                 !isDetachedFromEditorView && editRevision == jump.revision && selectedRange == jump.range &&
                 !textView.hasMarkedText() && pendingCaretJump === jump
         }
 
-        guard isCurrent(), let caret = insertionRect(jump.range, in: scroll), isCurrent() else { return false }
-        let clip = scroll.contentView
-        if let origin = EditorCaretJump.correction(for: caret, in: clip.bounds) {
+        guard isCurrent() else { return false }
+        if final, !lineIndexNeedsRebuild, lineIndex.utf16Length == textView.textStorage?.length,
+           let earlier = jump.precedingParagraphs(in: lineIndex) {
+            ensureLayout(for: earlier)
+            guard isCurrent() else { return false }
+            // Reconcile the old viewport with the newly measured paragraphs
+            // before reading the insertion segment at the destination.
+            layoutManager.textViewportLayoutController.layoutViewport()
+            guard isCurrent() else { return false }
+        }
+        guard let caret = insertionRect(jump.range, in: scroll), isCurrent() else { return false }
+        if let origin = EditorCaretJump.correction(
+            for: caret, in: clip.bounds, includeRowAbove: final && jump.range.length == 0
+        ) {
             let bounds = CGRect(origin: origin, size: clip.bounds.size)
             let constrained = clip.constrainBoundsRect(bounds)
             guard isCurrent() else { return false }
@@ -357,20 +342,23 @@ extension EditorTextSystem {
             guard isCurrent() else { return false }
             scroll.reflectScrolledClipView(clip)
         }
-        // Reflow can finish after the previous frame sync. Leave room
-        // for the final empty row without scrolling past the match.
-        if isCurrent(), let tail = visibleTrailingHeight {
-            let required = tail + textView.textContainerInset.height * 2
-            if required.isFinite, required > textView.frame.height, isCurrent() {
-                textView.frame.size.height = required
-            }
-        }
+        reserveTrailingHeight(whileCurrent: isCurrent)
         if final, isCurrent() {
             // Reflow may have changed the visible paragraphs at the same scroll offset.
             invalidateCurrentLinePresentation()
             caretJumpSettledObserver?()
         }
         return true
+    }
+
+    /// Reflow can finish after the previous frame sync. Leave room
+    /// for the final empty row without scrolling past the match.
+    private func reserveTrailingHeight(whileCurrent isCurrent: () -> Bool) {
+        guard isCurrent(), let tail = visibleTrailingHeight else { return }
+        let required = tail + textView.textContainerInset.height * 2
+        if required.isFinite, required > textView.frame.height, isCurrent() {
+            textView.frame.size.height = required
+        }
     }
 
     func insertionRect(_ insertion: NSRange, in scroll: NSScrollView) -> CGRect? {

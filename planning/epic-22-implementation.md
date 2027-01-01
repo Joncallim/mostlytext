@@ -2469,3 +2469,48 @@ height, schedule a delayed jump, or change the separate selection and
 million-unit relocation paths. Verify an intervening frame reduction in a
 mounted editor, including shrink afterwards. Keep the original observation
 and repeat the real held-language case.
+
+### Keep the visible text and line numbers together after an animated jump (#6)
+
+[Signed build 10](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8278971115)
+selected line 299 correctly. The editor and Preview showed its text but
+the gutter could show 311. Asking VoiceOver to read the line corrected
+the screen. The same document in a mounted editor exposed the ordering.
+A later accessibility query replaced the estimates for earlier
+paragraphs. The insertion moved up by 229.87 points after the last
+correction, leaving it above the unchanged viewport.
+
+Keep the correction in EditorCore. On the last pass of an explicit
+animated insertion jump, measure the complete paragraphs before the
+destination when that prefix fits within 384 source lines and 4,096 UTF-16
+units. These bounds cover the observed 298 source lines and 2,384 units
+and cap the extra work independently of file size. Skip a longer prefix
+entirely. Keep the existing destination-only path for distant jumps,
+nonempty Find results and end-of-file. Never lay out a document on a keystroke,
+change an accessibility getter, extend the timer or schedule another
+scroll after completion.
+
+Protect the same revision, selection, window, width and clip across
+layout calls. An edit, composition, detachment, deliberate scroll or
+newer navigation still wins. Leave the selection and undo history
+alone. For the separate scroll-past-end configuration, map the gutter
+lookup to text container coordinates just as the viewport highlighter
+does. The ruler still adds the inset once when drawing.
+
+Use the original 350 headings in a fresh mounted editor. Read the
+preceding text through accessibility after the jump has finished.
+Compare the requested offset, neighbouring gutter numbers, native
+insertion, accessibility frame and unmodified source. Check both inset
+settings, interruption, admission limits, wrapped Find and large jumps.
+Inspect the ordinary Release window before asking VoiceOver to read the
+line. Repeat on the replacement signed app before accepting the repair.
+
+A second jump in the already measured document exposed another edge.
+The first glyph was visible at y 160.1 but macOS returned the insertion
+one row above it, y 140.9, across the y 152 clip edge. On the final
+pass leave a line of context above the insertion when space allows.
+Align that scroll origin toward the preceding line so a subsequent
+edit cannot round the insertion past the clip edge. Limit the adjustment
+to the spare height so the current line still fits in a short window.
+Do not move nonempty Find results or an unrelated manual scroll. Test
+both first measurement and a return to the same place.
