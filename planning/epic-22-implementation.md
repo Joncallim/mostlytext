@@ -2514,3 +2514,31 @@ edit cannot round the insertion past the clip edge. Limit the adjustment
 to the spare height so the current line still fits in a short window.
 Do not move nonempty Find results or an unrelated manual scroll. Test
 both first measurement and a return to the same place.
+
+### Restore document commands when the app becomes active
+
+After switching to Finder and back, the original editor should respond
+to Go to Line, Focus Outline and layout shortcuts without a click or
+tab change. On [private build 10](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8280504232)
+the focused editor returned but its commands stayed disabled. A trace
+on the development build showed the document becoming key while AppKit
+still supplied neither a key nor a main window. Both were available
+when the app finished activating. No second window event corrected
+the stored command target.
+
+After normal launch, have the app delegate refresh the coordinator's
+existing command target at that point. Use the current key and main
+windows on the main thread. Never remember a previous document for
+this purpose. A visible settings or search panel must still prevent
+commands from reaching another document. Keep startup, focus, menu
+validation on invocation, and the filter menu refresh unchanged.
+
+Extend the keyboard focus test to hide and reactivate the app, open
+Go to Line before clicking and cancel without changing the document.
+In the ordinary app, switch through Finder with several tabs, check
+the active document and the menu, repeat without opening the menu,
+and check a visible panel. Check the snippet picker separately with
+the keyboard while an earlier edit is unsaved. The mounted Return
+test should use the same deferred panel presentation with a fixed
+catalogue and establish the real search field as first responder
+before testing either Return key and marked text.

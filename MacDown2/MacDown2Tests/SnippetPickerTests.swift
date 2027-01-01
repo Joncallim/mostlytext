@@ -261,6 +261,31 @@ struct SnippetPickerTests {
 }
 
 extension SnippetPickerTests {
+    private func searchField(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField, field.isEditable {
+            return field
+        }
+        for child in view.subviews {
+            if let field = searchField(in: child) {
+                return field
+            }
+        }
+        return nil
+    }
+
+    private func focusSearch(in panel: SnippetPickerPanel, using harness: OutlineActionOwnershipTests) async throws {
+        // Establish the input target before exercising Return. SwiftUI
+        // can attach the field after the panel becomes key in the host.
+        let root = try #require(panel.contentView)
+        try await harness.waitFor { searchField(in: root) != nil }
+        let search = try #require(searchField(in: root))
+        try #require(panel.makeFirstResponder(search))
+        try await harness.waitFor {
+            guard let field = search.currentEditor() as? NSTextView else { return false }
+            return panel.isKeyWindow && field.isFieldEditor && field === panel.firstResponder
+        }
+    }
+
     @Test(arguments: [UInt16(36), UInt16(76)], [false, true])
     func returnInThePickerReplacesTheSelectionWithoutLosingAnEarlierEdit(keyCode: UInt16,
                                                                          composing: Bool) async throws {
@@ -283,12 +308,12 @@ extension SnippetPickerTests {
             let panel = SnippetPickerPanel(
                 coordinator: coordinator, originController: owner, snippets: snippets, locale: .current
             )
-            coordinator.snippetPanel = panel
-            defer { coordinator.snippetPanel?.close() }
-            panel.makeKeyAndOrderFront(nil)
-            try await harness.waitFor {
-                panel.isKeyWindow && (panel.firstResponder as? NSTextView)?.isFieldEditor == true
-            }
+            panel.animationBehavior = .none
+            coordinator.showSnippetPicker(panel)
+            defer { panel.close() }
+            try await harness.waitFor { panel.isVisible && panel.isKeyWindow }
+
+            try await focusSearch(in: panel, using: harness)
             try #require(editor.selectedRange == selection)
             if composing {
                 try await harness.confirmFieldInput("Ch", in: panel, keyCode: keyCode)
