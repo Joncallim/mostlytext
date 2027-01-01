@@ -75,6 +75,7 @@ struct JSONOutlinePreviewView: View {
                 }
                 List(page.rows) { row in
                     JSONOutlineRowView(item: row.item, depth: row.depth, outlineController: outlineController)
+                        .listRowInsets(.vertical, 0)
                 }
                 // Two full ranges can have identical dimensions. Never
                 // reuse the previous range's vertical offset for a new one.

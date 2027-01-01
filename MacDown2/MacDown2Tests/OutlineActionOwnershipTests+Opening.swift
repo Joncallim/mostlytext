@@ -39,6 +39,11 @@ extension OutlineActionOwnershipTests {
 
     enum RowAction: CaseIterable, Sendable {
         case center, top, bottom, firstTop, firstBottom, returnKey
+        case upperEdge, lowerEdge, firstUpperEdge, firstLowerEdge, arrowsThenReturn
+
+        var startsOnAnotherRow: Bool {
+            self == .firstTop || self == .firstBottom || self == .firstUpperEdge || self == .firstLowerEdge
+        }
     }
 
     @Test(arguments: ["md", "json"], RowAction.allCases)
@@ -68,19 +73,22 @@ extension OutlineActionOwnershipTests {
             let row = table.selectedRow
             table.scrollRowToVisible(row)
             try await waitFor { table.visibleRect.contains(table.rect(ofRow: row)) }
-            if action == .firstTop || action == .firstBottom {
+            if action.startsOnAnotherRow {
                 outline.selectedItemID = startHeading
                 outline.jsonSelectedItemID = startValue
                 try await waitFor { table.selectedRow == start }
             }
+            if action == .arrowsThenReturn {
+                try pressArrow(upward: true, in: window, on: table)
+                try await waitFor { table.selectedRow == row - 1 }
+                try #require(system.selectedRange == NSRange(location: 0, length: 0))
+                try pressArrow(upward: false, in: window, on: table)
+                try await waitFor { table.selectedRow == row }
+            }
             // Switching rows without a click should leave the insertion point alone.
             try #require(system.selectedRange == NSRange(location: 0, length: 0))
-            switch action {
-            case .center: try click(table, row: row, fraction: 0.5, in: window)
-            case .top, .firstTop: try click(table, row: row, fraction: 0.18, in: window)
-            case .bottom, .firstBottom: try click(table, row: row, fraction: 0.82, in: window)
-            case .returnKey: try pressReturn(in: window, on: table)
-            }
+            try activate(action, in: window, table: table, row: row)
+            try await waitFor { table.selectedRow == row }
             try await waitFor { system.selectedRange == expected }
             #expect(system.text.utf8.elementsEqual(source.utf8))
             #expect(owner.model.activeDocument?.state == .clean)
@@ -98,10 +106,31 @@ extension OutlineActionOwnershipTests {
         window.sendEvent(key)
     }
 
-    private func click(_ table: NSTableView, row: Int, fraction: CGFloat, in window: NSWindow) throws {
+    private func pressArrow(upward: Bool, in window: NSWindow, on table: NSTableView) throws {
+        try #require(window.isKeyWindow && window.firstResponder === table)
+        let character = upward ? "\u{F700}" : "\u{F701}"
+        let key = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [.function, .numericPad],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+            characters: character, charactersIgnoringModifiers: character, isARepeat: false, keyCode: upward ? 126 : 125
+        ))
+        window.sendEvent(key)
+    }
+
+    private func activate(_ action: RowAction, in window: NSWindow, table: NSTableView, row: Int) throws {
         try #require(window.isKeyWindow && table.window === window)
         let frame = table.rect(ofRow: row)
-        let point = CGPoint(x: frame.midX, y: frame.minY + frame.height * fraction)
+        // The outer three points belong to the native row even when the title is inset.
+        let clickY: CGFloat
+        switch action {
+        case .center: clickY = frame.midY
+        case .top, .firstTop: clickY = frame.minY + frame.height * 0.18
+        case .bottom, .firstBottom: clickY = frame.minY + frame.height * 0.82
+        case .upperEdge, .firstUpperEdge: clickY = frame.minY + 3
+        case .lowerEdge, .firstLowerEdge: clickY = frame.maxY - 3
+        case .returnKey, .arrowsThenReturn: return try pressReturn(in: window, on: table)
+        }
+        let point = CGPoint(x: frame.midX, y: clickY)
         try #require(table.visibleRect.contains(point) && table.row(at: point) == row)
         let location = table.convert(point, to: nil)
         let time = ProcessInfo.processInfo.systemUptime

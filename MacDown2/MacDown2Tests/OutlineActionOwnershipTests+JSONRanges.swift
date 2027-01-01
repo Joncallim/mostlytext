@@ -159,8 +159,21 @@ extension OutlineActionOwnershipTests {
         return nil
     }
 
-    @Test(arguments: ["json", "jsonSidebar", "md"])
-    func disclosureDoesNotActivateTheTitle(_ format: String) async throws {
+    enum DisclosureHit: CaseIterable, Sendable {
+        case center, upperEdge, lowerEdge
+
+        func clickY(row: NSRect, cell: NSRect) -> CGFloat {
+            // Window coordinates increase upward. The title can be inset within the native row.
+            switch self {
+            case .center: cell.midY
+            case .upperEdge: row.maxY - 3
+            case .lowerEdge: row.minY + 3
+            }
+        }
+    }
+
+    @Test(arguments: ["json", "jsonSidebar", "md"], DisclosureHit.allCases)
+    func disclosureDoesNotActivateTheTitle(_ format: String, hit: DisclosureHit) async throws {
         let json = format != "md"
         let inPreview = format == "json"
         let text = json ? #"{"records":[10,20]}"# : "# Parent\n\n## Child\n"
@@ -193,7 +206,12 @@ extension OutlineActionOwnershipTests {
             try await waitFor { table.view(atColumn: 0, row: row, makeIfNecessary: false) != nil }
             let cell = try #require(table.view(atColumn: 0, row: row, makeIfNecessary: false))
             let region = cell.convert(cell.bounds, to: nil)
-            let arrow = NSPoint(x: region.minX + 6, y: region.midY)
+            // The arrow and title must each work at the native row edge, outside any inner padding.
+            let rowFrame = table.convert(table.rect(ofRow: row), to: nil)
+            let clickY = hit.clickY(row: rowFrame, cell: region)
+            let arrow = NSPoint(x: region.minX + 6, y: clickY)
+            let point = table.convert(arrow, from: nil)
+            try #require(table.visibleRect.contains(point) && table.row(at: point) == row)
             try clickOutlineContent(at: arrow, window: window)
             try await waitFor {
                 json ? !outline.jsonCollapsedItemIDs.isEmpty : !outline.collapsedItemIDs.isEmpty
@@ -201,7 +219,7 @@ extension OutlineActionOwnershipTests {
             try await waitFor { outline.pendingJumpLineRange == nil && outline.pendingJSONJumpSourceRange == nil }
             #expect(system.selectedRange == original)
             let target = (text as NSString).range(of: json ? text : "# Parent")
-            try clickOutlineContent(at: NSPoint(x: region.midX, y: region.midY), window: window)
+            try clickOutlineContent(at: NSPoint(x: region.midX, y: clickY), window: window)
             try await waitFor { system.selectedRange == target }
             #expect(system.text.utf8.elementsEqual(text.utf8))
             #expect(!system.undoManager.canUndo)
