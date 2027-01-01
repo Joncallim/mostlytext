@@ -7,8 +7,9 @@
     "Computed string flows, SwiftUI implicit keys, Info.plist/project.yml OS labels, built-in snippet and format names require separate policy and native audit.",
     "Catalog and translation quality, language overrides, accessibility layout, and final string freeze require independent evidence."
   ],
-  "production_swift_inputs_scanned": 856,
+  "production_swift_inputs_scanned": 860,
   "source_sha256": {
+    "MacDown2/MacDown2/DocumentEditorSplitView+EditorPane.swift": "9161f1bb257947b10254131a52c925a7c49abe39d47e4c45ba7ab67731b25fec",
     "MacDown2/MacDown2/ExportCoordinator.swift": "ba06c9543a4b2a00edf08530045f4a3f06989f76b6fd7db913492f501fbdad97",
     "MacDown2/MacDown2/FirstRunWindowController.swift": "b8737772a8974cab6944c2b6c63bd711d35b24d47d99f4179b14085b1ebf4dbf",
     "MacDown2/MacDown2/FolderReplaceSheet.swift": "ef0d20e0448602df314e8e591b033903baf16e209561db95c519080da7d517d1",
@@ -31,6 +32,13 @@
     "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift": "2b3440948d89a29007b74f77c295e539b7ce4bc7a9947ab44513e4da9a976179"
   },
   "sites": [
+    {
+      "path": "MacDown2/MacDown2/DocumentEditorSplitView+EditorPane.swift",
+      "line": 114,
+      "kind": "appkit_accessibility",
+      "literal": "\"Editor\"",
+      "route": "localized"
+    },
     {
       "path": "MacDown2/MacDown2/ExportCoordinator.swift",
       "line": 109,

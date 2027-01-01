@@ -205,17 +205,10 @@ extension SessionViewStateRoundTripTests {
 }
 
 extension SessionViewStateRoundTripTests {
-    /// Deliver the knob action to the mounted scroll view without a
-    /// mouse tracking loop or a dependence on the system scroller style.
-    private final class ReadingScroller: NSScroller {
-        override var hitPart: NSScroller.Part {
-            .knob
-        }
-    }
-
     enum ReadingAction: CaseIterable {
         case startHighlighter, startMarkdown, nearEnd, nearEndTiled, wheel, scrollbar, keyboard
         case wheelBetween, scrollbarBetween, keyboardBetween
+        case nativeLegacy, nativeOverlay
 
         var between: Bool {
             self == .wheelBetween || self == .scrollbarBetween || self == .keyboardBetween
@@ -250,13 +243,13 @@ extension SessionViewStateRoundTripTests {
             store.evictAll()
         }
         try await withReadingWindow(host: host, action: action, editor: editor) { window in
-            try #require(!editor.isRestoringReadingPosition)
-            try #require(editor.topVisibleUTF16Offset == target)
-            try #require(reports.last == target)
+            try requireReadingAnchor(editor, target: target, last: reports.last)
             var position: CGFloat?
             for dark in [false, true] {
                 if dark == action.between {
-                    position = try await navigateBeforeStyling(action, editor: editor, window: window)
+                    position = try await navigateBeforeStyling(action, editor: editor, window: window) {
+                        try requireReadingAnchor(editor, target: target, last: reports.last)
+                    }
                 }
                 let theme = dark ? BundledThemes.dark : BundledThemes.light
                 if dark {
@@ -300,21 +293,25 @@ extension SessionViewStateRoundTripTests {
         }
         window.contentView = host
         window.makeKeyAndOrderFront(nil)
-        if action == .scrollbar || action == .scrollbarBetween {
+        if action == .nativeLegacy || action == .nativeOverlay {
             let scroll = try #require(editor.textView.enclosingScrollView)
-            scroll.verticalScroller = ReadingScroller(frame: .zero)
+            let style: NSScroller.Style = action == .nativeLegacy ? .legacy : .overlay
+            scroll.scrollerStyle = style
+            try await settleReadingWindow(window, editor)
+            try #require(scroll.scrollerStyle == style)
+        } else {
+            try await settleReadingWindow(window, editor)
         }
-        try await settleReadingWindow(window, editor)
         try await body(window)
     }
 
     private func navigateBeforeStyling(
-        _ action: ReadingAction, editor: EditorTextSystem, window: NSWindow
+        _ action: ReadingAction, editor: EditorTextSystem, window: NSWindow, verifyAnchor: () throws -> Void
     ) async throws -> CGFloat? {
         let initial = editor.scrollOffset
         let scroll = try #require(editor.textView.enclosingScrollView)
         switch action {
-        case .startHighlighter, .startMarkdown, .nearEnd, .nearEndTiled:
+        case .startHighlighter, .startMarkdown, .nearEnd, .nearEndTiled, .nativeLegacy, .nativeOverlay:
             return nil
         case .wheel, .wheelBetween:
             let wheel = try #require(CGEvent(
@@ -323,10 +320,7 @@ extension SessionViewStateRoundTripTests {
             let event = try #require(NSEvent(cgEvent: wheel))
             scroll.scrollWheel(with: event)
         case .scrollbar, .scrollbarBetween:
-            let control = try #require(scroll.verticalScroller as? ReadingScroller)
-            control.doubleValue = 0.25
-            let move = try #require(control.action)
-            try #require(control.sendAction(move, to: control.target))
+            try await dragReadingKnob(in: scroll, window: window, editor: editor, verifyAnchor: verifyAnchor)
         case .keyboard, .keyboardBetween:
             editor.textView.scrollPageUp(nil)
         }

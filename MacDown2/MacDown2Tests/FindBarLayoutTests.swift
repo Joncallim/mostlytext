@@ -89,7 +89,7 @@ struct FindBarLayoutTests {
     }
 
     @Test(arguments: [true, false], [CGFloat(144), 193])
-    func theSmallestSplitKeepsBothTheQueryAndSourceInView(wrapping: Bool, width: CGFloat) throws {
+    func theSmallestSplitKeepsBothTheQueryAndSourceInView(wrapping: Bool, width: CGFloat) async throws {
         typealias Harness = DocumentEditorFindNavigationTests
         let coordinator = Harness.makeCoordinator()
         let model = coordinator.makeWindowModel()
@@ -110,6 +110,7 @@ struct FindBarLayoutTests {
         coordinator.appSettings.editor.wrapsLines = wrapping
         let (host, window) = Harness.mountInWindow(AnyView(
             split.environment(\.windowCoordinator, coordinator)
+                .environment(\.locale, Locale(identifier: "fr"))
                 .environment(\.appSettings, coordinator.appSettings)
                 .frame(width: width, height: 164)
         ))
@@ -126,6 +127,8 @@ struct FindBarLayoutTests {
         #expect(roomForText >= 16)
         #expect(model.tabStore.activeTab?.previewLayout == .split(fraction: 0.15))
         #expect(editor.text == source)
+        try await OutlineActionOwnershipTests().waitFor { editor.textView.accessibilityLabel() != nil }
+        #expect(editor.textView.accessibilityLabel() == "Éditeur")
     }
 
     @Test func changingFolderSearchWidthPreservesTheFieldEditorAndMarkedText() async throws {
@@ -185,6 +188,83 @@ struct FindBarLayoutTests {
         }
         return nil
     }
+}
+
+extension FindBarLayoutTests {
+    @Test(arguments: [false, true])
+    func returnInReplacePreservesThePreviousEditAndBothUndoSteps(composing: Bool) async throws {
+        let harness = OutlineActionOwnershipTests()
+        let source = "# Other\n"
+        try await harness.withEditor("note.md", text: source) { coordinator, owner, editor, id, _ in
+            let window = try #require(owner.window)
+            try await harness.prepareEarlierEdit(in: window, editor: editor)
+            let history = editor.undoManager
+            try #require(owner.model.activeDocument?.text == source + "b")
+            editor.selectedRange = NSRange(location: 2, length: 5)
+            let find = owner.findStore.model(for: id)
+            let initial = composing ? "Old" : "New"
+            find.replacementText = initial
+            coordinator.toggleFind()
+            let root = try #require(window.contentView)
+            try await harness.waitFor {
+                find.isActive && find.matchCount == 1 && !find.isSearching &&
+                    field(in: root, matching: initial) != nil
+            }
+            let replacement = try #require(field(in: root, matching: initial))
+            try #require(window.makeFirstResponder(replacement))
+            try await harness.waitFor {
+                guard let field = replacement.currentEditor() as? NSTextView else { return false }
+                return field.isFieldEditor && field === window.firstResponder
+            }
+            if composing {
+                try await harness.confirmFieldInput("New", in: window)
+                try #require(editor.text == source + "b")
+                #expect(editor.selectedRange == NSRange(location: 2, length: 5))
+            }
+            try harness.sendReturn(to: window)
+            try await harness.waitFor { find.matchesAreCurrent(forLiveText: "# New\nb") }
+            #expect(editor.text == "# New\nb")
+            #expect(owner.model.activeDocument?.text == "# New\nb")
+            // undo() closes one outer event group if it is still open.
+            try #require(history.groupingLevel <= 1)
+            try #require(history.canUndo)
+            history.undo()
+            try #require(history.groupingLevel == 0)
+            #expect(editor.text == source + "b")
+            #expect(owner.model.activeDocument?.text == source + "b")
+            try #require(history.canUndo)
+            history.undo()
+            #expect(editor.text == source)
+            #expect(owner.model.activeDocument?.text == source)
+        }
+    }
+
+    @Test func findActionsAndPopulatedReplacementAnnounceTheirFrenchNames() async throws {
+        try await HeadingNativeHarness.requireOwnAccessibilityRole()
+        let control = bar()
+        control.model.replacementText = "Orme"
+        let view = control.environment(\.locale, Locale(identifier: "fr"))
+        let (host, window) = DocumentEditorFindNavigationTests.mountInWindow(AnyView(view))
+        defer { window.close() }
+        window.title = UUID().uuidString
+        host.display()
+        let expected = [
+            "findBarPreviousButton": "Rechercher le précédent",
+            "findBarNextButton": "Rechercher le suivant",
+            "findBarSelectAllButton": "Sélectionner toutes les correspondances",
+            "findBarCloseButton": "Fermer (Échap)",
+            "findBarReplaceField": "Remplacer",
+        ]
+        var names = [String: String]()
+        try await OutlineActionOwnershipTests().waitFor {
+            names = [:]
+            for item in findControls(in: window.title) where expected[item.id] != nil {
+                names[item.id] = item.label ?? item.title ?? ""
+            }
+            return names.count == expected.count
+        }
+        #expect(names == expected)
+    }
 
     @Test func aFindOptionExposesItsFullNameAndState() async throws {
         try await HeadingNativeHarness.requireOwnAccessibilityRole()
@@ -204,12 +284,12 @@ struct FindBarLayoutTests {
             host.layoutSubtreeIfNeeded()
             host.display()
             let deadline = ContinuousClock.now.advanced(by: .seconds(2))
-            var labels: [String] = []
+            var labels: [FindControl] = []
             var found: Bool?
             repeat {
                 await Task.yield()
-                labels.removeAll()
-                found = findState(name, in: window.title, labels: &labels)
+                labels = findControls(in: window.title)
+                found = labels.first { $0.label == name || $0.title == name }?.value
                 if found == enabled {
                     break
                 }
@@ -219,7 +299,14 @@ struct FindBarLayoutTests {
         }
     }
 
-    private func findState(_ name: String, in title: String, labels: inout [String]) -> Bool? {
+    private struct FindControl {
+        let id: String
+        let label: String?
+        let title: String?
+        let value: Bool?
+    }
+
+    private func findControls(in title: String) -> [FindControl] {
         func attribute(_ key: String, in element: AXUIElement) -> CFTypeRef? {
             var value: CFTypeRef?
             return AXUIElementCopyAttributeValue(element, key as CFString, &value) == .success ? value : nil
@@ -228,21 +315,20 @@ struct FindBarLayoutTests {
         AXUIElementSetMessagingTimeout(app, 0.5)
         guard let windows = attribute(kAXWindowsAttribute, in: app) as? [AXUIElement],
               let window = windows.first(where: { attribute(kAXTitleAttribute, in: $0) as? String == title })
-        else { return nil }
+        else { return [] }
         var nodes = [window]
-        for _ in 0 ..< 48 {
+        var controls: [FindControl] = []
+        for _ in 0 ..< 96 {
             guard let node = nodes.popLast() else { break }
             let label = attribute(kAXDescriptionAttribute, in: node) as? String
             let text = attribute(kAXTitleAttribute, in: node) as? String
             let value = attribute(kAXValueAttribute, in: node) as? NSNumber
-            labels.append("\(label ?? "-") \(text ?? "-") \(value?.stringValue ?? "-")")
-            if label == name || text == name {
-                return value?.boolValue
-            }
+            let id = attribute(kAXIdentifierAttribute, in: node) as? String ?? ""
+            controls.append(FindControl(id: id, label: label, title: text, value: value?.boolValue))
             if let children = attribute(kAXChildrenAttribute, in: node) as? [AXUIElement] {
                 nodes.append(contentsOf: children)
             }
         }
-        return nil
+        return controls
     }
 }

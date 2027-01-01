@@ -160,6 +160,21 @@ struct MarkdownEditPairingTests {
         #expect(pair.complete(editedRange: range, delta: 0, postSource: old)?.candidate == nil)
     }
 
+    @Test(arguments: [65536, 65537])
+    func rejectOversizedRemovalBeforeInspectingItsContent(length: Int) {
+        let pair = MarkdownEditPairing<String>()
+        let text = String(repeating: "x", count: length) as NSString
+        var inspected = false
+        pair.prepare(range: NSRange(location: 0, length: length), replacement: "", oldSource: text) { _, _, _ in
+            inspected = true
+            return "candidate"
+        }
+        #expect(inspected == (length <= MarkdownSectionCache.windowLimit))
+        #expect(pair.hadPreEdit)
+        let match = pair.complete(editedRange: NSRange(location: 0, length: 0), delta: -length, postSource: "")
+        #expect((match != nil) == inspected)
+    }
+
     @Test func widenedTextKitRangeNeedsBoundedWholeWindowProof() {
         let old = "alpha beta tail" as NSString
         let edit = NSRange(location: 8, length: 0)

@@ -1,5 +1,32 @@
 # Release preparation ledger (MostlyText #14)
 
+## Revision 12 source supplement · 1 January 2027
+
+[Revision 12](https://github.com/Joncallim/mostlytext-site/releases/tag/mostlytext-source-1.0.0-r12)
+publishes the current notices, software bill of materials and checksums for
+[7f335c27](https://github.com/Joncallim/mostlytext/commit/7f335c27eae0f056862ab03b1692f83b077ba680).
+The [publication and download record](https://github.com/Joncallim/mostlytext/issues/14#issuecomment-8272011349)
+binds all three anonymous downloads to approved manifest SHA-256
+`3bee9d2c3d6c7a849023edef039348e0fc4c2bc760a84c670ec5a624b6f853ef`.
+The same five source offers continue to use D2 revision 11, Graphviz
+revision 9 and Mermaid math revision 7. The January checks verified all
+three archives through their source pages and GitHub. The 29 earlier
+materials retain their original versioned locations and historical notices.
+
+[Private build 10](https://github.com/Joncallim/mostlytext/issues/4#issuecomment-8272557880)
+passed the locked build and strict application checks. Its installed English
+licence window returned all 1,369 bytes of the MIT text and 1,282,094 bytes
+of third-party notices. The published software inventory matches the
+generated companion file. The [temporary advisory decision](https://github.com/Joncallim/mostlytext/issues/14#issuecomment-8272265479)
+applies through 31 January 2027 UTC only to the recorded Mermaid bytes in
+the app and Quick Look worker. Reopen the decision sooner if the inputs
+or advisory change.
+
+Complete the [installed licence walkthrough](LICENCES_UI.md), then
+recheck the [ten compliance items](https://github.com/Joncallim/mostlytext/issues/8#issuecomment-7963699846)
+on the final signed candidate. Verify every applicable download against
+its versioned record. Keep those exact approved bytes through promotion.
+
 ## December 2026 source recheck
 
 On 22 December, at [3134dad2](https://github.com/Joncallim/mostlytext/commit/3134dad2d802daa206e85bf4b895159238d9f079),

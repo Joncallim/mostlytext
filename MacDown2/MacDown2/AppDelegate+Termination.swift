@@ -2,6 +2,11 @@ import AppKit
 
 extension AppDelegate {
     func applicationDidBecomeActive(_: Notification) {
+        // A document can become key before AppKit publishes either
+        // window on NSApp. Resolve the live target again on return.
+        if normalLaunchReady {
+            coordinator.updateKeyModel()
+        }
         textFilterMenu.refresh()
     }
 

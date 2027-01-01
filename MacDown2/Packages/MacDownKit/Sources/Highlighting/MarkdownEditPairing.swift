@@ -4,14 +4,14 @@ import Foundation
 /// post-mutation edit. The selector may copy a bounded old-source window, but
 /// this type never retains the mutable `NSString` supplied by TextKit.
 ///
-/// A veto, nested edit, undo or programmatic replacement has no trustworthy
-/// pairing. The caller must discard its candidate; an unpaired storage edit
-/// may use a separate, conservatively verified cache path. A match establishes edit
-/// geometry only; later parsing and painting still need an editor-revision
-/// guard so an old completion cannot style a newer document.
+/// An Undo or Redo can arrive with a proposal. Apply the same checks
+/// as for typing. A veto or nested edit cannot provide a trusted match.
+/// Only an edit without a proposal may use separate history verification.
+/// A match establishes geometry. Parsing and painting still require
+/// the same revision so an old completion cannot style a newer document.
 @MainActor
 final class MarkdownEditPairing<Candidate> {
-    private static var maximumReplacementUTF16Units: Int {
+    private static var maximumWindowUTF16Units: Int {
         65536
     }
 
@@ -40,7 +40,7 @@ final class MarkdownEditPairing<Candidate> {
     private var ambiguous = false
 
     /// A failed or ambiguous proposal must never be reinterpreted as an
-    /// unpaired storage edit. Undo and redo have no proposal at all.
+    /// unpaired storage edit. Undo and Redo can arrive with or without a proposal.
     var hadPreEdit: Bool {
         sawPreEdit || ambiguous
     }
@@ -60,14 +60,15 @@ final class MarkdownEditPairing<Candidate> {
         guard range.location != NSNotFound, range.location >= 0,
               range.length >= 0, range.location <= oldSource.length,
               range.length <= oldSource.length - range.location,
-              (replacement as NSString).length <= Self.maximumReplacementUTF16Units,
+              range.length <= Self.maximumWindowUTF16Units,
+              (replacement as NSString).length <= Self.maximumWindowUTF16Units,
               let candidate = select(oldSource, range, replacement)
         else { return }
         var verification: VerificationWindow?
         if let verificationRange {
             let window = verificationRange(candidate)
             guard window.location != NSNotFound, window.location >= 0,
-                  window.length > 0, window.length <= Self.maximumReplacementUTF16Units,
+                  window.length > 0, window.length <= Self.maximumWindowUTF16Units,
                   window.location <= range.location,
                   range.length <= window.length - (range.location - window.location),
                   window.location <= oldSource.length,

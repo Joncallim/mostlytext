@@ -665,6 +665,29 @@ The perf test measures **expand of a real 10 000-file temp directory**, end to e
 
 **`WorkspaceShellView.swift`** — accept and pass through `fileTreeModel` (mirrors how `outlineController` threads through today).
 
+### Sidebar gesture coverage for the 1.0 release
+
+Dragging the lower half of a filename must move the file just as reliably
+as dragging its centre. The
+[hosted recording](https://github.com/Joncallim/mostlytext/actions/runs/53114719833/job/164476278040)
+showed the selection following the pointer instead. In the private build 10
+test the list placed file rows 32 points apart. The drag and drop area was
+only 16 points high. After creating and renaming two files and a directory,
+the recorded 64-point gesture missed. The same gesture nine points higher
+moved the original file, kept its tab and saved to the new location.
+
+Let the row own the vertical space around the filename. Keep one non-overlapping
+rectangle for selection, dragging and dropping, with the existing horizontal
+insets and native controls. Preserve indentation, keyboard selection, inline
+rename, double-click, the Finder copy path, the internal move token and the
+active tab's file identity. Do not change how a file operation is authorised.
+
+Check the lower part of the renamed row in the original UI test. The drag
+must start without a preparatory click. Require both the move on disk and the
+new active session path before Save. The old file must stay absent and the
+other file must keep its original bytes. Check the same gesture and row
+spacing in an ordinary Release build.
+
 ### 4.9 Failure matrix (graceful totality)
 
 | Input | Outcome |

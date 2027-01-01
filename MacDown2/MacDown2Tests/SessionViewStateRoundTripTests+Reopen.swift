@@ -159,3 +159,71 @@ extension SessionViewStateRoundTripTests {
         try #require(stable >= 20)
     }
 }
+
+/// The real editor restores with its native scrollbar. Install a passive
+/// stand-in only at the point where the test needs to deliver a knob action.
+extension SessionViewStateRoundTripTests {
+    private final class ReadingScroller: NSScroller {
+        override static var isCompatibleWithOverlayScrollers: Bool {
+            true
+        }
+
+        private var dragging = false
+        private(set) var receivedScroll = false
+
+        @objc func noteLiveScroll(_: Notification) {
+            receivedScroll = true
+        }
+
+        override var hitPart: NSScroller.Part {
+            dragging ? .knob : super.hitPart
+        }
+
+        func drag() throws {
+            let move = try #require(action)
+            doubleValue = 0.25
+            dragging = true
+            defer { dragging = false }
+            try #require(sendAction(move, to: target))
+        }
+    }
+
+    func requireReadingAnchor(_ editor: EditorTextSystem, target: Int, last: @autoclosure () -> Int?) throws {
+        let scroll = try #require(editor.textView.enclosingScrollView)
+        try #require(!editor.isRestoringReadingPosition)
+        let top = editor.topVisibleUTF16Offset
+        let reported = last()
+        try #require(top == target, """
+        Fragment \(String(describing: editor.viewportSnapshot().topVisibleUTF16Offset)),
+        report \(String(describing: reported)),
+        scroll \(scroll.frame), clip \(scroll.contentView.bounds), text \(editor.textView.frame),
+        style \(scroll.scrollerStyle.rawValue)
+        """)
+        try #require(reported == target)
+    }
+
+    func dragReadingKnob(
+        in scroll: NSScrollView, window: NSWindow, editor: EditorTextSystem, verifyAnchor: () throws -> Void
+    ) async throws {
+        let original = try #require(scroll.verticalScroller)
+        let clip = scroll.contentView.bounds
+        let style = scroll.scrollerStyle
+        let control = ReadingScroller(frame: original.frame)
+        control.controlSize = original.controlSize
+        control.scrollerStyle = style
+        // Even with unchanged bounds, a live scroll would cancel the
+        // restored reading position before the intended user action.
+        let center = NotificationCenter.default
+        center.addObserver(control, selector: #selector(ReadingScroller.noteLiveScroll(_:)),
+                           name: NSScrollView.didLiveScrollNotification, object: scroll)
+        defer { center.removeObserver(control, name: NSScrollView.didLiveScrollNotification, object: scroll) }
+        scroll.verticalScroller = control
+        try await settleReadingWindow(window, editor)
+        try #require(scroll.verticalScroller === control)
+        try #require(scroll.scrollerStyle == style)
+        try #require(scroll.contentView.bounds == clip)
+        try verifyAnchor()
+        try #require(!control.receivedScroll)
+        try control.drag()
+    }
+}

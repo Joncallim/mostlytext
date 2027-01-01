@@ -89,6 +89,11 @@ extension WindowCoordinator {
             notice: Self.snippetNotice(for: loaded, locale: locale),
             locale: locale
         )
+        showSnippetPicker(created)
+    }
+
+    func showSnippetPicker(_ created: SnippetPickerPanel) {
+        guard snippetPanel == nil, let origin = created.originController, !origin.isClosed else { return }
         snippetPanel = created
 
         if let originWindow = origin.window {

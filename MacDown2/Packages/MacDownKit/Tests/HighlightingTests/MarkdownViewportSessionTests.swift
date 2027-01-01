@@ -274,6 +274,37 @@ struct MarkdownViewportSessionTests {
     }
 }
 
+extension MarkdownViewportSessionTests {
+    @Test(arguments: [false, true])
+    func historyWithoutLayoutRequiresAnExactProposal(mismatch: Bool) async throws {
+        let system = EditorTextSystem(identity: UUID().uuidString, initialText: "# Cat\n",
+                                      configuration: .default)
+        let storage = try #require(system.textView.textStorage)
+        let session = MarkdownViewportSession(textSystem: system, registry: GrammarRegistry())
+        let gate = HighlightingStorageGate()
+        gate.install(on: storage)
+        defer { session.tearDown(); gate.uninstall(from: storage) }
+        gate.didProcessCharacterEditWithGeometry = { range, delta, _ in
+            session.didEdit(range: range, delta: delta, postSource: storage.mutableString)
+        }
+        session.begin()
+        await session.waitForPendingParse()
+        let replacement = NSRange(location: 3, length: 1)
+        system.undoManager.registerUndo(withTarget: session) { current in
+            current.prepare(range: replacement, replacement: "o", oldSource: storage.mutableString)
+            storage.replaceCharacters(in: replacement, with: mismatch ? "u" : "o")
+        }
+        system.undoManager.undo()
+        await session.waitForPendingParse()
+        #expect(storage.string == (mismatch ? "# Cut\n" : "# Cot\n"))
+        #expect(session.historyEditAdmissionCount == (mismatch ? 0 : 1))
+        #expect(session.localParseCount == (mismatch ? 0 : 1))
+        #expect(session.fullParseCount == (mismatch ? 2 : 1))
+        #expect(session.unpairedWindowCount == 0)
+        #expect(session.visibleTokens().isEmpty)
+    }
+}
+
 private actor FirstParseHold {
     private var hasPaused = false
     private var entryWaiter: CheckedContinuation<Void, Never>?

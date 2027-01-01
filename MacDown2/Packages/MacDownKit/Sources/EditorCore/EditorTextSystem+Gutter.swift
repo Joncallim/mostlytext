@@ -42,13 +42,8 @@ public extension EditorTextSystem {
     /// non-empty one), never content-dependent, so this generalizes to any
     /// font, size, theme, or zoom level without a hand-tuned offset.
     func enumerateVisibleLineFragments(_ body: (_ utf16Offset: Int, _ baselineY: CGFloat) -> Void) {
-        guard let scrollView else { return }
-        let visibleRect = scrollView.contentView.bounds
-        let topPoint = textView.convert(visibleRect.origin, from: scrollView.contentView)
-        let bottomPoint = textView.convert(
-            NSPoint(x: visibleRect.origin.x, y: visibleRect.maxY),
-            from: scrollView.contentView
-        )
+        guard let scrollView, let (topPoint, bottomPoint) = paragraphEdges(in: scrollView.contentView)
+        else { return }
         let start = layoutManager.textLayoutFragment(for: topPoint)?.rangeInElement.location
         let lines = presentedLines
         guard start != nil || lines.utf16Length == 0 else { return }

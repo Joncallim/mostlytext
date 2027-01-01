@@ -187,6 +187,49 @@ The HTML hardening path must not rely solely on raw string search that can mista
 
 HTML reload is latest-request-wins, revision-tagged, cancellation-safe, and triggered on save/relevant source revision—not unrelated SwiftUI updates.
 
+### 3.6.1 Keeping the saved HTML view offline during link handling
+
+A document can ask WebKit to open a connection before it needs a resource.
+In [private build 10](https://github.com/Joncallim/mostlytext/issues/13#issuecomment-8277430014)
+a click left the blocked link on screen but still connected to the test
+server. A preconnect hint in the head did the same on open. Neither sent
+an HTTP request. The earlier navigation and response checks alone cannot
+establish that an HTML preview stayed offline.
+
+On main `4d670c61`, `HTMLPreviewPane` uses `SecuredHTMLPreviewView`.
+That view owns the extra checks. Prepare a fixed, document-independent
+WebKit content rule to block network loads, including connection hints.
+Wait inside the existing cancellable reload, then recheck the saved revision,
+tab and folder grant before creating a page. A rule preparation failure
+must leave Source available and display the existing explanation. Never
+load unprotected content. Share only the fixed rule, never page data,
+permissions or a view.
+
+Remote link activation also needs to stop before WebKit's default action.
+The rule alone stopped the connection on open. It did not stop a trusted
+click. A fixed handler in WebKit's isolated client world runs at document
+start in each frame. It checks the resolved link target before WebKit acts.
+A closed web component can hide the link from the handler and report only
+its container as the click target. Suppress that ambiguous default action.
+For a plain, unmodified primary click on text nested in a visible link or
+control, forward only to that explicit control. A link must have the current
+preview scheme and authority. The navigation delegate still checks it.
+Controls hidden inside a closed component may be inert. There is no bridge
+to the app, remote request, content-derived code or stored change.
+Authored JavaScript stays off. Keep all existing restrictions on scripts,
+navigation, responses, storage, folder reads, downloads and new windows.
+No changes to authored text, Markdown link handling, export, the retained
+test host or third-party renderers.
+
+Exercise the production coordinator with a saved file and an independent
+loopback listener. Count accepted connections, including any with zero
+bytes. Prove the listener works before and after, separate opening from
+activation and observe through disposal. Check allowed local resources
+and fragment navigation, a denied link with nested text and keyboard
+activation, and the first failure on the unmodified host. Recheck rapid
+replacement and disposal while a rule is pending. The installed candidate
+still needs the real pointer test and the separate release checks in #8.
+
 ## 4. Sequential implementation gates
 
 ### Gate 0 — Byte, format, and registry consistency

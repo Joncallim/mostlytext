@@ -140,6 +140,24 @@ case. The hosted log cannot establish its callback order.
   check. Retain the rendered Preview check and timing limits. Time
   controls used during diagnosis stay outside the shipping test suite.
 
+### Keep the simulated knob separate from initial restoration
+
+The [first full run on d2bcff30](https://github.com/Joncallim/mostlytext/actions/runs/53140039564/job/164555484120)
+read zero instead of 1,520 in both scrollbar cases before sending the
+action. Only those cases installed a zero-frame scroller reporting a
+continuous knob hit during mount. A custom scroller can also force legacy
+layout unless it supports overlays. The log does not distinguish a change
+in position from an unavailable text fragment.
+
+Restore with the native control and verify the exact paragraph and
+reported position first. Exercise native legacy and overlay layout during
+mount as separate controls. For the two drag cases, keep the original
+size and style and report a knob hit only while sending the real AppKit
+action. The replacement must preserve clip geometry, paragraph and report
+before the action can claim any movement. Keep the existing stabilization
+bound, both styling passes, selection and byte checks. A native failure
+still blocks the change. This test does not change editor scroll policy.
+
 ### A temporary bottom limit during the second style pass
 
 The first correction restored section 104 at UTF-16 offset 1,976. After

@@ -11,7 +11,7 @@ import WebKit
 @Suite(.serialized)
 struct HTMLPreviewActiveWebKitCorpusTests {
     @Test func savedPageKeepsLocalResourcesAndMakesNoRemoteConnection() async throws {
-        let observer = try await LoopbackObserver.start()
+        let observer = try await HTMLPreviewLoopbackObserver.start()
         defer { observer.stop() }
         try await observer.verifyConnectionControls()
         let controlledConnectionCount = await observer.connectionCount
@@ -279,7 +279,7 @@ private actor LoopbackObservations {
 }
 
 @MainActor
-private final class LoopbackObserver {
+final class HTMLPreviewLoopbackObserver {
     let port: NWEndpoint.Port
     private let listener: NWListener
     private let observations: LoopbackObservations
@@ -295,7 +295,7 @@ private final class LoopbackObserver {
         self.port = port
     }
 
-    static func start() async throws -> LoopbackObserver {
+    static func start() async throws -> HTMLPreviewLoopbackObserver {
         let parameters = NWParameters.tcp
         parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
         let listener = try NWListener(using: parameters)
@@ -339,7 +339,7 @@ private final class LoopbackObserver {
                 throw WebKitCorpusError.listener(failure)
             }
             if snapshot.ready, let port = listener.port {
-                return LoopbackObserver(listener: listener, observations: observations, port: port)
+                return HTMLPreviewLoopbackObserver(listener: listener, observations: observations, port: port)
             }
             try await Task.sleep(for: .milliseconds(50))
         }

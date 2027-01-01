@@ -88,6 +88,7 @@ extension SidebarView {
                     activate: activateFileTreeURL,
                     didCreate: createdItem
                 )
+                .listRowInsets(.vertical, 0)
                 .tag(SidebarSelection.file(row.id))
                 // The row remains a discoverable accessibility container,
                 // while an inline rename field keeps its own identifier for

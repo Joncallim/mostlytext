@@ -1541,7 +1541,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/NSFilePanelProvider.swift:197"
+        "MacDown2/MacDown2/NSFilePanelProvider.swift:198"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -2442,7 +2442,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/NSFilePanelProvider.swift:198"
+        "MacDown2/MacDown2/NSFilePanelProvider.swift:199"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -2478,7 +2478,7 @@
       },
       "callsites": [
         "MacDown2/MacDown2/ExportCoordinator.swift:160",
-        "MacDown2/MacDown2/ValidatedExportPanel.swift:18"
+        "MacDown2/MacDown2/ValidatedExportPanel.swift:19"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -4101,6 +4101,7 @@
         "pl": "needs_review"
       },
       "callsites": [
+        "MacDown2/MacDown2/DocumentEditorSplitView+EditorPane.swift:114",
         "MacDown2/MacDown2/SettingsView.swift:72"
       ],
       "callsite_evidence": "direct_literal_static_match",
@@ -4465,7 +4466,7 @@
       },
       "callsites": [
         "MacDown2/MacDown2/ExportCoordinator.swift:159",
-        "MacDown2/MacDown2/ValidatedExportPanel.swift:17"
+        "MacDown2/MacDown2/ValidatedExportPanel.swift:18"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -4996,7 +4997,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/OutlineRowView.swift:122"
+        "MacDown2/MacDown2/OutlineRowView.swift:156"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -8254,7 +8255,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/LicenseNoticesView.swift:28"
+        "MacDown2/MacDown2/LicenseNoticesView.swift:21"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -9391,7 +9392,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/NSFilePanelProvider.swift:179"
+        "MacDown2/MacDown2/NSFilePanelProvider.swift:180"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -9926,7 +9927,7 @@
       },
       "callsites": [
         "MacDown2/MacDown2/HTMLPreviewPane.swift:95",
-        "MacDown2/MacDown2/OutlineRowView.swift:123"
+        "MacDown2/MacDown2/OutlineRowView.swift:157"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -12258,7 +12259,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/OutlineRowView.swift:124"
+        "MacDown2/MacDown2/OutlineRowView.swift:158"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -12326,7 +12327,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/FindBarView.swift:361"
+        "MacDown2/MacDown2/FindBarView.swift:374"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -12394,7 +12395,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/FindBarView.swift:362"
+        "MacDown2/MacDown2/FindBarView.swift:375"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -15228,7 +15229,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/LicenseNoticesView.swift:28"
+        "MacDown2/MacDown2/LicenseNoticesView.swift:21"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -15996,7 +15997,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/SidebarView.swift:55"
+        "MacDown2/MacDown2/SidebarView.swift:61"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -16100,8 +16101,8 @@
         "MacDown2/MacDown2/ExportCoordinator.swift:109",
         "MacDown2/MacDown2/WindowController+Close.swift:74",
         "MacDown2/MacDown2/WindowController+Encoding.swift:52",
-        "MacDown2/MacDown2/WindowController.swift:139",
-        "MacDown2/MacDown2/WindowController.swift:195",
+        "MacDown2/MacDown2/WindowController.swift:136",
+        "MacDown2/MacDown2/WindowController.swift:192",
         "MacDown2/MacDown2/WindowCoordinator+ValidatedExport.swift:27"
       ],
       "callsite_evidence": "direct_literal_static_match",
@@ -16137,7 +16138,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/OutlineRowView.swift:114"
+        "MacDown2/MacDown2/OutlineRowView.swift:148"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -16278,6 +16279,39 @@
       "target": "MacDown2",
       "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
       "bundle": "Bundle.main (project target resource)",
+      "key": "Use Selection for Find",
+      "source_default_value": "Use Selection for Find",
+      "translator_comment": "Edit menu command. Copies the selected editor text to Find without opening the bar.",
+      "required_locales": [
+        "fr",
+        "ja",
+        "pl"
+      ],
+      "required_locale_evidence": "planning/downstream/issue-17-handoff.md: retain established three plural-family verification locales",
+      "interpolation": {
+        "printf_argument_types": [],
+        "contains_inflection_markup": false
+      },
+      "variants": {
+        "en": {},
+        "fr": {},
+        "ja": {},
+        "pl": {}
+      },
+      "locale_states": {
+        "en": "translated",
+        "fr": "needs_review",
+        "ja": "needs_review",
+        "pl": "needs_review"
+      },
+      "callsites": [],
+      "callsite_evidence": "unknown_or_nonliteral_static_callsite",
+      "review_state": "unknown_no_native_review_record_in_checkout"
+    },
+    {
+      "target": "MacDown2",
+      "catalog": "MacDown2/MacDown2/Localizable.xcstrings",
+      "bundle": "Bundle.main (project target resource)",
       "key": "Version",
       "source_default_value": "Version",
       "translator_comment": "About and offline license surface. Translation draft requires final native-language review under issue #17.",
@@ -16346,7 +16380,7 @@
       "bundle": "Bundle.main (project target resource)",
       "key": "W",
       "source_default_value": "W",
-      "translator_comment": "First-party command, undo-action or structural label. New non-English values are drafts awaiting language review.",
+      "translator_comment": "Short label for the Whole Word switch in Find. Use the local abbreviation that fits the button. The full label appears in help and VoiceOver.",
       "required_locales": [
         "fr",
         "ja",
@@ -17017,7 +17051,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/MacDown2/FirstRunView.swift:54"
+        "MacDown2/MacDown2/FirstRunView.swift:64"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -20019,7 +20053,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextView.swift:97"
+        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextView.swift:105"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -20334,7 +20368,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextView.swift:94"
+        "MacDown2/Packages/MacDownKit/Sources/EditorCore/EditorTextView.swift:102"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -25881,8 +25915,8 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceFileIndex.swift:111",
-        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceFileIndex.swift:143"
+        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceFileIndex.swift:119",
+        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceFileIndex.swift:150"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -25915,7 +25949,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceFileIndex.swift:141"
+        "MacDown2/Packages/MacDownKit/Sources/TextSearch/WorkspaceFileIndex.swift:148"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"
@@ -26465,7 +26499,7 @@
         "pl": "needs_review"
       },
       "callsites": [
-        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift:71"
+        "MacDown2/Packages/MacDownKit/Sources/Workspace/WorkspaceModel+SaveAsAdmission.swift:72"
       ],
       "callsite_evidence": "direct_literal_static_match",
       "review_state": "unknown_no_native_review_record_in_checkout"

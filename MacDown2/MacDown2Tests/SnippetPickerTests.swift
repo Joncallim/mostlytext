@@ -259,3 +259,86 @@ struct SnippetPickerTests {
         }
     }
 }
+
+extension SnippetPickerTests {
+    private func searchField(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField, field.isEditable {
+            return field
+        }
+        for child in view.subviews {
+            if let field = searchField(in: child) {
+                return field
+            }
+        }
+        return nil
+    }
+
+    private func focusSearch(in panel: SnippetPickerPanel, using harness: OutlineActionOwnershipTests) async throws {
+        // Establish the input target before exercising Return. SwiftUI
+        // can attach the field after the panel becomes key in the host.
+        let root = try #require(panel.contentView)
+        try await harness.waitFor { searchField(in: root) != nil }
+        let search = try #require(searchField(in: root))
+        try #require(panel.makeFirstResponder(search))
+        try await harness.waitFor {
+            guard let field = search.currentEditor() as? NSTextView else { return false }
+            return panel.isKeyWindow && field.isFieldEditor && field === panel.firstResponder
+        }
+    }
+
+    @Test(arguments: [UInt16(36), UInt16(76)], [false, true])
+    func returnInThePickerReplacesTheSelectionWithoutLosingAnEarlierEdit(keyCode: UInt16,
+                                                                         composing: Bool) async throws {
+        let harness = OutlineActionOwnershipTests()
+        let source = "# Other\n"
+        try await harness.withEditor("note.md", text: source) { coordinator, owner, editor, _, _ in
+            let window = try #require(owner.window)
+            try await harness.prepareEarlierEdit(in: window, editor: editor)
+            let history = editor.undoManager
+            try #require(owner.model.activeDocument?.text == source + "b")
+            let selection = NSRange(location: 2, length: 5)
+            editor.selectedRange = selection
+
+            // Use the real search field. A direct insert skips key dispatch
+            // and misses the stale binding that discarded the edit and Undo.
+            var snippets = [Snippet(id: "choice", name: "Choice", body: "Body 01")]
+            if composing {
+                snippets.insert(Snippet(id: "other", name: "Another", body: "Wrong"), at: 0)
+            }
+            let panel = SnippetPickerPanel(
+                coordinator: coordinator, originController: owner, snippets: snippets, locale: .current
+            )
+            panel.animationBehavior = .none
+            coordinator.showSnippetPicker(panel)
+            defer { panel.close() }
+            try await harness.waitFor { panel.isVisible && panel.isKeyWindow }
+
+            try await focusSearch(in: panel, using: harness)
+            try #require(editor.selectedRange == selection)
+            if composing {
+                try await harness.confirmFieldInput("Ch", in: panel, keyCode: keyCode)
+                try #require(coordinator.snippetPanel === panel)
+                #expect(editor.text == source + "b")
+                #expect(editor.selectedRange == selection)
+            }
+            try harness.sendReturn(to: panel, keyCode: keyCode)
+            try await harness.waitFor { coordinator.snippetPanel == nil }
+            #expect(editor.text == "# Body 01\nb")
+            #expect(owner.model.activeDocument?.text == "# Body 01\nb")
+            #expect(editor.selectedRange == NSRange(location: 9, length: 0))
+            // undo() closes one outer event group if it is still open.
+            try #require(history.groupingLevel <= 1)
+            try #require(history.canUndo)
+            history.undo()
+            try #require(history.groupingLevel == 0)
+            #expect(editor.text == source + "b")
+            #expect(owner.model.activeDocument?.text == source + "b")
+            #expect(editor.selectedRange == selection)
+            try #require(history.canUndo)
+            history.undo()
+            #expect(editor.text == source)
+            #expect(owner.model.activeDocument?.text == source)
+            #expect(owner.model.activeDocument?.state == .clean)
+        }
+    }
+}

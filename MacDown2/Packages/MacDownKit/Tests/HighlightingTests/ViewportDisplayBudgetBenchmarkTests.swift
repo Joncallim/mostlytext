@@ -18,6 +18,14 @@ import Themes
 @Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["MACDOWN_VIEWPORT_DISPLAY_BENCH"] == "1"))
 // swiftlint:disable:next type_body_length
 struct ViewportDisplayBudgetBenchmarkTests {
+    /// Match DocumentEditorSplitView. The package's optional scroll-past-end
+    /// inset can occupy the entire first screen after the window is sized.
+    static var displayConfiguration: EditorConfiguration {
+        var configuration = EditorConfiguration.default
+        configuration.scrollsPastEnd = false
+        return configuration
+    }
+
     private struct EditCase {
         let name: String
         let anchor: String
@@ -64,7 +72,8 @@ struct ViewportDisplayBudgetBenchmarkTests {
         let editorStore = EditorTextSystemStore()
         let host = NSHostingView(rootView: EditorView(
             text: Binding(get: { model.text }, set: { model.text = $0 }),
-            identity: identity, configuration: .default, store: editorStore
+            identity: identity, configuration: ViewportDisplayBudgetBenchmarkTests.displayConfiguration,
+            store: editorStore
         ))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 320),
                               styleMask: [.titled], backing: .buffered, defer: false)
@@ -78,7 +87,6 @@ struct ViewportDisplayBudgetBenchmarkTests {
         let system = try #require(editorStore.existingSystem(for: identity))
         let scroll = try #require(system.textView.enclosingScrollView)
         scroll.frame = host.bounds
-        system.textView.frame = NSRect(x: 0, y: 0, width: 800, height: 50000)
         scroll.layoutSubtreeIfNeeded()
         try #require(window.isVisible && system.textView.window === window)
 
@@ -94,6 +102,8 @@ struct ViewportDisplayBudgetBenchmarkTests {
         let session = try #require(highlighter.viewportSession)
         let painter = try #require(highlighter.viewportPainter)
         await session.waitForPendingParse()
+        let initial = try #require(system.visibleUTF16Range)
+        try #require(NSLocationInRange(0, initial), "The opening heading must be in view before measurement")
         try #require(!session.visibleTokens().isEmpty)
 
         var timing: [(MarkdownViewportSession.TimingEvent, UInt64)] = []
@@ -285,8 +295,13 @@ struct ViewportDisplayBudgetBenchmarkTests {
         try #require(actual.indices.allSatisfy {
             actual[$0].subtracting(painted.ambiguous) == painted.buckets[$0].expected
         }, "Mounted TextKit accent ranges differ from the independent full parse")
+        // Redo can finish scrolling during display. Resolve the glyph crop
+        // on that frame, not on the earlier layout estimate. Both the flush
+        // and rectangle lookup stay inside the request-to-bitmap interval.
+        window.displayIfNeeded()
+        let displayedAt = DispatchTime.now().uptimeNanoseconds
         let region = try targetRegion(host: host, window: window, textView: textView, range: range)
-        let pixels = try displayReadback(host: host, window: window, region: region)
+        let pixels = try bitmapReadback(host: host, region: region, displayReturnedAt: displayedAt)
         try #require(pixels.nonBackgroundSamples > 2)
         try #require(accentPixelSamples(painted: painted, bitmap: pixels.bitmap,
                                         textView: textView, host: host, region: region) > 0)
@@ -307,7 +322,11 @@ struct ViewportDisplayBudgetBenchmarkTests {
     private static func displayReadback(host: NSHostingView<EditorView>, window: NSWindow,
                                         region: NSRect) throws -> Pixels {
         window.displayIfNeeded()
-        let displayReturnedAt = DispatchTime.now().uptimeNanoseconds
+        return try bitmapReadback(host: host, region: region, displayReturnedAt: DispatchTime.now().uptimeNanoseconds)
+    }
+
+    private static func bitmapReadback(host: NSHostingView<EditorView>, region: NSRect,
+                                       displayReturnedAt: UInt64) throws -> Pixels {
         let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: region))
         host.cacheDisplay(in: region, to: bitmap)
         let completedAt = DispatchTime.now().uptimeNanoseconds

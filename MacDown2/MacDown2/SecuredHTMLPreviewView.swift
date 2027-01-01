@@ -60,6 +60,12 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
         private var exhausted: SecuredHTMLIdentity?
         private var reloadTask: Task<Void, Never>?
         private var disposed = false
+        private let prepareRules: @MainActor () async -> WKContentRuleList?
+
+        init(prepareRules: @escaping @MainActor () async -> WKContentRuleList? = SecuredHTMLPreviewPolicy.rules) {
+            self.prepareRules = prepareRules
+            super.init()
+        }
 
         func update(host: NSView, document: FileCore.FileDocument,
                     tabID: UUID, owner: PreviewResourceWindowState?) {
@@ -86,13 +92,14 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
             // A SwiftUI refresh after a crash must not renew the retry budget.
             guard exhausted != identity else { return }
             scheduled = identity
-            let source = document.text
-            reloadTask = Task { @MainActor [weak self, weak host, weak owner] in
+            reloadTask = Task { @MainActor [weak self, weak host, weak owner, prepareRules] in
                 try? await Task.sleep(for: .milliseconds(150))
-                guard let self, let host, !Task.isCancelled, scheduled == identity else { return }
+                guard !Task.isCancelled else { return }
+                let rules = await prepareRules()
+                guard let self, let host, !Task.isCancelled, !disposed, scheduled == identity else { return }
                 scheduled = nil
                 reloadTask = nil
-                begin(identity: identity, document: document, source: source, host: host, owner: owner)
+                begin(identity: identity, document: document, host: host, owner: owner, rules: rules)
             }
         }
 
@@ -105,7 +112,7 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
         }
 
         private func begin(identity: SecuredHTMLIdentity, document: FileCore.FileDocument,
-                           source: String, host: NSView, owner: PreviewResourceWindowState?) {
+                           host: NSView, owner: PreviewResourceWindowState?, rules: WKContentRuleList?) {
             guard !disposed else { return }
             // The owner reads its current window model before replacing the old HTML token. A delayed task for
             // a same-text Save As or prior source generation cannot retire the newer page.
@@ -113,6 +120,12 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
                 document, tabID: identity.tabID,
                 sourceGeneration: identity.savedGeneration, grantRevision: identity.grantRevision
             ) else { return }
+            guard let rules else {
+                exhausted = identity
+                retireCurrent()
+                showFailure(in: host)
+                return
+            }
             let token = owner.beginPreviewLoad(
                 for: document, tabID: identity.tabID,
                 sourceGeneration: identity.savedGeneration,
@@ -128,14 +141,9 @@ struct SecuredHTMLPreviewView: NSViewRepresentable {
             retireCurrent()
             host.subviews.forEach { $0.removeFromSuperview() }
             do {
-                let load = try BoundedHTMLPreviewLoad(document: document, source: source, grant: token)
+                let load = try BoundedHTMLPreviewLoad(document: document, source: document.text, grant: token)
                 let handler = BoundedHTMLPreviewHandler(load: load)
-                let configuration = WKWebViewConfiguration()
-                configuration.defaultWebpagePreferences.allowsContentJavaScript = false
-                configuration.websiteDataStore = .nonPersistent()
-                configuration.setURLSchemeHandler(
-                    handler, forURLScheme: HTMLPreviewNavigationPolicy.previewURLScheme
-                )
+                let configuration = SecuredHTMLPreviewPolicy.configuration(handler: handler, rules: rules)
                 let webView = WKWebView(frame: host.bounds, configuration: configuration)
                 webView.autoresizingMask = [.width, .height]
                 webView.navigationDelegate = self

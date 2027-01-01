@@ -148,6 +148,7 @@ final class EditorAttachmentScrollView: NSScrollView {
             super.setFrameSize(newSize)
             return
         }
+        prepareForWidthChange(from: oldSize, to: newSize)
         let previous = reader
         let insertion = insertionEdge
         cancelResizeCorrection()

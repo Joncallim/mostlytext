@@ -65,7 +65,9 @@ struct FileTreeRowView: View {
             }
         }
         .padding(.leading, CGFloat(row.depth) * 14)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // Give the drag source and drop target the full row height. The default vertical
+        // list insets otherwise turn a drag just below the text into a change in selection.
+        .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
         .contentShape(Rectangle())
         // The drag provider owns the filename's hit area. Forward a
         // completed click to the same list selection as the row margin.

@@ -2397,3 +2397,174 @@ a selection and replacement during the event. Check Undo and Redo.
 Use a real file and a silent watcher to distinguish a clean reread of
 the newest bytes from a genuine conflict without a second signal.
 Require the unchanged hosted keyboard sequence on the integrated head.
+
+### Accept snippets and replacements in an edited document (#6)
+
+The [installed build 10 failure](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8274358579)
+depends on how the user accepts the choice. With a 37-unit document,
+adding one character and replacing a five-unit selection with seven should
+leave 40 UTF-16 units. In a traced Release build the SwiftUI Return handler
+saw 37 through the editor binding while the last agreed text had 38.
+The external-replacement guard adopted 37 and reset Undo. The next update
+restored 38. Clicking the same choice saw 38 and committed 40.
+
+Return in the replacement field triggered the same stale read and reset.
+Use the native submission action on both fields, which lets the text
+input system handle composition first. AppKit may clear marked text
+and send the field action during the very same key event. In each window,
+record whether Return or keypad Enter began while the field editor had
+marked text. Let the input method handle the key. Suppress the editing
+action for that event and restore the prior state when dispatch returns.
+A later Return can use the committed value. Leave ordinary typing and the
+document editor's own composition handling alone.
+
+Keep the existing marked-text and current-match checks for Replace.
+Snippet submission follows the same selected row and dismissal path as
+a click. Require the coordinator to still own the panel and preserve the
+origin, syntax and clipboard checks above. Keep the external-replacement
+guard unchanged. Mounted regressions start with a real earlier edit,
+send keys through each window, check the editor and document, then undo
+each edit separately.
+
+Use the existing translated action labels for the Find icon buttons and
+give the replacement field a name that remains available after typing.
+The French whole-word button uses M for “Mots entiers”. Hide the
+decorative document, search and replacement symbols from VoiceOver.
+The document label reports the actual format. Resolve the existing Editor
+name in the view's language for the mounted text area.
+
+### Keep the visible insertion in view across a wrap change (#6)
+
+[Changing Wrap Lines](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8274791076)
+can leave a wide document frame or a stale scroll position. Snapshot the
+visible leading insertion of a single selection in the focused editor at
+the old width. Use only a fragment already laid out. At the end of the
+document probe the final character for layout availability and use the
+actual insertion position for measurement.
+
+When wrapping is enabled, fit the document to the current clip and its
+insets. Let the editor's frame synchronization finish the reveal with the
+same view, window, selection, revision and marked-text generation. Let
+scrolling, a later selection or a newer navigation supersede it. Preserve
+the existing policies for a reader scrolled away from the selection,
+multiple carets, marked text and detached panes. Verify both directions
+with the two scrollbar styles. Include a final line without a newline
+and a deliberate scroll between the preference change and layout.
+
+### Honour a source jump when a wrapped document grows during layout
+
+The [Release observation](https://github.com/Joncallim/mostlytext/issues/19#issuecomment-8275898397)
+showed that a wrapped destination could fall below the frame against which
+AppKit constrained the first jump. The new height was available by the
+second command. This is a geometry failure. Its cause is separate from the
+retired investigation into the original parser assertion.
+
+Preview source links and the primary match of a multiple selection scroll
+without moving the user's selection. For these requests on measured text,
+check the lower boundary after the first scroll. If AppKit reached the old
+bottom and the current layout needs more height, grow the frame and finish
+the same jump once. Retain the existing document revision, mount and
+navigation checks. A superseding request must win. Do not cache the extra
+height, schedule a delayed jump, or change the separate selection and
+million-unit relocation paths. Verify an intervening frame reduction in a
+mounted editor, including shrink afterwards. Keep the original observation
+and repeat the real held-language case.
+
+### Keep the visible text and line numbers together after an animated jump (#6)
+
+[Signed build 10](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8278971115)
+selected line 299 correctly. The editor and Preview showed its text but
+the gutter could show 311. Asking VoiceOver to read the line corrected
+the screen. The same document in a mounted editor exposed the ordering.
+A later accessibility query replaced the estimates for earlier
+paragraphs. The insertion moved up by 229.87 points after the last
+correction, leaving it above the unchanged viewport.
+
+Keep the correction in EditorCore. On the last pass of an explicit
+animated insertion jump, measure the complete paragraphs before the
+destination when that prefix fits within 384 source lines and 4,096 UTF-16
+units. These bounds cover the observed 298 source lines and 2,384 units
+and cap the extra work independently of file size. Skip a longer prefix
+entirely. Keep the existing destination-only path for distant jumps,
+nonempty Find results and end-of-file. Never lay out a document on a keystroke,
+change an accessibility getter, extend the timer or schedule another
+scroll after completion.
+
+Protect the same revision, selection, window, width and clip across
+layout calls. An edit, composition, detachment, deliberate scroll or
+newer navigation still wins. Leave the selection and undo history
+alone. For the separate scroll-past-end configuration, map the gutter
+lookup to text container coordinates just as the viewport highlighter
+does. The ruler still adds the inset once when drawing.
+
+Use the original 350 headings in a fresh mounted editor. Read the
+preceding text through accessibility after the jump has finished.
+Compare the requested offset, neighbouring gutter numbers, native
+insertion, accessibility frame and unmodified source. Check both inset
+settings, interruption, admission limits, wrapped Find and large jumps.
+Inspect the ordinary Release window before asking VoiceOver to read the
+line. Repeat on the replacement signed app before accepting the repair.
+
+A second jump in the already measured document exposed another edge.
+The first glyph was visible at y 160.1 but macOS returned the insertion
+one row above it, y 140.9, across the y 152 clip edge. On the final
+pass leave a line of context above the insertion when space allows.
+Align that scroll origin toward the preceding line so a subsequent
+edit cannot round the insertion past the clip edge. Limit the adjustment
+to the spare height so the current line still fits in a short window.
+Do not move nonempty Find results or an unrelated manual scroll. Test
+both first measurement and a return to the same place.
+
+### Restore document commands when the app becomes active
+
+After switching to Finder and back, the original editor should respond
+to Go to Line, Focus Outline and layout shortcuts without a click or
+tab change. On [private build 10](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8280504232)
+the focused editor returned but its commands stayed disabled. A trace
+on the development build showed the document becoming key while AppKit
+still supplied neither a key nor a main window. Both were available
+when the app finished activating. No second window event corrected
+the stored command target.
+
+After normal launch, have the app delegate refresh the coordinator's
+existing command target at that point. Use the current key and main
+windows on the main thread. Never remember a previous document for
+this purpose. A visible settings or search panel must still prevent
+commands from reaching another document. Keep startup, focus, menu
+validation on invocation, and the filter menu refresh unchanged.
+
+Extend the keyboard focus test to hide and reactivate the app, open
+Go to Line before clicking and cancel without changing the document.
+In the ordinary app, switch through Finder with several tabs, check
+the active document and the menu, repeat without opening the menu,
+and check a visible panel. Check the snippet picker separately with
+the keyboard while an earlier edit is unsaved. The mounted Return
+test should use the same deferred panel presentation with a fixed
+catalogue and establish the real search field as first responder
+before testing either Return key and marked text.
+
+### Keep the active line visible when a pane changes width
+
+A [sidebar change on the repaired app](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8280974836)
+left the source thirteen lines below the requested position. Line 299
+remained selected and Preview still showed its heading. In the mounted
+438 × 517 point editor the same move to a width of 512 displaced the
+accessible insertion by 251.49 points above the top edge. Restoring
+the old width could leave it there.
+
+Before the wrapped editor widens or narrows, let the attached scroll
+view preserve an already visible, focused selection through the same
+mechanism as the line-wrap setting. Take one snapshot before the width
+changes. Settle it after layout through the existing frame task. Do
+not measure text outside the current layout in a frame setter. Respect
+the earlier jump's limits on paragraph measurement. Keep any deliberate
+scroll, composition, newer selection, edit, navigation or restoration
+in charge. Do not bring back an offscreen selection or start a second
+animation. Keep the unwrapped horizontal position and the separate
+height-only handling intact.
+
+Use the same mounted heading document at both widths and check the
+visible source, native and accessible insertion frames, line numbers,
+selection and Undo. Restore the old width. Cover a reader who scrolls
+away and a newer edit. Repeat the sidebar and split-view round trip
+with three tabs in the ordinary app and again on the replacement build.

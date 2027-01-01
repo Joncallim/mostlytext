@@ -12,6 +12,21 @@ final class EditingAssistsUITests: XCTestCase {
     private var didAttemptLaunch = false
     private var didLaunchApp = false
 
+    #if UITEST_ISOLATED
+        private func temporaryRoot() throws -> URL {
+            let length = confstr(_CS_DARWIN_USER_TEMP_DIR, nil, 0)
+            guard length > 1 else { throw NSError(domain: "UITestIsolation", code: 2) }
+            var buffer = [CChar](repeating: 0, count: length)
+            guard confstr(_CS_DARWIN_USER_TEMP_DIR, &buffer, length) == length else {
+                throw NSError(domain: "UITestIsolation", code: 3)
+            }
+            let path = try buffer.withUnsafeBufferPointer { pointer in
+                try String(cString: XCTUnwrap(pointer.baseAddress))
+            }
+            return URL(fileURLWithPath: path, isDirectory: true).resolvingSymlinksInPath()
+        }
+    #endif
+
     override func setUp() async throws {
         continueAfterFailure = false
         #if UITEST_ISOLATED
@@ -26,13 +41,7 @@ final class EditingAssistsUITests: XCTestCase {
                 throw NSError(domain: "UITestIsolation", code: 1)
             }
             app = XCUIApplication(bundleIdentifier: bundleID)
-            let length = confstr(_CS_DARWIN_USER_TEMP_DIR, nil, 0)
-            guard length > 1 else { throw NSError(domain: "UITestIsolation", code: 2) }
-            var buffer = [CChar](repeating: 0, count: length)
-            guard confstr(_CS_DARWIN_USER_TEMP_DIR, &buffer, length) == length else {
-                throw NSError(domain: "UITestIsolation", code: 3)
-            }
-            let root = URL(fileURLWithPath: String(cString: buffer), isDirectory: true).resolvingSymlinksInPath()
+            let root = try temporaryRoot()
             let runID = String(bundleID.dropFirst(prefix.count))
             let runDir = root.appendingPathComponent("MostlyTextUITest-" + runID, isDirectory: true)
             guard mkdir(runDir.path, 0o700) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
@@ -324,6 +333,20 @@ final class EditingAssistsUITests: XCTestCase {
         app.typeKey("o", modifierFlags: [.control, .command])
         XCTAssertTrue(waitFor(boldItem, enabled: false))
         textView.click()
+        XCTAssertTrue(waitFor(boldItem, enabled: true))
+
+        // On return, AppKit can announce a key window before NSApp can
+        // supply it. A click or another tab switch can mask a stale target.
+        app.typeKey("h", modifierFlags: .command)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 5))
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
+        app.typeKey("g", modifierFlags: .control)
+        let lineField = app.textFields["goToLineField"]
+        XCTAssertTrue(lineField.waitForExistence(timeout: 5))
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(waitForNonExistence(lineField))
+        XCTAssertEqual(textView.value as? String, "- item")
         XCTAssertTrue(waitFor(boldItem, enabled: true))
     }
 }

@@ -27,11 +27,9 @@ public extension EditorTextSystem {
         guard let scrollView else { return 0 }
 
         let clipOrigin = scrollView.contentView.bounds.origin
-        // This is the same clip-view conversion used by the gutter's
-        // visible-fragment enumeration. `convert(_:from:)` gives TextKit the
-        // lookup coordinates for this mounted editor; subtracting
-        // `textContainerInset` here would apply the inset twice and anchor a
-        // reload above the reader's actual top line.
+        // Reading position pairs this view-space anchor with the reload
+        // path. The gutter has its own container-space lookup because it
+        // adds the inset when drawing each label.
         let point = textView.convert(clipOrigin, from: scrollView.contentView)
         guard let fragment = layoutManager.textLayoutFragment(for: point) else {
             return 0
@@ -245,6 +243,7 @@ public extension EditorTextSystem {
     /// Keep unrelated session offsets and frame-height synchronization intact.
     internal func cancelPendingExternalViewport(keepingInsertion: Bool = false) {
         columnMove = nil
+        wrapSelection = nil
         (scrollView as? EditorAttachmentScrollView)?.cancelResizeCorrection()
         restoredViewport = nil
         redrawAnchor = nil
@@ -266,6 +265,9 @@ public extension EditorTextSystem {
             self.restoredViewport = nil
         }
         cancelRedrawForChangedSelection()
+        if let target = wrapSelection, selectedRange != target.range {
+            wrapSelection = nil
+        }
         if let jump = pendingCaretJump, selectedRange != jump.range {
             pendingCaretJump = nil
         }
@@ -351,6 +353,7 @@ public extension EditorTextSystem {
             syncFrameHeightToContent()
             guard !Task.isCancelled else { return }
             (scrollView as? EditorAttachmentScrollView)?.finishInsertionLayout()
+            finishWrapping()
             let request = readingRequest
             guard !Task.isCancelled, canSettleReadingPosition(), !Task.isCancelled,
                   request == readingRequest else { return }

@@ -13741,7 +13741,7 @@
       }
     },
     "W": {
-      "comment": "First-party command, undo-action or structural label. New non-English values are drafts awaiting language review.",
+      "comment": "Short label for the Whole Word switch in Find. Use the local abbreviation that fits the button. The full label appears in help and VoiceOver.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -13752,7 +13752,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "W"
+            "value": "M"
           }
         },
         "ja": {
