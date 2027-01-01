@@ -14,7 +14,7 @@ from preview_compiled_inputs import PHASES, capture as capture_compiled, check_h
 
 # Pin independently of runtime discovery. The suite contract compares this
 # with the selected Swift methods, including one Release-only measurement.
-INITIAL_TESTS = {"Debug": 72, "Release": 73}
+INITIAL_TESTS = {"Debug": 75, "Release": 76}
 
 if sys.flags.optimize:
     raise SystemExit("Optimized Python is refused before Preview diagnostic preparation")
@@ -149,6 +149,7 @@ if args.verify:
             "failedAutomaticDirectoryOpenStopsItsStartedScope",
             "scopeStartStopBalancesAcrossLoadSupersedeAndWindowClose",
             "staleNavigationCallbacksCannotSettleARecoveredSavedPage",
+            "unavailableProtectionPresentsSourceInsteadOfLoadingTheDocument",
             "grantChangesOnDirtyHTMLExplainSourceWithoutLoadingAnUnsavedPage",
             "secondProcessLossRetiresThePageAndKeepsTheExplanationUntilANewSave",
             "returningFromSourceToADirtyPageProvidesAReadableAlternative",
@@ -176,6 +177,10 @@ if args.verify:
                 raise SystemExit("Required production resource control did not pass: " + function)
         if "Test narrowUntrustedPreviewLeavesContentAndFolderActionVisible(_:) with 2 test cases passed" not in log:
             raise SystemExit("Both narrow untrusted Preview formats must pass")
+        if "Test savedHTMLDoesNotConnectBeforeARequest(trial:) with 4 test cases passed" not in log:
+            raise SystemExit("All four saved HTML connection checks must pass")
+        if "Test lateProtectionCannotReplaceANewerPageOrReviveAClosedView(dispose:) with 2 test cases passed" not in log:
+            raise SystemExit("Late protection must respect both replacement and disposal")
         if "PREVIEW_NETWORK_CONTROL live=true loaded=true deniedRequests=0" not in log:
             raise SystemExit("Independent live listener and actual WebKit containment did not execute")
         if args.configuration == "Release" and "PREVIEW_RELEASE_PROBE sourceBytes=4194304" not in log:
