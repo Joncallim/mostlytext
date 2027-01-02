@@ -29,12 +29,39 @@ struct PreviewVisibleBlockTrackerTests {
         tracker.beginFrame(first, blocks: [])
         tracker.recordViewportOffset(40000, frameKey: first)
         #expect(tracker.scrollOffset == 40000)
+        #expect(tracker.measuredOffset(for: first) == 40000)
 
         tracker.beginFrame(next, blocks: [])
         tracker.recordViewportOffset(40000, frameKey: first)
         #expect(tracker.scrollOffset == 0)
+        #expect(tracker.measuredOffset(for: next) == nil)
+        tracker.recordViewportOffset(0, frameKey: next)
+        #expect(tracker.measuredOffset(for: next) == 0)
+        #expect(tracker.measuredOffset(for: first) == nil)
         tracker.recordViewportOffset(800, frameKey: next)
         #expect(tracker.scrollOffset == 800)
+    }
+
+    @Test func eagerJumpRequiresFreshOffsetAfterAReparse() {
+        let tracker = PreviewVisibleBlockTracker()
+        let first = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        let next = PreviewBlockFrameKey(ownerID: UUID(), boundSourceIdentity: nil, fallbackBlocks: nil)
+        let block = PreviewBlock(kind: .paragraph, source: "first", lineRange: 1 ... 1)
+        let controller = ScrollSyncController(map: ScrollSyncMap(blocks: [block]), blockHeights: [0: 40000])
+        let target = PreviewBlockTarget(blockIndex: 0, localProgress: 0)
+        func needsMotion() -> Bool {
+            controller.shouldAnimateEagerJump(
+                target, measuredOffset: tracker.measuredOffset(for: next), viewportHeight: 600, insets: (16, 0)
+            )
+        }
+
+        tracker.beginFrame(first, blocks: [block])
+        tracker.recordViewportOffset(3805, frameKey: first)
+        tracker.beginFrame(next, blocks: [block])
+        tracker.recordViewportOffset(0, frameKey: first)
+        #expect(needsMotion())
+        tracker.recordViewportOffset(0, frameKey: next)
+        #expect(!needsMotion())
     }
 
     @Test func stationaryLayoutRetiresOldFramesAndZeroHeightTargets() {
@@ -49,6 +76,7 @@ struct PreviewVisibleBlockTrackerTests {
         tracker.beginFrame(new, blocks: [block], layoutOffset: 600_000)
         tracker.recordViewportOffset(0, frameKey: old)
         #expect(tracker.scrollOffset == 600_000)
+        #expect(tracker.measuredOffset(for: new) == nil)
         #expect(!tracker.intersectsViewport(for: block.id, frameKey: new))
         tracker.record(frame, for: block.id, frameKey: new)
         #expect(tracker.intersectsViewport(for: block.id, frameKey: new))

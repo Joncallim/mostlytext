@@ -185,6 +185,13 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                             .background(theme.background.swiftUIColor)
                     }
                     .coordinateSpace(name: "previewScrollContent")
+                    .background {
+                        if !usesPages {
+                            PreviewWheelObserver(tracker: visibleBlockTracker, frameKey: frameKey)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                        }
+                    }
                 }
                 .background(theme.background.swiftUIColor)
                 .onScrollPhaseChange { _, newPhase in
@@ -213,27 +220,7 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                             checkEagerLanding(using: proxy, movingFrom: oldOffset)
                         }
                     }
-                    // Source replacement, first layout and scrollTo all emit
-                    // geometry. Only an actual Preview interaction may drive
-                    // the editor; otherwise a transient zero offset sends
-                    // both panes to the start of the document.
-                    guard geometryAuthority.allowsGeometry(for: frameKey) else { return }
-                    if usesPages {
-                        let key = frameKey
-                        Task { @MainActor in
-                            await Task.yield()
-                            guard geometryAuthority.allowsGeometry(for: key),
-                                  let visible = visibleBlockTracker.topVisibleBlock(
-                                      frameKey: key, viewportHeight: Double(viewportGeometry.size.height)
-                                  )
-                            else { return }
-                            controller.previewVisibleBlockDidChange(
-                                index: visible.index, offsetWithinBlock: visible.offset
-                            )
-                        }
-                    } else {
-                        controller.previewDirectContentOffsetDidChange(newOffset)
-                    }
+                    followPreviewScroll(newOffset, viewportHeight: Double(viewportGeometry.size.height))
                 }
                 .onAppear {
                     geometryAuthority.beginFrame(frameKey)
@@ -343,6 +330,35 @@ public struct TextualMarkdownPreview: MarkdownPreviewing {
                     clearNavigation()
                 }
             }
+        }
+    }
+}
+
+private extension TextualMarkdownPreview {
+    func followPreviewScroll(_ newOffset: Double, viewportHeight: Double) {
+        // Source replacement, first layout and scrollTo all emit
+        // geometry. Only an actual Preview interaction may drive
+        // the editor; otherwise a transient zero offset sends
+        // both panes to the start of the document.
+        let wheel = !usesPages && visibleBlockTracker.takeWheelOffset(
+            matching: newOffset, frameKey: frameKey
+        )
+        guard geometryAuthority.allowsGeometry(for: frameKey, confirmedWheel: wheel) else { return }
+        if usesPages {
+            let key = frameKey
+            Task { @MainActor in
+                await Task.yield()
+                guard geometryAuthority.allowsGeometry(for: key),
+                      let visible = visibleBlockTracker.topVisibleBlock(
+                          frameKey: key, viewportHeight: viewportHeight
+                      )
+                else { return }
+                controller.previewVisibleBlockDidChange(
+                    index: visible.index, offsetWithinBlock: visible.offset
+                )
+            }
+        } else {
+            controller.previewDirectContentOffsetDidChange(newOffset)
         }
     }
 }

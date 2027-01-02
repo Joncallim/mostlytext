@@ -198,11 +198,15 @@ extension DocumentEditorSplitView {
         // through the last parse would clamp a large paste to the old EOF.
         // Even a replacement of identical length can move the line breaks.
         let line = editor.lineIndex.line(atUTF16Offset: utf16Offset)
-        if let parsed = parseSession.document?.sourceMap, parsed.utf16Length == length,
-           parsed.line(atUTF16Offset: utf16Offset) == line, !scrollController.map.entries.isEmpty {
-            scrollController.editorDidScroll(toLine: line)
-        } else {
-            scrollController.retainEditorLineForNextLayout(line)
+        if markdownPreviewNavigation?.editorFollowingPreview !== editor, markdownPreviewNavigation?.keepsJumpAtBottom(
+            topLine: line, editor: editor, model: model, scroll: scrollController
+        ) != true {
+            if let parsed = parseSession.document?.sourceMap, parsed.utf16Length == length,
+               parsed.line(atUTF16Offset: utf16Offset) == line, !scrollController.map.entries.isEmpty {
+                scrollController.editorDidScroll(toLine: line)
+            } else {
+                scrollController.retainEditorLineForNextLayout(line)
+            }
         }
         guard !scrollController.isJumping else { return }
         outlineController.referenceOffsetDidChange(utf16Offset)

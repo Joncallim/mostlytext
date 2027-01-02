@@ -16,6 +16,8 @@ final class PreviewVisibleBlockTracker {
     private var frameKey: PreviewBlockFrameKey?
     private(set) var viewportHeight: Double = 0
     private(set) var scrollOffset: Double = 0
+    private var hasMeasuredOffset = false
+    private var wheelOffset: Double?
     private var validIDs: Set<UUID> = []
     private var frames: [UUID: Frame] = [:]
 
@@ -24,6 +26,8 @@ final class PreviewVisibleBlockTracker {
         // Only the spacer layout may reuse a stationary scroll offset. Reverse
         // sync always needs fresh block frames and a new direct gesture.
         scrollOffset = layoutOffset
+        hasMeasuredOffset = false
+        wheelOffset = nil
         validIDs = Set(blocks.map(\.id))
         frames.removeAll(keepingCapacity: true)
     }
@@ -31,6 +35,24 @@ final class PreviewVisibleBlockTracker {
     func recordViewportOffset(_ offset: Double, frameKey key: PreviewBlockFrameKey) {
         guard frameKey == key else { return }
         scrollOffset = offset
+        hasMeasuredOffset = true
+    }
+
+    /// A new frame can inherit a spacer offset or start at zero while
+    /// the actual clip stays where it was before the reparse.
+    func measuredOffset(for key: PreviewBlockFrameKey) -> Double? {
+        frameKey == key && hasMeasuredOffset ? scrollOffset : nil
+    }
+
+    func recordWheelOffset(_ offset: Double?, frameKey key: PreviewBlockFrameKey) {
+        guard frameKey == key else { return }
+        wheelOffset = offset
+    }
+
+    func takeWheelOffset(matching offset: Double, frameKey key: PreviewBlockFrameKey) -> Bool {
+        guard frameKey == key else { return false }
+        defer { wheelOffset = nil }
+        return wheelOffset == offset
     }
 
     func setViewportHeight(_ height: Double) {

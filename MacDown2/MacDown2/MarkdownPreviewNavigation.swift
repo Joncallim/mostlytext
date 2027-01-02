@@ -11,11 +11,64 @@ final class MarkdownPreviewNavigation {
         didSet {
             if mounted?.scroll !== oldValue?.scroll || mounted?.tabID != oldValue?.tabID {
                 displayedFrame = nil
+                detachedJump = nil
             }
         }
     }
 
     var displayedFrame: PreviewResourceParsedFrame?
+    weak var editorFollowingPreview: EditorTextSystem?
+
+    private struct DetachedJump {
+        weak var editor: EditorTextSystem?
+        let revision: UInt64
+        let selection: NSRange
+        let activeRevision: UInt
+        let frame: PreviewResourceParsedFrame
+        let line: Int
+        let start: Int
+    }
+
+    private var detachedJump: DetachedJump?
+
+    func cancelDetachedJump() {
+        detachedJump = nil
+    }
+
+    func jumpWhileDetached(to line: Int, start: Int, editor: EditorTextSystem, model: WorkspaceModel) {
+        guard let mounted, let displayedFrame else { return }
+        detachedJump = DetachedJump(
+            editor: editor, revision: editor.contentRevision, selection: editor.selectedRange,
+            activeRevision: model.tabStore.activeIdentityRevision, frame: displayedFrame, line: line, start: start
+        )
+        mounted.scroll.jump(toLine: line)
+    }
+
+    /// At the end of a file the editor can fit more lines than Preview.
+    /// Its first report on return to Split then describes the top of the
+    /// last page. Sending that line back can hide the requested heading.
+    func keepsJumpAtBottom(
+        topLine: Int, editor: EditorTextSystem, model: WorkspaceModel, scroll: ScrollSyncController
+    ) -> Bool {
+        guard let jump = detachedJump else { return false }
+        detachedJump = nil
+        guard topLine < jump.line, jump.editor === editor, let clip = editor.textView.enclosingScrollView?.contentView,
+              let window = clip.window else { return false }
+        let bounds = clip.bounds
+        let limit = clip.constrainBoundsRect(bounds.offsetBy(dx: 0, dy: bounds.height)).minY
+        // At EOF the caret can be one past the last character. Check
+        // the paragraph itself, then recheck the clip after TextKit layout.
+        guard !bounds.isEmpty, abs(bounds.minY - limit) <= 1 / window.backingScaleFactor,
+              editor.visibleUTF16Range?.contains(jump.start) == true,
+              editor.textView.enclosingScrollView?.contentView === clip, clip.window === window,
+              clip.bounds == bounds, editor.canApplyCommandEdit, !editor.isRestoringReadingPosition
+        else { return false }
+        return mounted?.scroll === scroll && mounted?.tabID == model.tabStore.activeTabID
+            && model.tabStore.activeIdentityRevision == jump.activeRevision && displayedFrame == jump.frame
+            && editor.contentRevision == jump.revision && editor.selectedRange == jump.selection
+            && scroll.lastVisibleSourceLine == jump.line && scroll.targetSourceLine == nil
+    }
+
     private weak var restoringEditor: EditorTextSystem?
     private struct PendingPosition {
         let position: PreviewReadingPosition

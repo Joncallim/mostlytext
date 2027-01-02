@@ -256,6 +256,38 @@ extension ScrollSyncControllerJumpTests {
         )
     }
 
+    @Test func repeatedEagerJumpAvoidsAnAnimationAtTheCurrentOffset() throws {
+        let controller = jumpController()
+        controller.jump(toLine: 3)
+        controller.targetPreviewBlock = nil
+        controller.targetPreviewFraction = nil
+        controller.animatesNextPreviewScroll = false
+        controller.jump(toLine: 3)
+        let target = try #require(controller.targetPreviewBlock)
+        func animate(at offset: Double?) -> Bool {
+            controller.shouldAnimateEagerJump(target, measuredOffset: offset, viewportHeight: 552, insets: (16, 8))
+        }
+
+        #expect(controller.animatesNextPreviewScroll)
+        #expect(!animate(at: 3975))
+        #expect(!animate(at: 3974.5))
+        #expect(!animate(at: 3983))
+        #expect(animate(at: 3805))
+        #expect(animate(at: 4100))
+        #expect(animate(at: .nan))
+        #expect(animate(at: nil))
+        #expect(controller.shouldAnimateEagerJump(
+            target, measuredOffset: 3975, viewportHeight: 0, insets: (16, 8)
+        ))
+        #expect(controller.targetPreviewBlock == target)
+        #expect(controller.lastVisibleSourceLine == 3)
+        #expect(controller.targetSourceLine == nil)
+        // Without the first block the prefix index puts this heading
+        // right at the padding, even though it is far below the clip.
+        controller.update(blockHeights: [1: 50, 2: 1400, 3: 20])
+        #expect(animate(at: 16))
+    }
+
     @Test func interruptedEagerJumpChecksTheVisibleOffsetUntilSuperseded() throws {
         let controller = jumpController()
         controller.jump(toLine: 3)
@@ -286,6 +318,9 @@ extension ScrollSyncControllerJumpTests {
             controller.targetPreviewFraction = nil
             let progress = target.localProgress
             let position = line == 1 ? 0 : line == 27 ? 4909 : 4025 + progress * 848
+            #expect(!controller.shouldAnimateEagerJump(
+                target, measuredOffset: position, viewportHeight: 552, insets: (16, 8)
+            ))
             #expect(!controller.missedEagerJump(
                 target, line: line, offset: position, viewportHeight: 552, insets: (16, 8)
             ))

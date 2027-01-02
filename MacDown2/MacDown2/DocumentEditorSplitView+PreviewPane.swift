@@ -49,6 +49,18 @@ extension DocumentEditorSplitView {
         }
     }
 
+    /// AppKit can center the requested line. Its synchronous report of
+    /// the actual top paragraph is useful for Outline, but sending it
+    /// back to Preview would make the two panes scroll each other.
+    func revealPreviewLine(_ range: NSRange, in editor: EditorTextSystem) {
+        let navigation = markdownPreviewNavigation
+        navigation?.cancelDetachedJump()
+        let previous = navigation?.editorFollowingPreview
+        navigation?.editorFollowingPreview = editor
+        defer { navigation?.editorFollowingPreview = previous }
+        editor.scrollToVisible(utf16Range: range)
+    }
+
     /// An options reparse may be busy while the displayed text is still
     /// current. Only the actual frame, document and text system can say.
     func rememberPreviewLine(_ line: Int, in editor: EditorTextSystem) {
@@ -66,6 +78,7 @@ extension DocumentEditorSplitView {
         else { return }
         let map = parsed.sourceMap
         guard line > 0, line <= map.lineCount else { return }
+        navigation.cancelDetachedJump()
         editor.rememberPreviewPosition(
             line: line, utf16Offset: map.utf16Range(ofLines: line ... line).location, sourceLength: map.utf16Length
         )
