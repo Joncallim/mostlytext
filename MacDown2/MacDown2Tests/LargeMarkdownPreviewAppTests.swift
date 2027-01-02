@@ -285,17 +285,25 @@ extension LargeMarkdownPreviewAppTests {
     ) -> NSScrollView? {
         var result: [NSScrollView] = []
         let editorScroll = editor.textView.enclosingScrollView
-        let editorLeft = editorScroll?.convert(.zero, to: nil).x
-        let minimumPreviewWidth = mounted.content.bounds.width / 2
+        // Preview Only keeps the editor alive off-window. Its detached
+        // origin can put the sidebar to its right and exclude Preview itself.
+        let content = mounted.content
+        func visibleFrame(_ scroll: NSScrollView) -> NSRect? {
+            guard scroll.window === mounted.window, !scroll.isHiddenOrHasHiddenAncestor,
+                  scroll.alphaValue > 0, scroll.enclosingScrollView == nil else { return nil }
+            let visible = scroll.visibleRect.intersection(scroll.bounds)
+            guard !visible.isEmpty else { return nil }
+            let frame = scroll.convert(visible, to: content).intersection(content.bounds)
+            return frame.isEmpty ? nil : frame
+        }
+        let editorRight = editor.textView.window === mounted.window
+            ? editorScroll.flatMap(visibleFrame)?.maxX : nil
         func visit(_ view: NSView, depth: Int) {
             guard depth < 60 else { return }
             if let scroll = view as? NSScrollView,
-               scroll !== editorScroll,
-               scroll.window === mounted.window,
-               // The outline is also scrollable. Preview occupies the wide
-               // pane in Preview Only and is to the right of the split editor.
-               editorLeft.map({ scroll.convert(.zero, to: nil).x > $0 }) ??
-               (scroll.contentView.bounds.width > minimumPreviewWidth),
+               scroll !== editorScroll, let frame = visibleFrame(scroll),
+               frame.maxX > content.bounds.midX,
+               editorRight.map({ frame.minX >= $0 }) ?? (frame.width > content.bounds.width / 2),
                let document = scroll.documentView,
                document.bounds.height > scroll.contentView.bounds.height + 50 {
                 result.append(scroll)
