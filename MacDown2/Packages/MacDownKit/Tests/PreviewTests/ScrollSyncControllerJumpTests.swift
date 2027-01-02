@@ -256,6 +256,38 @@ extension ScrollSyncControllerJumpTests {
         )
     }
 
+    @Test func repeatedEagerJumpAvoidsAnAnimationAtTheCurrentOffset() throws {
+        let controller = jumpController()
+        controller.jump(toLine: 3)
+        controller.targetPreviewBlock = nil
+        controller.targetPreviewFraction = nil
+        controller.animatesNextPreviewScroll = false
+        controller.jump(toLine: 3)
+        let target = try #require(controller.targetPreviewBlock)
+        func animate(at offset: Double?) -> Bool {
+            controller.shouldAnimateEagerJump(target, measuredOffset: offset, viewportHeight: 552, insets: (16, 8))
+        }
+
+        #expect(controller.animatesNextPreviewScroll)
+        #expect(!animate(at: 3975))
+        #expect(!animate(at: 3974.5))
+        #expect(!animate(at: 3983))
+        #expect(animate(at: 3805))
+        #expect(animate(at: 4100))
+        #expect(animate(at: .nan))
+        #expect(animate(at: nil))
+        #expect(controller.shouldAnimateEagerJump(
+            target, measuredOffset: 3975, viewportHeight: 0, insets: (16, 8)
+        ))
+        #expect(controller.targetPreviewBlock == target)
+        #expect(controller.lastVisibleSourceLine == 3)
+        #expect(controller.targetSourceLine == nil)
+        // Without the first block the prefix index puts this heading
+        // right at the padding, even though it is far below the clip.
+        controller.update(blockHeights: [1: 50, 2: 1400, 3: 20])
+        #expect(animate(at: 16))
+    }
+
     @Test func interruptedEagerJumpChecksTheVisibleOffsetUntilSuperseded() throws {
         let controller = jumpController()
         controller.jump(toLine: 3)
@@ -286,6 +318,9 @@ extension ScrollSyncControllerJumpTests {
             controller.targetPreviewFraction = nil
             let progress = target.localProgress
             let position = line == 1 ? 0 : line == 27 ? 4909 : 4025 + progress * 848
+            #expect(!controller.shouldAnimateEagerJump(
+                target, measuredOffset: position, viewportHeight: 552, insets: (16, 8)
+            ))
             #expect(!controller.missedEagerJump(
                 target, line: line, offset: position, viewportHeight: 552, insets: (16, 8)
             ))
@@ -300,7 +335,7 @@ extension ScrollSyncControllerJumpTests {
     @Test func aLateAnimationFrameCannotOverwriteAnEarlyCheck() {
         let landing = PreviewEagerLanding()
         let target = PreviewBlockTarget(blockIndex: 80, localProgress: 0)
-        landing.begin(target, line: 161)
+        landing.begin(target, line: 161, replacing: .init())
         #expect(landing.takeIfReady(offset: 2629.5, animating: true, movingFrom: 1933.5) == nil)
         #expect(landing.takeIfReady(offset: 2629.5, animating: true, deadlineReached: true) == nil)
         #expect(landing.takeIfReady(offset: 1933.5, animating: false)?.target == target)
@@ -311,7 +346,7 @@ extension ScrollSyncControllerJumpTests {
     func aResetWithNoIdleSignalStillChecksTheRequestedHeading(earlyReset: Bool) {
         let landing = PreviewEagerLanding()
         let target = PreviewBlockTarget(blockIndex: 80, localProgress: 0)
-        landing.begin(target, line: 161)
+        landing.begin(target, line: 161, replacing: .init())
         let departure = landing.takeIfReady(
             offset: 2455.5, animating: true, movingFrom: 1933.5, deadlineReached: !earlyReset
         )
@@ -326,7 +361,7 @@ extension ScrollSyncControllerJumpTests {
     @Test func aStationaryReparseCanReportZeroUntilTheFirstMotionAfterTheDeadline() {
         let landing = PreviewEagerLanding()
         let target = PreviewBlockTarget(blockIndex: 80, localProgress: 0)
-        landing.begin(target, line: 161)
+        landing.begin(target, line: 161, replacing: .init())
         #expect(landing.takeIfReady(offset: 0, animating: true, deadlineReached: true) == nil)
         #expect(landing.takeIfReady(offset: 2324.5, animating: true, movingFrom: 1933.5) == nil)
         #expect(landing.takeIfReady(offset: 2580, animating: true, movingFrom: 2324.5) == nil)
@@ -338,12 +373,12 @@ extension ScrollSyncControllerJumpTests {
     @Test func aNewRequestOrCancellationRetiresALateLanding() {
         let landing = PreviewEagerLanding()
         let target = PreviewBlockTarget(blockIndex: 80, localProgress: 0)
-        landing.begin(target, line: 161)
+        landing.begin(target, line: 161, replacing: .init())
         #expect(landing.takeIfReady(offset: 2455, animating: true, deadlineReached: true) == nil)
-        landing.begin(.init(blockIndex: 20, localProgress: 0), line: 41)
+        landing.begin(.init(blockIndex: 20, localProgress: 0), line: 41, replacing: .init())
         #expect(landing.takeIfReady(offset: 1933.5, animating: false) == nil)
         #expect(landing.takeIfReady(offset: 987, animating: false, deadlineReached: true)?.line == 41)
-        landing.begin(target, line: 161)
+        landing.begin(target, line: 161, replacing: .init())
         landing.cancel()
         #expect(landing.takeIfReady(offset: 2455, animating: false, deadlineReached: true) == nil)
     }

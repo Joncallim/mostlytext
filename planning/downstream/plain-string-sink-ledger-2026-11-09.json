@@ -9,7 +9,7 @@
   ],
   "production_swift_inputs_scanned": 860,
   "source_sha256": {
-    "MacDown2/MacDown2/DocumentEditorSplitView+EditorPane.swift": "9161f1bb257947b10254131a52c925a7c49abe39d47e4c45ba7ab67731b25fec",
+    "MacDown2/MacDown2/DocumentEditorSplitView+EditorPane.swift": "7f38d1adffb920145095c73e3fafcf072d39f7b76776809c89a4e4e78027dbeb",
     "MacDown2/MacDown2/ExportCoordinator.swift": "ba06c9543a4b2a00edf08530045f4a3f06989f76b6fd7db913492f501fbdad97",
     "MacDown2/MacDown2/FirstRunWindowController.swift": "b8737772a8974cab6944c2b6c63bd711d35b24d47d99f4179b14085b1ebf4dbf",
     "MacDown2/MacDown2/FolderReplaceSheet.swift": "ef0d20e0448602df314e8e591b033903baf16e209561db95c519080da7d517d1",

@@ -206,8 +206,8 @@ struct DocumentEditorSplitView: View {
             let range = sourceMap.utf16Range(ofLines: line ... line)
             coordinator?.folderSearchNavigationDidChange()
             let editor = editorStore.existingSystem(for: identity)
-            if previewLayout.showsEditor {
-                editor?.scrollToVisible(utf16Range: range)
+            if let editor, previewLayout.showsEditor {
+                revealPreviewLine(range, in: editor)
             } else if let editor {
                 rememberPreviewLine(line, in: editor)
             }

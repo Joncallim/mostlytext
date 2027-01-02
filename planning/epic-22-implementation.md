@@ -2568,3 +2568,170 @@ visible source, native and accessible insertion frames, line numbers,
 selection and Undo. Restore the old width. Cover a reader who scrolls
 away and a newer edit. Repeat the sidebar and split-view round trip
 with three tabs in the ordinary app and again on the replacement build.
+
+### Type at the destination after Go to Line
+
+In [private build 11](https://github.com/Joncallim/mostlytext/issues/6#issuecomment-8299313821)
+on main `f38c70ae199662d17384ee1ba87b50e6f8f1d5d3`, Control-G from
+the French syntax button puts the caret on the requested line, but
+the next character goes to the button. The line calculation and
+Preview jump work. Checking just the selected range missed the problem.
+
+Keep this repair within the existing Go to Line panel and app tests.
+Capture the opening document with `DocumentActionAuthority`. A closed
+document, a replacement or switching away and back in its tab store
+invalidates the request. Discard a retained submit action once the
+coordinator releases the panel. Never redirect it to a new key window.
+Protect marked input in both places. On the same installed app, pressing
+Return to confirm Option-E in the Polish line field closed it and
+moved from line 11 to line 1. Use the existing `FieldSubmission`
+dispatch in the panel. Allow AppKit to commit the marked input and
+ignore that key's submit action, including dismissal. A subsequent
+Return or keypad Enter can submit. Keep line calculation, scroll coordination
+and Preview Only navigation. A hidden editor cannot accept typing.
+
+On successful submission, while the coordinator still owns the key
+panel and its original document is main, return keyboard focus to that
+same editor if visible, mounted and editable. Use the existing responder
+change that refreshes menu commands. Respect a sheet, rename or newer
+focus request. Do this synchronously on the main thread before normal
+dismissal. Never activate a window, schedule a later focus change, or
+add work to the scroll completion. Escape and teardown leave focus
+alone. No changes to saved state, data access, translations or rendering.
+
+First drive Return from a mounted non-editor control and check the
+next ordinary keystroke and Undo. Exercise cancellation, competing
+owners, stale requests, composition and Preview Only. Run the owning
+app suites and check the focused path in Release on a disposable Mac.
+Repeat the French button journey with and without VoiceOver on the
+replacement signed app. Stop if another window gains focus, the jump
+changes document text or a new owner is required.
+
+### Keep a line jump when the editor returns
+
+In Preview Only, Go to Line must also remember where to read when the
+editor returns. On a 10,349-line Markdown file the final heading appeared
+in Preview. Returning to Split showed the editor's first line while the
+caret remained on line 10,349. In a second run Preview stayed at the
+heading while the editor stayed at the top. A hidden text view cannot
+measure the destination for its next width.
+
+Use the [existing reading-position contract](downstream/restored-split-and-save-admission.md).
+On a detached Markdown editor, confirm the same live document and text,
+select the requested line and column, then leave the paragraph start with
+the editor's existing Preview reading request. An explicit source command
+can identify its line even if Preview is still preparing. Only send the
+jump to a mounted Preview with the matching parsed and displayed source.
+Never focus, lay out or flash the detached view. A newer accepted Preview
+scroll replaces the reading position without moving the caret. An edit,
+newer selection or replacement document must retire a stale request.
+Leave the visible-editor animation, session format and sync ownership
+alone. No new timer or replay on attachment.
+
+Reproduce with a real window. Check the detached position and independent
+column, then the settled viewport after Split, both with and without a
+newer Preview scroll. Check a mismatched retained editor and confirm that
+an ordinary Release app can return to the final heading. Retain the
+earlier focus, composition and cancellation tests.
+
+### Keep the last heading in both panes
+
+The first remount repair put the editor at the requested heading but
+exposed a second limit. At the end of a 120-heading file, Split showed
+the requested heading 119 in the editor and only 109 through 118 in
+Preview. In a longer file with one tall paragraph, Harbour Marker was
+visible in Preview Only and in a direct Split jump, but disappeared
+from Preview on the return to Split. The two panes fit different
+amounts of text. The real first visible editor line is not a new
+reading request when the editor has reached its bottom limit.
+
+Keep the normal editor report and the Outline update. In the app's
+Markdown navigation, associate the accepted hidden Go to Line command
+with this document, frame, editor, text revision and selection. On
+return, prevent only the clamped editor report from replacing the
+still-current Preview target. Require the actual bottom of the attached
+editor and the requested paragraph in view. A new Preview action,
+replacement, scroll away or change of owner must win. A normal scroll,
+pixel restore or reload has no such command. Do not infer one from a
+caret, set a timer, move the editor past its limit or alter the shared
+scroll controller.
+
+Exercise the final heading in the same mounted regression as the
+middle and newer-scroll controls. Inspect both panes in the ordinary
+Release app with both documents after the layout settles. Verify that
+moving away still synchronizes the panes and the same source survives.
+
+### Let the next wheel movement take over after a repeated jump
+
+The mounted test above injects an accepted Preview line. A physical
+scroll also has to get through SwiftUI's phase callbacks first. In the
+120-heading document a second Go to Line 161 at the same position
+started an animation at 3,975 points with no movement or idle transition
+before the next wheel gesture. Preview accepted the first 10 points,
+then reported idle while the clip continued to 3,805. The visible
+section was 76. The last accepted line still pointed to section 80,
+which returned on Split. The same sequence left the visible editor
+behind in Split. Moving to the destination from elsewhere or scrolling
+without the second jump supplied the newer reading position.
+
+Resolve this at the existing unpaged Preview scroll command. If the
+current measured offset already fits the requested landing, send the
+precise command without starting an animation. Use the same measured
+interval as the interrupted-jump check, including the leading gap,
+pixel rounding, tall blocks and last-page limit. Keep the normal
+animation when a move is needed or a measurement is unavailable.
+In particular, a layout fallback of zero after a reparse is not a
+measured position. Require an actual offset callback on the same
+frame and the existing complete height index before skipping motion.
+Preserve the existing landing verification, reduced-motion behaviour,
+settle window and ownership checks. Never treat an idle offset as user
+input. Leave page navigation, source mapping and gesture authority alone.
+
+Test the decision with the recorded positions and moving, unmeasured
+and clamped controls. Run the same wheel sequence in an ordinary
+Release app after one and two jumps, both in Preview Only followed by
+Split and with Split visible. Check the settled reading position, caret,
+selection and source bytes. Keep the original traces and test the
+replacement signed app separately.
+
+#### Keeping the reader in control when the panes disagree
+
+The wheel controls found two further cases. With both panes visible,
+Preview requested line 159. AppKit made it visible with line 146 at the
+top. Treating this synchronous report as a new editor gesture moved
+Preview up 368 points. It then requested line 145 and repeated the
+cycle. The requested line and the top visible paragraph do not have
+to agree. The source view should make the requested line visible and
+leave the reader in control of Preview.
+
+Limit the change to the existing per-window navigation owner. While
+applying a Preview request to its editor, distinguish the resulting
+scroll report from a new editor movement. Preserve the real top line
+for Outline, the selection, the original source and the next editor
+gesture. No time-based suppression or extra settling delay. Verify with
+a mounted reveal just above the current viewport, then scroll the
+editor independently. Repeat the wheel test in both layouts.
+
+In Preview Only a jump with real motion finished and went idle before
+the wheel started. Ten points into the next gesture SwiftUI reported
+idle again, leaving 160 points of wheel movement unreported. Avoiding
+a redundant animation alone does not cover this case. Verify whether
+the current Preview's own native scroll view provides separate evidence
+of wheel movement. Do not infer user intent from an arbitrary idle
+offset, accept a previous frame's input or monitor other windows.
+
+The diagnostic build confirmed that distinction. After four wheel
+steps, the live scroll notification from this Preview reported 3,945
+and 3,935 points. The corresponding geometry arrived while SwiftUI
+reported idle. A later gesture included geometry just before its phase
+changed to interacting. Neither case needs a timer.
+
+For unpaged Markdown, listen to the enclosing scroll view of the
+content, only while mounted. A direct wheel notification from that
+view can confirm the next matching vertical offset on the same frame.
+The normal phase rules still apply to unconfirmed geometry. Do not
+accept a notification in place of the first direct gesture after a
+reparse, during animation or from old momentum. Drop the confirmation
+on use, mismatch, programmatic navigation or frame replacement. Test
+the recorded sequence and rejection cases. Leave paged Preview on its
+existing measured-block path.

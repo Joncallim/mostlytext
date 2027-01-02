@@ -15,7 +15,10 @@ final class PreviewEagerLanding {
     private var elapsed = false
     private var travelled = false
 
-    func begin(_ target: PreviewBlockTarget, line: Int) {
+    func begin(_ target: PreviewBlockTarget, line: Int, replacing layout: PreviewReanchorSchedule) {
+        // First motion can otherwise wake the previous layout's restore.
+        // Its immediate scroll would cancel this jump's only landing check.
+        layout.cancel()
         pending = Request(target: target, line: line)
         origin = nil
         elapsed = false
@@ -51,16 +54,33 @@ final class PreviewEagerLanding {
 }
 
 extension TextualMarkdownPreview {
+    /// Animating a jump to the current position can leave SwiftUI in the
+    /// animating phase until a wheel gesture starts. The next idle event
+    /// then cuts off the rest of that gesture. Still send the command
+    /// and verify the landing if layout changes underneath it.
+    private func needsEagerMotion(_ target: PreviewBlockTarget?, viewportHeight: Double) -> Bool {
+        let key = frameKey
+        guard let target, geometryAuthority.ownsFrame(key),
+              let block = displayBlocks[safe: target.blockIndex] else { return true }
+        let gap = target.blockIndex == 0 ? 0 : PreviewTypography.gapAbove(block.kind)
+        return controller.shouldAnimateEagerJump(
+            target, measuredOffset: visibleBlockTracker.measuredOffset(for: key),
+            viewportHeight: viewportHeight, insets: (Self.previewPadding, gap)
+        )
+    }
+
     func scrollEager(
         to fraction: Double, preciseBlock: PreviewBlockTarget?, animated: Bool,
         using proxy: ScrollViewProxy, viewportHeight: Double
     ) {
+        visibleBlockTracker.recordWheelOffset(nil, frameKey: frameKey)
         landingVerification?.cancel()
         eagerLanding.cancel()
-        scroll(to: fraction, preciseBlock: preciseBlock, animated: animated,
+        let animate = animated && needsEagerMotion(preciseBlock, viewportHeight: viewportHeight)
+        scroll(to: fraction, preciseBlock: preciseBlock, animated: animate,
                using: proxy, viewportHeight: viewportHeight)
         guard animated, let target = preciseBlock, let line = controller.lastVisibleSourceLine else { return }
-        eagerLanding.begin(target, line: line)
+        eagerLanding.begin(target, line: line, replacing: reanchorSchedule)
         landingVerification = Task { @MainActor in
             try? await Task.sleep(for: ScrollSyncController.jumpSettleWindow)
             guard !Task.isCancelled else { return }
@@ -91,6 +111,7 @@ extension TextualMarkdownPreview {
                 request.target, line: request.line, offset: visibleBlockTracker.scrollOffset,
                 viewportHeight: height, insets: (Self.previewPadding, gap)
             ) else { return }
+            visibleBlockTracker.recordWheelOffset(nil, frameKey: key)
             scroll(to: 0, preciseBlock: request.target, animated: false, using: proxy, viewportHeight: height)
         }
     }
