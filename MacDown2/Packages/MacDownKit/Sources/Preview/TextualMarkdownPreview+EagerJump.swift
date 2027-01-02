@@ -15,7 +15,10 @@ final class PreviewEagerLanding {
     private var elapsed = false
     private var travelled = false
 
-    func begin(_ target: PreviewBlockTarget, line: Int) {
+    func begin(_ target: PreviewBlockTarget, line: Int, replacing layout: PreviewReanchorSchedule) {
+        // First motion can otherwise wake the previous layout's restore.
+        // Its immediate scroll would cancel this jump's only landing check.
+        layout.cancel()
         pending = Request(target: target, line: line)
         origin = nil
         elapsed = false
@@ -77,7 +80,7 @@ extension TextualMarkdownPreview {
         scroll(to: fraction, preciseBlock: preciseBlock, animated: animate,
                using: proxy, viewportHeight: viewportHeight)
         guard animated, let target = preciseBlock, let line = controller.lastVisibleSourceLine else { return }
-        eagerLanding.begin(target, line: line)
+        eagerLanding.begin(target, line: line, replacing: reanchorSchedule)
         landingVerification = Task { @MainActor in
             try? await Task.sleep(for: ScrollSyncController.jumpSettleWindow)
             guard !Task.isCancelled else { return }

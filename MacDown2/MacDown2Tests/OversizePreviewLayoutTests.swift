@@ -3,11 +3,14 @@ import EditorCore
 import Foundation
 @testable import MacDown2
 import Preview
+import SwiftUI
 import Testing
 import Workspace
 
 @MainActor
 struct OversizePreviewLayoutTests {
+    private static let groupRows = 862
+
     enum Ending: CaseIterable, Sendable {
         case ordinary, exactFit, omission, zeroWidthSpaces, repeatedOmissions
     }
@@ -87,10 +90,11 @@ struct OversizePreviewLayoutTests {
         // Twelve tall pieces followed by a one-line remainder. With the
         // extra line, one character either fits exactly or needs the
         // omission notice. Both occupy only one line above Silver meadow.
-        var rows = Array(repeating: "ordinary paragraph", count: 12 * 862 - 1)
-        rows[11 * 862 - 2] = "Crossing the river"
-        rows[11 * 862 - 1] = "Reaching the shore"
-        rows[12 * 862 - 2] = "Golden yellow bird"
+        let group = Self.groupRows
+        var rows = Array(repeating: "ordinary paragraph", count: 12 * group - 1)
+        rows[11 * group - 2] = "Crossing the river"
+        rows[11 * group - 1] = "Reaching the shore"
+        rows[12 * group - 2] = "Golden yellow bird"
         let body = rows.joined(separator: "\n") + "\n"
         let cluster = "e" + String(repeating: "\u{0301}", count: ending == .exactFit ? 16383 : 16384)
         let padding = ending == .zeroWidthSpaces ? String(repeating: "\u{200B}", count: 8192) : ""
@@ -136,14 +140,32 @@ struct OversizePreviewLayoutTests {
     }
 
     private func checkInterior(of scroll: NSScrollView, in mounted: HeadingNativeHarness.Mounted) async throws {
-        // Twelve equal-height groups of lines. Centre the break between
-        // the eleventh and twelfth using only the scroll view's geometry.
-        let height = try #require(scroll.documentView?.bounds.height)
+        // The lazy prefix can change its estimated height by several screens.
+        // The break is one complete group of short rows before the final few lines.
+        let rows = Array(repeating: "ordinary paragraph", count: Self.groupRows).joined(separator: "\n")
+        let sample = Text(verbatim: rows).font(.system(.body, design: .monospaced)).fixedSize()
+        let groupHeight = NSHostingView(rootView: sample).fittingSize.height
+        let document = try #require(scroll.documentView)
         let clip = scroll.contentView
-        clip.scroll(to: NSPoint(x: 0, y: height * 11 / 12 - clip.bounds.height / 2))
-        scroll.reflectScrolledClipView(clip)
+        try #require(groupHeight > clip.bounds.height && groupHeight < document.bounds.height)
+        func position(from bottom: CGFloat) {
+            // Leave space for the short remainder and the last heading.
+            let origin = bottom - groupHeight - clip.bounds.height * 0.75
+            clip.scroll(to: NSPoint(x: 0, y: origin))
+            scroll.reflectScrolledClipView(clip)
+        }
+        let initialHeight = document.bounds.height
+        position(from: initialHeight)
+        var adjusted = false
         try await HeadingNativeHarness.wait(in: mounted, stage: "inside literal") {
-            HeadingNativeHarness.renderedViewportTextFrame("Crossing", in: scroll) { lines in
+            // Entering the lazy prefix can itself revise its extent. Adjust
+            // once for that measurement, never because recognition failed.
+            if !adjusted, abs(document.bounds.height - initialHeight) > 1 {
+                adjusted = true
+                position(from: document.bounds.height)
+                return false
+            }
+            return HeadingNativeHarness.renderedViewportTextFrame("Crossing", in: scroll) { lines in
                 lines.joined(separator: " ").contains("Crossing the river Reaching the shore")
             } != nil
         }

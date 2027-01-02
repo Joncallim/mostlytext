@@ -193,3 +193,49 @@ passed serially in the guest. The one catalog test excluded there
 with all 12 `OversizeTextChunkerTests` from the same Release build.
 These overlapping selections are separate observations. The packaged
 app contains none of the test drivers.
+
+## Keep a new jump in control during layout
+
+In the [protected checks](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8305435055),
+Preview sometimes showed the middle of a long paragraph after a jump to
+the final heading. Another check reached the end but missed two adjacent
+lines when it scrolled back into the paragraph. Keep these observations
+separate.
+
+A trace on [0e09fc64](https://github.com/Joncallim/mostlytext/commit/0e09fc6467a07b09bea434e362b9604963103447)
+showed that the first offset change can still belong to an earlier layout
+restore. That restore sends an immediate scroll command. It cancels the
+check that would detect an interrupted jump, even when both commands name
+the same heading.
+
+Keep both operations in their existing owners. When an unpaged Preview
+takes a precise jump for verification, retire the old layout schedule.
+Invalidate queued work and reject later geometry or height reports for
+that restore. Keep normal content restoration on the next frame. Keep
+the same selection, source check, motion settings, settle interval and
+single correction. A new command, gesture, frame or disappearing Preview
+still wins. Leave page navigation and literal layout unchanged.
+
+The interior test used eleven twelfths of the document height. That
+height includes estimates for offscreen text. In a narrower window the
+reported height changed from 165,753 to 173,672 or 176,869 points after
+the test moved the clip. Both jumps to the last heading had already
+passed their landing checks. In each case a diagnostic measurement from
+the new bottom found the two missing lines together.
+
+Measure the height of one group of short, unwrapped fixture rows in the
+same font as the literal text. Place the clip one group back from the
+end, leaving room for the short remainder and final heading. Account for
+one change in the measured document height during layout. Keep the same
+five-second limit and require both complete lines in order in one drawing
+of the clipped viewport. Never move again in response to a failed text
+match. Keep the original end checks, first-display bound, narrower window,
+edit and return trip.
+
+Verify the command order with queued and late layout reports, an
+interrupted jump and a fresh layout. Run all five endings and the
+restoration controls in the protected optimized app. Retain the
+[original failures](https://github.com/Joncallim/mostlytext/issues/5#issuecomment-8305435055)
+and recheck the same files on the replacement signed app. The traced
+cancellations show a missing safeguard. The uninstrumented miss at
+the final heading has no trace that can establish its precise cause.
